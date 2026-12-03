@@ -1,6 +1,6 @@
 {
-  "version": "2.2",
-  "cache": "offline-v2.2",
+  "version": "2.4",
+  "cache": "offline-v2.4",
   "files": [
     "./",
     "./index.html",
@@ -53,6 +53,27 @@
     "./update.html",
     "./update.js",
     "./version.json",
-    "./connect.html"
+    "./connect.html",
+    "./versus.html",
+    "./privacy.html",
+    "./arena.html",
+    "./se.js",
+    "./se-burst.mp3",
+    "./se-charge.mp3",
+    "./se-damage.mp3",
+    "./se-dash.mp3",
+    "./se-dice.mp3",
+    "./se-flip.mp3",
+    "./se-guard.mp3",
+    "./se-heavy.mp3",
+    "./se-hit.mp3",
+    "./se-kill.mp3",
+    "./se-lose.mp3",
+    "./se-pickup.mp3",
+    "./se-ready.mp3",
+    "./se-select.mp3",
+    "./se-slash.mp3",
+    "./se-tap.mp3",
+    "./se-win.mp3"
   ]
 }
