@@ -6837,6 +6837,9 @@ window.__starCoreNeutralZ={version:1,commands:()=>({...scCommandMap}),inspect:()
 
 function offlineSilence(){sound=false;musicEnabled=false;try{setSfxVolume();musicSetVolume();musicBackground();releaseChargeVoice();for(const rec of [...activeSamples]){try{rec.src.stop()}catch(e){}}activeSamples.clear();if(audio)audio.suspend().catch(()=>{});soundButton.textContent='SE OFF';}catch(e){} }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)offlineSilence()});window.addEventListener('pagehide',offlineSilence);
+
+// Touch-only guide, available on both stage selection and pause.
+const offlineMenu=menu;menu=function(html,s){const r=offlineMenu(html,s);if(s==='title'||s==='pause'){const d=document.createElement('details');d.style.cssText='text-align:left;margin:12px 0;padding:12px;border:1px solid #41576d;border-radius:10px;line-height:1.6';const h=document.createElement('summary');h.textContent='スマホ操作・遊び方';h.style.cssText='cursor:pointer;font-weight:700;min-height:44px';d.append(h);const info=document.createElement('div');info.innerHTML='<p><b>移動：</b>画面の左側のスティックをドラッグ。指を離すと入力解除。<br><b>斬撃：</b>斬撃ボタンを短くタップ。長押しして離すと溜め斬り。<br><b>回避・ジャンプ：</b>移動ボタンの表示に従って操作。戦闘中は長押しでジャンプ。回避直後の斬撃で回避斬り、空中で斬撃するとジャンプ斬り。<br><b>Z剣技：</b>移動を止め、斬撃を押し続けながら方向→中央→方向を入力して離す。技表で16種類を確認。<br><b>進行：</b>道中を進み、敵やボスを倒す。チェックポイントや残機を利用して攻略。<br><b>設定：</b>音は初期OFF。画面の設定や一時停止から調整。キーボード不要。</p>';d.append(info);panel.prepend(d)}return r};
  title();syncTouchUi();window.__starCoreBooted=true;requestAnimationFrame(frame);
 
 })();
