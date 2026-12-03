@@ -32,3 +32,6 @@ Ver.1.9 更新
 更新用ZIPの中身を既存 offline-tools フォルダに上書きし、GitHub Desktopで Commit / Push。音楽ファイル・既存アイコンは削除しない。
 設定: スマホマーク式コンパス、方位表記・目盛、速度単位・小数桁、ホーム検索・分類内並べ替え・非表示・お気に入り、アクセント・文字サイズ・カード間隔、操作音（初期OFF）、GPS省電力、画面消灯防止（対応時）、高度単位、任意の歩数目標。
 注意: iPhone実機、実際のオフライン再起動、センサー精度は未検証。歩数・充電残量の完全自動同期、全国防災データ、安全な避難誘導は未実装。防災機能は通常の測定や操作音の設定から独立し、安全な避難先・経路を保証しない。
+
+
+Ver.2.0: update check button, recovery update.html, version.json, reuse unchanged music caches. No localStorage deletion. iPhone standalone verification pending.
