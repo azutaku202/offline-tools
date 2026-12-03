@@ -1,6 +1,6 @@
 {
-  "version": "2.0",
-  "cache": "offline-v2.0",
+  "version": "2.1",
+  "cache": "offline-v2.1",
   "files": [
     "./",
     "./index.html",
@@ -52,6 +52,7 @@
     "./music-37.mp3",
     "./update.html",
     "./update.js",
-    "./version.json"
+    "./version.json",
+    "./connect.html"
   ]
 }
