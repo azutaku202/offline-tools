@@ -1,6 +1,6 @@
 {
-  "version": "2.8",
-  "cache": "offline-v2.8",
+  "version": "3.0",
+  "cache": "offline-v3.0",
   "files": [
     "./",
     "./index.html",

@@ -1,4 +1,4 @@
-/* OFFLINE 2.8 — actual existing controls, a physical desk scene and reversible camera motion. */
+/* OFFLINE 3.0 — actual existing controls, a physical desk scene and reversible camera motion. */
 (() => {
   'use strict';
   const categories = [
