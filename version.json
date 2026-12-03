@@ -1,6 +1,6 @@
 {
-  "version": "2.5",
-  "cache": "offline-v2.5",
+  "version": "2.6",
+  "cache": "offline-v2.6",
   "files": [
     "./",
     "./index.html",
@@ -76,6 +76,7 @@
     "./se-tap.mp3",
     "./se-win.mp3",
     "./desk.css",
-    "./desk.js"
+    "./desk.js",
+    "./desk-wood.webp"
   ]
 }
