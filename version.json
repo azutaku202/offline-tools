@@ -1,6 +1,6 @@
 {
-  "version": "2.4",
-  "cache": "offline-v2.4",
+  "version": "2.5",
+  "cache": "offline-v2.5",
   "files": [
     "./",
     "./index.html",
@@ -74,6 +74,8 @@
     "./se-select.mp3",
     "./se-slash.mp3",
     "./se-tap.mp3",
-    "./se-win.mp3"
+    "./se-win.mp3",
+    "./desk.css",
+    "./desk.js"
   ]
 }
