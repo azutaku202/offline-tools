@@ -1,6 +1,6 @@
 {
-  "version": "2.7",
-  "cache": "offline-v2.7",
+  "version": "2.8",
+  "cache": "offline-v2.8",
   "files": [
     "./",
     "./index.html",
@@ -77,6 +77,11 @@
     "./se-win.mp3",
     "./desk.css",
     "./desk.js",
-    "./desk-wood.webp"
+    "./desk-wood.webp",
+    "./desk-pages.css",
+    "./desk-pages.js",
+    "./lobby.css",
+    "./lobby.js",
+    "./match-config.js"
   ]
 }

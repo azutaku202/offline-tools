@@ -1,4 +1,4 @@
-/* OFFLINE 2.7 — actual existing controls, a physical desk scene and reversible camera motion. */
+/* OFFLINE 2.8 — actual existing controls, a physical desk scene and reversible camera motion. */
 (() => {
   'use strict';
   const categories = [
@@ -6,8 +6,12 @@
     {name:'活動・日常情報',label:'活動・日常',en:'DAILY',desc:'歩数・日の出・充電',color:'#c7dbb5',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
     {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像・動画・QR・抽選',color:'#ead3a4',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
     {name:'ゲーム',label:'ゲーム',en:'PLAY',desc:'STAR CORE・ミニゲーム',color:'#d7c5e6',arrow:'↘',x:1,y:1,path:'M4 9c1-4 15-4 16 0l2 8c0 3-4 3-7-1H9c-3 4-7 4-7 1zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01'}
+    ,{name:'お気に入り',label:'お気に入り',en:'FAVORITES',desc:'よく使う道具',color:'#e9c78c',arrow:'←',x:-1,y:0,path:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9z'},
+    {name:'設定・管理',label:'設定・管理',en:'CONTROL',desc:'更新・連携・設定',color:'#c9d1d6',arrow:'→',x:1,y:0,path:'M12 4v16M4 12h16M6 6l12 12M18 6 6 18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'},
+    {name:'防災・緊急時',label:'防災・緊急時',en:'EMERGENCY',desc:'避難場所・防災ガイド・SOS',color:'#ebaaa0',arrow:'↓',x:0,y:1,path:'M12 3 22 20H2zM12 9v5M12 17h.01'},
+    {name:'オンライン対戦',label:'オンライン対戦',en:'BATTLE',desc:'フレンド・相手を探す',color:'#b9d5e9',arrow:'↘',x:1,y:1,path:'M3 6l15 15M21 6L6 21M3 3l5 2-3 3zM21 3l-5 2 3 3zM3 17l4 4M17 21l4-4'}
   ];
-  let zone=null, query='', animating=false, transitionToken=0, timer=null, settleTimer=null;
+  let zone=null, query='', animating=false, transitionToken=0, timer=null, settleTimer=null, introTimer=null, firstBoot=true, pendingFinish=null, benchTimer=null;
   const reduced=()=>opts19.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icon=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.path}"/></svg>`;
   const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
@@ -24,15 +28,29 @@
     [...grid.children].forEach((el,i)=>el.style.setProperty('--tool-order',String(i)));
     container.append(h,grid);
   }
-  function extraGame(){const a=link('versus.html','');a.className='tile card';a.innerHTML='<strong>対戦広場</strong><span>ローカル・オンライン対戦（試験版）</span>';return a}
+  function extraGame(){const a=link('versus.html','');a.className='tile card';a.innerHTML='<strong>オンライン対戦広場</strong><span>ニックネーム・合言葉・相手を探す</span>';return a}
+  const urgentShortcut=button('防災','desk-urgent-shortcut');urgentShortcut.type='button';urgentShortcut.hidden=true;urgentShortcut.setAttribute('aria-label','防災・緊急時を今すぐ開く');document.body.append(urgentShortcut);urgentShortcut.onclick=()=>{cancelTransition();stopIntro();zone=6;query='';drawHome();window.scrollTo(0,0)};let urgentObserver=null;
+  const skip=button('演出をスキップ','desk-skip');skip.id='deskSkipMotion';skip.hidden=true;skip.setAttribute('aria-label','アニメーションをスキップ');document.body.append(skip);
+  function stopIntro(){clearTimeout(introTimer);$('deskStage')?.classList.remove('desk-intro');if(!animating)skip.hidden=true}
+  function stopBench(){clearTimeout(benchTimer);$('detail')?.classList.remove('desk-bench-enter');if(!animating&&!$('deskStage')?.classList.contains('desk-intro'))skip.hidden=true}
+  function skipMotion(){stopIntro();stopBench();if(pendingFinish){const f=pendingFinish;clearTimeout(timer);f(true)}else{clearTimeout(settleTimer);$('deskStage')?.classList.remove('desk-arrive');skip.hidden=true}}
+  skip.addEventListener('click',skipMotion);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.hidden){e.preventDefault();skipMotion()}},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)skipMotion()});
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches)skipMotion()});
+  function manageItems(){const prefs=button('','tile card');prefs.dataset.open='settings';prefs.innerHTML='<strong>設定手帳</strong><span>外観・計測・操作音</span>';const upd=button('','tile card');upd.innerHTML='<strong>アップデート確認</strong><span>最新版と保存状況</span>';upd.addEventListener('click',()=>{$('updateCheck').click();window.scrollTo(0,0)});return [prefs,upd,link('connect.html','外部サービス連携'),link('privacy.html','プライバシー')].map(a=>{a.classList.add('tile','card');return a})}
   function renderResults(){
     const results=$('deskResults'), inside=$('deskCategoryResults');if(!results)return;
     results.replaceChildren();if(inside)inside.replaceChildren();
     const all=visibleKeys(), q=query.trim().toLocaleLowerCase('ja');
     if(q){const hits=all.filter(k=>(names19[k]+' '+(homeTiles19.find(n=>id19(n)===k)?.textContent||'')).toLocaleLowerCase('ja').includes(q));appendGroup(results,'検索結果（全分類）',hits,/対戦|オンライン|通信/.test(q)?[extraGame()]:[]);if(!results.childElementCount)results.append(node('p','desk-empty','一致する機能がありません。'));if(inside)inside.append(node('p','desk-empty','検索結果を机の下に表示しています。'));return}
-    if(zone===null){appendGroup(results,'お気に入り',all.filter(k=>opts19.favorites.includes(k)));return}
+    if(zone===null){return}
+    if(zone===4){const keys=all.filter(k=>opts19.favorites.includes(k));appendGroup(inside,'お気に入りの道具',keys);if(!keys.length)inside.append(node('p','desk-empty','お気に入りはまだありません。設定手帳から追加できます。'));return}
+    if(zone===5){appendGroup(inside,'管理用の道具',[],manageItems());return}
+    if(zone===6){appendGroup(inside,'緊急時の道具',[],origEmergency19);return}
+    if(zone===7){appendGroup(inside,'対戦用の道具',[],[extraGame()]);return}
     const group=all.filter(k=>group19[k]===zone);
-    appendGroup(inside,'道具を選ぶ',group,zone===3?[extraGame()]:[]);
+    appendGroup(inside,'道具を選ぶ',group);
     if(!group.length&&zone!==3)inside.append(node('p','desk-empty','表示する機能がありません。設定からホーム画面の表示を変更できます。'));
   }
   function bindCard(b,i){
@@ -42,7 +60,7 @@
     b.addEventListener('pointermove',e=>{if(!press||press.id!==e.pointerId)return;const dx=e.clientX-press.x,dy=e.clientY-press.y,clamp=(x,m)=>Math.max(-m,Math.min(m,x));b.style.setProperty('--drag-x',`${clamp(dx*.34,26)}px`);b.style.setProperty('--drag-y',`${clamp(dy*.34,24)}px`);b.style.setProperty('--ry',`${clamp(dx*.18,13)}deg`);b.style.setProperty('--rx',`${clamp(-dy*.18,13)}deg`)});
     b.addEventListener('pointerup',e=>{if(!press)return;const dx=e.clientX-press.x,dy=e.clientY-press.y;reset();if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){changeZone(i)}});
     b.addEventListener('pointercancel',reset);b.addEventListener('lostpointercapture',reset);b.addEventListener('blur',reset);
-    b.addEventListener('click',()=>changeZone(i));
+    b.addEventListener('click',()=>{stopIntro();changeZone(i)});
   }
   function makeStage(){
     const s=node('div','desk-stage'+(zone!==null?' desk-zone':''));s.id='deskStage';s.innerHTML=propHTML;
@@ -51,46 +69,50 @@
     if(zone===null){
       const brand=node('div','desk-brand');brand.innerHTML='<p class="desk-kicker">TOOLS FOR EVERYWHERE</p><h2 class="desk-heading">OFFLINE</h2><p class="desk-subtitle">いつでも使える、手元の道具箱</p>';p.append(brand);
       const grid=node('div','desk-grid');
-      categories.forEach((c,i)=>{const b=button('','desk-choice');b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(i));b.setAttribute('aria-label',c.name+'を開く');b.innerHTML=`<span class="desk-symbol">${icon(c)}<span class="desk-dir" aria-hidden="true">${c.arrow}</span></span><span><span class="desk-index">0${i+1} / ${c.en}</span><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);grid.append(b)});
-      p.append(grid);const hint=node('p','desk-note');hint.innerHTML='<span class="desk-dot" aria-hidden="true"></span>カードに触れて、道具を取り出す<span class="desk-dot" aria-hidden="true"></span>';p.append(hint);
+      categories.slice(0,4).forEach((c,i)=>{const b=button('','desk-choice');b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(i));b.setAttribute('aria-label',c.name+'を開く');b.innerHTML=`<span class="desk-symbol">${icon(c)}<span class="desk-dir" aria-hidden="true">${c.arrow}</span></span><span><span class="desk-index">0${i+1} / ${c.en}</span><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);grid.append(b)});
+      p.append(grid);const extras=node('div','desk-extra-grid');[4,5,7].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice desk-mini-choice');b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j+4));b.innerHTML=`<span class="desk-symbol">${icon(c)}<span class="desk-dir">${c.arrow}</span></span><span><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);extras.append(b)});p.append(extras);const hint=node('p','desk-note');hint.innerHTML='<span class="desk-dot" aria-hidden="true"></span>カードに触れて、道具を取り出す<span class="desk-dot" aria-hidden="true"></span>';p.append(hint);
     }else{
       const c=categories[zone], b=button('← 中央の机に戻る','desk-return');b.id='deskReturn';b.addEventListener('click',()=>changeZone(null));p.append(b);
       const head=node('div','desk-zone-head');head.style.setProperty('--desk-card',c.color);const sym=node('div','desk-zone-icon');sym.innerHTML=icon(c);const copy=node('div');copy.append(node('p','desk-kicker',`0${zone+1} / ${c.en} ${c.arrow}`),node('h2','desk-heading',c.name),node('p','desk-note',c.desc));head.append(sym,copy);p.append(head);
       const r=node('div','desk-category-results');r.id='deskCategoryResults';p.append(r);
-    }return s;
+    }
+    if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=6;query='';drawHome();window.scrollTo(0,0);$('deskReturn')?.focus({preventScroll:true})});p.append(em)}
+    if(zone===null&&firstBoot){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,2050)}}
+    return s;
   }
   function drawHome(){
     const frag=document.createDocumentFragment();frag.append(makeStage());
     const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='機能名・キーワード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});frag.append(label,inp);
     const r=node('div','desk-results');r.id='deskResults';frag.append(r);
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
-    const e=node('section','desk-emergency');e.append(node('h2',null,'防災・緊急時'));const g=node('div','home19-grid');g.append(...origEmergency19);e.append(g);frag.append(e);home19.replaceChildren(frag);renderResults();
+    home19.replaceChildren(frag);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;if(zone!==6&&'IntersectionObserver'in window){urgentObserver=new IntersectionObserver(entries=>{urgentShortcut.hidden=page!=='home'||zone===6||entries[0]?.isIntersecting===true},{threshold:.6});const target=$('deskStage')?.querySelector('.desk-urgent');if(target)urgentObserver.observe(target)}
   }
-  function cancelTransition(){clearTimeout(timer);clearTimeout(settleTimer);++transitionToken;animating=false;const s=$('deskStage');if(s){s.classList.remove('desk-moving','desk-arrive');s.querySelectorAll('.is-selected,.desk-held').forEach(n=>n.classList.remove('is-selected','desk-held'));s.removeAttribute('aria-busy')}}
+  function cancelTransition(){clearTimeout(timer);clearTimeout(settleTimer);clearTimeout(introTimer);++transitionToken;animating=false;pendingFinish=null;skip.hidden=true;const s=$('deskStage');if(s){s.classList.remove('desk-moving','desk-arrive','desk-intro');s.querySelectorAll('.is-selected,.desk-held').forEach(n=>n.classList.remove('is-selected','desk-held'));s.removeAttribute('aria-busy')}}
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
     const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*102,dy=-c.y*dir*70;
-    const noMotion=reduced(), token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
-    const finish=()=>{
-      if(token!==transitionToken||page!=='home')return;zone=next;animating=false;drawHome();const n=$('deskStage');
+    stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
+    const finish=(skipped=false)=>{
+      if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
-      if(!noMotion){n.classList.add('desk-arrive');settleTimer=setTimeout(()=>n.classList.remove('desk-arrive'),700)}
+      if(!noMotion&&!skipped){n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},800)}else n.classList.add('desk-no-arrival');
       window.scrollTo(0,0);const focus=next!==null?$('deskReturn'):n.querySelector(`.desk-choice[data-desk-category="${categories.indexOf(c)}"]`);focus?.focus({preventScroll:true});
     };
     if(noMotion){finish();return}
-    s.setAttribute('aria-busy','true');s.style.setProperty('--desk-x',`${dx}px`);s.style.setProperty('--desk-y',`${dy}px`);
+    pendingFinish=finish;skip.hidden=false;s.setAttribute('aria-busy','true');s.style.setProperty('--desk-x',`${dx}px`);s.style.setProperty('--desk-y',`${dy}px`);
     if(next!==null){const card=s.querySelector(`[data-desk-category="${next}"]`),grid=s.querySelector('.desk-grid');if(card&&grid){const a=card.getBoundingClientRect(),g=grid.getBoundingClientRect();card.style.setProperty('--card-x',`${g.x+g.width/2-a.x-a.width/2}px`);card.style.setProperty('--card-y',`${g.y+g.height/2-a.y-a.height/2-20}px`);card.classList.add('is-selected')}}
-    s.classList.add('desk-moving');timer=setTimeout(finish,next===null?370:550);
+    s.classList.add('desk-moving');timer=setTimeout(finish,next===null?520:760);
   }
   // Keep all original handlers synchronous, especially iOS sensor permission requests.
   renderTiles19=function(){cancelTransition();drawHome()};
   const previousOpen=open;
   open=function(p){
-    cancelTransition();const d=$('detail'), isTool=Object.prototype.hasOwnProperty.call(group19,p)&&!emergency19.has(p);
-    if(d){d.classList.toggle('desk-workbench',isTool);if(isTool)d.style.setProperty('--bench-color',categories[group19[p]].color)}
-    previousOpen(p);
+    cancelTransition();stopBench();const d=$('detail'), isTool=p!=='home'&&!emergency19.has(p);
+    if(d){d.classList.toggle('desk-workbench',isTool);if(isTool)d.style.setProperty('--bench-color',categories[group19[p]??5].color)}
+    previousOpen(p);document.body.classList.toggle('desk-at-home',p==='home');if(p!=='home'){urgentObserver?.disconnect();urgentShortcut.hidden=true}
     if(p==='home'){const back=$('back');if(back)back.textContent='← 戻る';window.scrollTo(0,0)}
-    else if(isTool){$('back').textContent='← 机に戻る'}else if($('back'))$('back').textContent='← 戻る';
+    else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()){d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
   };
+  document.addEventListener('pointerdown',e=>{if(e.target.closest('#deskStage button')&&!e.target.closest('.desk-urgent'))stopIntro()},true);
   if(page==='home')drawHome();
 })();
