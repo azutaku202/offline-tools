@@ -1,0 +1,120 @@
+/* OFFLINE 3.5: the viewport is the desk, never a desk inside a web page. */
+html.desk35{--wood-base:#59402e;--wood-filter:linear-gradient(145deg,#ffcf8e22,transparent 38%,#21170f55);--desk-label:#fff5e4;--desk-sub:#f3e5d3;--paper:#fffaf0;--paper-ink:#28352f;--paper-muted:#4c6056;--paper-line:#c6bba6;--desk-shadow:0 3px 0 #23160d50,0 6px 14px #21140955;min-height:100%;background:var(--wood-filter),url('desk-wood.webp') center/cover fixed,var(--wood-base)!important;background-size:cover!important;color-scheme:light dark}
+html.desk35[data-desk33=maple]{--wood-filter:linear-gradient(140deg,#efd2a897,#d3ac7855);--wood-base:#b88e60}
+html.desk35[data-desk33=night]{--wood-filter:linear-gradient(145deg,#24394de0,#152333e8);--wood-base:#263544}
+html.desk35[data-desk33=mint]{--wood-filter:linear-gradient(145deg,#537968d9,#244c40db);--wood-base:#527869}
+html.desk35[data-contrast32=high]{--wood-filter:none;--wood-base:#18251f;--paper:#fff;--paper-ink:#111;--paper-muted:#222;--paper-line:#151515;--desk-label:#fff;--desk-sub:#fff;--desk-shadow:none;background:#18251f!important}
+html.desk35 body,html.desk35 body.desk-at-home,html.desk35 body.desk-tool-page{background:none!important;box-shadow:none!important;color:var(--desk-label);min-height:100vh;min-height:100dvh;overflow-wrap:anywhere;overflow-x:clip;letter-spacing:0}
+html.desk35 body>main,html.desk35 body.desk-at-home main{width:100%;max-width:1060px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:none;display:flex;flex-direction:column;gap:8px}
+html.desk35 main>header,html.desk35 body.desk-at-home main>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 7px;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;margin:0;flex-wrap:nowrap;color:var(--desk-label)}
+html.desk35 main>header h1,html.desk35 body.desk-at-home main>header h1{font-size:clamp(23px,5vw,32px);letter-spacing:.07em;color:var(--desk-label)!important;text-shadow:0 1px 3px #1a100d;line-height:1.2}
+html.desk35 main>header .muted,html.desk35 body.desk-at-home main>header .muted{font-size:.72rem;color:var(--desk-sub)!important;text-shadow:0 1px 2px #21160f;letter-spacing:.06em}
+html.desk35 #deskHeaderActions{flex-wrap:wrap;width:auto!important;flex:0 0 auto;gap:6px}
+html.desk35 #deskHeaderActions .desk-urgent-shortcut{border-color:#ffe0d5!important;background:#923a34!important;color:#fff!important;min-height:44px}
+html.desk35 #deskHeaderActions .desk-urgent-shortcut[hidden]{display:none!important}
+html.desk35 #home,html.desk35 #detail{width:100%;margin:0;min-width:0}
+html.desk35 #deskAccess32{order:20;background:var(--paper)!important;color:var(--paper-ink)!important;border:1px solid var(--paper-line)!important;border-radius:9px;box-shadow:var(--desk-shadow);margin:2px 0 0;padding:0 12px}
+html.desk35 #deskAccess32 summary{font-size:.9rem;min-height:44px}
+html.desk35 #deskAccess32 .desk35-admin{display:flex;gap:7px;flex-wrap:wrap;padding:2px 0 12px}
+html.desk35 #deskAccess32 .desk35-admin button{min-height:44px;flex:1 1 100px;margin:0;padding:8px 12px;background:#f3e9d8!important;color:#293b34!important;border:1px solid #a99b82!important;border-radius:8px!important;font:inherit;font-weight:650}
+html.desk35 #deskAccess32 label{color:var(--paper-ink)!important}
+html.desk35 #deskAccess32 select{width:100%;max-width:100%;background:#fff;color:#243b33;border:1px solid #998d78}
+html.desk35 #status,html.desk35 #offlineState{margin:0;border:0;background:none!important;color:var(--desk-sub)!important;padding:1px 4px;font-size:.78rem;line-height:1.5;text-shadow:0 1px 2px #1e130d;overflow-wrap:anywhere}
+html.desk35 body.desk-at-home #status,html.desk35 body.desk-at-home #offlineState{order:21}
+html.desk35 #updateStatus:not(:empty){margin:0;background:var(--paper);color:var(--paper-ink);border-radius:7px;font-size:.88rem;text-shadow:none}
+html.desk35 body.desk-at-home .desk-stage,html.desk35 body.desk-at-home .desk-stage.desk-zone{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:4px 0 8px!important;margin:0;min-height:0;overflow:visible;isolation:isolate;align-items:flex-start}
+html.desk35 .desk-stage:after,html.desk35 .desk-stage .desk-grain,html.desk35 .desk-stage .desk-light{display:none!important}
+html.desk35 .desk-stage .desk-props{opacity:.55;overflow:clip;inset:0;pointer-events:none}
+html.desk35 .desk-props .prop-lamp,html.desk35 .desk-props .prop-map,html.desk35 .desk-props .prop-compass{display:none}
+html.desk35 .desk-stage .desk-plane,html.desk35 .desk-zone .desk-plane{width:100%;max-width:none}
+html.desk35 .desk-brand{background:none!important;box-shadow:none!important;border:0!important;padding:3px 3px 0!important;margin:0 0 8px!important;max-width:none;min-height:0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+html.desk35 .desk-brand .desk-kicker,html.desk35 .desk-brand .desk-subtitle{display:none}
+html.desk35 .desk-brand .desk-heading{font-size:1.15rem!important;letter-spacing:0!important;color:var(--desk-label)!important;text-align:left;margin:0;text-shadow:0 1px 3px #1e130d}
+html.desk35 #desk33date{font-size:.82rem;color:var(--desk-sub);text-shadow:0 1px 2px #21160f}
+html.desk35 .desk-grid{padding:0 1px 5px;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+html.desk35 .desk-choice,html.desk35 .desk-urgent-card{min-height:96px!important;padding:12px!important;border-radius:10px!important;gap:7px;box-shadow:var(--desk-shadow);--rest-angle:0deg}
+html.desk35 .desk-choice strong,html.desk35 .desk-urgent-card strong{font-size:clamp(15px,4.1vw,20px)!important;font-weight:800;letter-spacing:0!important}
+html.desk35 .desk-choice small,html.desk35 .desk-urgent-card small{font-size:.79rem!important;line-height:1.4!important}
+html.desk35 .desk-urgent-card{border:1px solid #f3c3af!important;border-bottom:3px solid #5d2624!important}
+html.desk35 .desk-search-box,html.desk35 body.desk-at-home .desk-search-box{background:var(--paper)!important;border:1px solid var(--paper-line)!important;color:var(--paper-ink)!important;box-shadow:var(--desk-shadow);border-radius:9px;margin:0 0 10px;padding:7px 9px}
+html.desk35 .desk-search-label,html.desk35 body.desk-at-home .desk-search-label{color:var(--paper-ink)!important;font-size:.8rem!important;margin:0 0 3px!important}
+html.desk35 .desk-search-box .search19{background:#fffdf8!important;border-color:#ac9f89!important;min-height:44px}
+html.desk35 .desk-results:not(:empty){padding:8px 0 12px;color:var(--desk-label)}
+html.desk35 .desk-results h2,html.desk35 .desk-category-results h2{color:var(--desk-label)!important;text-shadow:0 1px 2px #25180f;font-size:.9rem!important;margin:8px 0 10px}
+html.desk35 .desk-results .tile,html.desk35 .desk-results .game-link{color:#263a32!important;background:var(--paper)!important;border:1px solid var(--paper-line)!important;box-shadow:var(--desk-shadow);border-radius:9px!important}
+html.desk35 .desk-results .tile strong,html.desk35 .desk-results .tile span:not(.tile-icon),html.desk35 .desk-results .game-link small{color:#34483c!important}
+html.desk35 .desk-category-results .tile,html.desk35 .desk-category-results .game-link{background:linear-gradient(145deg,#fff9,#fff0),var(--desk-card,#eae1ce)!important;border-radius:9px!important;min-height:90px!important}
+html.desk35 .desk-zone .desk-zone-head{transform:none;border-radius:9px;box-shadow:var(--desk-shadow)}
+html.desk35 .desk-zone .desk-category-results{--desk-card:var(--zone-paper,#f4e9d7)}
+html.desk35 .desk-zone[data-zone="0"]{--zone-paper:#d9edf4}html.desk35 .desk-zone[data-zone="1"]{--zone-paper:#e0efd6}html.desk35 .desk-zone[data-zone="2"]{--zone-paper:#ffe9c3}html.desk35 .desk-zone[data-zone="3"]{--zone-paper:#e9dff4}html.desk35 .desk-zone[data-zone="7"]{--zone-paper:#f4dbe8}
+html.desk35 .desk33-quick{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-line);border-radius:9px;box-shadow:var(--desk-shadow);padding:10px;margin:10px 0 8px}
+html.desk35 .desk-system-links{display:none!important} /* same destinations retained under Settings */
+html.desk35 #detail:not([hidden]),html.desk35 #detail.desk-workbench:not([hidden]){background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0!important;margin:0;min-width:0}
+html.desk35 #detail #back,html.desk35 #detail.desk-workbench #back,html.desk35 .desk-return{display:inline-flex;align-items:center;min-height:44px;background:#f8edda!important;color:#293a32!important;border:1px solid #c5b392!important;box-shadow:var(--desk-shadow);border-radius:8px;padding:8px 14px;margin:0 0 11px!important;font-weight:700;font-size:.9rem}
+html.desk35 #detail:not([hidden]) #content,html.desk35 #detail.desk-workbench:not([hidden]) #content{--panel:var(--paper);--ink:var(--paper-ink);--muted:var(--paper-muted);--line:var(--paper-line);--soft:#eae9dd;--warn:#993b30;background:var(--paper)!important;color:var(--paper-ink)!important;border:1px solid var(--paper-line)!important;border-top:5px solid var(--bench-color,#c3dacb)!important;border-radius:10px!important;box-shadow:var(--desk-shadow)!important;padding:clamp(13px,3vw,23px)!important;min-width:0;overflow-wrap:anywhere}
+html.desk35 #detail #content h2{color:var(--paper-ink);font-size:clamp(22px,5vw,30px);letter-spacing:0;margin:4px 0 15px}
+html.desk35 #detail #content .card{background:#fffdf6;border-color:#d8cbb7;border-radius:8px;box-shadow:none;max-width:100%;min-width:0}
+html.desk35 #detail #content input:not([type=checkbox]):not([type=range]),html.desk35 #detail #content select,html.desk35 #detail #content textarea{background:#fffdf8;color:#26382e;border-color:#b9aa94;min-width:0;max-width:100%}
+html.desk35 #detail #content a:not(.action){color:#195e69;text-decoration:underline}
+html.desk35 #detail #content button.secondary{color:var(--paper-ink);background:#f2eadb;border-color:#b9aa94}
+html.desk35 #detail #content .notice{background:#fff1df;color:#3d3025;border-color:#a04b33}
+html.desk35[data-contrast32=high] #detail #content .card,html.desk35[data-contrast32=high] #detail #content{background:#fff!important;color:#111!important;border-color:#151515!important}
+html.desk35[data-contrast32=high] .desk-category-results .tile{background:#fff!important;border:2px solid #111!important}
+/* A red emergency folder with labelled paper sheets, direct contact always visible. */
+html.desk35 body.emergency33 #detail #content{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.desk35 body.emergency33 #deskAccess32,html.desk35 body.emergency33 #status,html.desk35 body.emergency33 #offlineState{display:none!important}
+html.desk35 body.emergency33 #content>h2{color:var(--desk-label)!important;text-shadow:0 1px 3px #21150c}
+html.desk35 #em31{--ink:#2c302c;--muted:#525d54;--panel:#fffaf1;--soft:#f0e9dc;--line:#c7b9a5;--accent:#23645c;color:var(--paper-ink)}
+html.desk35 #em31 h2.em35-title{background:#953c36;color:#fff!important;text-shadow:none!important;box-shadow:var(--desk-shadow);border-radius:8px;padding:11px 14px;font-size:1.45rem;margin:0 0 8px!important}
+html.desk35 #em31>.notice{margin:0 0 8px;padding:10px 12px;box-shadow:var(--desk-shadow);border-radius:6px;font-size:.91rem;line-height:1.55}
+html.desk35 #em31 .card{background:var(--paper)!important;border:1px solid var(--paper-line)!important;border-radius:9px!important;box-shadow:var(--desk-shadow)!important;padding:13px;margin:9px 0;line-height:1.6}
+html.desk35 #em31 .card h3{font-size:1.1rem;color:var(--paper-ink);margin:0 0 9px}
+html.desk35 #em31 .em35-contact{margin:8px 0 11px!important;border-top:4px solid #a44339!important}
+html.desk35 #em31 .em35-contact .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html.desk35 #em31 .em35-contact a.action{font-size:clamp(12px,3.5vw,17px);min-height:58px;padding:8px 4px;display:flex;flex-direction:column;gap:2px;white-space:normal;line-height:1.25;overflow-wrap:normal;margin:0}
+html.desk35 #em31 .em35-contact a.action strong{font-size:1.32em;font-variant-numeric:tabular-nums}
+html.desk35 #em31 .em35-contact a.action:first-child{background:#973b32;color:#fff}
+html.desk35 #em31 .em35-contact p{font-size:.82rem;margin:8px 0 0;color:#4c534a}
+html.desk35 .em35-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;align-items:stretch}
+html.desk35 .em35-tabs button{padding:9px 8px!important;min-height:54px!important;display:flex;flex-direction:column;justify-content:center;gap:3px;align-items:flex-start;border:1px solid #d9cbb8!important;border-radius:8px!important;box-shadow:var(--desk-shadow);background:#f5e8d6!important;color:#253a32!important;text-align:left;font-weight:750;line-height:1.35;font-size:.92rem}
+html.desk35 .em35-tabs button small{font-weight:400;color:#3e5145;font-size:.75rem}
+html.desk35 .em35-tabs button[aria-pressed=true]{background:#fffdf5!important;box-shadow:inset 4px 0 #a34135,0 0 0 2px #f7e4bf,var(--desk-shadow);border-color:#963e35!important}
+html.desk35 #em31 .em35-panel[hidden],html.desk35 [hidden]{display:none!important}
+html.desk35 #em31 .em35-panel .card:first-child{border-top:4px solid #a44339!important}
+html.desk35 #em31>p.muted{color:var(--desk-sub)!important;text-shadow:0 1px 3px #281b11;font-size:.78rem}
+html.desk35 #em31>p.muted a{color:#fff4da!important}
+html.desk35 #em31 .card .card{box-shadow:none!important;background:#fffdf8!important}
+html.desk35 #em31 input,html.desk35 #em31 textarea,html.desk35 #em31 select{font-size:16px!important}
+html.desk35[data-contrast32=high] #em31 .card,html.desk35[data-contrast32=high] .em35-tabs button{background:#fff!important;color:#111!important;border:2px solid #111!important}
+/* Standalone mini-game, connection and media tools use the same surface. */
+html.desk35 body.desk-tool-page{box-sizing:border-box;width:100%;max-width:900px!important;margin:0 auto!important;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;color:var(--desk-label);background:none!important}
+html.desk35 body.desk-tool-page>h1,html.desk35 body.desk-tool-page>h2{margin:14px 0;color:var(--desk-label);text-shadow:0 1px 3px #20150f;letter-spacing:0}
+html.desk35 body.desk-tool-page>a:first-of-type{background:#f7ead7!important;color:#263a32!important;border:1px solid #c7b69a;box-shadow:var(--desk-shadow);border-radius:8px}
+html.desk35 body.desk-tool-page>nav{background:none!important;box-shadow:none!important;border:0;padding:0!important;gap:9px}
+html.desk35 body.desk-tool-page>nav button{background:#e9d8bf!important;color:#2b3b35!important;border:1px solid #d8c9ae;box-shadow:var(--desk-shadow);min-height:48px;border-radius:8px;margin:0}
+html.desk35 body.desk-tool-page>section,html.desk35 body.desk-tool-page>#lobby,html.desk35 body.desk-tool-page>details{background:var(--paper)!important;color:var(--paper-ink)!important;border:1px solid var(--paper-line)!important;border-top:4px solid #b4c6ac!important;border-radius:9px;box-shadow:var(--desk-shadow);padding:14px;min-width:0}
+html.desk35 body.desk-tool-page>section small,html.desk35 body.desk-tool-page>#lobby small{color:var(--paper-muted)!important}
+html.desk35 body.desk-tool-page>section a,html.desk35 body.desk-tool-page>#lobby a{color:#1a5c68;text-decoration:underline}
+html.desk35 body.desk-tool-page>section input:not([type=checkbox]):not([type=range]),html.desk35 body.desk-tool-page>section textarea,html.desk35 body.desk-tool-page>section select,html.desk35 body.desk-tool-page>#lobby input,html.desk35 body.desk-tool-page>#lobby select{background:#fffdf8!important;color:#293b33!important;border:1px solid #b4a58e!important;font-size:16px!important;min-width:0}
+html.desk35 body.desk-tool-page>p{background:var(--paper)!important;color:var(--paper-ink)!important;box-shadow:var(--desk-shadow);border:1px solid var(--paper-line);border-radius:8px;padding:10px;line-height:1.6}
+html.desk35 body.desk-tool-page>p:empty{display:none}
+html.desk35 body.desk-tool-page>p a{color:#195d67!important;text-decoration:underline}
+html.desk35 body.desk-tool-page>p label{color:var(--paper-ink)}
+html.desk35 body.desk-tool-page #msg{color:var(--paper-ink)}
+html.desk35 body.desk-tool-page #board:not(:empty),html.desk35 body.desk-tool-page #controls:not(:empty){border-color:#b9a686;border-radius:9px;box-shadow:var(--desk-shadow);background:#243631!important;padding:10px;min-width:0}
+html.desk35 body.desk-tool-page #lobby .match-lobby{background:transparent!important;color:var(--paper-ink)!important;border:0;box-shadow:none;padding:0}
+html.desk35 body.desk-tool-page #lobby .match-status,html.desk35 body.desk-tool-page #lobby .match-info,html.desk35 body.desk-tool-page #lobby .match-players{color:#263b32!important;background:#efe8da!important;overflow-wrap:anywhere}
+html.desk35[data-zoom19=large] .desk-choice,html.desk35[data-zoom19=large] .desk-urgent-card{min-height:134px!important}
+html.desk35[data-zoom19=large] .em35-tabs button{font-size:1.03rem}
+html.desk35[data-motion19=off] .desk-choice,html.desk35[data-motion19=off] .desk-urgent-card{animation:none!important;transition:none!important;transform:none!important}
+@media(min-width:760px){html.desk35 .desk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}html.desk35 .desk-choice,html.desk35 .desk-urgent-card{min-height:142px!important;padding:17px!important}html.desk35 .desk-choice small,html.desk35 .desk-urgent-card small{font-size:.89rem!important}html.desk35 .em35-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:359px){html.desk35 body>main,html.desk35 body.desk-at-home main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}html.desk35 .desk-grid{gap:9px}html.desk35 .desk-choice,html.desk35 .desk-urgent-card{padding:10px!important}html.desk35 .desk-choice small,html.desk35 .desk-urgent-card small{font-size:.75rem!important}}
+@media(max-width:359px){html.desk35[data-zoom19=large] .desk-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html.desk35 .em35-tabs *,html.desk35 .desk-stage *,html.desk35 #detail *{animation:none!important;transition:none!important}}
+/* The SOS and individual legacy emergency tools retain a readable sheet. */
+html.desk35 body.emergency33 #detail:not(.em35folder) #content{background:var(--paper)!important;box-shadow:var(--desk-shadow)!important;border:1px solid var(--paper-line)!important;border-top:5px solid #a44339!important;padding:14px!important;color:var(--paper-ink)!important;border-radius:9px!important}
+html.desk35 body.emergency33 #detail:not(.em35folder) #content>h2{color:#993b30!important;text-shadow:none!important}
+html.desk35[data-zoom19=large] body.desk-tool-page{font-size:19px}
+
+/* Continue the desk across the full document, including long emergency notebooks. */
+html.desk35:not([data-contrast32=high]){background-image:var(--wood-filter),url('desk-wood.webp')!important;background-size:100% 100%,auto 1100px!important;background-repeat:no-repeat,repeat!important;background-position:center top,center top!important;background-attachment:scroll,scroll!important}

@@ -1,6 +1,6 @@
 {
-  "version": "3.3",
-  "cache": "offline-v3.3",
+  "version": "3.5",
+  "cache": "offline-v3.5",
   "files": [
     "./",
     "./index.html",
@@ -90,6 +90,9 @@
     "./desk-card.mp3",
     "./mascot.svg",
     "./workshop33.js",
-    "./workshop33.css"
+    "./workshop33.css",
+    "./friend34.js",
+    "./desk35.css",
+    "./desk35.js"
   ]
 }

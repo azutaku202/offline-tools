@@ -3,8 +3,8 @@
   'use strict';
   const categories = [
     {name:'計測ツール',label:'計測',en:'MEASURE',desc:'速度・方位・移動記録',color:'#b6ddf4',arrow:'↖',x:-1,y:-1,path:'M4 18a8 8 0 1 1 16 0M12 14l5-6M8 18h8'},
-    {name:'日常情報',label:'活動・日常',en:'DAILY',desc:'ノート・時間・日付',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
-    {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像・計算・QR・抽選',color:'#ffe0a8',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
+    {name:'日常情報',label:'活動・日常',en:'DAILY',desc:'日の出・日没・日数計算',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
+    {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像変換・QR・抽選',color:'#ffe0a8',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
     {name:'ゲーム',label:'ゲーム',en:'PLAY',desc:'STAR CORE・ゲーム集',color:'#dccaf7',arrow:'↘',x:1,y:1,path:'M4 9c1-4 15-4 16 0l2 8c0 3-4 3-7-1H9c-3 4-7 4-7 1zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01'}
     ,{name:'お気に入り',label:'お気に入り',en:'FAVORITES',desc:'よく使う道具',color:'#f6d4a4',arrow:'←',x:-1,y:0,path:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9z'},
     {name:'設定・管理',label:'設定・管理',en:'CONTROL',desc:'設定・保存・診断',color:'#c8dfe5',arrow:'→',x:1,y:0,path:'M12 4v16M4 12h16M6 6l12 12M18 6 6 18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'},
@@ -54,7 +54,7 @@
     const results=$('deskResults'), inside=$('deskCategoryResults');if(!results)return;
     results.replaceChildren();if(inside)inside.replaceChildren();
     const all=visibleKeys(), q=query.trim().toLocaleLowerCase('ja');
-    if(q){const aliases={notebook33:'メモ 買い物 リスト 旅行 持ち物 手帳 チェック',timer33:'時計 タイマー ストップウォッチ カウントダウン',date33:'日付 カレンダー 日数 何日 曜日 予定',calc33:'電卓 計算 単位 変換 割り勘 割引 パーセント',text33:'文字数 文章 改行 テキスト',route33:'gps 履歴 経路 移動 地図 旅行',diagnostics33:'オフライン 通信 キャッシュ 保存 診断',backup33:'バックアップ 復元 データ 保存',speed:'速さ 速度 gps',compass:'方角 方位 磁石',altitude:'標高 高さ 緯度 経度 位置',track:'距離 記録 gps',sun:'日の出 日没 日の入り 太陽'};const hits=all.filter(k=>(names19[k]+' '+(homeTiles19.find(n=>id19(n)===k)?.textContent||'')+' '+(aliases[k]||'')).toLocaleLowerCase('ja').includes(q));const extra=/対戦|オンライン|通信/.test(q)?[extraGame()]:[];if(/防災|災害|避難|地震|津波|救急|消防|安否|sos|ハザード/.test(q)){const b=button('防災・緊急時','tile card');b.dataset.open='disaster';extra.push(b)}appendGroup(results,'検索結果（全分類）',hits,extra);if(!results.childElementCount)results.append(node('p','desk-empty','一致する機能がありません。'));if(inside)inside.append(node('p','desk-empty','検索結果を机の上に表示しています。'));return}
+    if(q){const aliases={date33:'日付 日数 何日 曜日 予定',text33:'文字数 文章 改行 テキスト',route33:'gps 履歴 経路 移動 地図 旅行',diagnostics33:'オフライン 通信 キャッシュ 保存 診断',backup33:'バックアップ 復元 データ 保存',speed:'速さ 速度 gps',compass:'方角 方位 磁石',altitude:'標高 高さ 緯度 経度 位置',track:'距離 記録 gps',sun:'日の出 日没 日の入り 太陽'};const hits=all.filter(k=>(names19[k]+' '+(homeTiles19.find(n=>id19(n)===k)?.textContent||'')+' '+(aliases[k]||'')).toLocaleLowerCase('ja').includes(q));const extra=/対戦|オンライン|通信/.test(q)?[extraGame()]:[];if(/防災|災害|避難|地震|津波|救急|消防|安否|sos|ハザード/.test(q)){const b=button('防災・緊急時','tile card');b.dataset.open='disaster';extra.push(b)}appendGroup(results,'検索結果（全分類）',hits,extra);if(!results.childElementCount)results.append(node('p','desk-empty','一致する機能がありません。'));if(inside)inside.append(node('p','desk-empty','検索結果を机の上に表示しています。'));return}
     if(zone===null){return}
     if(zone===4){const keys=all.filter(k=>opts19.favorites.includes(k));appendGroup(inside,'お気に入りの道具',keys);if(!keys.length)inside.append(node('p','desk-empty','お気に入りはまだありません。設定手帳から追加できます。'));return}
     if(zone===5){appendGroup(inside,'管理用の道具',all.filter(k=>group19[k]===5),manageItems());return}
