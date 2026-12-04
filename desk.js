@@ -93,7 +93,7 @@
   }
   function drawHome(){
     const frag=document.createDocumentFragment();const stage=makeStage();
-    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：コンパス、QRコード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});const searchBox=node('div','desk-search-box');searchBox.append(label,inp);frag.append(stage,searchBox);
+    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：コンパス、QRコード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});const searchBox=node('div','desk-search-box');searchBox.append(label,inp);frag.append(searchBox,stage);
     const r=node('div','desk-results');r.id='deskResults';r.setAttribute('role','region');r.setAttribute('aria-label','検索結果');frag.append(r);
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
     home19.replaceChildren(frag);if(window.workshopDesk33)window.workshopDesk33(zone);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;
@@ -102,7 +102,7 @@
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
     const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*66,dy=-c.y*dir*48;
-    stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
+    stopIntro();const noMotion=reduced()||document.documentElement.classList.contains('desk39')||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
