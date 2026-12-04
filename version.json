@@ -1,6 +1,6 @@
 {
-  "version": "3.6",
-  "cache": "offline-v3.6",
+  "version": "3.8",
+  "cache": "offline-v3.8",
   "files": [
     "./",
     "./index.html",
@@ -104,7 +104,7 @@
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "2ce99535b02c3cdb6bedc867d1cada8bfdcdc9062fecce1382afba0a4b020182",
-    "./games.html": "91f6e65d1e5aa22682e5aa770814bbc10625360343d86649b317e8c7c4817565",
+    "./games.html": "fa55a5684ff00b424ef986cf9be59ddef3c30bdb0b7be940a4cec501b0a9c298",
     "./tools.html": "9b02339a2042023b1bb3ab4f1f4c36f98ce417f9402a08fcf8c7bcc6e2b8119a",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./music-00.mp3": "c5263306c42946225ee6d0a7437a0a8daaf560c1a774a75c699ef0f6f4a10dc1",
