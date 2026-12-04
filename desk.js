@@ -49,7 +49,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.hidden){e.preventDefault();skipMotion()}},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)skipMotion()});
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches)skipMotion()});
-  function manageItems(){const prefs=button('','tile card');prefs.dataset.open='settings';prefs.innerHTML='<strong>設定手帳</strong><span>外観・計測・操作音</span>';const upd=button('','tile card');upd.innerHTML='<strong>アップデート確認</strong><span>最新版と保存状況</span>';upd.addEventListener('click',()=>{$('updateCheck').click();window.scrollTo(0,0)});return [prefs,upd,link('connect.html','外部サービス連携'),link('privacy.html','プライバシー')].map(a=>{a.classList.add('tile','card');return a})}
+  function manageItems(){const prefs=button('','tile card');prefs.dataset.open='settings';prefs.innerHTML='<strong>設定手帳</strong><span>外観・計測・操作音</span>';const upd=button('','tile card');upd.innerHTML='<strong>アップデート確認</strong><span>更新の有無だけ確認</span>';upd.addEventListener('click',()=>{$('updateCheck').click();window.scrollTo(0,0)});return [prefs,upd,link('connect.html','外部サービス連携'),link('privacy.html','プライバシー')].map(a=>{a.classList.add('tile','card');return a})}
   function renderResults(){
     const results=$('deskResults'), inside=$('deskCategoryResults');if(!results)return;
     results.replaceChildren();if(inside)inside.replaceChildren();
@@ -93,8 +93,8 @@
   }
   function drawHome(){
     const frag=document.createDocumentFragment();const stage=makeStage();
-    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：コンパス、QRコード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});const searchBox=node('div','desk-search-box');searchBox.append(label,inp);frag.append(searchBox,stage);
-    const r=node('div','desk-results');r.id='deskResults';r.setAttribute('role','region');r.setAttribute('aria-label','検索結果');frag.insertBefore(r,stage);
+    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：コンパス、QRコード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});const searchBox=node('div','desk-search-box');searchBox.append(label,inp);frag.append(stage,searchBox);
+    const r=node('div','desk-results');r.id='deskResults';r.setAttribute('role','region');r.setAttribute('aria-label','検索結果');frag.append(r);
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
     home19.replaceChildren(frag);if(window.workshopDesk33)window.workshopDesk33(zone);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;
   }

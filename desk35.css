@@ -118,3 +118,9 @@ html.desk35[data-zoom19=large] body.desk-tool-page{font-size:19px}
 
 /* Continue the desk across the full document, including long emergency notebooks. */
 html.desk35:not([data-contrast32=high]){background-image:var(--wood-filter),url('desk-wood.webp')!important;background-size:100% 100%,auto 1100px!important;background-repeat:no-repeat,repeat!important;background-position:center top,center top!important;background-attachment:scroll,scroll!important}
+
+/* Update notices: no banner when there is no new release. */
+#updateNotice36:has(#updateStatus:empty):has(#updateDownload36[hidden]){display:none!important}#updateNotice36{padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}#updateNotice36 #updateStatus{padding:7px 10px;margin:0;flex:1 1 180px}#updateDownload36{min-height:44px;margin:0}#updateDownload36[hidden],body.emergency33 #updateNotice36{display:none!important}
+
+/* Search rests below the cards; results are displayed immediately below the search field. */
+html.desk35 #home .desk-search-box{margin:12px 0 4px!important;position:relative}html.desk35 #home .desk-results:empty{display:none}html.desk35 #home .desk-results:not(:empty){scroll-margin-top:12px}
