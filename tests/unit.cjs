@@ -1,0 +1,31 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..');let count=0;function check(label,f){f();count++;console.log('PASS',label)}
+const arcade=vm.createContext({Math,Set,Map,Array,console});vm.runInContext(fs.readFileSync(path.join(root,'arcade39.js'),'utf8')+'\nthis.make=germBoard39;',arcade);const make=arcade.make;
+check('28 seeded germs, no pre-matched rows',()=>{for(let i=0;i<50;i++){const b=make();assert.equal(b.seed(28),28);assert.equal(b.remaining(),28);assert.equal(b.matches().size,0)}});
+check('45 seeded germs, no pre-matched rows',()=>{for(let i=0;i<30;i++){const b=make();assert.equal(b.seed(45),45);assert.equal(b.matches().size,0)}});
+check('horizontal 4 match counts germ',()=>{const b=make();for(let x=0;x<4;x++)b.board[15][x]={germ:x===1,color:1,id:0};const h=b.matches();assert.equal(h.size,4);assert.equal(b.clear(h),1);assert.equal(b.remaining(),0)});
+check('vertical 5 match',()=>{const b=make();for(let y=10;y<15;y++)b.board[y][2]={germ:true,color:2,id:0};assert.equal(b.matches().size,5)});
+check('intersection is deduplicated',()=>{const b=make();for(let x=1;x<6;x++)b.board[10][x]={germ:true,color:2,id:0};for(let y=8;y<=12;y++)b.board[y][3]={germ:true,color:2,id:0};assert.equal(b.matches().size,9)});
+check('three do not match',()=>{const b=make();for(let x=0;x<3;x++)b.board[15][x]={germ:true,color:1,id:0};assert.equal(b.matches().size,0)});
+check('germs remain fixed',()=>{const b=make();b.board[5][2]={germ:true,color:0,id:0};assert(!b.gravity());assert(b.board[5][2])});
+function settle(b){let n=0;while(b.gravity()){if(++n>100)throw Error('gravity infinite loop')}}
+check('vertical capsule retains connection',()=>{const b=make();assert(b.lock({x:3,y:3,r:1,colors:[0,1]}));settle(b);assert.equal(b.board[14][3].color,0);assert.equal(b.board[15][3].color,1)});
+check('horizontal capsule supported by one half',()=>{const b=make();b.lock({x:3,y:3,r:0,colors:[0,1]});b.board[10][3]={germ:true,color:2,id:0};settle(b);assert.equal(b.board[9][3].color,0);assert.equal(b.board[9][4].color,1);assert.equal(b.board[10][4],null)});
+check('remaining capsule half falls after other is cleared',()=>{const b=make();b.lock({x:3,y:3,r:0,colors:[0,1]});b.clear(new Set([3*8+3]));settle(b);assert.equal(b.board[15][4].color,1)});
+check('collisions with walls, floor, occupied cell',()=>{const b=make();assert(!b.fits({x:0,y:0,r:2,colors:[0,1]}));assert(!b.fits({x:3,y:15,r:1,colors:[0,1]}));b.board[5][3]={germ:true,color:0,id:0};assert(!b.fits({x:3,y:5,r:0,colors:[0,1]}))});
+check('no lock above visible board',()=>{const b=make();assert(!b.lock({x:3,y:0,r:3,colors:[0,1]}))});
+check('clearing and gravity form new match',()=>{const b=make();for(let x=0;x<3;x++)b.board[15][x]={germ:true,color:1,id:0};b.board[8][3]={germ:false,color:1,id:0};settle(b);assert.equal(b.matches().size,4)});
+// Extract pure functions from the shipped file, not independent reimplementations.
+const src=fs.readFileSync(path.join(root,'map39.js'),'utf8');const first=src.slice(src.indexOf('const clamp='),src.indexOf('function readDB()'));const data=src.slice(src.indexOf('function tagsOf('),src.indexOf('function rebuild('));const routing=src.slice(src.indexOf('function pedestrian('),src.indexOf("$('route').onclick"));const map=vm.createContext({console,Math,crypto:crypto.webcrypto,Date,Number,Array,Set,Map});vm.runInContext('const R=6371008.8,DEG=Math.PI/180;'+first+data+routing+'\nthis.m={merc,inv,dist,normalize,validatePack,pedestrian,findRoute,buildGraph,setFeatures:a=>features=a};',map);const m=map.m;
+check('coordinate projection round trip',()=>{for(const p of [[139.76,35.68],[-179.8,-75],[0,0]]){const q=m.inv(m.merc(p));assert(Math.abs(p[0]-q[0])<1e-9&&Math.abs(p[1]-q[1])<1e-9)}});
+check('haversine distance',()=>{assert(Math.abs(m.dist([139.75,35.68],[139.752,35.68])-180.63)<1)});
+const geom=(a)=>a.map(([lon,lat])=>({lon,lat}));const a=[139.75,35.68],b=[139.751,35.68],c=[139.752,35.68],d=[139.753,35.68];const way=(id,t,nodes,pts)=>({type:'way',id,tags:t,nodes,geometry:geom(pts)});const raw={elements:[way(10,{highway:'residential',name:'TEST road'},[1,2,3],[a,b,c]),way(11,{highway:'footway',access:'private'},[3,4],[c,d]),{type:'node',id:1,tags:{name:'TEST A'},lon:a[0],lat:a[1]}]};let p;
+check('OSM JSON geometry and actual shared node IDs',()=>{p=m.normalize(raw,'test');assert.equal(p.features.length,3);assert.equal(p.features[0].ids[0],'1');assert.equal(p.bounds[0],a[0]);assert.equal(p.bounds[2],d[0])});
+check('incomplete server response rejected',()=>assert.throws(()=>m.normalize({elements:raw.elements,remark:'timeout'},'bad')));
+check('no geometry means no map',()=>assert.throws(()=>m.normalize({elements:[]},'bad')));
+check('private roads excluded and valid routes connected',()=>{m.setFeatures(p.features);const g=m.buildGraph();assert(!g.coords.has('4'));const route=m.findRoute(a,c,g);assert.equal(route.points.length,3);assert(Math.abs(route.distance-180.63)<1);assert.throws(()=>m.findRoute(a,d,g))});
+check('motorway and construction are not pedestrian paths',()=>{assert(!m.pedestrian({highway:'motorway'}));assert(!m.pedestrian({highway:'construction'}));assert(!m.pedestrian({highway:'footway',foot:'no'}));assert(m.pedestrian({highway:'footway',access:'private',foot:'yes'}))});
+check('oneway:foot is respected',()=>{const q=m.normalize({elements:[way(10,{highway:'footway','oneway:foot':'yes'},[1,2,3],[a,b,c])]},'test');m.setFeatures(q.features);const g=m.buildGraph();assert(m.findRoute(a,c,g));assert.throws(()=>m.findRoute(c,a,g))});
+check('crossing roads without shared nodes remain disconnected',()=>{const q=m.normalize({elements:[way(10,{highway:'footway'},[1,2],[a,c]),way(11,{highway:'footway'},[3,4],[[139.751,35.679],[139.751,35.681]])]},'test');m.setFeatures(q.features);const g=m.buildGraph();assert.throws(()=>m.findRoute(a,[139.751,35.681],g))});
+check('foot barrier blocks graph',()=>{const q=m.normalize({elements:[way(10,{highway:'footway'},[1,2,3],[a,b,c]),{type:'node',id:2,tags:{barrier:'wall'},lon:b[0],lat:b[1]}]},'test');m.setFeatures(q.features);assert.throws(()=>m.findRoute(a,c,m.buildGraph()))});
+console.log('TOTAL',count);
