@@ -1,0 +1,8 @@
+PASS: Wi-Fi startup, prompt, dismiss, foreground recheck
+PASS: known cellular blocked
+PASS: unknown network requires opt-in
+PASS: persisted opt-in on unknown network
+PASS: current version no false prompt
+PASS: no downgrade prompt
+PASS: offline no request
+PASS: emergency screen no request

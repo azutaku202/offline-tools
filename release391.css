@@ -1,0 +1,11 @@
+/* Release notice: first item of the desk, not a modal or emergency overlay. */
+html.desk35 #updateNotice36.release391-notice{order:-10000!important;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#fff7e8;color:#283b32;border:1px solid #aa9670;border-radius:12px;padding:10px;margin:0 0 12px;text-shadow:none;box-shadow:0 2px 8px #0002}
+html.desk35 #updateNotice36.release391-notice:has(#updateStatus:empty):has(#updateDownload36[hidden]):has(#updateLater391[hidden]):has(#updateAuto391[hidden]){display:none!important}
+html.desk35 #updateNotice36.release391-notice #updateStatus:not(:empty){flex:1 0 100%;margin:0;color:#283b32;background:transparent;border:0;padding:0;font-weight:650;font-size:15px}
+html.desk35 #updateNotice36.release391-notice button{min-height:44px;margin:0;max-width:100%;font-size:14px;white-space:normal}
+html.desk35 #updateNotice36.release391-notice button[hidden]{display:none!important}
+html.desk35 #updateNotice36.release391-notice #updateDownload36:not([hidden]){background:#284b39!important;color:#fff!important;border:1px solid #284b39!important}
+html.desk35 #updateNotice36.release391-notice #updateAuto391:not([hidden]){font-size:12px;min-height:36px}
+html.desk35 body.emergency33 #updateNotice36.release391-notice,html.desk35 body:has(#deskStage[data-zone="6"]) #updateNotice36.release391-notice,html.desk35 body:has(#home[hidden]) #updateNotice36.release391-notice{display:none!important}
+
+html.desk35 body:not(.emergency33):not(:has(#home[hidden])):not(:has(#deskStage[data-zone="6"])) #updateNotice36.release391-notice:has(#updateAuto391:not([hidden])){display:flex!important}
