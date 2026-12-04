@@ -1,6 +1,6 @@
 {
-  "version": "3.0",
-  "cache": "offline-v3.0",
+  "version": "3.3",
+  "cache": "offline-v3.3",
   "files": [
     "./",
     "./index.html",
@@ -82,6 +82,14 @@
     "./desk-pages.js",
     "./lobby.css",
     "./lobby.js",
-    "./match-config.js"
+    "./match-config.js",
+    "./desk-audio31.js",
+    "./emergency31.js",
+    "./desk-title-piano.mp3",
+    "./desk-page.mp3",
+    "./desk-card.mp3",
+    "./mascot.svg",
+    "./workshop33.js",
+    "./workshop33.css"
   ]
 }

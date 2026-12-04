@@ -1,0 +1,122 @@
+OFFLINE 3.2 / STAR CORE 1.0.3
+Original audio rebuild
+
+39 music files (38 game cues + desk piano); the suite combines excerpts of new tracks.
+59 + 52 internal sound-bank entries (including eight new heavy-machine cues in each bank), 17 external SE and 2 desk SE were synthesized from mathematical oscillators, envelopes and noise; no previous audio, score notes, MIDI, soundfonts, sample libraries, or third-party recordings used.
+Existing mood/instrumentation/tempo metadata was reviewed only for broad scene function. All actual notes and harmonic plans newly authored.
+No embedded image data URLs or remote media imports detected in game HTML. Existing original vector/canvas art retained. Game title and weapon labels adjusted where franchise-associated; internal IDs retained for gameplay compatibility. Color-link and reversi display names changed. No assertion of trademark clearance or legal guarantee.
+Third-party code: QR library copyright/license headers in qr.js (MIT and Apache-2.0); pako copyright/license header in game.html (MIT). Retain these notices. Official government data links and platform links retained, not rehosted as media.
+Previous releases, published Git history, and browser data outside this release are not removed by this package. Deploy all new files and allow the new service worker to install; old versioned app caches are removed after successful activation.
+
+MUSIC INDEX
+music-00.mp3  Lanterns in the Meadow  65.8s
+music-01.mp3  The Bronze Gate  55.7s
+music-02.mp3  Furnace Runners  49.9s
+music-03.mp3  Claws of the Foundry  55.8s
+music-04.mp3  Moonlit Balconies  65.5s
+music-05.mp3  Obsidian Waltz  49.7s
+music-06.mp3  Pearls in the Current  61.0s
+music-07.mp3  The Abyss Turns  52.6s
+music-08.mp3  Kites Above the Clouds  48.0s
+music-09.mp3  The Shattered Crown  78.7s
+music-10.mp3  Clockwork Avenue  66.2s
+music-11.mp3  Engine of Night  64.0s
+music-12.mp3  White Heron Ramparts  57.3s
+music-13.mp3  Steel Across the Moat  43.4s
+music-14.mp3  Thunder Over Owari  59.3s
+music-15.mp3  Banners in the Storm  50.5s
+music-16.mp3  The Long Stone Road  81.4s
+music-17.mp3  Siege of the Western Wall  57.6s
+music-18.mp3  Citadel of Red Banners  54.1s
+music-19.mp3  The Last Fortress  48.6s
+music-20.mp3  Islands of the Morning  54.1s
+music-21.mp3  Mirror of the Tide  56.5s
+music-22.mp3  Snow on the White Keep  55.4s
+music-23.mp3  Winter of the Broken Oath  81.4s
+music-24.mp3  Wing of the First Star  51.2s
+music-25.mp3  Northern Lights on Steel  51.9s
+music-26.mp3  Across the Iron Plains  63.2s
+music-27.mp3  A Sky without Dawn  69.4s
+music-28.mp3  Wind over the Chalk Cliffs  44.4s
+music-29.mp3  The Imperial Mechanism  52.6s
+music-30.mp3  Letters from the Front  82.8s
+music-31.mp3  The Colossus Awakens  83.5s
+music-32.mp3  A Map of Distant Suns  84.2s
+music-33.mp3  First Steps into Orbit  29.1s
+music-34.mp3  The Path Opens  7.7s
+music-35.mp3  Embers Remain  5.2s
+music-36.mp3  A Home Among the Stars  61.0s
+music-37.mp3  Atlas of the Starways  109.6s
+desk-title-piano.mp3  Paper Lanterns on the Desk  54.3s
+
+SHA-256
+./desk-card.mp3 6dc8862469f01c844b733cd2dd3b392929084af2e9c1ef4dfcdc092effcc700e
+./desk-page.mp3 2e51275006f3c5e824b5d142f146af40ca2bc8296c63dd472e6e6b74fce1603b
+./desk-title-piano.mp3 bfaca74e526f00759eaad4864ea8ee40d85c36759f432a5822b4d0383e52f6d3
+./music-00.mp3 c5263306c42946225ee6d0a7437a0a8daaf560c1a774a75c699ef0f6f4a10dc1
+./music-01.mp3 a8344eaef2f2af592f14343e51b5d192e6d4a2c8a6fbc8629497cc457fb9f5ee
+./music-02.mp3 12d507b0df56588318c5c5514ce00ee5299de8e3b7476013065e3f8e3913947c
+./music-03.mp3 e28a87ccfaf6713c2dc20231e54b3bb6d7c11519689e36c1fa285855e7181b5e
+./music-04.mp3 e31ea387dfe8ce1eff4e5c1c44ba84d91b3472427aae5a228595eb4dbe1a0a4c
+./music-05.mp3 0d1f00839255e717732440b6503ffd3ead6b575ed6a931fc4ea51a0517aba657
+./music-06.mp3 57f5c7377aea4b8fa77b320b840b4d968dc822275c02731255281ed47ed4c479
+./music-07.mp3 54c085f9cb55c9a18cb46a7b1c31317535cf495a350131693a4f09c404fac139
+./music-08.mp3 6c64f847506376f395a12ed8e71be9df6006c43cf7ae1b9b1868b769c31556fd
+./music-09.mp3 27241750c9316eb685fc234df2e2c103a98f266985e2f1fc96b2b0dad59643d7
+./music-10.mp3 a7b0e06e41e96f6d9c9427c68f2df3fbb548e49a51139520264eda2b8e00a35a
+./music-11.mp3 e05f4dd8ab6df30180d60a8925e36469c702b7f3107728c84c43a4f4259c819c
+./music-12.mp3 f7c89ae30541859f6306068b3fc62fe65cde3b31f78d0e91455d5e7aa7ad2f44
+./music-13.mp3 866bd9cca01a0a9b9ddb39812ce32dbfbe4ccf14816d08236b0460958f358e9f
+./music-14.mp3 c6cb64edc384580365714ad7e352420f728c397797b2b1a2edaf57ab8248ad68
+./music-15.mp3 3081a0df2c0830b650de3d6d7ba0f678699e1b334eaa60a1c7a9996e3f52efcb
+./music-16.mp3 d5135c0901cd6ebdc0bf988a614b3559b3684f98cdb2e04a7a58a5d0741339d8
+./music-17.mp3 98bb8bd5cc65a56115ff6bbef69c5870542289907c03f4df42ac1f77f34bdb7e
+./music-18.mp3 10556d18ba40e2171533824eeebbe6ab9849841ca9efa875e5688c8ba7ad6497
+./music-19.mp3 a21d42968ab932de21727b6c27adb766699861b6b5b9a9c7959271f7e7a2f6bc
+./music-20.mp3 37f7313434a4cac1719f84b42fd80094d61973b05736ffe0524733229f19702c
+./music-21.mp3 4c5adbeb01e7d60a05da70e3e01f6011444b14253cf7475474fde9a1ad2bc0db
+./music-22.mp3 8d36c69249d4db1aed1a210c29e3f0866e56ef062b2cdf1777fc2ae3be63c8e2
+./music-23.mp3 835fa36bc062dbfefcb838c7259433f6c80e5a4edbf56b222e2ca5c00d1c7cd2
+./music-24.mp3 5200274e60e3de8e203768b980ff758d17f0a6c0e8746f8cabc608047e3e02ca
+./music-25.mp3 6c0924091e7845b52cb4bed8bec7b062bbf266966910a14c05c8184357a46fe1
+./music-26.mp3 a7908a4f503163352cb759b43719b4f8e4631589c7d69398e3dd3a88e9054101
+./music-27.mp3 0119318e1b93caf425822518c94bba12e4820bc6ca830957390177412b2eb478
+./music-28.mp3 7d84234916281c99e0653c8207d800822d468584821122ad05d09bd1010cd669
+./music-29.mp3 78d29cfa527d7104dd3ea348109cae30310b05d8e00dc12e09088373b89c8491
+./music-30.mp3 eb1f8080a5350a0445f3c6d7d5d75a4d05ac283c8662b3ec10c2e1a8498d6175
+./music-31.mp3 b79b8ceda49fe7e9a62460a6996f395ebb956d49a01e8d9227c6aad9a0bb3dc7
+./music-32.mp3 e0e8ea12cbdd7e4d5f59b58cd62c8a46987a865ffffdfbeab596852da02d451a
+./music-33.mp3 5fefa7f7440cae337153fd7af4aa8b80011f639d6535e4a8701d5e7688a5bf9d
+./music-34.mp3 8dd8e1cb6ce9ec2fd3c0b7b87d31bbdd8fdbdd8de30b6d84637ead0092eb3749
+./music-35.mp3 d89483eb9cf93a7d8958266b66a27fe257d6fbf4a19e63a627fdde3c00a60fc2
+./music-36.mp3 9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9
+./music-37.mp3 35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31
+./se-burst.mp3 9ff6d8aae379e1159c6087b2c34d8a3bf56b7f9639ad47817bca1246e36459c1
+./se-charge.mp3 b82dac6b8368018ed78ab75ee073de4925220d26d4de38da883d333b94027ee7
+./se-damage.mp3 7083bbfbe9999301d86447c12b9cb70f96ef5f52bb17460be43980df05ba4fb3
+./se-dash.mp3 e61970291bea26ad5190776179e16de428f38a226498f29361834081566bfa37
+./se-dice.mp3 f0c0637e96c4cbc6ae596ab48236c5ffdc14cddb6e0ed235755149b147894c15
+./se-flip.mp3 c18f4ae53e4f55e4e2bf94b30b4255fc9ed9265e68d795565ff9bd29a02b9fe2
+./se-guard.mp3 3f9eb62f4370a36e5d09281518fb65aba56d4644bfa99c43b48d747260094f39
+./se-heavy.mp3 9b730b274c44103aed4d67e59910e94334e4dc3ecf8072be9713a088f91e2fb0
+./se-hit.mp3 047109793ef9018e850f811da7dab2e60e3c8702621cb6b1b802601d92598196
+./se-kill.mp3 a951e109611955e84b4f73eac777e5fb81c464d579c4dec98e82e84a395c4b2a
+./se-lose.mp3 575cf77ae18a4524f236af7a919b9bdd561b966c86fab3164c222c9eba760e78
+./se-pickup.mp3 d3b3f15a5aead5af1b4846bc686dcbf82a3a114c63631e2b26dd320043e679dd
+./se-ready.mp3 c49da606e1d598a4cb14304abf0af86d51295f7b07995206a2438ac94b7eddfb
+./se-select.mp3 8377fcfe7c96b340faeaeb65996556cc797d8671065cfa09511e3e9324cf896c
+./se-slash.mp3 ad97d567d4370953fafa816cf9472b0bbe72a639bc0950546605fb561a85f6a8
+./se-tap.mp3 7ba9eee10d7ac59597cebf0a88665dd93364c030832279da4e3f81e4001ede8d
+./se-win.mp3 66e37b0694a1ab1d22b1445b43e32ea4bd7eba2afaaae52b0b0f6b92a4c665bd
+
+DESIGN REFERENCES (guidance, not bundled assets)
+https://developer.apple.com/design/human-interface-guidelines/color
+https://developer.apple.com/design/human-interface-guidelines/buttons
+https://developer.apple.com/design/human-interface-guidelines/layout
+https://developer.apple.com/design/human-interface-guidelines/motion
+https://www.w3.org/TR/WCAG22/
+https://www.nngroup.com/articles/principles-visual-design/
+
+TEST SUMMARY
+Card solid-fill foreground/background contrast: at least 6.19:1. Not a full WCAG conformance audit.
+58 MP3 files decoded; 38 game loop ranges verified; 95 old internal sound entries changed and 16 additional entries. 45 game regression checks and 22 machine effects checks passed in Chromium; 21 JavaScript syntax checks; all 87 cache targets present. Home at 320x568, 393x852, 852x393, 1024x768, keyboard navigation, search, motion skip, text size, contrast, emergency shortcut tested. No iPhone hardware, public online gameplay, actual service worker activation or full screen-reader audit performed.

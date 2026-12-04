@@ -1,15 +1,15 @@
-/* OFFLINE 3.0 — actual existing controls, a physical desk scene and reversible camera motion. */
+/* OFFLINE 3.1 — actual existing controls, a physical desk scene and reversible camera motion. */
 (() => {
   'use strict';
   const categories = [
-    {name:'計測ツール',label:'計測',en:'MEASURE',desc:'速度・方位・位置',color:'#c1dfe4',arrow:'↖',x:-1,y:-1,path:'M4 18a8 8 0 1 1 16 0M12 14l5-6M8 18h8'},
-    {name:'活動・日常情報',label:'活動・日常',en:'DAILY',desc:'歩数・日の出・充電',color:'#c7dbb5',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
-    {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像・動画・QR・抽選',color:'#ead3a4',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
-    {name:'ゲーム',label:'ゲーム',en:'PLAY',desc:'STAR CORE・ミニゲーム',color:'#d7c5e6',arrow:'↘',x:1,y:1,path:'M4 9c1-4 15-4 16 0l2 8c0 3-4 3-7-1H9c-3 4-7 4-7 1zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01'}
-    ,{name:'お気に入り',label:'お気に入り',en:'FAVORITES',desc:'よく使う道具',color:'#e9c78c',arrow:'←',x:-1,y:0,path:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9z'},
-    {name:'設定・管理',label:'設定・管理',en:'CONTROL',desc:'更新・連携・設定',color:'#c9d1d6',arrow:'→',x:1,y:0,path:'M12 4v16M4 12h16M6 6l12 12M18 6 6 18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'},
-    {name:'防災・緊急時',label:'防災・緊急時',en:'EMERGENCY',desc:'避難場所・防災ガイド・SOS',color:'#ebaaa0',arrow:'↓',x:0,y:1,path:'M12 3 22 20H2zM12 9v5M12 17h.01'},
-    {name:'オンライン対戦',label:'オンライン対戦',en:'BATTLE',desc:'フレンド・相手を探す',color:'#b9d5e9',arrow:'↘',x:1,y:1,path:'M3 6l15 15M21 6L6 21M3 3l5 2-3 3zM21 3l-5 2 3 3zM3 17l4 4M17 21l4-4'}
+    {name:'計測ツール',label:'計測',en:'MEASURE',desc:'速度・方位・移動記録',color:'#b6ddf4',arrow:'↖',x:-1,y:-1,path:'M4 18a8 8 0 1 1 16 0M12 14l5-6M8 18h8'},
+    {name:'日常情報',label:'活動・日常',en:'DAILY',desc:'ノート・時間・日付',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
+    {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像・計算・QR・抽選',color:'#ffe0a8',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
+    {name:'ゲーム',label:'ゲーム',en:'PLAY',desc:'STAR CORE・ゲーム集',color:'#dccaf7',arrow:'↘',x:1,y:1,path:'M4 9c1-4 15-4 16 0l2 8c0 3-4 3-7-1H9c-3 4-7 4-7 1zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01'}
+    ,{name:'お気に入り',label:'お気に入り',en:'FAVORITES',desc:'よく使う道具',color:'#f6d4a4',arrow:'←',x:-1,y:0,path:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9z'},
+    {name:'設定・管理',label:'設定・管理',en:'CONTROL',desc:'設定・保存・診断',color:'#c8dfe5',arrow:'→',x:1,y:0,path:'M12 4v16M4 12h16M6 6l12 12M18 6 6 18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'},
+    {name:'防災・緊急時',label:'防災・緊急時',en:'EMERGENCY',desc:'避難場所・防災ガイド・SOS',color:'#9d403c',arrow:'↓',x:0,y:1,path:'M12 3 22 20H2zM12 9v5M12 17h.01'},
+    {name:'オンライン対戦',label:'オンライン対戦',en:'BATTLE',desc:'フレンド・相手を探す',color:'#f4c9de',arrow:'↘',x:1,y:1,path:'M3 6l15 15M21 6L6 21M3 3l5 2-3 3zM21 3l-5 2 3 3zM3 17l4 4M17 21l4-4'}
   ];
   let zone=null, query='', animating=false, transitionToken=0, timer=null, settleTimer=null, introTimer=null, firstBoot=true, pendingFinish=null, benchTimer=null;
   const reduced=()=>opts19.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,8 +29,19 @@
     container.append(h,grid);
   }
   function extraGame(){const a=link('versus.html','');a.className='tile card';a.innerHTML='<strong>オンライン対戦広場</strong><span>ニックネーム・合言葉・相手を探す</span>';return a}
-  const urgentShortcut=button('防災','desk-urgent-shortcut');urgentShortcut.type='button';urgentShortcut.hidden=true;urgentShortcut.setAttribute('aria-label','防災・緊急時を今すぐ開く');document.body.append(urgentShortcut);urgentShortcut.onclick=()=>{cancelTransition();stopIntro();zone=6;query='';drawHome();window.scrollTo(0,0)};let urgentObserver=null;
-  const skip=button('演出をスキップ','desk-skip');skip.id='deskSkipMotion';skip.hidden=true;skip.setAttribute('aria-label','アニメーションをスキップ');document.body.append(skip);
+  const urgentShortcut=button('防災','desk-urgent-shortcut');urgentShortcut.type='button';urgentShortcut.hidden=true;urgentShortcut.setAttribute('aria-label','防災・緊急時を今すぐ開く');document.querySelector('#deskHeaderActions').append(urgentShortcut);urgentShortcut.onclick=()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)};let urgentObserver=null;
+  const accKey='offline-desk-contrast32';let contrast32='auto';try{contrast32=localStorage.getItem(accKey)||'auto'}catch{}
+  const contrastMedia=matchMedia('(prefers-contrast: more)');
+  function setContrast32(v){contrast32=v;document.documentElement.dataset.contrast32=v==='high'||v==='auto'&&contrastMedia.matches?'high':'normal';try{localStorage.setItem(accKey,v)}catch{}const select=document.getElementById('deskContrast32');if(select)select.value=v;}
+  contrastMedia.addEventListener?.('change',()=>setContrast32(contrast32));setContrast32(contrast32);
+  const access=node('details','desk-access32');access.id='deskAccess32';const summary=node('summary',null,'表示・操作の設定');access.append(summary);const controls=node('div','desk-access-grid');
+  function preference(label,id,values,onchange){const l=node('label','desk-access-field');l.htmlFor=id;l.append(node('span',null,label));const sel=node('select');sel.id=id;for(const [v,caption] of values){const opt=node('option',null,caption);opt.value=v;sel.append(opt)}sel.addEventListener('change',()=>onchange(sel.value));l.append(sel);controls.append(l);return sel;}
+  const contrastControl=preference('コントラスト','deskContrast32',[['auto','端末に合わせる'],['normal','標準'],['high','高コントラスト']],setContrast32);contrastControl.value=contrast32;
+  const textControl=preference('文字の大きさ','deskText32',[['normal','標準'],['large','大きい']],v=>{opts19.text=v;apply19()});textControl.value=opts19.text;
+  const motionControl=preference('画面の演出','deskMotion32',[['auto','標準'],['off','演出なし']],v=>{opts19.motion=v;apply19();if(v==='off')skipMotion()});motionControl.value=opts19.motion;
+  access.append(controls);document.querySelector('main>header').insertAdjacentElement('afterend',access);
+  const syncAccess32=()=>{textControl.value=opts19.text;motionControl.value=opts19.motion;};const prevApply32=apply19;apply19=function(){prevApply32();syncAccess32();};
+    const skip=button('演出をスキップ','desk-skip');skip.id='deskSkipMotion';skip.hidden=true;skip.setAttribute('aria-label','アニメーションをスキップ');document.body.append(skip);
   function stopIntro(){clearTimeout(introTimer);$('deskStage')?.classList.remove('desk-intro');if(!animating)skip.hidden=true}
   function stopBench(){clearTimeout(benchTimer);$('detail')?.classList.remove('desk-bench-enter');if(!animating&&!$('deskStage')?.classList.contains('desk-intro'))skip.hidden=true}
   function skipMotion(){stopIntro();stopBench();if(pendingFinish){const f=pendingFinish;clearTimeout(timer);f(true)}else{clearTimeout(settleTimer);$('deskStage')?.classList.remove('desk-arrive');skip.hidden=true}}
@@ -43,10 +54,10 @@
     const results=$('deskResults'), inside=$('deskCategoryResults');if(!results)return;
     results.replaceChildren();if(inside)inside.replaceChildren();
     const all=visibleKeys(), q=query.trim().toLocaleLowerCase('ja');
-    if(q){const hits=all.filter(k=>(names19[k]+' '+(homeTiles19.find(n=>id19(n)===k)?.textContent||'')).toLocaleLowerCase('ja').includes(q));appendGroup(results,'検索結果（全分類）',hits,/対戦|オンライン|通信/.test(q)?[extraGame()]:[]);if(!results.childElementCount)results.append(node('p','desk-empty','一致する機能がありません。'));if(inside)inside.append(node('p','desk-empty','検索結果を机の下に表示しています。'));return}
+    if(q){const aliases={notebook33:'メモ 買い物 リスト 旅行 持ち物 手帳 チェック',timer33:'時計 タイマー ストップウォッチ カウントダウン',date33:'日付 カレンダー 日数 何日 曜日 予定',calc33:'電卓 計算 単位 変換 割り勘 割引 パーセント',text33:'文字数 文章 改行 テキスト',route33:'gps 履歴 経路 移動 地図 旅行',diagnostics33:'オフライン 通信 キャッシュ 保存 診断',backup33:'バックアップ 復元 データ 保存',speed:'速さ 速度 gps',compass:'方角 方位 磁石',altitude:'標高 高さ 緯度 経度 位置',track:'距離 記録 gps',sun:'日の出 日没 日の入り 太陽'};const hits=all.filter(k=>(names19[k]+' '+(homeTiles19.find(n=>id19(n)===k)?.textContent||'')+' '+(aliases[k]||'')).toLocaleLowerCase('ja').includes(q));const extra=/対戦|オンライン|通信/.test(q)?[extraGame()]:[];if(/防災|災害|避難|地震|津波|救急|消防|安否|sos|ハザード/.test(q)){const b=button('防災・緊急時','tile card');b.dataset.open='disaster';extra.push(b)}appendGroup(results,'検索結果（全分類）',hits,extra);if(!results.childElementCount)results.append(node('p','desk-empty','一致する機能がありません。'));if(inside)inside.append(node('p','desk-empty','検索結果を机の上に表示しています。'));return}
     if(zone===null){return}
     if(zone===4){const keys=all.filter(k=>opts19.favorites.includes(k));appendGroup(inside,'お気に入りの道具',keys);if(!keys.length)inside.append(node('p','desk-empty','お気に入りはまだありません。設定手帳から追加できます。'));return}
-    if(zone===5){appendGroup(inside,'管理用の道具',[],manageItems());return}
+    if(zone===5){appendGroup(inside,'管理用の道具',all.filter(k=>group19[k]===5),manageItems());return}
     if(zone===6){appendGroup(inside,'緊急時の道具',[],origEmergency19);return}
     if(zone===7){appendGroup(inside,'対戦用の道具',[],[extraGame()]);return}
     const group=all.filter(k=>group19[k]===zone);
@@ -67,41 +78,41 @@
     if(zone!==null){s.dataset.zone=String(zone);s.style.setProperty('--zone-pan-x',`${-categories[zone].x*20}px`);s.style.setProperty('--zone-pan-y',`${-categories[zone].y*14}px`)}
     const p=node('div','desk-plane');s.append(p);
     if(zone===null){
-      const brand=node('div','desk-brand');brand.innerHTML='<p class="desk-kicker">TOOLS FOR EVERYWHERE</p><h2 class="desk-heading">OFFLINE</h2><p class="desk-subtitle">いつでも使える、手元の道具箱</p>';p.append(brand);
+      const brand=node('div','desk-brand');brand.innerHTML='<p class="desk-kicker">MY DESK · いつもの机</p><h2 class="desk-heading">道具を選ぶ</h2><p class="desk-subtitle">必要なものを、手元に。</p>';p.append(brand);
       const grid=node('div','desk-grid');
-      categories.slice(0,4).forEach((c,i)=>{const b=button('','desk-choice');b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(i));b.setAttribute('aria-label',c.name+'を開く');b.innerHTML=`<span class="desk-symbol">${icon(c)}<span class="desk-dir" aria-hidden="true">${c.arrow}</span></span><span><span class="desk-index">0${i+1} / ${c.en}</span><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);grid.append(b)});
-      p.append(grid);const extras=node('div','desk-extra-grid');[4,5,7].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice desk-mini-choice');b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j+4));b.innerHTML=`<span class="desk-symbol">${icon(c)}<span class="desk-dir">${c.arrow}</span></span><span><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);extras.append(b)});p.append(extras);const hint=node('p','desk-note');hint.innerHTML='<span class="desk-dot" aria-hidden="true"></span>カードに触れて、道具を取り出す<span class="desk-dot" aria-hidden="true"></span>';p.append(hint);
+      [0,1,2,3,4,5,7].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice');b.type='button';b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j));b.setAttribute('aria-label',c.label+'：'+c.desc);b.innerHTML=`<span class="desk-symbol"><span class="desk-icon-medal">${icon(c)}</span><span class="desk-dir" aria-hidden="true">↗</span></span><span class="desk-copy"><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);grid.append(b)});
+      p.append(grid);
     }else{
       const c=categories[zone], b=button('← 中央の机に戻る','desk-return');b.id='deskReturn';b.addEventListener('click',()=>changeZone(null));p.append(b);
       const head=node('div','desk-zone-head');head.style.setProperty('--desk-card',c.color);const sym=node('div','desk-zone-icon');sym.innerHTML=icon(c);const copy=node('div');copy.append(node('p','desk-kicker',`0${zone+1} / ${c.en} ${c.arrow}`),node('h2','desk-heading',c.name),node('p','desk-note',c.desc));head.append(sym,copy);p.append(head);
       const r=node('div','desk-category-results');r.id='deskCategoryResults';p.append(r);
     }
-    if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=6;query='';drawHome();window.scrollTo(0,0);$('deskReturn')?.focus({preventScroll:true})});p.append(em)}
-    if(zone===null&&firstBoot){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,2050)}}
+    if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)});if(zone===null){em.classList.add('desk-urgent-card');em.innerHTML=`<span class="desk-urgent-face"><span class="desk-icon-medal">${icon(categories[6])}</span><span class="desk-copy"><strong>防災・緊急時</strong><small>避難場所・連絡・SOS</small></span><span class="desk-urgent-arrow" aria-hidden="true">↗</span></span>`;p.querySelector('.desk-grid').append(em)}else p.append(em)}
+    if(zone===null&&firstBoot){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,1640)}}
     return s;
   }
   function drawHome(){
-    const frag=document.createDocumentFragment();frag.append(makeStage());
-    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='機能名・キーワード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});frag.append(label,inp);
-    const r=node('div','desk-results');r.id='deskResults';frag.append(r);
+    const frag=document.createDocumentFragment();const stage=makeStage();
+    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：コンパス、QRコード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});const searchBox=node('div','desk-search-box');searchBox.append(label,inp);frag.append(searchBox,stage);
+    const r=node('div','desk-results');r.id='deskResults';r.setAttribute('role','region');r.setAttribute('aria-label','検索結果');frag.insertBefore(r,stage);
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
-    home19.replaceChildren(frag);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;if(zone!==6&&'IntersectionObserver'in window){urgentObserver=new IntersectionObserver(entries=>{urgentShortcut.hidden=page!=='home'||zone===6||entries[0]?.isIntersecting===true},{threshold:.6});const target=$('deskStage')?.querySelector('.desk-urgent');if(target)urgentObserver.observe(target)}
+    home19.replaceChildren(frag);if(window.workshopDesk33)window.workshopDesk33(zone);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;
   }
   function cancelTransition(){clearTimeout(timer);clearTimeout(settleTimer);clearTimeout(introTimer);++transitionToken;animating=false;pendingFinish=null;skip.hidden=true;const s=$('deskStage');if(s){s.classList.remove('desk-moving','desk-arrive','desk-intro');s.querySelectorAll('.is-selected,.desk-held').forEach(n=>n.classList.remove('is-selected','desk-held'));s.removeAttribute('aria-busy')}}
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
-    const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*102,dy=-c.y*dir*70;
+    const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*66,dy=-c.y*dir*48;
     stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
-      if(!noMotion&&!skipped){n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},800)}else n.classList.add('desk-no-arrival');
+      if(!noMotion&&!skipped){n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},600)}else n.classList.add('desk-no-arrival');
       window.scrollTo(0,0);const focus=next!==null?$('deskReturn'):n.querySelector(`.desk-choice[data-desk-category="${categories.indexOf(c)}"]`);focus?.focus({preventScroll:true});
     };
     if(noMotion){finish();return}
     pendingFinish=finish;skip.hidden=false;s.setAttribute('aria-busy','true');s.style.setProperty('--desk-x',`${dx}px`);s.style.setProperty('--desk-y',`${dy}px`);
     if(next!==null){const card=s.querySelector(`[data-desk-category="${next}"]`),grid=s.querySelector('.desk-grid');if(card&&grid){const a=card.getBoundingClientRect(),g=grid.getBoundingClientRect();card.style.setProperty('--card-x',`${g.x+g.width/2-a.x-a.width/2}px`);card.style.setProperty('--card-y',`${g.y+g.height/2-a.y-a.height/2-20}px`);card.classList.add('is-selected')}}
-    s.classList.add('desk-moving');timer=setTimeout(finish,next===null?520:760);
+    s.classList.add('desk-moving');timer=setTimeout(finish,next===null?380:540);
   }
   // Keep all original handlers synchronous, especially iOS sensor permission requests.
   renderTiles19=function(){cancelTransition();drawHome()};
