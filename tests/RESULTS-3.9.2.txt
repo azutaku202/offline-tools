@@ -1,0 +1,42 @@
+unit.cjs
+PASS 28 seeded germs, no pre-matched rows
+PASS 45 seeded germs, no pre-matched rows
+PASS horizontal 4 match counts germ
+PASS vertical 5 match
+PASS intersection is deduplicated
+PASS three do not match
+PASS germs remain fixed
+PASS vertical capsule retains connection
+PASS horizontal capsule supported by one half
+PASS remaining capsule half falls after other is cleared
+PASS collisions with walls, floor, occupied cell
+PASS no lock above visible board
+PASS clearing and gravity form new match
+PASS coordinate projection round trip
+PASS haversine distance
+PASS OSM JSON geometry and actual shared node IDs
+PASS incomplete server response rejected
+PASS no geometry means no map
+PASS private roads excluded and valid routes connected
+PASS motorway and construction are not pedestrian paths
+PASS oneway:foot is respected
+PASS crossing roads without shared nodes remain disconnected
+PASS foot barrier blocks graph
+TOTAL 23
+
+release392.cjs
+PASS bundled coastline and prefecture data are finite real-coordinate data
+PASS coastline and boundaries equal included upstream geometry
+PASS empty imported map fits national viewport and draws real basemap polygons
+PASS basemap does not enter imported routing data
+PASS map loads geometry before renderer and desk places map in daily group
+PASS all 14 individual games have a dedicated music profile
+PASS all game title and play audio engines emit notes and retain one scheduler
+PASS pause, result and stop cancel background scheduler
+PASS mute switches and effect selection are respected
+PASS hidden page stops audio and prevents effects
+PASS scene and result events wired into game code; private role cues not added
+TOTAL 11
+
+All JS and selected inline HTML scripts syntax-checked.
+Browser local navigation blocked by administrator policy: DOM integration, actual audio output, actual device offline operation and iPhone Safari not verified.

@@ -1,0 +1,65 @@
+Japan and Europe shoreline layers (main/coast.js, window.COAST.jp and .eu)
+Adapted from GSHHG 2.3.6, as packaged in basemap-data 2.0.0.
+Paul Wessel and Walter H. F. Smith, Global Self-consistent, Hierarchical,
+High-resolution Geography Database. Source and license:
+https://www.soest.hawaii.edu/wessel/gshhg/
+https://www.ngdc.noaa.gov/mgg/shorelines/shorelines.html
+https://pypi.org/project/basemap-data/2.0.0/
+Wessel, P., and W. H. F. Smith (1996), A global, self-consistent,
+hierarchical, high-resolution shoreline database, J. Geophys. Res.,
+101(B4), 8741-8743, doi:10.1029/96JB00104.
+The shoreline geometry, build_coast.py and build_europe_coast.py are provided under the
+GNU Lesser General Public License, version 3 or (at your option) later.
+Changes: cropped to 116E-154E, 19N-52N; repaired polygon topology where
+needed; combined land/lake/island polygons; rounded coordinates to five
+decimal places; converted to JavaScript. The editable geometry is in
+main/coast.js; build_coast.py reproduces the transformation using
+basemap-data==2.0.0 and Shapely. No warranty. Not for navigation.
+License texts: licenses/COPYING and licenses/COPYING.LESSER.
+Europe shoreline: also GSHHG 2.3.6, cropped to 16W-57E, 29N-73N,
+combined by land/lake level, simplified at 0.003 degrees, rounded to five
+decimal places. build_europe_coast.py reproduces this layer from basemap-data.
+Both build scripts assume the full source package directory layout.
+The castle dataset and other app code are separate from the shoreline.
+
+Administrative boundaries (main/borders.js)
+Japan prefecture boundaries: Global Map Japan, Geospatial Information
+Authority of Japan (GSI), via dataofjapan/land.
+Attribution: Global Map Japan (C) Geospatial Information Authority of Japan.
+https://www.gsi.go.jp/kankyochiri/gm_japan_e.html
+https://github.com/dataofjapan/land
+https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html
+Source: japan.topojson (blob 03608ebcc04f8286f6512d4bf103a52b41972d7d).
+Shared prefectural arcs extracted, simplified at 0.022 degrees and
+quantized to 0.01 degrees. Labels based on prefecturalCapital.csv.
+
+International borders: Natural Earth 1:10m cultural vector data, public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+https://www.naturalearthdata.com/about/disputed-boundaries-policy/
+https://github.com/nvkelso/natural-earth-vector
+Source blobs: default countries 5ebc66e25fc1af01edaebe9375c546655e04cf1e;
+Japan perspective countries a42f521e1f0f1465c6dddf6bf1730b562f7038ed;
+disputed boundary lines 5ceb37949bab9b2be8745caf7c67c8111bb679b5.
+Shared country polygon edges extracted; non-Russian edges use default
+data and edges involving Russia use Japan perspective data. Simplified
+at 0.045 degrees, quantized to 0.01 degrees. Japanese claim line added.
+Generalized static boundaries, not a current military control map,
+maritime boundary dataset, survey-grade or navigation map.
+Northern Territories annotation follows Japan's stated position and
+identifies actual Russian control. Crimea is annotated as Ukrainian.
+https://www.mofa.go.jp/region/europe/russia/territory/index.html
+Processed geometry is editable in borders.js; compressed intermediate
+coordinates are supplied in boundaries-encoded.json.
+
+
+v5.2: 訪問済み都道府県の面データ
+出典：国土地理院・Global Map Japan、dataofjapan/land の japan.topojson
+https://github.com/dataofjapan/land/blob/03608ebcc04f8286f6512d4bf103a52b41972d7d/japan.topojson
+共有境界の簡略化（0.025度）、座標の丸め（0.01度）、小面積の島等を省略。概略表示用であり、測量・登山・経路案内には使用しない。
+
+追加：国土交通省 国土数値情報「鉄道データ（N02）」（2024年12月31日基準、CC BY 4.0）を利用。
+https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html
+https://creativecommons.org/licenses/by/4.0/
+加工済み駅データ https://github.com/antfu/mlit-json から、既存城の概算座標との球面距離を求めて最寄り候補を抽出した。
+日本城郭協会の選定一覧： https://jokaku.jp/business/great-castles/ および https://jokaku.jp/business/great-castles-sequel/
+参考資料の識別子の照合： https://github.com/Flightmussy/castlemap-dataset （Wikidata由来の名称・位置との照合。公式案内ではない）。

@@ -3,7 +3,7 @@
   'use strict';
   const categories = [
     {name:'計測ツール',label:'計測',en:'MEASURE',desc:'速度・方位・移動記録',color:'#b6ddf4',arrow:'↖',x:-1,y:-1,path:'M4 18a8 8 0 1 1 16 0M12 14l5-6M8 18h8'},
-    {name:'日常情報',label:'活動・日常',en:'DAILY',desc:'日の出・日没・日数計算',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
+    {name:'活動・日常',label:'活動・日常',en:'DAILY',desc:'地図・日の出・日数計算',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
     {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像変換・QR・抽選',color:'#ffe0a8',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
     {name:'ゲーム',label:'ゲーム',en:'PLAY',desc:'STAR CORE・ゲーム集',color:'#dccaf7',arrow:'↘',x:1,y:1,path:'M4 9c1-4 15-4 16 0l2 8c0 3-4 3-7-1H9c-3 4-7 4-7 1zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01'}
     ,{name:'お気に入り',label:'お気に入り',en:'FAVORITES',desc:'よく使う道具',color:'#f6d4a4',arrow:'←',x:-1,y:0,path:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9z'},
@@ -26,7 +26,7 @@
     for(const k of keys){const tile=homeTiles19.find(n=>id19(n)===k);if(tile)grid.append(tile)}
     for(const n of extra)grid.append(n);
     [...grid.children].forEach((el,i)=>el.style.setProperty('--tool-order',String(i)));
-    container.append(h,grid);
+    if(title)container.append(h);container.append(grid);
   }
   function extraGame(){const a=link('versus.html','');a.className='tile card';a.innerHTML='<strong>オンライン対戦広場</strong><span>ニックネーム・合言葉・相手を探す</span>';return a}
   const urgentShortcut=button('防災','desk-urgent-shortcut');urgentShortcut.type='button';urgentShortcut.hidden=true;urgentShortcut.setAttribute('aria-label','防災・緊急時を今すぐ開く');document.querySelector('#deskHeaderActions').append(urgentShortcut);urgentShortcut.onclick=()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)};let urgentObserver=null;
@@ -61,7 +61,7 @@
     if(zone===6){appendGroup(inside,'緊急時の道具',[],origEmergency19);return}
     if(zone===7){appendGroup(inside,'対戦用の道具',[],[extraGame()]);return}
     const group=all.filter(k=>group19[k]===zone);
-    appendGroup(inside,'道具を選ぶ',group);
+    appendGroup(inside,'',group);
     if(!group.length&&zone!==3)inside.append(node('p','desk-empty','表示する機能がありません。設定からホーム画面の表示を変更できます。'));
   }
   function bindCard(b,i){
@@ -78,7 +78,7 @@
     if(zone!==null){s.dataset.zone=String(zone);s.style.setProperty('--zone-pan-x',`${-categories[zone].x*20}px`);s.style.setProperty('--zone-pan-y',`${-categories[zone].y*14}px`)}
     const p=node('div','desk-plane');s.append(p);
     if(zone===null){
-      const brand=node('div','desk-brand');brand.innerHTML='<p class="desk-kicker">MY DESK · いつもの机</p><h2 class="desk-heading">道具を選ぶ</h2><p class="desk-subtitle">必要なものを、手元に。</p>';p.append(brand);
+      
       const grid=node('div','desk-grid');
       [0,1,2,3,4,5,7].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice');b.type='button';b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j));b.setAttribute('aria-label',c.label+'：'+c.desc);b.innerHTML=`<span class="desk-symbol"><span class="desk-icon-medal">${icon(c)}</span><span class="desk-dir" aria-hidden="true">↗</span></span><span class="desk-copy"><strong>${c.label}</strong><small>${c.desc}</small></span>`;bindCard(b,i);grid.append(b)});
       p.append(grid);
@@ -102,7 +102,7 @@
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
     const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*66,dy=-c.y*dir*48;
-    stopIntro();const noMotion=reduced()||document.documentElement.classList.contains('desk39')||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
+    if(next!==null&&next!==6)window.deskSelect392?.();stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);

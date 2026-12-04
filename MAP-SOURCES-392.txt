@@ -1,0 +1,11 @@
+OFFLINE 3.9.2 Japan overview (not road-level navigation).
+Reused from the user's castle-map-300-v5.7-source archive, main/coast.js and main/borders.js. No invented roads or stations.
+Coastline: GSHHG 2.3.6, basemap-data 2.0.0, Wessel and Smith (1996), LGPL-3.0-or-later. map-base392.js extracts window.COAST.jp, unchanged coordinates.
+https://www.soest.hawaii.edu/wessel/gshhg/
+https://pypi.org/project/basemap-data/2.0.0/
+Prefecture boundary linework: Global Map Japan (C) Geospatial Information Authority of Japan, via dataofjapan/land. Extracted BORDERS.pref, simplified by upstream project, unchanged coordinates.
+https://www.gsi.go.jp/kankyochiri/gm_japan_e.html
+https://github.com/dataofjapan/land
+Original upstream adapted geometry, regeneration scripts and licenses are in map-source/.
+Imported OSM detail remains separate, ODbL: https://www.openstreetmap.org/copyright
+Not for navigation, disaster evacuation or cadastral use. Detail data must be imported separately; no automatic network requests.

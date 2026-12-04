@@ -1,0 +1,16 @@
+OFFLINE 3.9.3
+
+Detailed map: store actual OSM Shortbread PMTiles v3 archives in IndexedDB, read only visible local vector tiles, and display road/rail/building/water/land/POI/place names. Tokyo download button requires user confirmation. No automatic map download or network tile rendering. Direct download depends on provider availability and CORS; fallback: download the published ZIP and import it as-is. Other regions can be obtained from BBBike and selected from the saved list. 100 MiB ZIP / 256 MiB PMTiles input limit. Saved file size, metadata data date (unknown when absent) and date saved shown. Detailed region switching is local. Search current visible features or explicitly scan tiles within 3 km of map center, with category shortcuts. Search is limited to data actually included and is not a national business directory. Business hours, traffic, reviews, store status, building entrances and live transit are not verified. The separate original OSM JSON walking graph remains; display-only vector tiles are not used to calculate a route. No Google map data is copied.
+
+Tokyo and other detailed regional archives are not bundled. The Japan coastline/prefecture overview from 3.9.2 remains bundled. The Tokyo archive's publication listing was verified; actual archive retrieval, remote CORS, real-world POI completeness, device rendering and iOS storage retention were not verified in this environment. Synthetic vector tile and archive tests exercise the reader, not the accuracy of any named real-world business.
+
+Desk selection: replaces previous creature-like sound with a short original two-note sine-wave UI tone. Retains animation and game audio, existing features and the STAR CORE game file unchanged.
+
+Sources:
+https://download.bbbike.org/osm/bbbike/Tokyo/
+https://download.bbbike.org/
+https://shortbread-tiles.org/schema/1.0/
+https://shortbread-tiles.org/schema/1.1/
+https://docs.protomaps.com/pmtiles/
+https://www.openstreetmap.org/copyright
+Map data: OpenStreetMap contributors, ODbL. BBBike distributes regional extracts. The inflate library is reused from the existing project; MIT notice included in MAP-INFLATE-LICENSE.txt. Existing overview sources: MAP-SOURCES-392.txt.

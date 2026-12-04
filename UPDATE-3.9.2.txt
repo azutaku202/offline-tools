@@ -1,0 +1,8 @@
+OFFLINE 3.9.2 — integrated full release
+- Built-in Japan overview map: GSHHG coastline and GSI-derived prefecture boundaries. Map works without manually importing a region; detailed roads, rail, buildings, POIs and pedestrian routing still need imported OSM data. No synthetic roads. Sources and licenses: MAP-SOURCES-392.txt and map-source/.
+- Map moved to Activity/Daily category. Removed the redundant choose-tools title/heading. Favorites and recent history retained.
+- Desk card selection: original synthesized low growl/chirp, not the official Pokemon/Garchomp recording. Existing title music remains quiet. Selection effects follow shared sound settings; emergency actions do not play the selection cue.
+- Desk animations: press, lift, highlight, exit, transition, entry and staggered cards. Reduced-motion settings preserved and emergency navigation remains immediate.
+- All 14 games in the game collection have separate original title and play music, start/end effects, and game-specific action sounds, plus pause/resume and additional public phase sounds where relevant. Werewolf audio does not distinguish secret roles. Separate BGM and effects toggles persist. STAR CORE's game.html and existing music/SE assets are unchanged.
+- Version manifest and latest pointer synchronized; all offline cache assets hash-checked.
+- Test results: 23 previous gameplay/routing logic checks and 11 new release checks passed. Tests use Node mock audio and drawing context, not iPhone. Browser navigation to the local test server was blocked by administrator policy, so actual browser/audio/device integration is unverified.
