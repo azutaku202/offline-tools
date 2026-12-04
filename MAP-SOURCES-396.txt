@@ -1,0 +1,17 @@
+OFFLINE 3.9.6 map data attribution and provenance
+
+1. Railway: 国土数値情報（鉄道データ）（国土交通省）（2024年度版、基準日2024-12-31）を加工して作成。
+https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Terms: https://nlftp.mlit.go.jp/ksj/other/agreement.html
+Processed data: https://github.com/antfu/mlit-json/tree/8e19627dc5db492ea4a3d9fd8501d5ccb862ef28
+Retrieved via GitHub connector 2026-12-04. Source station records 10,235; railway sections 21,932; section vertices 404,605. These are source records, not unique stations. The bundled selection retains 174 records from that source, with original point coordinates and names, and is not comprehensive. App adds the station suffix and renders projections, labels and a scale-dependent line display. The separate pinned downloadable source data is not bundled; its content is validated by Git blob hash. The railway dataset must not be interpreted as latest railway operations, schedules or an official route planner. 2025 data is available from the original provider but not integrated in this build.
+
+2. Municipality office representative points: code4fukui/localgovjp, CC0.
+https://github.com/code4fukui/localgovjp/tree/232edc3ae7b6e58d7cc931df6ee09dc7ce2c2257
+https://creativecommons.org/publicdomain/zero/1.0/
+Source 1,916 records. The bundled 47 records are selected representative points; the full data is available via explicit download, not included. Not a geocoding service or exact administrative boundaries. Location reference dates unknown. Retrieved 2026-12-04.
+
+3. OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright . Regional PMTiles via BBBike. Personal single small-area extract via Overpass, subject to fair-use rules: https://dev.overpass-api.de/overpass-doc/en/preface/commons.html . Actual service availability unverified. Avoid relying on public services for large or widely distributed applications. The newly downloaded OSM data is saved on the user's device; it is not included in this distribution. Local roads use actual OSM node identities, permitted walking directions, and projected points on directed road segments. It is not guaranteed that all access restrictions or actual entrances are represented. Do not treat coordinates or routes as safety-critical guidance.
+
+4. Existing coast/administrative data: see MAP-SOURCES-392.txt and map-source/main/MAP-LICENSE.txt. Existing GSI/OSM raster terms: map39.html and UPDATE-3.9.5.txt. Attribution is retained in map UI.

@@ -1,0 +1,5 @@
+OFFLINE Ver.3.9.6
+
+New: 174 station records + 47 municipality representative points bundled; optional verified nationwide data downloads; station and city search across Japan; personal small-area OSM save, offline store names, real road-segment snapping, original address/opening-hours metadata, viewport spatial index, saved map view, facility marker rendering. Existing app functions and sound preserved. No scripts need to be run for installation.
+
+Limits: complete nationwide detailed data not bundled. Real network requests and iPhone Safari not tested. The local Chromium navigation was blocked by an administrative policy. See source file for attribution. The test fixture for the blocked browser test is not live map data.
