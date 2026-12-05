@@ -1,0 +1,9 @@
+OFFLINE 4.1.0 - visual refresh verification
+Date: 2026-12-05 JST
+46/46 lightweight checks passed using the fetched branch source.
+- JS syntax: ui41.js, desk.js, vault40.js.
+- Mocked browser startup and preference logic: rich, calm, off, reduced motion, low power, hidden tab, emergency; nine page routes and explicit light theme.
+- Text and icon contrast calculations: all seven paper card palettes (title + secondary text) and thirteen white-on-accent pairs meet 4.5:1; minimum tested secondary-text contrast 6.86:1.
+- CSS brace balance, no outbound network APIs or event cancellation in ui41.js, shorter transition timer, representative HTML links.
+- These are static checks and a minimal mocked DOM, not a rendering test. Actual browser layout, animation rendering, accessibility audit, iPhone hardware and full application regression are unverified.
+- STAR CORE gameplay and game.html were not modified. Existing gameplay, navigation, storage and network handlers were retained; only presentation hooks and the existing desk transition timing were changed.
