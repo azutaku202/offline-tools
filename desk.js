@@ -12,7 +12,7 @@
     {name:'オンライン対戦',label:'オンライン対戦',en:'BATTLE',desc:'フレンド・相手を探す',color:'#f4c9de',arrow:'↘',x:1,y:1,path:'M3 6l15 15M21 6L6 21M3 3l5 2-3 3zM21 3l-5 2 3 3zM3 17l4 4M17 21l4-4'}
   ];
   let zone=null, query='', animating=false, transitionToken=0, timer=null, settleTimer=null, introTimer=null, firstBoot=true, pendingFinish=null, benchTimer=null;
-  const reduced=()=>opts19.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=()=>opts19.motion==='off'||document.documentElement.dataset.ui41Motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icon=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.path}"/></svg>`;
   const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
   const button=(txt,cls)=>{const n=node('button',cls,txt);n.type='button';return n};
@@ -88,7 +88,7 @@
       const r=node('div','desk-category-results');r.id='deskCategoryResults';p.append(r);
     }
     if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)});if(zone===null){em.classList.add('desk-urgent-card');em.innerHTML=`<span class="desk-urgent-face"><span class="desk-icon-medal">${icon(categories[6])}</span><span class="desk-copy"><strong>防災・緊急時</strong><small>避難場所・連絡・SOS</small></span><span class="desk-urgent-arrow" aria-hidden="true">↗</span></span>`;p.querySelector('.desk-grid').append(em)}else p.append(em)}
-    if(zone===null&&firstBoot){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,1640)}}
+    if(zone===null&&firstBoot){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,850)}}
     return s;
   }
   function drawHome(){
@@ -106,13 +106,13 @@
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
-      if(!noMotion&&!skipped){n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},600)}else n.classList.add('desk-no-arrival');
+      if(!noMotion&&!skipped){n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},480)}else n.classList.add('desk-no-arrival');
       window.scrollTo(0,0);const focus=next!==null?$('deskReturn'):n.querySelector(`.desk-choice[data-desk-category="${categories.indexOf(c)}"]`);focus?.focus({preventScroll:true});
     };
     if(noMotion){finish();return}
     pendingFinish=finish;skip.hidden=false;s.setAttribute('aria-busy','true');s.style.setProperty('--desk-x',`${dx}px`);s.style.setProperty('--desk-y',`${dy}px`);
     if(next!==null){const card=s.querySelector(`[data-desk-category="${next}"]`),grid=s.querySelector('.desk-grid');if(card&&grid){const a=card.getBoundingClientRect(),g=grid.getBoundingClientRect();card.style.setProperty('--card-x',`${g.x+g.width/2-a.x-a.width/2}px`);card.style.setProperty('--card-y',`${g.y+g.height/2-a.y-a.height/2-20}px`);card.classList.add('is-selected')}}
-    s.classList.add('desk-moving');timer=setTimeout(finish,next===null?380:540);
+    s.classList.add('desk-moving');timer=setTimeout(finish,document.documentElement.dataset.ui41Motion==='calm'?120:next===null?200:260);
   }
   // Keep all original handlers synchronous, especially iOS sensor permission requests.
   renderTiles19=function(){cancelTransition();drawHome()};
