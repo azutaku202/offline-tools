@@ -1,0 +1,6 @@
+OFFLINE 3.9.8 maintenance release
+Includes the 3.9.7 four-digit friend codes and 0000 random matchmaking.
+- Serialize updates with Web Locks when supported; retain the current and immediately previous release, prune only recorded older committed cache, never another tab's unknown staging cache.
+- Unknown utility routes return to QR. Clear old image/video state and object URLs on replacement, invalid input or clear; validate image size and decoded dimensions; reject stale image conversion; lock frame conversion and honor cancel. Bound roulette history to 20.
+- Isolate errors while closing online game connections. No gameplay, map data, emergency features or audio files removed.
+- Automated regression, Chromium DOM with mocked platform/network, and updater fixture tests are included. Actual iPhone hardware, live PeerJS/STUN/TURN reachability, external map services, real browser service-worker installation/navigation and long-duration battery/thermal behavior remain unverified. Four-digit codes are not authentication; P2P can expose network identifiers and fail on restrictive networks.

@@ -1,0 +1,209 @@
+OFFLINE 3.9.8: final regression suites.
+Round 1: 181 passed. Round 2: 117 unit/updater cases passed, then browser batches rerun after time limit: 4 + 60 passed.
+Runtime SHA-256: 109 files. Syntax checks: 38.
+Actual browser navigation blocked by execution environment (ERR_BLOCKED_BY_ADMINISTRATOR); tests use real Chromium DOM with simulated storage/transport and GPS as described. Actual iPhone, real WebRTC, map endpoint and service-worker navigation tests not performed.
+
+== tests/detail393.cjs ==
+PASS Hilbert IDs follow first two zoom levels and remain unique
+PASS MVT protobuf decodes original Japanese name and shop category
+PASS PMTiles v3 gzip root, metadata and tile decode without network
+PASS ZIP can be imported directly without extraction by the user
+PASS bad archive and wrong compression rejected
+PASS point coordinates and geodesic distance valid
+PASS UI integration and all required controls present
+PASS normal UI selection sound only, existing animation remains
+TOTAL 8
+== tests/match397.cjs ==
+PASS 4-digit numeric code, 0000 reserved, iPhone numeric input, copy
+PASS friend code collision automatically generates another code
+PASS friend join accepts leading zero/full-width digits; explicit start and bidirectional messages
+PASS 0000 entered manually and button use same queue; auto-start
+PASS simultaneous random entry elects one host and one guest
+PASS next pair matches while first pair is playing; first data channel remains open
+PASS different games use different random queues
+PASS STAR CORE fills 4 players and starts once with all slots
+PASS STAR CORE starts with 2 after short collection period
+PASS STAR CORE departure before start cancels countdown; next player can replace
+PASS waiting cancellation releases queue and prevents late start
+PASS pending cancellation before Peer creation avoids leaked peer
+PASS random guest missing host retries and eventually matches
+PASS no opponent after 120s gives timeout; controls re-enabled
+PASS offline and invalid room do not open signaling peer
+PASS signaling network error releases controls
+PASS wrong game is rejected for normal friend room
+PASS duplicate clicks and pagehide clean up without a second session
+PASS finished peer disconnect notifies opponent and closes channel
+PASS 12 simultaneous random entries form six independent pairs without duplicate begins
+PASS back-forward cache pagehide releases room but preserves a usable lobby
+PASS all ordinary generated values exclude 0000 and reject biased tail
+TOTAL 22
+== tests/national396.cjs ==
+PASS 47 bundled city representative points and 174 bundled route-specific station points
+PASS nationwide named searches independent of the current map center
+PASS route records with same station and geometry retain distinct operator/line
+PASS spatial grid filters viewport and keeps long intersecting geometry
+PASS rail geometry preserves actual source coordinate vertices and route names
+PASS national data pinned to immutable commit and exact upstream record counts
+PASS small-area query includes unnamed stores, medical facilities, road nodes and buildings; rejects large requests
+PASS same road segment route starts at mid-segment and ends at mid-segment
+PASS mid-segment across actual connected roads and one-way constraints
+PASS geometric crossing without shared node IDs does not invent connection
+PASS address fields use actual source strings, no generated address
+PASS actual HTML integration: source info, local area controls, dependencies, global search
+PASS Git blob hash verification rejects tampering and wrong counts
+TOTAL 13
+== tests/quality394.cjs ==
+PASS Japanese exact, kana, spacing and long-vowel tolerant query
+PASS unnamed toilets and AED retain real categories without fabricated names
+PASS Japanese preference, original name, and actual address fields
+PASS category mapping includes historical and transportation facilities
+PASS coordinates require latitude-longitude order and reject invalid bounds
+PASS geodesic distances, cardinal directions and polyline measurement
+PASS exact matches outrank partial, sorting and duplicates are explicit
+PASS address and unnamed facility decode into searchable map features
+PASS bounded multi-region scan is local and source metadata retained
+PASS cached POI search avoids repeated tile decode, supports cancellation and query
+PASS uncovered region, missing tiles, failed reads and tile-count budget are distinguished
+PASS layer grouping cache retains exact geometry, no repeated scans
+PASS new UI controls present and connected, scripts load in dependency order
+TOTAL 13
+== tests/raster395-integration.cjs ==
+PASS default and saved-only mode make no map network calls
+PASS explicit consent loads viewport imagery and draws it
+PASS displayed imagery saved with no extra fetch
+PASS saved image reopens without network after fresh setup
+PASS OSM live-only, no offline save, hidden page stops network
+PASS known cellular network is blocked
+PASS delete clears personal image store only
+TOTAL 7
+== tests/raster395.cjs ==
+PASS official GSI and OSM XYZ sources, strict tile bounds
+PASS viewport-only tile selection and actual tile world positions
+PASS parent tiles crop by correct child quadrant
+PASS photo zoom limits and oversized viewport bounded
+PASS network offline and known cellular forbidden
+PASS quick-use panel and recent tracking removed while desk animations remain
+PASS raster controls, attribution, and persistence integrated without worker changes
+PASS offline POI categories and filter preserve real labels
+TOTAL 8
+== tests/release392.cjs ==
+PASS bundled coastline and prefecture data are finite real-coordinate data
+PASS coastline and boundaries equal included upstream geometry
+PASS empty imported map fits national viewport and draws real basemap polygons
+PASS basemap does not enter imported routing data
+PASS map loads geometry before renderer and desk places map in daily group
+PASS all 14 individual games have a dedicated music profile
+PASS all game title and play audio engines emit notes and retain one scheduler
+PASS pause, result and stop cancel background scheduler
+PASS mute switches and effect selection are respected
+PASS hidden page stops audio and prevents effects
+PASS scene and result events wired into game code; private role cues not added
+TOTAL 11
+== tests/unit.cjs ==
+PASS 28 seeded germs, no pre-matched rows
+PASS 45 seeded germs, no pre-matched rows
+PASS horizontal 4 match counts germ
+PASS vertical 5 match
+PASS intersection is deduplicated
+PASS three do not match
+PASS germs remain fixed
+PASS vertical capsule retains connection
+PASS horizontal capsule supported by one half
+PASS remaining capsule half falls after other is cleared
+PASS collisions with walls, floor, occupied cell
+PASS no lock above visible board
+PASS clearing and gravity form new match
+PASS coordinate projection round trip
+PASS haversine distance
+PASS OSM JSON geometry and actual shared node IDs
+PASS incomplete server response rejected
+PASS no geometry means no map
+PASS private roads excluded and valid routes connected
+PASS motorway and construction are not pedestrian paths
+PASS oneway:foot is respected
+PASS crossing roads without shared nodes remain disconnected
+PASS foot barrier blocks graph
+TOTAL 23
+== tests/update398.cjs ==
+PASS valid update switches pointer, reuses matching content, removes only recorded older generation
+PASS hash failure deletes staging and preserves last working release
+PASS network change aborts staged update with old pointer intact
+PASS held cross-tab lock prevents second install
+PASS legacy browser updates without destructive cache pruning
+TOTAL 5
+== tests/test_updater.py ==
+PASS updater dry run is read-only
+PASS missing pre-existing asset stops without changes
+PASS local patch applied
+PASS release hashes and manifest hash
+PASS original unrelated files and game retained
+PASS original backup created
+PASS refuses accidental repeated application
+== tests/browser397.py ==
+PASS real mobile DOM shows four-digit input and random button
+PASS actual versus.html game starts automatically after simulated 0000 match
+PASS actual game board exchanges valid moves and turn state
+PASS actual versus lobby restores controls after match exit; no browser JS errors
+TOTAL 4
+== tests/smoke398.py ==
+PASS invalid tool route falls back to QR
+PASS QR text renders and enables save
+PASS empty QR input disables save
+PASS valid image decodes and preview renders
+PASS invalid image width disables and hides preview
+PASS corrupt image clears previous result
+PASS cleared input resets image state
+PASS bad video never enables conversion
+PASS cleared video has no stale preview
+PASS valid synthetic video metadata enables tools
+PASS GIF conversion yields valid GIF data
+PASS frame conversion saves PNG
+PASS WAV generation or supported-format rejection is explicit
+PASS new media selection releases previous result
+PASS roulette excludes selected entry
+PASS roulette reset clears history
+PASS tools page has no uncaught JS exception
+PASS all fourteen games listed
+PASS launch/settings/return twice: 四色つなぎ
+PASS launch/settings/return twice: リバーシ
+PASS launch/settings/return twice: 将棋
+PASS launch/settings/return twice: エアホッケー
+PASS launch/settings/return twice: マグネットホッケー
+PASS launch/settings/return twice: 手とリスのパズル
+PASS launch/settings/return twice: 細菌撲滅
+PASS launch/settings/return twice: 2048
+PASS launch/settings/return twice: 三目並べ
+PASS launch/settings/return twice: 神経衰弱
+PASS launch/settings/return twice: 人狼
+PASS launch/settings/return twice: 数字当て
+PASS launch/settings/return twice: サイコロ
+PASS launch/settings/return twice: コイン
+PASS game collection has no uncaught JS exception
+PASS home desk renders
+PASS open/close speed
+PASS open/close compass
+PASS open/close altitude
+PASS open/close motion
+PASS open/close track
+PASS open/close sun
+PASS open/close date33
+PASS open/close route33
+PASS open/close text33
+PASS open/close diagnostics33
+PASS open/close backup33
+PASS open/close disaster
+PASS open/close shelters
+PASS open/close guide
+PASS open/close sos
+PASS open/close settings
+PASS GPS watch cleared on exit
+PASS map initializes without uncaught JS errors
+PASS map national station search displays actual named station
+PASS map zoom controls remain functional
+PASS STAR CORE initial screen and game loop boot
+PASS initial render versus.html
+PASS initial render privacy.html
+PASS initial render connect.html
+PASS initial render update.html
+PASS initial render install.html
+TOTAL 60
