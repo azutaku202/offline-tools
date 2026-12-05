@@ -49,7 +49,7 @@ html.ui41.desk35 #detail #content .card{border:1px solid #b9ae99;border-radius:1
 html.ui41.desk35 #detail #content .muted,html.ui41.desk35 #detail #content small{font-size:14px;color:#40554e}
 html.ui41.desk35 #detail #content :is(input:not([type=checkbox]):not([type=range]),select,textarea){font-size:16px!important;border:1px solid #9c927e!important;min-height:44px}
 html.ui41.desk35 #detail #content button.action{min-height:48px;font-weight:750}
-html.ui41.desk35 #detail #content button.action:not(.secondary):not(:disabled){background:#235840;color:#fff}
+html.ui41.desk35 #detail #content button.action:not(.secondary):not(:disabled){background:var(--ui-action,#235840);color:#fff}
 html.ui41.desk35 #detail #content .tabs button{min-height:44px;font-size:15px;font-weight:650}
 html.ui41.desk35 #detail #content .big,html.ui41.desk35 #detail #content .metric{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.025em}
 html.ui41.desk35 #em31 .em35-contact a.action{min-height:66px;font-size:clamp(14px,3.6vw,18px)}
@@ -146,3 +146,19 @@ html.ui41[data-ui41-motion=off] :is(.desk-stage,.desk-stage *,.desk-workbench #c
 html.ui41 body.emergency33 :is(#detail,#detail *,#em31,#em31 *,#deskHeaderActions *){animation:none!important;transition:none!important}
 html.ui41 :is(.desk-urgent,.desk-urgent-card,.desk-urgent-face,.desk-urgent-shortcut){animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){html.ui41 :is(.ui41-tap,.ui41-tap *,.ui41-in,.ui41-result,.ui41-button-tap,.desk-stage,.desk-stage *,.paper,.desk-page-enter>section,.desk-page-enter>nav){animation:none!important;transition:none!important;scale:none!important;translate:none!important;rotate:none!important}}
+
+html.ui41.desk35 #detail #content .tabs button.active{background:var(--ui-action,#235840)!important;color:#fff!important}
+html.ui41.desk35 #detail #content .speed-compare{color:#235840!important}
+html.ui41.desk35 :is(.desk-results,.desk-category-results) .tile-icon{background:#e4eee6!important;color:#235840!important}
+html.ui41[data-ui41-page=home] .desk-stage.desk-moving .desk-plane{opacity:1!important;transform:none!important}
+html.ui41[data-ui41-page=home] .desk-stage.desk-moving .desk-brand,html.ui41[data-ui41-page=home] .desk-stage.desk-moving .desk-note{opacity:1!important}
+html.ui41[data-ui41-page=home] #deskHeaderActions :focus-visible,html.ui41[data-ui41-page=home] .desk-urgent-card:focus-visible{outline-color:#ffdb98!important}
+html.ui41.desk35.desk39[data-density19=compact] #deskStage .desk-choice,html.ui41.desk35.desk39[data-density19=compact] #deskStage .desk-urgent-card{min-height:106px!important;padding:9px!important;gap:5px!important}
+html.ui41.desk35.desk39[data-density19=roomy] #deskStage .desk-choice,html.ui41.desk35.desk39[data-density19=roomy] #deskStage .desk-urgent-card{min-height:151px!important;padding:15px!important}
+html.ui41.desk35.desk39[data-zoom19=large] #deskStage .desk-choice strong,html.ui41.desk35.desk39[data-zoom19=large] #deskStage .desk-urgent-card strong{font-size:21px!important}
+html.ui41.desk35.desk39[data-zoom19=large] #deskStage .desk-choice small,html.ui41.desk35.desk39[data-zoom19=large] #deskStage .desk-urgent-card small{font-size:16px!important}
+html.ui41.desk35 #detail #content .notice{line-height:1.6;font-weight:550}
+html.ui41[data-ui41-page=vault] #results .entry button{min-height:44px}
+html.ui41[data-ui41-page=map] #mapMode395{max-width:calc(100% - 76px)}
+html.ui41[data-ui41-page=map] #measurePanel394{top:148px}
+html.ui41[data-ui41-page=map] body.mapFull394 #measurePanel394{top:calc(148px + env(safe-area-inset-top))}
