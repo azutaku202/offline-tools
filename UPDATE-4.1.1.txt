@@ -1,0 +1,2 @@
+OFFLINE 4.1.1
+Standard seven four-cell tetrominoes, 10x20 board, seven-bag, SRS-style rotation, hold, next three, lock delay, score and game feedback. Shared visual/sound feedback, independent puck stretch/spin, five-second stall recovery without scoring in both hockey games. Existing game collection maintained. Static JS compilation and 271 core assertions passed; physical iOS/browser testing not performed.
