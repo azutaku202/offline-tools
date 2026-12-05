@@ -1,4 +1,4 @@
-/* OFFLINE 4.1.9 - three original offline arcade games; enhanced shared audiovisual feedback.
+/* OFFLINE 4.1.10 - three original offline arcade games; enhanced shared audiovisual feedback.
    Fixed-step simulation. No external dependencies, network or additional media.
    STAR CORE's spark/ring particle routines are adapted below; collection joystick shared. */
 (()=>{'use strict';
@@ -84,7 +84,7 @@ function bomberModel(cfg={}){
  function search(p,threat,goal,extra,limit=10){const start=idx(p.x,p.y),q=[{x:p.x,y:p.y,path:[]}],seen=new Set([start]);for(let i=0;i<q.length;i++){const n=q[i],k=idx(n.x,n.y),d=n.path.length/p.speed;if(n.path.length&&goal(n,k,d))return n.path;if(n.path.length>=limit)continue;for(const [dx,dy] of DIR){const x=n.x+dx,y=n.y+dy,k2=idx(x,y);if(seen.has(k2)||!valid(x,y,p)||extra&&x===extra.x&&y===extra.y)continue;const eta=(n.path.length+1)/p.speed,t=threat.get(k2);if(t!==undefined&&t<=eta+.38&&t+.62>=eta)continue;seen.add(k2);q.push({x,y,path:[...n.path,[dx,dy]]})}}return []}
  function escape(p,threat,extra){return search(p,threat,(n,k,d)=>!threat.has(k),extra,12)}
  function move(p,dx,dy){if(!p.alive||p.move<1||(!dx&&!dy))return false;const x=p.x+dx,y=p.y+dy;if(!valid(x,y,p)){const b=bombAt(x,y);if(!p.kick||!b||b.slide||cell(x+dx,y+dy)!==0||bombAt(x+dx,y+dy)||m.players.some(a=>a.alive&&a.x===x+dx&&a.y===y+dy))return false;b.slide=[dx,dy];b.slideT=0;b.x+=dx;b.y+=dy;b.pass.clear();event(m,'kick',x*27+13,y*27+13)}
- if(!valid(x,y,p))return false;p.fromX=p.x;p.fromY=p.y;p.x=x;p.y=y;p.move=0;p.dir=[dx,dy];for(const b of m.bombs)if(b.x!==x||b.y!==y)b.pass.delete(p.id);const k=idx(x,y),item=m.items.get(k);if(item){m.items.delete(k);if(item==='fire')p.range=Math.min(8,p.range+1);else if(item==='bomb')p.capacity=Math.min(7,p.capacity+1);else if(item==='speed')p.speed=Math.min(6.5,p.speed+.55);else p.kick=true;if(p.id===0)points(m,100,x*27+13,y*27+13);event(m,'pickup',x*27+13,y*27+13,{item,id:p.id})}return true}
+ if(!valid(x,y,p))return false;p.fromX=p.x;p.fromY=p.y;p.x=x;p.y=y;p.move=0;p.dir=[dx,dy];event(m,'walk',p.fromX*27+13.5,p.fromY*27+13.5,{id:p.id});for(const b of m.bombs)if(b.x!==x||b.y!==y)b.pass.delete(p.id);const k=idx(x,y),item=m.items.get(k);if(item){m.items.delete(k);if(item==='fire')p.range=Math.min(8,p.range+1);else if(item==='bomb')p.capacity=Math.min(7,p.capacity+1);else if(item==='speed')p.speed=Math.min(6.5,p.speed+.55);else p.kick=true;if(p.id===0)points(m,100,x*27+13,y*27+13);event(m,'pickup',x*27+13,y*27+13,{item,id:p.id})}return true}
  m.move=move;
  function place(p){if(!p.alive||m.done||m.roundOver||bombAt(p.x,p.y)||m.bombs.filter(b=>b.owner===p.id).length>=p.capacity)return false;const b={x:p.x,y:p.y,owner:p.id,range:p.range,t:2.5,pass:new Set(m.players.filter(a=>a.alive&&a.x===p.x&&a.y===p.y).map(a=>a.id)),slide:null,slideT:0};m.bombs.push(b);event(m,'bomb',p.x*27+13,p.y*27+13,{id:p.id});return true}
  m.place=()=>place(m.players[0]);
@@ -141,6 +141,28 @@ function effects418(reduce){
  function border(g,w,h){if(reduce()||edge<=0)return;g.save();g.globalAlpha=edge*1.15;g.strokeStyle=edgeColor;g.lineWidth=5;g.strokeRect(3,3,w-6,h-6);g.restore()}
  return {emit,label,step,draw,border,offset(){return reduce()?[0,0]:[Math.sin(clock*83)*shake,Math.cos(clock*67)*shake*.65]},active(){return !reduce()&&(particles.length+rings.length+labels.length>0||edge>0||shake>0)},counts(){return [particles.length,rings.length,labels.length]}};
 }
+// Directly extracted ground branch of STAR CORE 1.0.1 valc32Draw
+// Source: game.html blob 8241805ca224f28433994992c3d2cd9b53f6df54, lines 7753. No external media or duplicate game.html.
+function coreGround420(g,e,u,animated){
+ g.save();g.translate(e.x,e.y);g.scale(.42,.42);g.globalAlpha=1-u;
+ const rad=e.kind==='step'?45:e.kind==='crush'?92:e.kind==='intercept'?36:105;const r=animated?12+rad*(1-Math.pow(1-u,2)):rad*.65;g.strokeStyle=e.kind==='intercept'?'#bbf4ff':e.kind==='step'?'#efc99a':'#ffc58c';g.lineWidth=e.kind==='step'?2:4;g.beginPath();g.ellipse(0,0,r,r*.50,0,0,TAU);g.stroke();if(e.kind!=='step'){g.lineWidth=2;g.strokeStyle='#513329';for(let j=0;j<7;j++){const v=j*TAU/7+e.id*.47;g.beginPath();g.moveTo(Math.cos(v)*8,Math.sin(v)*4);g.lineTo(Math.cos(v+.13)*r*.53,Math.sin(v+.13)*r*.26);g.lineTo(Math.cos(v)*r,Math.sin(v)*r*.50);g.stroke();}}if(animated){for(let j=0;j<(e.kind==='step'?6:14);j++){const v=j*TAU/(e.kind==='step'?6:14)+e.id*.31;const d=(18+rad*.58)*u;g.fillStyle=j%2?'#c6a17e':'#e8cdab';g.beginPath();g.ellipse(Math.cos(v)*d,Math.sin(v)*d*.55-u*12,3+u*6,2+u*4,0,0,TAU);g.fill();}}
+ g.restore();
+}
+function starCore420(reduce){
+ const events=[];let time=0,id=0;
+ const duration={step:.48,crush:.72,blast:.72,intercept:.72};
+ function emit(kind,x,y){if(reduce()||!duration[kind]||!Number.isFinite(x+y))return;events.push({id:++id,kind,x,y,at:time,life:duration[kind]});if(events.length>30)events.shift()}
+ function step(dt){time+=dt;if(reduce()){events.length=0;return}for(let i=events.length-1;i>=0;i--)if(time-events[i].at>=events[i].life)events.splice(i,1)}
+ function draw(g){if(reduce())return;for(const e of events)coreGround420(g,e,clamp((time-e.at)/e.life,0,1),true)}
+ return {emit,step,draw,active:()=>!reduce()&&events.length>0,count:()=>events.length};
+}
+// Fit the physical canvas, without letterboxing or stretching input coordinates.
+function fitArcade420(w,h,aw,ah,dpr=1){
+ if(!(w>0&&h>0&&aw>0&&ah>0))return null;
+ const scale=Math.min(aw/w,ah/h),width=Math.max(1,Math.floor(w*scale)),height=Math.max(1,Math.floor(h*scale)),density=clamp(dpr||1,1,2);
+ return {width,height,pixelWidth:Math.max(1,Math.round(width*density)),pixelHeight:Math.max(1,Math.round(height*density))};
+}
+
 function circle(g,x,y,r,c,stroke){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=c;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.8;g.stroke()}}
 function line(g,x,y,X,Y,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
 function rect(g,x,y,w,h,c,r=0){g.fillStyle=c;if(r&&g.roundRect){g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}else g.fillRect(x,y,w,h)}
@@ -180,10 +202,19 @@ function drawBomber(g,m,reduced){const S=27;rect(g,0,0,m.W,m.H,'#11283d');for(le
 }
 const labels={pinball:'ピンボール',breakout:'ブロック崩し',bomber:'爆発王'};
 function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel(cfg):kind==='breakout'?breakoutModel(cfg):bomberModel(cfg),name=labels[kind],token=api.setup(name,kind==='bomber'?'CPU対戦・爆風バトル':cfg.mode==='practice'?'練習・残機無制限':cfg.mode==='mission'?'ミッション制':cfg.mode==='endless'?'エンドレス':'スコア・ステージ制',kind==='pinball'?'左右のフリッパーを同時に操作。発射は長押しで強さ調整。全ターゲットとレーン点灯でマルチボール。':kind==='breakout'?'パドルを左右へ動かして全ブロックを破壊。落下アイテムを拾って強化。':'スティックで移動、爆弾で十字の爆風。壁の破壊、強化、連鎖、爆風回避で勝利。');
- const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);stage.append(hud,canvas,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0;const inputs=new Map();
+ const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),board=el('div','','arc420-board'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);board.append(canvas);stage.append(hud,board,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),core=kind==='bomber'?starCore420(reduce):null,key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0;const inputs=new Map();
+ const root=document.documentElement;
+ if(root?.dataset)root.dataset.arcade420=kind;
+ let fitObserver=null;
+ function resizeBoard(){
+  const fit=fitArcade420(m.W,m.H,board.clientWidth,board.clientHeight,window.devicePixelRatio||1);
+  if(!fit)return;
+  if(canvas.style){canvas.style.width=fit.width+'px';canvas.style.height=fit.height+'px'}
+  if(canvas.width!==fit.pixelWidth||canvas.height!==fit.pixelHeight){canvas.width=fit.pixelWidth;canvas.height=fit.pixelHeight;draw()}
+ }
  function save(){if(m.score>best){best=m.score;try{localStorage.setItem(key,String(best))}catch{}}}
  function setOverlay(s,t=.8,priority=0){if(overlayT>0&&priority<overlayPriority)return;overlay=s;overlayT=overlayMax=t;overlayPriority=priority}
- function pos(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*m.W/r.width,(e.clientY-r.top)*m.H/r.height]}
+ function pos(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*m.W/Math.max(1,r.width),(e.clientY-r.top)*m.H/Math.max(1,r.height)]}
  function release(){inputs.clear();if(kind==='pinball'){m.left=m.right=false;m.plunger=false;m.charge=0}else if(kind==='breakout')m.left=m.right=false;else m.control=[0,0]}
  function pause(force){if(m.done)return;m.paused=force===undefined?!m.paused:force;release();last=0;acc=0;pauseBtn.textContent=m.paused?'再開':'一時停止';api.audioScene392(m.paused?'pause':'play',m.paused?'pause':'resume');say(m.paused?'一時停止':'再開')}
  const pauseBtn=btn('一時停止',()=>pause(),actions);api.restart(()=>mount(kind,api));
@@ -213,6 +244,7 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
  };
  function consume(){const a=m.events.splice(0),played=new Set();
   for(const e of a){
+   if(core){const k=e.type==='explode'?'blast':e.type==='crate'?'crush':e.type==='kick'?'intercept':e.type==='walk'?'step':null;if(k)core.emit(k,e.x,e.y)}
    const cue=e.type==='chain'?'explode418':cues[e.type];if(cue&&!played.has(cue)){played.add(cue);sound(cue)}
    const p=profiles[e.type];if(p){const x=e.type==='round'?m.W/2:e.x,y=e.type==='round'?m.H/2:e.y;fx.emit(x,y,...p)}
    if(e.type==='points')fx.label(clamp(e.x,25,m.W-25),clamp(e.y,48,m.H-12),'+'+e.n,'#fff1a3',e.n>=500?17:12);
@@ -233,7 +265,7 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
   }
  }
  function stat(n,v){if(n.textContent!==v)n.textContent=v}
- function draw(){const reduced=reduce(),off=fx.offset();rect(g,0,0,m.W,m.H,'#071322');g.save();g.translate(off[0],off[1]);if(kind==='pinball')drawPin(g,m,reduced);else if(kind==='breakout')drawBreak(g,m,reduced);else drawBomber(g,m,reduced);fx.draw(g);g.restore();fx.border(g,m.W,m.H);
+ function draw(){const reduced=reduce(),off=fx.offset();g.setTransform(canvas.width/m.W,0,0,canvas.height/m.H,0,0);rect(g,0,0,m.W,m.H,'#071322');g.save();g.translate(off[0],off[1]);if(kind==='pinball')drawPin(g,m,reduced);else if(kind==='breakout')drawBreak(g,m,reduced);else {drawBomber(g,m,reduced);core?.draw(g)}fx.draw(g);g.restore();fx.border(g,m.W,m.H);
  if(kind==='bomber'){const p=m.players[0];stat(h1,'TIME '+Math.ceil(m.clock));stat(h2,'生存 '+m.players.filter(p=>p.alive).length+'/'+m.players.length);stat(h3,'WIN '+m.wins[0]+'/'+m.goal);stat(sub,'火力 '+p.range+'　爆弾 '+m.bombs.filter(b=>b.owner===0).length+'/'+p.capacity+'　速度 '+p.speed.toFixed(1)+(p.kick?'　キック可':'')+'　BEST '+Math.max(best,m.score))}
  else{stat(h1,'SCORE '+m.score);stat(h2,'残機 '+(Number.isFinite(m.stock)?m.stock:'∞'));stat(h3,kind==='pinball'?'×'+m.mult+' / M '+m.mission:'STAGE '+m.level);stat(sub,kind==='pinball'?'BEST '+Math.max(best,m.score)+'　'+m.balls.length+' BALL　'+(m.ready?'発射待ち':'COMBO '+m.combo):'BEST '+Math.max(best,m.score)+'　残り '+m.bricks.filter(r=>r.hp>0).length+'　'+Object.keys(m.power).filter(k=>m.power[k]>0).map(k=>japanese[k]+' '+Math.ceil(m.power[k])+'s').join(' / '))}
  const title=m.done?(kind==='bomber'?m.result==='win'?'VICTORY!':m.result==='draw'?'DRAW':'FINISH':m.stock<=0?'GAME OVER':'CLEAR!'):m.paused?'PAUSE':overlayT>0?overlay:'';
@@ -241,8 +273,10 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
  const status=m.done?'結果：'+title+'　スコア '+m.score:m.paused?'一時停止':kind==='bomber'&&!m.players[0].alive?'撃破されました。残りの対戦を観戦中。':m.ready?'発射待ち':kind==='bomber'?'爆風を避けて最後まで生き残ろう！':'プレイ中';
  if(status!==shown){shown=status;say(status)}
  }
- function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){fx.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!resultSaved){save();resultSaved=true}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()))))raf=requestAnimationFrame(frame)}
- clean.push(()=>{cancelAnimationFrame(raf);release();save()});consume();draw();raf=requestAnimationFrame(frame);return m
+ function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!resultSaved){save();resultSaved=true}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
+ clean.push(()=>{cancelAnimationFrame(raf);release();fitObserver?.disconnect();if(root?.dataset?.arcade420===kind)delete root.dataset.arcade420;save()});
+ consume();draw();resizeBoard();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(resizeBoard);fitObserver.observe(board)}
+ listen(window,'resize',resizeBoard);raf=requestAnimationFrame(frame);return m
 }
-window.OfflineArcade418={pinballModel,breakoutModel,bomberModel,mount,rectHit,segmentHit,circleHit,effects418};
+window.OfflineArcade418={pinballModel,breakoutModel,bomberModel,mount,rectHit,segmentHit,circleHit,effects418,starCore420,fitArcade420};
 })();
