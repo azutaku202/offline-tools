@@ -1,0 +1,2 @@
+OFFLINE 4.1.2
+Shogi: local game, CPU three levels, wood-style pieces, coordinates, move and promotion animation, synthesized wood-like sounds, move history, declaration and replay rules (JSA: https://www.shogi.or.jp/match/taikyoku_rules/). No time controls; handicap declaration/impasse disabled; CPU agreement not implemented. Core assertions: 352; syntax validated. Physical iOS not tested.
