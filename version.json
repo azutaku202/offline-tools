@@ -1,6 +1,6 @@
 {
-  "version": "3.9.8",
-  "cache": "offline-v3.9.8",
+  "version": "4.0.0",
+  "cache": "offline-v4.0.0",
   "files": [
     "./",
     "./index.html",
@@ -112,11 +112,14 @@
     "./map-seed396.js",
     "./map-national396.js",
     "./map-route396.js",
-    "./map-local396.js"
+    "./map-local396.js",
+    "./vault40.html",
+    "./vault40-core.js",
+    "./vault40.js"
   ],
   "sha256": {
-    "./index.html": "1988ae1ea9c5a473bf6a61168ecbc51e48d8520f7836887411cce9e0688b07a5",
-    "./app.js": "82f32bbc70597d18014267b8c656775ad725ef26716fcb33295059aca73bcfcc",
+    "./index.html": "ab66a4586e7ebc28e6c425cbec06a3e099fd38e221b9b53bbf5df8e35b42e72e",
+    "./app.js": "af5c8632ba1f6af900f5fedb920bcbd57c771e15a729f2f0d428ee8c3ca24880",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
@@ -163,10 +166,10 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "3662049ebe21cdf552385c30081d48da9a9bdfa9cd683242342280646f9d076e",
-    "./update.js": "4ac66376aa4e198c9a825671acf3de3cd4ad796b8941b00a74c1182500b7cb07",
+    "./update.js": "5c03bae49e3b4f47f24a9b9824ec98843262bb46708c2fe77a1aa13f50f8c911",
     "./connect.html": "7d39eac7e0b8308aac2f095e1de6b9258ae3bed8a05e2ca5bd657c178c439cf5",
     "./versus.html": "c2a4a7c09387b9ee4345eb2dfa4d7b88abd9c49d2597d7a44991787691568e32",
-    "./privacy.html": "ed50a36729c7b5ef17b4f8fe7ee8a30d93307b2ae5b59eca7348842a2eabfb1a",
+    "./privacy.html": "8a20f21ffc5d87c7cc232e52a1b510b6d9d8f73cb7d17388060a38208fc232dc",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "b70149f0b42cc2a4e023aacf9e7ca221884cff51a133e70005c6008f45d971b6",
     "./se-burst.mp3": "9ff6d8aae379e1159c6087b2c34d8a3bf56b7f9639ad47817bca1246e36459c1",
@@ -187,7 +190,7 @@
     "./se-tap.mp3": "7ba9eee10d7ac59597cebf0a88665dd93364c030832279da4e3f81e4001ede8d",
     "./se-win.mp3": "66e37b0694a1ab1d22b1445b43e32ea4bd7eba2afaaae52b0b0f6b92a4c665bd",
     "./desk.css": "db1bbdadcdbff6c3e782b713b12d3084c44c941f2ce373d02b5ff0d72a812579",
-    "./desk.js": "087065d9594b9fea8e2aa04bb0a574319a421d18560789c201b51896502cad23",
+    "./desk.js": "bda25ea0d10d48361aa73c5176bf8717beb14af30f7f55852d5479df025316fd",
     "./desk-wood.webp": "f5ffbed7415b19e0629a583ea398c629a8f91608ffded0bb588981928d3e6752",
     "./desk-pages.css": "eee7326bf23280aca500a507e5af24fd9ca2224fe2b13fa7a57e4303230bb485",
     "./desk-pages.js": "6cf2d032864faf1403518200b6b1925aa032fabd09fdc76387671e9b359cce51",
@@ -200,12 +203,12 @@
     "./desk-page.mp3": "2e51275006f3c5e824b5d142f146af40ca2bc8296c63dd472e6e6b74fce1603b",
     "./desk-card.mp3": "6dc8862469f01c844b733cd2dd3b392929084af2e9c1ef4dfcdc092effcc700e",
     "./mascot.svg": "f783541b19fe330886778cb7800237d5ae9eafb30fb6a38971bfa66cb89f422e",
-    "./workshop33.js": "a43cea0f29527df955aee66ef63564f265db7b7349327a358e5cf6dd8bd3ff60",
+    "./workshop33.js": "2753b091fe62e4611bfd14c8506a1faf5b4ac2059c82156bc47313ecdbabd23b",
     "./workshop33.css": "b4d1b9a547cc53754d75c23800d0bc293cb3ae7efe0f306829bb89b8db1e900d",
     "./friend34.js": "6adecde53305450d2aac992181bd0fa39dff847c4ffee9b634443bcf35942b17",
     "./desk35.css": "82616c1f24bc365166519900e425110a64db876789b753a695b41af93adfd2d6",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "6c382347f66f7bf669efa044efafb8aa9e820955eafb4aed70fac61f4995e951",
+    "./install.html": "2bed81ed458870151cbe2416d012244755cc2c3dd6c33ade5f9cd748c3abc387",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "cff9c027cdc420101e9dce67dbb74af302b15f94f5f1c4a9ca0cdd2c7a0184ae",
@@ -223,6 +226,9 @@
     "./map-seed396.js": "a2385fc7a9a5b83c62fbd7b29c29939850f41dcef4eb727077611f9dcf1c91a3",
     "./map-national396.js": "ac50b48d5406b7df9f05941784e2025ee1472addee78c6d1e331255ff5bfa0f9",
     "./map-route396.js": "15408be25e821360828d0820cb27fe0a75628ddff4999fd436abb594344b9129",
-    "./map-local396.js": "1f50b8992b5c8b6b5db7070817b9d21eda8a1f7f9e9329a8320ac03623e71034"
+    "./map-local396.js": "1f50b8992b5c8b6b5db7070817b9d21eda8a1f7f9e9329a8320ac03623e71034",
+    "./vault40.html": "40a63665511a1ce186519738d1742c71a2c7d30ac079167b78011e7996684b6a",
+    "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
+    "./vault40.js": "b867a4cee69420518abd108268deb7a626b67ff38d7f18f7fdb8710626cfe317"
   }
 }
