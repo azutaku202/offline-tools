@@ -19,12 +19,39 @@
   const link=(href,text)=>{const n=node('a',null,text);n.href=href;return n};
   const mapLines=Array.from({length:10},(_,i)=>`<path d="M${-25+i*13} -15 C${-5+i*10} 24 ${-45+i*12} 38 ${5+i*12} 58 S${-8+i*12} 100 ${15+i*12} 145"/>`).join('');
   const propHTML=`<div class="desk-grain" aria-hidden="true"></div><div class="desk-light" aria-hidden="true"></div><div class="desk-props" aria-hidden="true"><div class="desk-prop prop-lamp"></div><div class="desk-prop prop-map"><svg viewBox="0 0 170 130"><rect width="170" height="130" fill="#c6c39d"/><path d="M0 75L52 60 87 78 118 37 170 26V0H0Z" fill="#a5b18b"/><g fill="none" stroke="#7d795c" stroke-width=".9" opacity=".72">${mapLines}</g><path d="M-10 95Q52 10 90 48T180 70" fill="none" stroke="#ded2ae" stroke-width="6"/><path d="M-10 95Q52 10 90 48T180 70" fill="none" stroke="#937f60" stroke-width="1.1" stroke-dasharray="3 4"/><path d="M20 0Q70 30 58 130" fill="none" stroke="#f3e6c7" stroke-width="1.5" opacity=".7"/></svg></div><div class="desk-prop prop-compass"><svg viewBox="0 0 80 80"><g stroke="#d6c5a1" opacity=".85">${Array.from({length:24},(_,i)=>`<path d="M40 6V${i%6===0?15:11}" transform="rotate(${i*15} 40 40)"/>`).join('')}</g><text x="40" y="21" fill="#ddcbaa" text-anchor="middle" font-size="9">N</text><path d="M40 16L48 40 40 64 32 40Z" fill="#c4b490"/><path d="M40 16L48 40H32Z" fill="#df806b"/><circle cx="40" cy="40" r="3" fill="#e6d5a6"/></svg></div><div class="desk-prop prop-cup"></div><div class="desk-prop prop-book"></div><div class="desk-prop prop-pen"></div></div>`;
+  // 4.1.7: opt-in flat list, no recent-use history or telemetry.
+  let listMode=false, favoriteOnly=false;
+  try{listMode=localStorage.getItem('offline-desk-list417')==='1'}catch{}
+  function saveListMode(){try{localStorage.setItem('offline-desk-list417',listMode?'1':'0')}catch{}}
+  function norm417(s){return String(s??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).trim()}
+  function availability417(k){
+    if(k==='versus.html'||k==='connect.html')return '通信が必要';
+    if(['disaster','shelters','guide','sos'].includes(k))return k==='sos'?'端末内で表示':'保存済み情報を利用・最新取得は通信';
+    if(k==='map39.html')return '保存済み地図の範囲内';
+    if(['speed','compass','altitude','motion','track','sun'].includes(k))return '端末の許可・測定条件による';
+    if(['game.html','games.html'].includes(k))return 'ローカル可・通信対戦は通信';
+    if(k==='tools.html#video')return '端末の形式・変換対応による';
+    return '基本機能はオフライン設計';
+  }
+  function favoriteButton417(k){
+    const star=button('','desk417-star');star.dataset.favorite417=k;
+    function sync(){const on=opts19.favorites.includes(k);star.textContent=on?'★':'☆';star.setAttribute('aria-pressed',String(on));star.setAttribute('aria-label',names19[k]+(on?'のお気に入りを解除':'をお気に入りに追加'))}
+    sync();star.addEventListener('click',()=>{const i=opts19.favorites.indexOf(k);if(i>=0)opts19.favorites.splice(i,1);else opts19.favorites.push(k);save19();sync();if(favoriteOnly&&page==='home'){renderResults();$('desk417Favorites')?.focus()}});
+    return star;
+  }
   function visibleKeys(){return opts19.homeOrder.filter(k=>!opts19.hidden.includes(k)&&homeTiles19.some(n=>id19(n)===k))}
   function appendGroup(container,title,keys,extra=[]){
     if(!keys.length&&!extra.length)return;
     const h=node('h2',null,title), grid=node('div','home19-grid');
-    for(const k of keys){const tile=homeTiles19.find(n=>id19(n)===k);if(tile)grid.append(tile)}
-    for(const n of extra)grid.append(n);
+    const flat=container.id==='deskResults';
+    function appendTile(tile,k,favorite){
+      if(!flat){grid.append(tile);return}
+      const item=node('div','desk417-item'),label=node('small','desk417-condition',availability417(k));
+      item.append(tile);
+      const meta=node('div','desk417-meta');meta.append(label);if(favorite)meta.append(favoriteButton417(k));item.append(meta);grid.append(item);
+    }
+    for(const k of keys){const tile=homeTiles19.find(n=>id19(n)===k);if(tile)appendTile(tile,k,true)}
+    for(const n of extra)appendTile(n,id19(n),false);
     [...grid.children].forEach((el,i)=>el.style.setProperty('--tool-order',String(i)));
     if(title)container.append(h);container.append(grid);
   }
@@ -53,8 +80,36 @@
   function renderResults(){
     const results=$('deskResults'), inside=$('deskCategoryResults');if(!results)return;
     results.replaceChildren();if(inside)inside.replaceChildren();
-    const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).trim();const all=visibleKeys(), q=norm(query), words=q.split(/[\s,、]+/).filter(Boolean);
-    if(q){const aliases={'vault40.html':'情報庫 PDF 資料 書類 説明書 参考 学習 検索 写真 画像 添付 出典 期限 バックアップ 保管 vault', 'map39.html':'地図 マップ 道路 駅 店舗 ナビ ルート', 'tools.html#qr':'qr 二次元 コード', 'tools.html#image':'写真 画像 圧縮 変換', 'tools.html#video':'動画 GIF 音声', date33:'日付 日数 何日 曜日 予定',text33:'文字数 文章 改行 テキスト',route33:'gps 履歴 経路 移動 地図 旅行',diagnostics33:'オフライン 通信 キャッシュ 保存 診断',backup33:'バックアップ 復元 データ 保存',speed:'速さ 速度 gps',compass:'方角 方位 磁石',altitude:'標高 高さ 緯度 経度 位置',track:'距離 記録 gps',sun:'日の出 日没 日の入り 太陽'};const rank=k=>{const name=norm(names19[k]),hay=norm(names19[k]+' '+(homeTiles19.find(n=>id19(n)===k)?.textContent||'')+' '+(aliases[k]||''));if(!words.every(w=>hay.includes(w)))return -1;return words.reduce((n,w)=>n+(name===w?100:name.startsWith(w)?60:name.includes(w)?30:5),0)};const hits=all.map(k=>({k,r:rank(k)})).filter(x=>x.r>=0).sort((a,b)=>b.r-a.r).map(x=>x.k);const extra=/対戦|おんらいん|通信/.test(q)?[extraGame()]:[];if(/防災|災害|避難|地震|津波|救急|消防|安否|sos|はざーど/.test(q)){const b=button('防災・緊急時','tile card');b.dataset.open='disaster';extra.push(b)}appendGroup(results,'検索結果（全分類）',hits,extra);if(!results.childElementCount)results.append(node('p','desk-empty','一致する機能がありません。'));if(inside)inside.append(node('p','desk-empty','検索結果を机の上に表示しています。'));return}
+    const norm=norm417,all=visibleKeys(),q=norm(query),words=q.split(/[\s,、]+/).filter(Boolean);
+    const stage=$('deskStage'),showFlat=!!q||listMode;
+    if(stage)stage.hidden=showFlat;
+    const mode=$('desk417Mode'),fav=$('desk417Favorites'),clear=$('desk417Clear'),count=$('desk417Count');
+    if(mode){mode.setAttribute('aria-pressed',String(listMode));mode.textContent=listMode?'机に戻す':'全機能一覧'}
+    if(fav){fav.hidden=!listMode;fav.setAttribute('aria-pressed',String(favoriteOnly))}
+    if(clear)clear.disabled=!query;
+    if(count)count.textContent='';
+    if(showFlat){
+      const aliases={'vault40.html':'情報庫 PDF 資料 書類 説明書 学習 授業 メモ 保管 vault','map39.html':'地図 マップ 道路 駅 店舗 ナビ ルート 旅行 map','tools.html#qr':'qr 二次元 コード','tools.html#image':'写真 画像 圧縮 変換 リサイズ','tools.html#video':'動画 GIF 音声 mp3','tools.html#roulette':'抽選 ランダム くじ ルーレット',date33:'日付 日数 何日 曜日 予定',text33:'文字数 文章 改行 テキスト',route33:'gps 履歴 経路 移動 地図 旅行',diagnostics33:'オフライン 通信 キャッシュ 保存 診断 機内モード',backup33:'バックアップ 復元 データ 保存',speed:'速さ 速度 gps スピード',compass:'方角 方位 磁石 コンパス',altitude:'標高 高さ 緯度 経度 位置 現在地',motion:'加速度 センサー 動き',track:'距離 記録 gps',sun:'日の出 日没 日の入り 太陽','game.html':'スターコア 星核 ゲーム','games.html':'ゲーム 暇つぶし オセロ リバーシ 将棋 テトリス ホッケー パズル','disaster':'防災 災害 地震 津波 洪水 ハザード 救急 消防 安否 連絡','shelters':'避難所 避難場所 防災 災害','guide':'防災 ガイド 災害 地震 津波','sos':'SOS 緊急 助け 文字 表示','versus.html':'対戦 オンライン 通信 フレンド'};
+      const rank=(k,name,desc)=>{const n=norm(name),hay=norm(name+' '+desc+' '+(aliases[k]||''));if(!words.every(w=>hay.includes(w)))return -1;return words.reduce((s,w)=>s+(n===w?100:n.startsWith(w)?60:n.includes(w)?30:5),0)};
+      const regular=all.filter(k=>!favoriteOnly||!listMode||opts19.favorites.includes(k)).map(k=>({k,r:rank(k,names19[k],homeTiles19.find(n=>id19(n)===k)?.textContent||'')})).filter(x=>x.r>=0).sort((x,y)=>y.r-x.r).map(x=>x.k);
+      const extras=[];
+      if(!listMode||!favoriteOnly){
+        const seen=new Set();
+        for(const tile of origEmergency19){const k=id19(tile),name=tile.querySelector('strong')?.textContent||tile.textContent;if(!seen.has(name)&&rank(k,name,tile.textContent)>=0){seen.add(name);extras.push(tile)}}
+        const battle=extraGame();if(rank('versus.html','オンライン対戦',battle.textContent)>=0)extras.push(battle);
+        if(!q)extras.push(...manageItems().filter(n=>!n.dataset.open&&n.getAttribute('href')));
+      }
+      if(q)appendGroup(results,'検索結果',regular,extras);
+      else{
+        for(const i of [0,1,2,3,5])appendGroup(results,categories[i].label,regular.filter(k=>group19[k]===i));
+        appendGroup(results,'その他',regular.filter(k=>![0,1,2,3,5].includes(group19[k])));
+        appendGroup(results,'防災・通信・管理',[],extras);
+      }
+      const total=regular.length+extras.length;
+      if(count)count.textContent=total+' 件'+(listMode&&favoriteOnly?'（お気に入りのみ）':'');
+      if(!total)results.append(node('p','desk-empty',favoriteOnly&&listMode?'お気に入りがありません。お気に入りのみを解除し、☆を押して登録できます。':'一致する機能がありません。別の言葉で検索してください。'));
+      return;
+    }
     if(zone===null){return}
     if(zone===4){const keys=all.filter(k=>opts19.favorites.includes(k));appendGroup(inside,'お気に入りの道具',keys);if(!keys.length)inside.append(node('p','desk-empty','お気に入りはまだありません。設定手帳から追加できます。'));return}
     if(zone===5){appendGroup(inside,'管理用の道具',all.filter(k=>group19[k]===5),manageItems());return}
@@ -88,12 +143,19 @@
       const r=node('div','desk-category-results');r.id='deskCategoryResults';p.append(r);
     }
     if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)});if(zone===null){em.classList.add('desk-urgent-card');em.innerHTML=`<span class="desk-urgent-face"><span class="desk-icon-medal">${icon(categories[6])}</span><span class="desk-copy"><strong>防災・緊急時</strong><small>避難場所・連絡・SOS</small></span><span class="desk-urgent-arrow" aria-hidden="true">↗</span></span>`;p.querySelector('.desk-grid').append(em)}else p.append(em)}
-    if(zone===null&&firstBoot){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,850)}}
+    if(zone===null&&firstBoot&&!listMode){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,850)}}
     return s;
   }
   function drawHome(){
     const frag=document.createDocumentFragment();const stage=makeStage();
-    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：コンパス、QRコード';inp.value=query;inp.addEventListener('input',()=>{query=inp.value;renderResults()});const searchBox=node('div','desk-search-box');searchBox.append(label,inp);frag.append(searchBox,stage);
+    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：地図、方角、画像圧縮';inp.value=query;inp.autocomplete='off';inp.addEventListener('input',()=>{query=inp.value;renderResults()});
+    const searchBox=node('div','desk-search-box'),toolbar=node('div','desk417-toolbar');
+    const clear=button('クリア','desk417-control');clear.id='desk417Clear';clear.onclick=()=>{query='';inp.value='';renderResults();inp.focus()};
+    const mode=button('全機能一覧','desk417-control');mode.id='desk417Mode';mode.onclick=()=>{listMode=!listMode;favoriteOnly=false;saveListMode();if(!listMode){query='';inp.value=''}stopIntro();renderResults()};
+    const fav=button('★のみ','desk417-control');fav.id='desk417Favorites';fav.onclick=()=>{favoriteOnly=!favoriteOnly;renderResults()};
+    const count=node('p','desk417-count');count.id='desk417Count';count.setAttribute('role','status');count.setAttribute('aria-live','polite');
+    toolbar.append(clear,mode,fav);searchBox.append(label,inp,toolbar,count);frag.append(searchBox,stage);
+    inp.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'&&query){e.preventDefault();clear.click()}else if(e.key==='Enter'&&query.trim()){const first=$('deskResults')?.querySelector('.tile,.game-link');if(first){e.preventDefault();first.focus({preventScroll:false})}}});
     const r=node('div','desk-results');r.id='deskResults';r.setAttribute('role','region');r.setAttribute('aria-label','検索結果');frag.append(r);
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
     home19.replaceChildren(frag);if(window.workshopDesk33)window.workshopDesk33(zone);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;
@@ -121,6 +183,7 @@
     cancelTransition();stopBench();const d=$('detail'), isTool=p!=='home'&&!emergency19.has(p);
     if(d){d.classList.toggle('desk-workbench',isTool);if(isTool)d.style.setProperty('--bench-color',categories[group19[p]??5].color)}
     previousOpen(p);document.body.classList.toggle('desk-at-home',p==='home');if(p!=='home'){urgentObserver?.disconnect();urgentShortcut.hidden=true}
+    if(isTool&&opts19.homeOrder.includes(p)&&!opts19.hidden.includes(p)&&$('content')){const controls=node('div','desk417-detail-actions');controls.append(node('span',null,'お気に入り'),favoriteButton417(p));$('content').prepend(controls)}
     if(p==='home'){const back=$('back');if(back)back.textContent='← 戻る';window.scrollTo(0,0)}
     else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()){d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
   };

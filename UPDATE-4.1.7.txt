@@ -1,0 +1,9 @@
+OFFLINE 4.1.7 — 検索・一覧・お気に入りの改善
+2026-12-06
+- 検索中は机を隠して検索結果を上部に表示。日本語・かな・英字の正規化、複数語検索、別名検索、件数表示、クリア操作。
+- 全機能一覧を任意で選択。既存の机・分類・非表示設定を維持。最近使った履歴や自動追跡は追加しない。
+- 一覧・検索結果・内部ツール画面からお気に入りの追加と解除。既存のお気に入り設定を共用。
+- 通信や端末権限に関する条件を一覧の各項目に表示。保存状態の保証ではない。
+- 44px以上の操作ボタン、狭い画面への対応、キーボードのフォーカス操作。
+- 参考：Google Design Design for Offline / web.dev Offline UX design guidelines / 利用者の公開投稿（https://www.reddit.com/r/opensource/comments/1rnzf1t/offline_quicknotes_application/）と競合アプリの公開機能。OFFLINE固有の利用統計は未取得。
+- JavaScript構文・変更ファイルSHA-256・リリースマニフェストを確認。iPhone実機確認は別途必要。

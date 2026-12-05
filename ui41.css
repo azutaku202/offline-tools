@@ -162,3 +162,21 @@ html.ui41[data-ui41-page=vault] #results .entry button{min-height:44px}
 html.ui41[data-ui41-page=map] #mapMode395{max-width:calc(100% - 76px)}
 html.ui41[data-ui41-page=map] #measurePanel394{top:148px}
 html.ui41[data-ui41-page=map] body.mapFull394 #measurePanel394{top:calc(148px + env(safe-area-inset-top))}
+
+/* 4.1.7: discoverability without adding a quick-use panel. */
+html.ui41 #deskStage[hidden],html.ui41 .desk417-control[hidden]{display:none!important}
+html.ui41 .desk417-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+html.ui41 .desk417-control,html.ui41 .desk417-star{font:inherit;min-height:44px;min-width:44px;border:1px solid #80745e;background:#fffdf6;color:#22372d;border-radius:9px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+html.ui41 .desk417-control[aria-pressed="true"],html.ui41 .desk417-star[aria-pressed="true"]{background:#245843;color:#fff;border-color:#245843}
+html.ui41 .desk417-control:disabled{opacity:.55;cursor:default}
+html.ui41 .desk417-count{font-size:14px;color:var(--paper-ink,#22372d);margin:6px 0 0}
+html.ui41 .desk417-count:empty{display:none}
+html.ui41 #deskResults .desk417-item{display:flex;flex-direction:column;min-width:0;background:#fffdf6;color:#22372d;border:1px solid #a69b85;border-radius:12px;padding:0 8px 7px;box-shadow:0 2px 6px #0002}
+html.ui41 #deskResults .desk417-item>.tile,html.ui41 #deskResults .desk417-item>.game-link{flex:1;min-height:74px!important;width:100%;border:0!important;border-radius:9px!important;box-shadow:none!important;padding:10px 4px!important;background:transparent!important;margin:0!important}
+html.ui41 #deskResults .desk417-item .tile-icon{display:none!important}
+html.ui41 .desk417-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #d6cfbe;padding-top:4px}
+html.ui41 .desk417-condition{font-size:12px;line-height:1.45;color:#40594a;overflow-wrap:anywhere}
+html.ui41 .desk417-star{flex:0 0 44px;padding:4px;font-size:22px}
+html.ui41 .desk417-detail-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;color:var(--ink);margin:0 0 8px}
+html.ui41 .desk417-control:focus-visible,html.ui41 .desk417-star:focus-visible{outline:3px solid #d68722;outline-offset:2px}
+@media(max-width:359px){html.ui41 #deskResults .home19-grid{grid-template-columns:1fr!important}}
