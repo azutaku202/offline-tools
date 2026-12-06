@@ -4,8 +4,8 @@
 (()=>{'use strict';
 const legacy=window.OfflineLobby;if(!legacy)return;
 const LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const PROTO='offline397-match-1',KEY='offline-battle-nickname',PREFIX='offline-tools-v397-';
-const GAME_IDS=new Map([['starcore','starcore'],['三目並べ','ttt'],['オセロ','reversi'],['神経衰弱','memory'],['数字当て','guess'],['サイコロ','dice'],['コイン','coin']]);
+const PROTO='offline411-match-1',KEY='offline-battle-nickname',PREFIX='offline-tools-v411-';
+const GAME_IDS=new Map([['starcore','starcore'],['三目並べ','ttt'],['オセロ','reversi'],['神経衰弱','memory'],['数字当て','guess'],['サイコロ','dice'],['コイン','coin'],['将棋','shogi411'],['エアホッケー','air411'],['マグネットホッケー','magnet411'],['マグネットホッケー（3球）','magnet3411']]);
 const RANDOM='0000', WAIT_MS=120000, CONNECT_MS=20000, FILL_MS=5000, MAX_COLLISIONS=12;
 let loading=null;
 function loadPeer(){
@@ -121,7 +121,7 @@ function friendMount(container,opts){
   });
   p.on('connection',c=>hostConnection(c,e,a));
   p.on('error',err=>{if(!current(e,a))return;
-   if(running){opts.error?.('接続サービスでエラーが発生しました。');return}
+   if(running){if([...links.values()].some(l=>l.conn.open))return;opts.error?.('接続サービスでエラーが発生しました。');return}
    if(host&&err?.type==='unavailable-id'&&!session){
     if(mode==='random'){say('待機中の相手を発見しました…');openAttempt(false,RANDOM);return}
     if(mode==='friend'&&++collisions<MAX_COLLISIONS){openAttempt(true,newCode());return}
