@@ -1,0 +1,20 @@
+// Run: node tests/online412.cjs
+const assert=require('node:assert/strict');
+global.window=globalThis;require('../arcade418.js');const A=global.OfflineArcade418,B=require('../online412.js');
+let count=0;const test=(name,f)=>{f();count++;console.log('PASS '+name)};
+const eq=(a,b)=>assert.deepEqual(a,b),ok=v=>assert.ok(v);
+const ready=(g)=>{for(let i=0;i<2;i++)B.input(g,i,{t:'arc-input',seq:0,act:0,visible:true,control:{}},0);g.countdown=0;B.advance(g,.01,.01)};
+const packet=(g,i,seq,act,control,now=0.02,visible=true)=>B.input(g,i,{t:'arc-input',seq,act,visible,control},now);
+test('bomber two humans mirrored board',()=>{const g=B.newMatch('bomber',A);eq(g.models[0].players.length,2);eq(g.models[0].board,g.models[0].board.slice().reverse());});
+test('guest no CPU while idle',()=>{const g=B.newMatch('bomber',A);ready(g);const p=g.models[0].players[1],pos=[p.x,p.y];for(let i=0;i<30;i++)B.advance(g,.02,.02+i*.02);eq([p.x,p.y],pos)});
+test('guest movement and bomb',()=>{const g=B.newMatch('bomber',A);ready(g);const m=g.models[0],p=m.players[1],x=p.x;ok(packet(g,1,1,0,{x:-1}));B.advance(g,.03,.03);eq(p.x,x-1);ok(packet(g,1,2,1,{}));B.advance(g,.02,.04);eq(m.bombs[0].owner,1);eq(m.bombs.length,1);ok(!packet(g,1,2,1,{}));ok(packet(g,1,3,1,{}));B.advance(g,.02,.05);eq(m.bombs.length,1)});
+test('guest input validation and lease',()=>{const g=B.newMatch('bomber',A);ready(g);ok(!packet(g,1,0,0,{}));ok(!packet(g,1,1,-1,{}));ok(packet(g,1,2,0,{x:99,y:-1,target:1e10}));eq(g.inputs[1].x,0);eq(g.inputs[1].target,360);B.advance(g,.03,1);eq(g.models[0].controls[1],[0,0])});
+test('pause and resume',()=>{const g=B.newMatch('pinball',A);ready(g);const t=g.remaining;B.advance(g,.1,3);eq(g.phase,'paused');eq(g.remaining,t);packet(g,0,1,0,{},3);packet(g,1,1,0,{},3);B.advance(g,.1,3);eq(g.phase,'playing');ok(g.remaining<t)});
+test('hidden guest pauses',()=>{const g=B.newMatch('breakout',A);ready(g);packet(g,1,1,0,{},.02,false);B.advance(g,.1,.03);eq(g.phase,'paused')});
+for(const k of ['pinball','breakout'])test(k+' independent models and guest launch',()=>{const g=B.newMatch(k,A,42);ready(g);ok(g.models[0]!==g.models[1]);ok(packet(g,1,1,1,{target:35}));B.advance(g,.05,.03);ok(g.models[0].ready);ok(!g.models[1].ready);eq(g.models[0].score,0);if(k==='breakout')ok(g.models[1].paddle.x<180);const d=B.decode(JSON.parse(JSON.stringify(B.snapshot(g,1))),k);ok(d);eq(d.state.ready,false);ok(!B.decode({...d,kind:'fake'},k))});
+test('timer score winner and tie',()=>{for(const [a,b,w] of [[10,20,1],[20,10,0],[10,10,-1]]){const g=B.newMatch('pinball',A);ready(g);g.models[0].score=a;g.models[1].score=b;g.remaining=.001;B.advance(g,.02,.02);eq(g.phase,'done');eq(g.winner,w)}});
+test('bomber result and serialization',()=>{const g=B.newMatch('bomber',A);ready(g);g.models[0].players[0].alive=false;B.advance(g,.02,.02);eq(g.winner,1);const s=B.snapshot(g,1);ok(!('hidden' in s.state));ok(!('controls' in s.state));const d=B.decode(JSON.parse(JSON.stringify(s)),'bomber');ok(d.state.flames instanceof Map);ok(d.state.items instanceof Map)});
+test('offline bomber unchanged CPU and default bomb owner',()=>{const m=A.bomberModel({mode:'duel'});ok(!m.place(1));ok(m.place());eq(m.bombs[0].owner,0)});
+test('snapshot size bound',()=>{for(const k of ['bomber','pinball','breakout']){const g=B.newMatch(k,A);ready(g);ok(JSON.stringify(B.snapshot(g,1)).length<60000)}});
+test('no movement while countdown',()=>{const g=B.newMatch('bomber',A);packet(g,0,1,0,{},0);packet(g,1,1,1,{x:-1},0);B.advance(g,.1,.1);eq(g.phase,'countdown');eq(g.models[0].players[1].x,11);eq(g.models[0].bombs.length,0)});
+console.log(count+' cases passed');
