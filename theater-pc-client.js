@@ -53,7 +53,7 @@ function deviceName(value,fallback='PC'){const n=String(value||'').replace(/[\x0
 function deviceRegistry(raw,legacy,newID){
  let entries=[];try{const parsed=JSON.parse(raw||'null');if(Array.isArray(parsed))entries=parsed}catch{}
  const result=[],ids=new Set(),secrets=new Set();
- for(const r of entries){if(result.length>=MAX_DEVICES)break;if(!r||!DEVICE_ID.test(r.id||'')||!DEVICE_ID.test(r.secret||'')||ids.has(r.id)||secrets.has(r.secret))continue;ids.add(r.id);secrets.add(r.secret);result.push({id:r.id,secret:r.secret,name:deviceName(r.name,'PC '+(result.length+1)),platform:['win32','darwin','linux'].includes(r.platform)?r.platform:''})}
+ for(const r of entries){if(result.length>=MAX_DEVICES)break;if(!r||!DEVICE_ID.test(r.id||'')||!DEVICE_ID.test(r.secret||'')||ids.has(r.id)||secrets.has(r.secret))continue;ids.add(r.id);secrets.add(r.secret);result.push({id:r.id,secret:r.secret,name:deviceName(r.name,'PC '+(result.length+1)),platform:['win32','darwin','linux'].includes(r.platform)?r.platform:'',customName:r.customName===true})}
  if(!result.length&&typeof legacy==='string'&&DEVICE_ID.test(legacy)){const id=newID();if(DEVICE_ID.test(id))result.push({id,secret:legacy,name:'登録済みPC',platform:''})}
  return result
 }
@@ -63,7 +63,7 @@ function addDevice(entries,entry){
  if(old)return entries.map(r=>r.id===old.id?{...r,name:deviceName(entry.name,r.name),platform:entry.platform||r.platform}:r);
  if(entries.length>=MAX_DEVICES)throw Error('PCは最大3台まで登録できます');
  if(entries.some(r=>r.id===entry.id))throw Error('PC登録IDが重複しています');
- return [...entries,{id:entry.id,secret:entry.secret,name:deviceName(entry.name,'PC '+(entries.length+1)),platform:entry.platform||''}]
+ return [...entries,{id:entry.id,secret:entry.secret,name:deviceName(entry.name,'PC '+(entries.length+1)),platform:entry.platform||'',customName:entry.customName===true}]
 }
 function selectedForPC(rows,deviceID){return rows.filter(r=>r.via!=='pc'||!r.pcDevice||r.pcDevice===deviceID)}
 function syncForPC(chosen,remote,queue,deviceID){
