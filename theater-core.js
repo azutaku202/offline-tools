@@ -12,5 +12,15 @@ async function equal(a,b,signal){if(a.size!==b.size)return false;const n=a.size,
 function subtitle(raw){const text=String(raw).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');if(text.length>2*MiB)throw Error('字幕は2 MiB以下にしてください');if(/^WEBVTT(?:[ \t]|\n|$)/.test(text))return text;if(!/\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(text))throw Error('SRTまたはWebVTT字幕を選んでください');return 'WEBVTT\n\n'+text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2')}
 function resume(position,duration){return Number.isFinite(duration)&&duration>0&&position>2&&position<duration-2?position:0}
 function safeName(name){return String(name||'video').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,200)||'video'}
-return {MiB,GiB,CHUNK,fmtSize,time,norm,selected,guard,type,cancelCheck,equal,subtitle,resume,safeName};
+// Never transcode media. Only keep a verified, byte-for-byte reversible gzip
+// representation if it saves appreciable space and can be decoded with bounded memory.
+const PACK_LIMIT=32*MiB;
+function storedBytes(r){return Number.isSafeInteger(r?.storedSize)&&r.storedSize>0&&r.storedSize<=r.size?r.storedSize:Number(r?.size)||0}
+function limitValue(value){if(value==='auto'||value===null||value===undefined||value==='')return Infinity;const n=Number(value);return Number.isFinite(n)&&n>0&&n<=Number.MAX_SAFE_INTEGER/GiB?n*GiB:Infinity}
+function limitLabel(n){return Number.isFinite(n)?fmtSize(n):'空き容量に応じて自動'}
+function canPack(){return typeof CompressionStream==='function'&&typeof DecompressionStream==='function'&&typeof Blob==='function'&&typeof Blob.prototype.stream==='function'}
+async function transform(blob,stream,max,signal){const reader=blob.stream().pipeThrough(stream).getReader();let total=0,parts=[];try{while(true){cancelCheck(signal);const {value,done}=await reader.read();if(done)break;if(!value?.byteLength)continue;total+=value.byteLength;if(total>max)throw Error('展開・圧縮のサイズ上限を超えました');parts.push(value)}cancelCheck(signal);return new Blob(parts)}catch(e){try{await reader.cancel()}catch{}throw e}finally{try{reader.releaseLock()}catch{}}}
+async function unpack(blob,r,signal){if(r.encoding!=='gzip'){if(blob.size!==r.size)throw Error('動画のサイズが一致しません');return blob.type===r.type?blob:blob.slice(0,blob.size,r.type)}if(!canPack()||!Number.isSafeInteger(r.size)||r.size<=0||r.size>PACK_LIMIT||blob.size!==r.storedSize)throw Error('圧縮動画を安全に展開できません');const out=await transform(blob,new DecompressionStream('gzip'),r.size,signal);if(out.size!==r.size)throw Error('展開した動画のサイズが一致しません');return out.slice(0,out.size,r.type)}
+async function pack(blob,signal){cancelCheck(signal);const raw={blob,encoding:'raw',storedSize:blob.size};if(!canPack()||blob.size>PACK_LIMIT||blob.size<256*1024)return raw;try{const required=Math.max(128*1024,Math.ceil(blob.size*.08)),max=blob.size-required;if(max<=0)return raw;const zipped=await transform(blob,new CompressionStream('gzip'),max,signal);if(zipped.size>max||!zipped.size)return raw;const restored=await unpack(zipped,{encoding:'gzip',storedSize:zipped.size,size:blob.size,type:blob.type},signal);if(!await equal(blob,restored,signal))return raw;return {blob:zipped,encoding:'gzip',storedSize:zipped.size}}catch(e){cancelCheck(signal);return raw}}
+return {MiB,GiB,CHUNK,fmtSize,time,norm,selected,guard,type,cancelCheck,equal,subtitle,resume,safeName,storedBytes,limitValue,limitLabel,PACK_LIMIT,pack,unpack};
 });
