@@ -1,6 +1,6 @@
 {
-  "version": "4.1.36",
-  "cache": "offline-v4.1.36",
+  "version": "4.1.37",
+  "cache": "offline-v4.1.37",
   "files": [
     "./",
     "./index.html",
@@ -186,10 +186,11 @@
     "./map-relief-07.bin",
     "./map-relief-08.bin",
     "./map-japan-compact.js",
-    "./map-japan-compact-meta.js"
+    "./map-japan-compact-meta.js",
+    "./map-ui4137.js"
   ],
   "sha256": {
-    "./index.html": "b601503ec387144ed15da10bf39864f51308cbf6f91bcb707bb501b8c8c79f62",
+    "./index.html": "9fc2036516665feca2616d9c48964eefc9224f567b1c09a5ad3395a6b17bfaca",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -237,7 +238,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "5ccfad6d244cc1df2715cfe01809c57c0b9735d05614090e7d79d1e4a67ff91a",
+    "./update.js": "7adf965c6ee4b52f9485a559b58e1adb6012c95d82bd021f403b83fb76a2d364",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "325fe49e38fd428c595455449b493fb605ab45ed02c0e790b49315af1f0127c4",
     "./privacy.html": "68f59dd880375ac338203caa1eb4a5983f7621224fd8904d9494dbbb1b1f11d8",
@@ -279,21 +280,21 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "0c3821dfbb67eec1ca2f10e3baee30975c6b498d169fa8e66abe08959c9948ad",
+    "./install.html": "a130874f07616e69c2d28259a699e790ccc07f2b1f9c5be5acf3abc7f67e479b",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
-    "./map39.html": "dd9137e315d15116aef5769d6f5e483fd90a07663181291771d8fa4a5e2bf515",
-    "./map39.css": "f17325b0c1c8e542a3badb022475718db38f19b8974cf74488a60080dff45635",
+    "./map39.html": "673908c66a6e7e045fda3d36f827df88c39a425645b0c1f2dfe521ba2dfa0167",
+    "./map39.css": "db04a8a5c5506e0e6b3e30913f39d41d31920c9fa8460c93fb89f5f6670b98ee",
     "./map39.js": "33f320ab74ace149015bac0c9a7c077ca304895dd97cea1dc3db0334f9a08e1a",
     "./release391.css": "775ca3f63c0f1653712e4870a0f9a5f331dfea983075d36bfadb782f21f186f6",
     "./desk392.css": "1bc9ce26ad6d2ea8cd3d55bde49835808d0780baebaf3b8bb4cea2c3aa7ad70d",
     "./arcade392.js": "1d6f2c757d567cb04b1cf6f839e9375e9629b906a4becce4453c8606a42bf34d",
     "./map-base392.js": "abf0fc04549235d13672e0e192b4749dee4a33ffd0141c57b35b805351d9b274",
     "./map-inflate393.js": "2ca27e9a8dae569cdeac42752ed1aed1afeff7f19282d3cc12c0aaa54a08bc04",
-    "./map-detail393.js": "c032c125094a9c5d087b451ebe27ad17cdb01f7f678bde8c39f2a528fb0c3501",
+    "./map-detail393.js": "427fb47bd9684403714d8e5e4f48d7033f7ffcc18fd6cae09135a185a3eab342",
     "./map-quality394.js": "cb420ec87e6871795cea10f45feba25a3d6e404b94b189300f62c54c0b9ad10c",
-    "./map-raster395.js": "b65fe2d69cd951032ee7b70581e4bebf074e2faca24e267718688a25bf627aa5",
+    "./map-raster395.js": "dcfc089f53b33ac89422b48bc749a395291f410a548b6c20580ac50470e0bd7a",
     "./map-seed396.js": "a2385fc7a9a5b83c62fbd7b29c29939850f41dcef4eb727077611f9dcf1c91a3",
     "./map-national396.js": "a6994be40c4415020f76613f5ebab3468842d3085289b0f8e15b8e61c8ceb78d",
     "./map-route396.js": "15408be25e821360828d0820cb27fe0a75628ddff4999fd436abb594344b9129",
@@ -370,7 +371,8 @@
     "./map-relief-06.bin": "0b8723642b3a9dbfeae469aad91d9740be1e29ff8fed87b18878c5e8e468f048",
     "./map-relief-07.bin": "5aa2a65902111eef68d9bdfe67abe37419839d1e64a440b52d09c9c57d506987",
     "./map-relief-08.bin": "da340838536279ccd6bd858a8ac2bf092e944ae2c4a789245347bac18004ccb1",
-    "./map-japan-compact.js": "af2843cbe7b7b5bc3b07ba10fcc9917c041f511ae557dfb290bbf511afbd332c",
-    "./map-japan-compact-meta.js": "4d73ac28f0392aaae0df34954735de5ad4b0e4e49721ffc4c4a957ad956459f0"
+    "./map-japan-compact.js": "7d9f80f72031778ca43038c848575a11214e644228a0bc1d0498d608a7436440",
+    "./map-japan-compact-meta.js": "4d73ac28f0392aaae0df34954735de5ad4b0e4e49721ffc4c4a957ad956459f0",
+    "./map-ui4137.js": "6fbdbff9eed2be04182f0d7efe8e2c37d8d9c6c9d133e604380feae117263a49"
   }
 }
