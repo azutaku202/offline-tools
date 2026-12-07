@@ -1,6 +1,6 @@
 {
-  "version": "4.1.20",
-  "cache": "offline-v4.1.20",
+  "version": "4.1.21",
+  "cache": "offline-v4.1.21",
   "files": [
     "./",
     "./index.html",
@@ -137,10 +137,11 @@
     "./theater.js",
     "./theater-yt-prep-core.js",
     "./theater-yt-prep.html",
-    "./theater-yt-prep.js"
+    "./theater-yt-prep.js",
+    "./theater-pc-client.js"
   ],
   "sha256": {
-    "./index.html": "c84c3dc5a3e6701a7263ebd3628fb5bcbdeef5ded637f4445dc97b19ba95a8e2",
+    "./index.html": "960b6d23ed4ffd5636a15e33d4a3bb5753760c71c2c17a980375dd1527902e26",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -188,7 +189,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "ad9ffb9facbef3f3b7139ba4a77a7f695d14b908655eafb0548483dc7339b138",
+    "./update.js": "fa42a72908d48118fae9356ce0f2c5c3d5c10338a2cad28f8e55ef00955a9e20",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "325fe49e38fd428c595455449b493fb605ab45ed02c0e790b49315af1f0127c4",
     "./privacy.html": "68f59dd880375ac338203caa1eb4a5983f7621224fd8904d9494dbbb1b1f11d8",
@@ -230,7 +231,7 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "a50ac5ee3feffa5a9818991bb4493bf8975f34c1d95054dc95c9e183aae762e8",
+    "./install.html": "3dcb1681019eaec8169461d4f6e67e6f7444dec84a5b3a149b9ea2a159915a39",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -263,16 +264,17 @@
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
-    "./theater-download.html": "9adf2b04f7d0a2ae4cd943b8d5ddc0b13970025fdf9c8f534e80c444ed8bec24",
-    "./theater-download.js": "e2c9ca08381033355d302192323c416951b5987018bccd7d71ae45f2976987b5",
+    "./theater-download.html": "f8ae055358153446ef5dfe2cbdf0e70d64b3bbe6f1e7332346032680fd3efd51",
+    "./theater-download.js": "98e14918a19008caea79801033cb38e3b93b5620049b3f6d30d0288adbf2de17",
     "./theater-online.html": "b7540612b59f261ef45be363234a4822a758148414a54223e13237ed0cdef2db",
     "./theater-online.js": "14344d98328c5264ea77869da46733889c21ab696055d48422603b643112d32d",
     "./theater-worker.js": "c25dd28658e563f303d4721827848e0fe5b0fbc679eecd7b65050bdc7294d554",
     "./theater.css": "6ec0c623162c3ad17ae6d7eb24f74c45172b0b8c3b1bae67ece7d0ad33502d15",
-    "./theater.html": "33cb770d7e12bd8183c0920e0295cf84bac18a0154e8b84c3bd2e21051b8f592",
+    "./theater.html": "32f6926b362ba1ed7f477264d3dedcf16ac11bf69e66d30641f8c55a85a4825e",
     "./theater.js": "f04ff0b7e49e8f580e443e132250bcfcbae653037ab5c7818a1c295565bb73f3",
     "./theater-yt-prep-core.js": "d0ff543b891d7635cf348a360c67904fe247ac0091237488185653906ac23cde",
     "./theater-yt-prep.html": "f55dddee5960341d469e436f38857e0a5f79ddbc0771bb06ecd0c680d794485a",
-    "./theater-yt-prep.js": "37af92c32062d318c47e98037bbbc71d7700b2f4654c69662a20566421fe75f8"
+    "./theater-yt-prep.js": "37af92c32062d318c47e98037bbbc71d7700b2f4654c69662a20566421fe75f8",
+    "./theater-pc-client.js": "f8822980cd52c68e9a1dae43668eccb37101046491e8e07c561571bd7b54fa37"
   }
 }
