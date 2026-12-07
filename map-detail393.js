@@ -37,7 +37,7 @@ $('cancelDetail393').onclick=()=>controller?.abort();$('storage394').onclick=asy
 
 let largeAdapter=null,largeController=null;
 async function setupLargeArchive(previous){
- const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel');
+ const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove');
  if(!input||!status)return;
  const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS;
  const set=s=>{status.textContent=s};
@@ -57,24 +57,25 @@ async function setupLargeArchive(previous){
   if(register(existing))set('取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB。未読込部分は利用時に検証します。');
   else set('全国向けファイルは未導入です。');
  }catch(e){set('全国地図を開けません：'+e.message)}
- if(!largeAdapter){input.disabled=audit.disabled=true;return}
- input.disabled=false;audit.disabled=false;
+ if(!largeAdapter){input.disabled=audit.disabled=true;if(remove)remove.disabled=true;return}
+ input.disabled=false;audit.disabled=false;if(remove)remove.disabled=false;
  cancel.onclick=()=>largeController?.abort();
  input.onchange=async()=>{
   const file=input.files?.[0];if(!file||largeController)return;
   if(!/\.pmtiles$/i.test(file.name)){set('展開済みのPMTilesファイルを選択してください。');input.value='';return}
   if(!confirm('このファイルを端末に保存します。サイズ '+(file.size/M).toFixed(1)+' MiB。元ファイルの保存容量とは別に必要です。開始しますか？')){input.value='';return}
-  largeController=new AbortController();input.disabled=audit.disabled=true;cancel.hidden=false;
+  largeController=new AbortController();input.disabled=audit.disabled=true;if(remove)remove.disabled=true;cancel.hidden=false;
   const progress=v=>{set((v.phase==='hash'?'分割・SHA-256検証中 ':'保存中 ')+(v.loaded/M).toFixed(1)+' / '+(v.total/M).toFixed(1)+' MiB')};
   try{await lib.installFile(file,{...options(),signal:largeController.signal,onProgress:progress});const rec=await lib.open(options());register(rec,true);set('取り込み完了：'+rec.name+'。通信なしで表示できます。地図の内容・範囲は元ファイルによります。')}
   catch(e){set('取り込みできません：'+e.message+'。旧版の地図は維持します。再選択すると検証済み部分を再利用できます。')}
-  finally{largeController=null;input.disabled=audit.disabled=false;cancel.hidden=true;input.value=''}
+  finally{largeController=null;input.disabled=audit.disabled=false;if(remove)remove.disabled=false;cancel.hidden=true;input.value=''}
  };
  audit.onclick=async()=>{
-  if(largeController)return;input.disabled=audit.disabled=true;set('全分割データを検証中…');
+  if(largeController)return;input.disabled=audit.disabled=true;if(remove)remove.disabled=true;set('全分割データを検証中…');
   try{const r=await packApi.store(largeAdapter).audit();set(r.ready?'全分割データのSHA-256検証に合格しました。':r.version?'破損または不足 '+r.missing.length+'分割。元ファイルを再選択してください。':'全国向けファイルは未導入です。')}
-  catch(e){set('検証できません：'+e.message)}finally{input.disabled=audit.disabled=false}
+  catch(e){set('検証できません：'+e.message)}finally{input.disabled=audit.disabled=false;if(remove)remove.disabled=false}
  };
+ if(remove)remove.onclick=async()=>{if(largeController||input.disabled||!confirm('他のタブを閉じてください。全国向け地図の取り込み済みデータ・旧版・途中データをすべて削除します。従来の地域地図と試験地図は削除しません。続けますか？'))return;input.disabled=audit.disabled=remove.disabled=true;try{await largeAdapter.clearAll();const old=records.filter(r=>r.managed);for(const r of old){archives.delete(r.id);r.blob.release?.();for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k)}records=records.filter(r=>!r.managed);if(active?.managed){active=null;cache.clear();pending.clear();queue=[];wanted=new Set();if(records.length)activate(records[0],false)}renderList();hooks?.schedule();set('全国向け地図を削除しました。')}catch(e){set('削除できません：'+e.message)}finally{input.disabled=audit.disabled=remove.disabled=false}};
 }
 
 function requestTile(rec,z,x,y,k){if(cache.has(k)||pending.has(k))return;pending.add(k);queue.push({rec,z,x,y,k});pump()}
