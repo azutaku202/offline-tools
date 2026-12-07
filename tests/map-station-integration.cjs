@@ -3,7 +3,7 @@
 // in-memory DOM/IndexedDB and explicitly forbidden network access.
 // Usage: node tests/map-station-integration.cjs stations.json localgovjp.json
 const check=(ok,m)=>{if(!ok)throw Error(m)};
-const order=['map-seed396.js','map-station-codec.js','map-stations-data.js','map-quality394.js','map-national396.js'];
+const order=['map-seed396.js','map-station-codec.js','map-stations-data.js','map-city-codec.js','map-cities-data.js','map-quality394.js','map-national396.js'];
 async function run(files,source,env){
  const html=files['map39.html'];
  const pos=order.filter(n=>n!=='map-quality394.js').map(n=>html.indexOf('src="'+n+'"'));
@@ -23,18 +23,19 @@ async function run(files,source,env){
   const globals={window,document,indexedDB,crypto,TextEncoder:env.TextEncoder,TextDecoder:env.TextDecoder,
     navigator:{onLine:false},confirm:()=>true,fetch(){requests++;throw Error('network forbidden')}};
   for(const p of order){
-   if(mode==='missing'&&p==='map-stations-data.js')continue;
+   if((mode==='missing'&&p==='map-stations-data.js')||(mode==='cityMissing'&&p==='map-cities-data.js'))continue;
    env.evaluate(files[p],globals,p);
    if(mode==='corrupt'&&p==='map-stations-data.js')window.OFFLINE_STATIONS_PACK={...window.OFFLINE_STATIONS_PACK,data:'!'};
+   if(mode==='cityCorrupt'&&p==='map-cities-data.js')window.OFFLINE_CITIES_PACK={...window.OFFLINE_CITIES_PACK,data:'!'};
   }
   const api=window.OFFLINE_NATIONAL396;
   await api.setup({schedule(){}});
   return {api,window,dbRows,requests:()=>requests,digests:()=>digests,el:id=>document.getElementById(id)};
  }
  const full=await boot(),pts=full.api.points().filter(p=>p.national==='stations');
- check(pts.length===10235&&full.api.points().length===10282,'fresh install count');
+ check(pts.length===10235&&full.api.points().length===12151,'fresh install count');
  check(full.el('nationalStatus396').textContent.includes('全国データ同梱・通信不要'),'full status');
- check(full.el('nationalDownload396').textContent==='全国の自治体を保存','station redundant download');
+ check(full.el('nationalDownload396').disabled&&full.el('nationalDownload396').textContent==='駅・自治体データ収録済み','station redundant download');
  check(full.requests()===0,'fresh network');
  const rows=full.window.OFFLINE_STATION_CODEC.decode(full.window.OFFLINE_STATIONS_PACK);
  const original=JSON.parse(source.stations.text);
@@ -56,27 +57,44 @@ async function run(files,source,env){
  const stored=(k)=>({k,sha:source[k].sha,buffer:source[k].buffer});
  const old=await boot({saved:[stored('stations'),stored('cities')]});
  check(old.api.points().length===12151,'existing cities or stations lost');
- check(old.digests()===1,'old station unnecessarily decoded');
+ check(old.digests()===0,'legacy point data unnecessarily decoded');
  check(old.dbRows.size===2,'old records deleted during initialization');
  check(old.el('nationalDownload396').disabled,'all point data should be available');
  await old.el('nationalDownload396').onclick();
  check(old.requests()===0,'duplicate download');
  await old.el('nationalClear396').onclick();
- check(old.dbRows.size===0&&old.api.points().length===10282,'clear removed bundled data');
- check(old.el('nationalDownload396').textContent==='全国の自治体を保存','clear status');
+ check(old.dbRows.size===0&&old.api.points().length===12151,'clear removed bundled data');
+ check(old.el('nationalDownload396').disabled,'clear status');
  const corrupt=await boot({mode:'corrupt'}),missing=await boot({mode:'missing'});
  for(const b of [corrupt,missing]){
-  check(b.api.points().length===221,'fallback count');
+  check(b.api.points().length===2090,'fallback count');
   check(b.el('nationalStatus396').textContent.includes('全国駅未読込'),'fallback status');
   check(b.el('nationalDownload396').textContent.includes('全国の駅'),'fallback download');
  }
  const recovered=await boot({mode:'corrupt',saved:[stored('stations')]});
- check(recovered.api.points().length===10282&&recovered.digests()===1,'old station fallback');
+ check(recovered.api.points().length===12151&&recovered.digests()===1,'old station fallback');
  check(recovered.el('nationalStatus396').textContent.includes('保存済み全国データ'),'recovered status');
  const unavailable=await boot({dbError:true});
- check(unavailable.api.points().length===10282,'storage failure lost bundled map');
- for(const b of [full,old,corrupt,missing,recovered,unavailable])check(b.requests()===0,'unexpected network');
- return {freshStations:pts.length,legacySavedCities:1916,legacySavedStationSkipped:true,clearPreservesBundle:true,
+ check(unavailable.api.points().length===12151,'storage failure lost bundled map');
+ const cityRows=full.window.OFFLINE_CITY_CODEC.decode(full.window.OFFLINE_CITIES_PACK);
+ full.window.OFFLINE_CITY_CODEC.compare(JSON.parse(source.cities.text),cityRows);
+ const cityPoints=full.api.points().filter(p=>p.national==='cities');
+ for(let i=0;i<cityRows.length;i++){const p=cityPoints[i],r=cityRows[i];
+  check(p.p[0]===+r.lng&&p.p[1]===+r.lat&&p.name===r.city&&p.aliases.includes(r.citykana),'city attributes '+i);
+  check(full.api.within(p.xy,p.xy).includes(p),'city spatial miss '+i);}
+ const citySeed=new Set(full.api.seedRows(full.window.OFFLINE_SEED396,'cities').map(r=>r.city));
+ const c=cityRows.find(r=>!citySeed.has(r.city));
+ const cSearch=full.window.OFFLINE_MAP394.rank(full.api.points(),c.citykana,[+c.lng,+c.lat],Infinity);
+ check(cSearch.items.some(p=>p.name===c.city&&p.p[0]===+c.lng&&p.p[1]===+c.lat),'city kana search');
+ const cityBad=await boot({mode:'cityCorrupt'}),cityMissing=await boot({mode:'cityMissing'});
+ for(const b of [cityBad,cityMissing]){
+  check(b.api.points().length===10282,'city fallback count');
+  check(b.el('nationalStatus396').textContent.includes('全国自治体未読込'),'city fallback status');
+  check(b.el('nationalDownload396').textContent==='全国の自治体を保存','city fallback button');}
+ const cityRecovered=await boot({mode:'cityCorrupt',saved:[stored('cities')]});
+ check(cityRecovered.api.points().length===12151&&cityRecovered.digests()===1,'legacy city recovery');
+ for(const b of [full,old,corrupt,missing,recovered,unavailable,cityBad,cityMissing,cityRecovered])check(b.requests()===0,'unexpected network');
+ return {freshStations:pts.length,freshCities:cityPoints.length,cityKanaSearch:c.city,cityFallback:47,legacyCityRecovery:1916,legacySavedCities:1916,legacySavedStationSkipped:true,clearPreservesBundle:true,
    missingPackFallback:174,corruptPackFallback:174,legacyStationRecovery:10235,storageErrorPreservesBundle:true,
    pointIndexMisses:0,searchExample:newStation.name,labels:labels.length,networkRequests:0};
 }
