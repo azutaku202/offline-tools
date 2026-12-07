@@ -28,7 +28,7 @@ async function installFile(file,{adapter,packApi,Archive,estimate,signal,onProgr
  const parts=[],bounds=archive.h.bounds;let hashed=0;
  for(let i=0,o=0;o<file.size;i++,o+=CHUNK){stop();const blob=file.slice(o,Math.min(file.size,o+CHUNK));const sha256=await packApi.digest(blob);parts.push({id:'part-'+i,file:'part-'+i+'.bin',bytes:blob.size,sha256,bounds});hashed+=blob.size;onProgress({phase:'hash',loaded:hashed,total:file.size})}
  stop();
- const name=String(file.name||'日本地図.pmtiles').slice(0,160),manifest={schemaVersion:1,datasetVersion:'archive-'+parts[0].sha256.slice(0,16)+'-'+file.size,source:{attribution:String(archive.metadata.attribution||'OpenStreetMap contributors').slice(0,2000),license:'元ファイルの利用条件を確認'},archive:{bytes:file.size,chunkSize:CHUNK,name,schema:archive.schema},packs:parts};
+ const identity=await packApi.digest(new Blob([parts.map(p=>p.sha256).join('')],{type:'text/plain'}));const name=String(file.name||'日本地図.pmtiles').slice(0,160),manifest={schemaVersion:1,datasetVersion:'archive-'+identity.slice(0,40),source:{attribution:String(archive.metadata.attribution||'OpenStreetMap contributors').slice(0,2000),license:'元ファイルの利用条件を確認'},archive:{bytes:file.size,chunkSize:CHUNK,name,schema:archive.schema},packs:parts};
  sourceInfo(manifest,packApi);
  const store=packApi.store(adapter,{estimate:estimate||(()=>Promise.resolve(null))});
  await store.install(manifest,{signal,load:async p=>{const i=Number(p.id.slice(5));return file.slice(i*CHUNK,i*CHUNK+p.bytes)},onProgress:v=>onProgress({phase:'save',loaded:v.downloaded,total:v.total})});
