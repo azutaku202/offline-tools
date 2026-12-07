@@ -1,0 +1,26 @@
+name: Check public map delivery
+on:
+  push:
+    branches: [map-ui-download-fix-4137]
+    paths: ['.github/workflows/check-map-delivery.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public binary response, including compressed delivery
+        run: |
+          set -eu
+          for n in 000 034 068; do
+            file=map-japan-compact-20261206-$n.bin
+            url="https://azutaku202.github.io/offline-tools/$file?offline-install=4.1.36"
+            curl --fail --silent --show-error --compressed --max-time 45 -D "headers-$n.txt" -o "body-$n.bin" "$url"
+            echo "$file"
+            cat "headers-$n.txt"
+            wc -c "$file" "body-$n.bin"
+            sha256sum "$file" "body-$n.bin"
+            cmp "$file" "body-$n.bin"
+          done
