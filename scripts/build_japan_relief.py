@@ -6,6 +6,7 @@ import gzip
 import pathlib
 import numpy as np
 import rasterio
+from pyproj import CRS
 from rasterio.windows import from_bounds
 
 SOURCE = "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif"
@@ -21,7 +22,10 @@ with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
                   GDAL_HTTP_TIMEOUT="60", GDAL_HTTP_MAX_RETRY="2",
                   VSI_CACHE="TRUE", VSI_CACHE_SIZE="16777216"):
     with rasterio.open("/vsicurl/" + SOURCE) as ds:
-        assert ds.count == 1 and ds.crs.to_epsg() == 4326
+        crs = CRS.from_wkt(ds.crs.to_wkt())
+        horizontal = crs.sub_crs_list[0] if crs.is_compound else crs
+        print('CRS', crs.to_string(), horizontal.to_string(), ds.shape, ds.dtypes, ds.transform, flush=True)
+        assert ds.count == 1 and horizontal.equals(CRS.from_epsg(4326), ignore_axis_order=True)
         assert ds.width == 21600 and ds.height == 10800
         assert abs(ds.transform.a - STEP) < 1e-12 and abs(ds.transform.e + STEP) < 1e-12
         win = from_bounds(WEST, SOUTH, EAST, NORTH, ds.transform).round_offsets().round_lengths()
