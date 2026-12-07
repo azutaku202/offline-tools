@@ -29,7 +29,7 @@ async function run(api,hash,makeBlob){
  await rejects(()=>s.install(manifest('bad',[{...rows[1],sha256:'0'.repeat(64)}]),{load}),'hash mismatch');tests++;
  pass(active.datasetVersion==='v2','bad hash preserves old version');
  quota=0;await rejects(()=>s.install(manifest('quota',[{...rows[1],sha256:'1'.repeat(64)}]),{load}),'quota preflight');tests++;quota=Infinity;
- failWrite=true;await rejects(()=>s.install(manifest('write',[{...rows[1],sha256:'2'.repeat(64)}]),{load}),'write error');tests++;failWrite=false;
+ blobs.delete(rows[1].sha256);failWrite=true;let writeAttempted=false;await rejects(()=>s.install(manifest('write',[rows[1]]),{load:async p=>{writeAttempted=true;return load(p)}}),'write error');tests++;pass(writeAttempted&&active.datasetVersion==='v2'&&!blobs.has(rows[1].sha256),'write failure preserves active version');failWrite=false;
  failActivation=true;await rejects(()=>s.install(manifest('race',[rows[0]]),{load}),'activation conflict');tests++;failActivation=false;
  pass(active.datasetVersion==='v2','conflict preserves old version');
  await rejects(()=>s.install(manifest('cancel',[rows[0]]),{load,signal:{aborted:true}}),'cancel');tests++;
