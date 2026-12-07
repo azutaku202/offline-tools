@@ -9,3 +9,5 @@ https://github.com/dataofjapan/land
 Original upstream adapted geometry, regeneration scripts and licenses are in map-source/.
 Imported OSM detail remains separate, ODbL: https://www.openstreetmap.org/copyright
 Not for navigation, disaster evacuation or cadastral use. Detail data must be imported separately; no automatic network requests.
+
+4.1.41: Japanese overview land polygons reused from Castle 10.1.4 (commit 1422fd2157743db274675c15506892dfc532fb37, coast.js, LGPL-3.0-or-later). Filtered generalized land polygons, Japan's claimed Northern Territories included; small islands may be missing in underlying source. Coordinates remain unchanged. Not a maritime boundary or administrative-control map. https://github.com/azutaku202/castle-map-300/blob/1422fd2157743db274675c15506892dfc532fb37/MAP-LICENSE.txt
