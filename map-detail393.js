@@ -20,6 +20,42 @@ function decodeTile(b){const out=[];let total=0;new Reader(b).fields((n,w,x)=>{i
 class Archive{constructor(blob){this.blob=blob;this.leaves=new Map()}async init(){const b=await bytes(this.blob,0,127),v=dv(b),u=o=>{const n=v.getUint32(o,true)+4294967296*v.getUint32(o+4,true);assert(Number.isSafeInteger(n),'file offset');return n};assert(decoder.decode(b.slice(0,7))==='PMTiles'&&b[7]===3,'PMTiles v3 が必要です');this.h={ro:u(8),rl:u(16),mo:u(24),ml:u(32),lo:u(40),ll:u(48),to:u(56),tl:u(64),ic:b[97],tc:b[98],type:b[99],min:b[100],max:b[101],bounds:[102,106,110,114].map(o=>v.getInt32(o,true)/1e7),center:[119,123].map(o=>v.getInt32(o,true)/1e7)};const h=this.h;assert(h.type===1&&[1,2].includes(h.ic)&&[1,2].includes(h.tc)&&h.min<=h.max&&h.max<=24,'MVT・gzip/無圧縮のPMTiles v3に対応しています');for(const [o,n] of [[h.ro,h.rl],[h.mo,h.ml],[h.lo,h.ll],[h.to,h.tl]])assert(o+n<=this.blob.size,'file section');assert(h.ro+h.rl<=16384&&h.rl>0&&h.ml<=4*M,'PMTiles header');assert(h.bounds.every(Number.isFinite)&&h.bounds[0]<h.bounds[2]&&h.bounds[1]<h.bounds[3]&&Math.abs(h.bounds[0])<=180&&Math.abs(h.bounds[2])<=180&&Math.abs(h.bounds[1])<=85.052&&Math.abs(h.bounds[3])<=85.052,'地図範囲が不正です');this.root=directory(inflate(await bytes(this.blob,h.ro,h.rl),h.ic,16*M));let metadata={};if(h.ml)metadata=JSON.parse(decoder.decode(inflate(await bytes(this.blob,h.mo,h.ml),h.ic,8*M)));this.metadata=metadata;this.schema=Schema.identify(metadata);return this}
 async tile(z,x,y){const h=this.h,id=tileId(z,x,y);let a=this.root;for(let i=0;i<5;i++){const e=entry(a,id);if(!e)return null;if(e.run){assert(e.off+e.len<=h.tl&&e.len<=8*M,'tile bounds');return Schema.normalize(decodeTile(inflate(await bytes(this.blob,h.to+e.off,e.len),h.tc,16*M)),this.schema)}assert(e.off+e.len<=h.ll&&e.len<=8*M,'leaf bounds');const k=e.off+':'+e.len;if(!this.leaves.has(k)){const l=directory(inflate(await bytes(this.blob,h.lo+e.off,e.len),h.ic,16*M));if(this.leaves.size>=24)this.leaves.delete(this.leaves.keys().next().value);this.leaves.set(k,l)}a=this.leaves.get(k)}fail('directory depth')}
 }
+
+function tileXY(z,id){
+ const n=2**z,base=(n*n-1)/3;let t=id-base,x=0,y=0;
+ assert(Number.isSafeInteger(t)&&t>=0&&t<n*n,'invalid tile ID');
+ for(let s=1;s<n;s*=2){const rx=1&(Math.floor(t/2)),ry=1&(t^rx);if(!ry){if(rx){x=s-1-x;y=s-1-y}[x,y]=[y,x]}x+=s*rx;y+=s*ry;t=Math.floor(t/4)}
+ return [x,y]
+}
+async function* tileEntriesAt(archive,z){
+ const h=archive.h,n=2**z,first=(n*n-1)/3,last=first+n*n;
+ assert(Number.isInteger(z)&&z>=h.min&&z<=h.max,'zoom out of archive range');
+ let previous=first-1;
+ async function* walk(entries,depth,limit){
+  assert(depth<=4,'directory depth');
+  for(let i=0;i<entries.length;i++){
+   const e=entries[i],next=Math.min(limit,entries[i+1]?.id??limit);
+   if(e.id>=last)break;
+   if(e.run){
+    const end=Math.min(last,e.id+e.run,next);
+    if(end<=first)continue;
+    assert(e.off+e.len<=h.tl&&e.len<=8*M,'tile bounds');
+    for(let id=Math.max(e.id,first);id<end;id++){
+     assert(id>previous,'overlapping tile ids');previous=id;
+     yield {z,id,xy:tileXY(z,id),entry:e};
+    }
+   }else if(next>first){
+    assert(e.off+e.len<=h.ll&&e.len<=8*M,'leaf bounds');
+    const key=e.off+':'+e.len;let leaf=archive.leaves.get(key);
+    if(!leaf){leaf=directory(inflate(await bytes(archive.blob,h.lo+e.off,e.len),h.ic,16*M));if(archive.leaves.size>=24)archive.leaves.delete(archive.leaves.keys().next().value);archive.leaves.set(key,leaf)}
+    yield* walk(leaf,depth+1,next)
+   }
+  }
+ }
+ yield* walk(archive.root,0,Infinity)
+}
+async function readEntry(archive,e){const h=archive.h;assert(e.run&&e.off+e.len<=h.tl&&e.len<=8*M,'tile bounds');return Schema.normalize(decodeTile(inflate(await bytes(archive.blob,h.to+e.off,e.len),h.tc,16*M)),archive.schema)}
+
 function merc(p){return [p[0]/360*WORLD,Math.log(Math.tan(PI/4+clamp(p[1],-85.051128,85.051128)*PI/360))*WORLD/(2*PI)]}function inv(p){return [p[0]/WORLD*360,(2*Math.atan(Math.exp(p[1]/WORLD*2*PI))-PI/2)*180/PI]}
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('offline-detail393',1);r.onupgradeneeded=()=>r.result.createObjectStore('archives',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}function tx(db,mode,fn){return new Promise((resolve,reject)=>{const t=db.transaction('archives',mode),r=fn(t.objectStore('archives'));t.oncomplete=()=>resolve(r?.result);t.onabort=t.onerror=()=>reject(t.error||Error('地図を保存できません'))})}
 const TOKYO='https://download.bbbike.org/osm/bbbike/Tokyo/Tokyo.osm.pmtiles-shortbread.zip';
@@ -80,7 +116,7 @@ async function setupLargeArchive(previous){
   try{
    const rec=await window.OFFLINE_JAPAN_DOWNLOAD.openSaved(options());
    if(!rec){$('detailPanel393').open=true;set('保存済みの全国地図がありません。初回は通信で取得、または保存済みの配布ファイルを取り込んでください。');waiting?.finish('error','全国地図が未保存です');return}
-   register(rec,false);activate(rec,false);set(rec.name+' を開きました（通信なし）。');waiting?.finish('success','保存済み地図を開きました')
+   window.OFFLINE_RASTER395?.useVector();register(rec,false);activate(rec,false);set(rec.name+' を開きました（通信なし）。');waiting?.finish('success','保存済み地図を開きました')
   }catch(e){$('detailPanel393').open=true;set('保存済み地図を開けません：'+e.message);waiting?.finish('error','地図を開けません')}
   finally{controls(false)}
  }
@@ -91,7 +127,7 @@ async function setupLargeArchive(previous){
   const wait=window.OFFLINE_WAIT?.start({kind:'load',title:'全国地図を取り込む',message:'端末内ファイルを照合中',network:false,cancel:()=>ac.abort()});
   try{
    await window.OFFLINE_JAPAN_DOWNLOAD.installLocal(window.OFFLINE_JAPAN_METADATA,files,{...options(),signal:ac.signal,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='verify'?'最終検証中':'ローカル地図の保存中'})}});
-   const rec=await lib.open(options());register(rec,false);activate(rec,false);
+   const rec=await lib.open(options());window.OFFLINE_RASTER395?.useVector();register(rec,false);activate(rec,false);
    const result=await largeAdapter.stats();set('日本全国の地図を保存しました（通信なし）。実保存量 '+(result.stored/1e9).toFixed(3)+' GB。');wait?.finish('success','全国地図を保存しました');
   }catch(e){set('取り込みを完了できません：'+e.message+'。検証済み分割は再利用します。');wait?.finish('error','取り込み未完了')}
   finally{largeController=null;controls(false);cancel.hidden=true;parts.value=''}
@@ -122,7 +158,7 @@ async function setupLargeArchive(previous){
    if(!meta)throw Error('配布情報が不足しています');
    if(!meta.distribution?.base)throw Error('全国データは公開済みですが、Web配布先の接続設定が未完了です');
    await dl.install(meta,{...options(),signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済みデータを確認中':'全国地図を取得・検証中'})}});
-   const rec=await lib.open(options());register(rec,false);
+   const rec=await lib.open(options());window.OFFLINE_RASTER395?.useVector();register(rec,false);
    const stats=await largeAdapter.stats();set('全国詳細地図の保存完了。実保存量 '+(stats.stored/1e9).toFixed(3)+' GB。以後は通信なしで表示できます。');if(bar)bar.value=bar.max;
    wait?.finish('success','全国詳細地図を保存しました');
   }catch(e){
@@ -167,5 +203,5 @@ function tilesFor394(h,p,radius,preferred=14){const z=clamp(preferred,h.min,h.ma
 async function scan394(regions,p,radius,{cancel=()=>false,maxTiles=180,query=''}={}){assert(Number.isFinite(radius)&&radius>0&&radius<=5000,'検索範囲は5km以下です');let tasks=[],out=[],errors=0,missing=0,scanned=0,used=new Set();for(const r of regions){for(const [z,x,y] of tilesFor394(r.archive.h,p,radius,r.archive.schema==='protomaps'?15:14)){tasks.push({r,z,x,y});used.add(r.id)}}assert(tasks.length<=maxTiles,'対象地域が多いため検索半径を小さくしてください');for(const {r,z,x,y} of tasks){if(cancel())return {cancelled:true,items:[]};const k=r.id+'/'+z+'/'+x+'/'+y;try{let pts=poiCache394.get(k);if(!pts){const tile=cache.has(k)?cache.get(k):await r.archive.tile(z,x,y);if(tile===null){missing++;continue}pts=pointRecords(tile,z,x,y);poiCache394.set(k,pts);while(poiCache394.size>48)poiCache394.delete(poiCache394.keys().next().value)}scanned++;for(const q of pts){if(q.p[0]>=r.archive.h.bounds[0]&&q.p[0]<=r.archive.h.bounds[2]&&q.p[1]>=r.archive.h.bounds[1]&&q.p[1]<=r.archive.h.bounds[3]&&distance(q.p,p)<=radius&&Q.matches(q,query)!==null)out.push({...q,source:r.name,sourceDate:dataDate(r)})}if(out.length>150000)fail('検索結果が多すぎます。範囲を狭くしてください')}catch(e){if(out.length>150000)throw e;errors++}}return {items:out,regions:used.size,tiles:scanned,missing,errors,requested:tasks.length}}
 async function nearbyDetailed(p,radius,options){return scan394([...records],p,radius,options)}
 async function nearby(p,radius){return (await nearbyDetailed(p,radius)).items}
-if(typeof window!=='undefined')window.OFFLINE_DETAIL393={setup,draw,nearby,nearbyDetailed,points:()=>visiblePoints,hitPoints:()=>hitPoints394,storage:()=>records.map(r=>({name:r.name,bytes:r.blob.size,dataDate:dataDate(r),bounds:r.archive.h.bounds}))};if(typeof module!=='undefined'&&module.exports)module.exports={Reader,Archive,decodeTile,directory,tileId,entry,unarchive,crc32,merc,inv,category,pointRecords,distance,tilesFor394,scan394,groupLayers394,poiGroup395,poiFilter395};
+if(typeof window!=='undefined')window.OFFLINE_DETAIL393={setup,draw,nearby,nearbyDetailed,points:()=>visiblePoints,hitPoints:()=>hitPoints394,managed:()=>records.find(r=>r.managed)||null,tileEntriesAt,readEntry,pointRecords,storage:()=>records.map(r=>({name:r.name,bytes:r.blob.size,dataDate:dataDate(r),bounds:r.archive.h.bounds}))};if(typeof module!=='undefined'&&module.exports)module.exports={Reader,Archive,tileXY,tileEntriesAt,readEntry,decodeTile,directory,tileId,entry,unarchive,crc32,merc,inv,category,pointRecords,distance,tilesFor394,scan394,groupLayers394,poiGroup395,poiFilter395};
 })();
