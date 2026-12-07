@@ -66,10 +66,17 @@ async function idbAdapter(name='offline-map-packs-v1'){
   getBlob:k=>tx('blobs','readonly',s=>s.get(k)),
   putBlob:(k,v)=>tx('blobs','readwrite',s=>s.put(v,k)),
   activate:(previous,next)=>new Promise((ok,bad)=>{
-   const t=db.transaction('control','readwrite'),s=t.objectStore('control'),r=s.get('active');let success=false;
-   r.onsuccess=()=>{if(JSON.stringify(r.result||null)===JSON.stringify(previous)){s.put(next,'active');success=true}};
+   const t=db.transaction(['control','blobs'],'readwrite'),s=t.objectStore('control'),b=t.objectStore('blobs'),r=s.get('active');let success=false;
+   r.onsuccess=()=>{
+    if(JSON.stringify(r.result||null)!==JSON.stringify(previous))return;
+    const keys=[...new Set((next?.packs||[]).map(p=>p.sha256))];let left=keys.length,missing=false;
+    const finish=()=>{if(!missing){s.put(next,'active');success=true}};
+    if(!left){finish();return}
+    for(const k of keys){const q=b.getKey(k);q.onsuccess=()=>{if(q.result===undefined)missing=true;if(--left===0)finish()}}
+   };
    t.oncomplete=()=>ok(success);t.onabort=t.onerror=()=>bad(t.error||Error('activation failed'))
   }),
+  clearAll:()=>new Promise((ok,bad)=>{const t=db.transaction(['control','blobs'],'readwrite');t.objectStore('control').clear();t.objectStore('blobs').clear();t.oncomplete=()=>ok();t.onabort=t.onerror=()=>bad(t.error||Error('clear failed'))}),
   close:()=>db.close()
  }
 }
