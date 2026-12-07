@@ -37,10 +37,10 @@ $('cancelDetail393').onclick=()=>controller?.abort();$('storage394').onclick=asy
 
 let largeAdapter=null,largeController=null;
 async function setupLargeArchive(previous){
- const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress'),open=$('nationalArchiveOpen'),topOpen=$('nationalArchiveOpenTop'),parts=$('nationalArchiveParts'),optimize=$('nationalArchiveOptimize');
+ const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress'),open=$('nationalArchiveOpen'),topOpen=$('nationalArchiveOpenTop'),topSave=$('nationalArchiveSaveTop'),summary=$('nationalArchiveSummary'),parts=$('nationalArchiveParts'),optimize=$('nationalArchiveOptimize');
  if(!input||!status)return;
  const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS;
- const set=s=>{status.textContent=s};
+ const set=s=>{status.textContent=s;if(summary)summary.textContent=s};
  const options=()=>({adapter:largeAdapter,packApi,Archive,estimate:async()=>navigator.storage?.estimate?.()});
  function register(rec,focus=false){
   if(!rec)return false;
@@ -57,10 +57,14 @@ async function setupLargeArchive(previous){
   if(register(existing))set('取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB。未読込部分は利用時に検証します。');
   else set('全国向けファイルは未導入です。');
  }catch(e){set('全国地図を開けません：'+e.message)}
- if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,parts,optimize])if(el)el.disabled=true;return}
- for(const el of [input,audit,remove,download,open,topOpen,parts,optimize])if(el)el.disabled=false;
+ if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=true;return}
+ for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=false;
  cancel.onclick=()=>largeController?.abort();
- const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,parts,optimize])if(el)el.disabled=busy};
+ const onlineAvailable=!!window.OFFLINE_JAPAN_METADATA?.distribution?.base;
+ const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable)};
+ controls(false);
+ if(download&&!onlineAvailable)download.textContent='通信で一括保存（配布先接続待ち）';
+ if(topSave)topSave.onclick=()=>{const panel=$('detailPanel393');panel.open=true;panel.scrollIntoView({block:'start'});if(onlineAvailable)download?.click();else set('全国データの通信配布先は接続待ちです。端末内の3分割をまとめて取り込むことはできます。')};
  const update=v=>{
   const mb=n=>(n/1e9).toFixed(2)+' GB';
   if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.loaded}
@@ -76,7 +80,7 @@ async function setupLargeArchive(previous){
   try{
    const rec=await window.OFFLINE_JAPAN_DOWNLOAD.openSaved(options());
    if(!rec){$('detailPanel393').open=true;set('保存済みの全国地図がありません。初回は通信で取得、または保存済みの配布ファイルを取り込んでください。');waiting?.finish('error','全国地図が未保存です');return}
-   register(rec,false);activate(rec,false);set('全国地図を開きました（通信なし）。');waiting?.finish('success','保存済み全国地図を開きました')
+   register(rec,false);activate(rec,false);set(rec.name+' を開きました（通信なし）。');waiting?.finish('success','保存済み地図を開きました')
   }catch(e){$('detailPanel393').open=true;set('保存済み地図を開けません：'+e.message);waiting?.finish('error','地図を開けません')}
   finally{controls(false)}
  }
@@ -88,7 +92,7 @@ async function setupLargeArchive(previous){
   try{
    await window.OFFLINE_JAPAN_DOWNLOAD.installLocal(window.OFFLINE_JAPAN_METADATA,files,{...options(),signal:ac.signal,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='verify'?'最終検証中':'ローカル地図の保存中'})}});
    const rec=await lib.open(options());register(rec,false);activate(rec,false);
-   const result=await largeAdapter.stats();set('全国地図を保存しました（通信なし）。実保存量 '+(result.stored/1e9).toFixed(3)+' GB。');wait?.finish('success','全国地図を保存しました');
+   const result=await largeAdapter.stats();set('日本全国の地図を保存しました（通信なし）。実保存量 '+(result.stored/1e9).toFixed(3)+' GB。');wait?.finish('success','全国地図を保存しました');
   }catch(e){set('取り込みを完了できません：'+e.message+'。検証済み分割は再利用します。');wait?.finish('error','取り込み未完了')}
   finally{largeController=null;controls(false);cancel.hidden=true;parts.value=''}
  };
