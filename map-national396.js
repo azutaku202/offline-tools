@@ -16,24 +16,23 @@ function visible(index,a,b){if(!index)return [];const {grid,cell,rows,overflow}=
 function railRows(rows){if(!Array.isArray(rows)||rows.length>30000)throw Error('鉄道線形が不正');let size=0;return rows.map(r=>{if(!Array.isArray(r.coordinates)||r.coordinates.length<2||r.coordinates.length>50000||!r.coordinates.every(good)||!str(r.line))throw Error('鉄道線形が不正');size+=r.coordinates.length;if(size>1600000)throw Error('鉄道線形が大きすぎます');const xy=new Float64Array(r.coordinates.length*2),b=[Infinity,Infinity,-Infinity,-Infinity];for(let i=0;i<r.coordinates.length;i++){const [x,y]=merc(r.coordinates[i]);xy[i*2]=x;xy[i*2+1]=y;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}return {xy,b,line:str(r.line),operator:str(r.operator)}})}
 function allowed(nav){const c=nav.connection||nav.webkitConnection||nav.mozConnection;return nav.onLine!==false&&(!c?.type||['wifi','unknown','other'].includes(c.type))}
 async function verify(k,buffer,subtle){const s=specs[k];if(buffer.byteLength>s.cap)throw Error('サイズ上限超過');const h=new TextEncoder().encode('blob '+buffer.byteLength+'\0'),a=new Uint8Array(h.length+buffer.byteLength);a.set(h);a.set(new Uint8Array(buffer),h.length);const hash=[...new Uint8Array(await subtle.digest('SHA-1',a))].map(n=>n.toString(16).padStart(2,'0')).join('');if(hash!==s.sha)throw Error('配布元ファイルの照合に失敗');const rows=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buffer));if(!Array.isArray(rows)||rows.length!==s.count)throw Error('収録件数が不正');return rows}
-let stations=[],cities=[],rail=[],stationIndex,cityIndex,railIndex,db,hook,ready=new Set(),busy=false,controller,bundledStations=false;
+let stations=[],cities=[],rail=[],stationIndex,cityIndex,railIndex,db,hook,ready=new Set(),busy=false,controller,bundled=new Set();
 function setRows(k,rows){if(k==='stations'){const next=pointRows(k,rows);stationIndex=indexRows(next);stations=next}else if(k==='cities'){const next=pointRows(k,rows);cityIndex=indexRows(next);cities=next}else {const next=railRows(rows);railIndex=indexRows(next);rail=next}}
 function reset(k){
  if(k==='sections'){rail=[];railIndex=null;return}
- if(k==='stations'){
-  bundledStations=false;
-  try{
-   const codec=window.OFFLINE_STATION_CODEC,pack=window.OFFLINE_STATIONS_PACK;
-   if(codec&&pack&&pack.sourceSha===specs.stations.sha&&pack.count===specs.stations.count){
-    const rows=codec.decode(pack);
-    if(rows.length!==specs.stations.count)throw Error('同梱駅の件数が不正');
-    setRows(k,rows);bundledStations=true;return;
-   }
-  }catch(e){/* Preserve usable overview when the bundled pack is damaged. */}
- }
+ bundled.delete(k);
+ try{
+  const codec=k==='stations'?window.OFFLINE_STATION_CODEC:window.OFFLINE_CITY_CODEC;
+  const pack=k==='stations'?window.OFFLINE_STATIONS_PACK:window.OFFLINE_CITIES_PACK;
+  if(codec&&pack&&pack.sourceSha===specs[k].sha&&pack.count===specs[k].count){
+   const rows=codec.decode(pack);
+   if(rows.length!==specs[k].count)throw Error('同梱データの件数が不正');
+   setRows(k,rows);bundled.add(k);return;
+  }
+ }catch(e){/* Fall back independently for each dataset. */}
  setRows(k,seedRows(window.OFFLINE_SEED396,k))
 }
-const available=k=>ready.has(k)||(k==='stations'&&bundledStations);
+const available=k=>ready.has(k)||bundled.has(k);
 const missingPoints=()=>['stations','cities'].filter(k=>!available(k));
 function points(){return [...cities,...stations]}
 function within(a,b){return [...visible(cityIndex,a,b),...visible(stationIndex,a,b)]}
@@ -48,7 +47,7 @@ function controls(){
  if($('nationalClear396'))$('nationalClear396').disabled=busy||!db;
 }
 function display(){
- say('駅 '+stations.length.toLocaleString()+' 路線別件'+(bundledStations?'（全国データ同梱・通信不要）':ready.has('stations')?'（保存済み全国データ）':'（同梱主要駅のみ・全国駅未読込）')+' / 自治体 '+cities.length.toLocaleString()+' 件'+(ready.has('cities')?'（全国データ）':'（同梱代表点）')+' / 鉄道区間 '+rail.length.toLocaleString()+' 件。鉄道基準日 2024-12-31。');
+ say('駅 '+stations.length.toLocaleString()+' 路線別件'+(bundled.has('stations')?'（全国データ同梱・通信不要）':ready.has('stations')?'（保存済み全国データ）':'（同梱主要駅のみ・全国駅未読込）')+' / 自治体 '+cities.length.toLocaleString()+' 件'+(bundled.has('cities')?'（全国データ同梱・通信不要）':ready.has('cities')?'（保存済み全国データ）':'（同梱代表点のみ・全国自治体未読込）')+' / 鉄道区間 '+rail.length.toLocaleString()+' 件。鉄道基準日 2024-12-31。');
  controls();hook?.schedule()
 }
 function open(){return new Promise((ok,bad)=>{const r=indexedDB.open('offline-national396',1);r.onupgradeneeded=()=>r.result.createObjectStore('datasets',{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)})}
@@ -56,6 +55,6 @@ function tx(mode,fn){return new Promise((ok,bad)=>{const t=db.transaction('datas
 async function fetchData(k,signal,waiting,received=0){const s=specs[k],r=await fetch(s.url,{signal,credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin-when-cross-origin'});if(!r.ok)throw Error('配布元 HTTP '+r.status);if(Number(r.headers.get('content-length'))>s.cap||!r.body?.getReader)throw Error('サイズまたはブラウザ非対応');const reader=r.body.getReader(),parts=[];let size=0;while(true){const {value,done}=await reader.read();if(done)break;if(!allowed(navigator)||signal.aborted)throw Error('通信中断');size+=value.byteLength;if(size>s.cap){await reader.cancel();throw Error('サイズ上限超過')}parts.push(value);waiting?.update({bytes:received+size,message:s.label+' を取得中'});say(s.label+' '+(size/M).toFixed(1)+' MB 取得中')}waiting?.update({message:s.label+' を検証中'});const buffer=await new Blob(parts).arrayBuffer();return {k,buffer,rows:await verify(k,buffer,crypto.subtle)}}
 async function download(keys){if(busy||!db)return;keys=keys.filter(k=>!available(k));if(!keys.length){display();return}if(!allowed(navigator))return say('Wi-Fiに接続してください');if(!confirm(keys.map(k=>specs[k].label).join('・')+'を保存します。Wi-Fi接続・モバイルデータOFFを確認しましたか？'+(keys.includes('sections')?'（約24MB、鉄道2024年版）':'')))return;busy=true;controller=new AbortController();const ac=controller,c=navigator.connection||navigator.webkitConnection||navigator.mozConnection,stop=()=>{if(!allowed(navigator)||document.hidden)ac.abort()},timer=setTimeout(()=>ac.abort(),150000);window.addEventListener('offline',stop);document.addEventListener('visibilitychange',stop);c?.addEventListener?.('change',stop);display();let completed=0,received=0;const waiting=window.OFFLINE_WAIT?.start({kind:'download',title:'全国地図データを保存',message:'地図データを取得中',network:true,cancel:()=>ac.abort(),loaded:0,total:keys.length});try{for(const k of keys){if(ac.signal.aborted||!allowed(navigator))throw Error('中断');if(available(k))continue;const v=await fetchData(k,ac.signal,waiting,received);received+=v.buffer.byteLength;if(ac.signal.aborted||!allowed(navigator))throw Error('中断'); // Validate before committing, preserve existing records on error.
 const old=k==='stations'?stations:k==='cities'?cities:rail;try{setRows(k,v.rows);await tx('readwrite',s=>s.put({k,buffer:v.buffer,sha:specs[k].sha}));ready.add(k)}catch(e){if(k==='stations'){stations=old;stationIndex=indexRows(old)}else if(k==='cities'){cities=old;cityIndex=indexRows(old)}else{rail=old;railIndex=indexRows(old)}throw e}completed++;waiting?.update({loaded:completed,total:keys.length,count:completed+' / '+keys.length+' データ',bytes:received,message:'地図データを保存しました'});display()}display();waiting?.finish('success','全国データを保存しました')}catch(e){waiting?.finish('error','保存を完了できませんでした');display();say('保存を完了できません：'+e.message+'。保存済みデータは維持しています。')}finally{clearTimeout(timer);window.removeEventListener('offline',stop);document.removeEventListener('visibilitychange',stop);c?.removeEventListener?.('change',stop);busy=false;controller=null;controls()}}
-function setup(h){hook=h;reset('stations');reset('cities');if(!$('nationalDownload396'))return;display();$('nationalDownload396').onclick=()=>download(missingPoints());$('railDownload396').onclick=()=>download(['sections']);$('nationalCancel396').onclick=()=>controller?.abort();$('nationalClear396').onclick=async()=>{if(busy||!db||!confirm('追加保存した全国データだけを削除しますか？同梱地図は残ります。'))return;try{await tx('readwrite',s=>s.clear());ready.clear();for(const k of Object.keys(specs))reset(k);display()}catch(e){say('削除失敗：'+e.message)}};return (async()=>{try{db=await open();const all=await tx('readonly',s=>s.getAll());for(const v of all){if(!Object.hasOwn(specs,v.k)||v.sha!==specs[v.k].sha||v.k==='stations'&&bundledStations)continue;try{setRows(v.k,await verify(v.k,v.buffer,crypto.subtle));ready.add(v.k)}catch{}}display()}catch(e){say('全国データ保存領域を開けません。同梱データのみ利用できます。'+e.message)}})()}
+function setup(h){hook=h;reset('stations');reset('cities');if(!$('nationalDownload396'))return;display();$('nationalDownload396').onclick=()=>download(missingPoints());$('railDownload396').onclick=()=>download(['sections']);$('nationalCancel396').onclick=()=>controller?.abort();$('nationalClear396').onclick=async()=>{if(busy||!db||!confirm('追加保存した全国データだけを削除しますか？同梱地図は残ります。'))return;try{await tx('readwrite',s=>s.clear());ready.clear();for(const k of Object.keys(specs))reset(k);display()}catch(e){say('削除失敗：'+e.message)}};return (async()=>{try{db=await open();const all=await tx('readonly',s=>s.getAll());for(const v of all){if(!Object.hasOwn(specs,v.k)||v.sha!==specs[v.k].sha||bundled.has(v.k))continue;try{setRows(v.k,await verify(v.k,v.buffer,crypto.subtle));ready.add(v.k)}catch{}}display()}catch(e){say('全国データ保存領域を開けません。同梱データのみ利用できます。'+e.message)}})()}
 const api={setup,draw,labels,points,within,allowed,seedRows,pointRows,railRows,indexRows,visible,verify,specs,merc,inv,good};if(typeof window!=='undefined')window.OFFLINE_NATIONAL396=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

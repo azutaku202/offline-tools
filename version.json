@@ -1,6 +1,6 @@
 {
-  "version": "4.1.27",
-  "cache": "offline-v4.1.27",
+  "version": "4.1.28",
+  "cache": "offline-v4.1.28",
   "files": [
     "./",
     "./index.html",
@@ -142,10 +142,12 @@
     "./theater-list-core.js",
     "./theater-pc-link.js",
     "./theater-peerjs-1.5.5.min.js",
-    "./theater-pc-quick-link.js"
+    "./theater-pc-quick-link.js",
+    "./map-city-codec.js",
+    "./map-cities-data.js"
   ],
   "sha256": {
-    "./index.html": "1c7f4b4ad806cf364e2378ce172ba498211e3c830943e835a981163229bce3a1",
+    "./index.html": "5bb18c53d91419142d7751c1363255b73b6ab391a045860a8a4a6e474970765e",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -193,7 +195,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "dbba0ee7f14d5620fe2d8fa49dba67a6dc139b2a8f9d4cc3c6f83cd5d909023b",
+    "./update.js": "0923ab8edd07b2a4de1b5b6fae9e7701f127661f222f9cae7952b91b374dfc70",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "325fe49e38fd428c595455449b493fb605ab45ed02c0e790b49315af1f0127c4",
     "./privacy.html": "68f59dd880375ac338203caa1eb4a5983f7621224fd8904d9494dbbb1b1f11d8",
@@ -235,11 +237,11 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "e6e7acfe6cefe74cedf6111615cd416b94b246988de81a52b03081877cfe5f0e",
+    "./install.html": "f98e120bb5e2635ef4b6473dc31972202b4c8bc4cca136e865f794df05446f37",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
-    "./map39.html": "551bc2c70aebbfde650c6a591a05b2d113045daa574f6e36017ea7dd2d125d6f",
+    "./map39.html": "8bf153b032483f7e78f40610a09a0dc6b70756017975335cad21f04613e49144",
     "./map39.css": "f17325b0c1c8e542a3badb022475718db38f19b8974cf74488a60080dff45635",
     "./map39.js": "ebc6117c15bb9a2b86afdbbf9190e7180a978f2bbb306b0d53ec11ac5bf917a3",
     "./release391.css": "775ca3f63c0f1653712e4870a0f9a5f331dfea983075d36bfadb782f21f186f6",
@@ -251,7 +253,7 @@
     "./map-quality394.js": "cb420ec87e6871795cea10f45feba25a3d6e404b94b189300f62c54c0b9ad10c",
     "./map-raster395.js": "b65fe2d69cd951032ee7b70581e4bebf074e2faca24e267718688a25bf627aa5",
     "./map-seed396.js": "a2385fc7a9a5b83c62fbd7b29c29939850f41dcef4eb727077611f9dcf1c91a3",
-    "./map-national396.js": "5e44444bea89ff031fd287367c40a2b4e1d87ea02ca6a706c6799b85283f7a43",
+    "./map-national396.js": "4ac08427fd6f92fb956f429061f93197c960c91ffc72432208a80432da934b39",
     "./map-route396.js": "15408be25e821360828d0820cb27fe0a75628ddff4999fd436abb594344b9129",
     "./map-local396.js": "f7ca09170923410ba7da6e8f3d8fac94f0754b11fbec273b27f488cf71e0169d",
     "./vault40.html": "9136e7b245e3f9c9df5b88346b884eab288caa808dccdb86b97321dee7a357a7",
@@ -283,6 +285,8 @@
     "./theater-list-core.js": "bdcd4bee18ca64f6b2205a5baff3ed32565dea6f39488b8badb9f54292c5dd0a",
     "./theater-pc-link.js": "500c56ca8a11f890ac63e4b72a8242ee43fc0ced18a2ba7f2e6b662eaf70627f",
     "./theater-peerjs-1.5.5.min.js": "1170ed74a753f72daf13a45f6d72957103f4752f3adc05909df2ce127ef135f1",
-    "./theater-pc-quick-link.js": "f33f19adb2b7850b86255e963317133906ff1447fc4302f524a82127ff62be81"
+    "./theater-pc-quick-link.js": "f33f19adb2b7850b86255e963317133906ff1447fc4302f524a82127ff62be81",
+    "./map-city-codec.js": "6fc0b2cd7b20a69b4a0296a8149b2d3fe2deca3fea058852829aaf4030c93d78",
+    "./map-cities-data.js": "5ffd4c567057fce184dba4d451e03077a830435d4befa5593eed15083da657b3"
   }
 }
