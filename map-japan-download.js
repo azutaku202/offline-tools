@@ -47,10 +47,9 @@ async function fetchChunk(item,{fetcher=fetch,base=RELEASE,signal}={}){
  check(n===item.bytes,'地図データが途中で切れました');
  return new Blob(parts,{type:'application/octet-stream'});
 }
-async function install(meta,{packApi,lib,Archive,adapter,estimate,signal,onProgress=()=>{},fetcher,base,allowed=()=>true}){
+async function installFrom(meta,{packApi,lib,Archive,adapter,estimate,signal,onProgress=()=>{},loadChunk,allowed=()=>true}){
  const {manifest,map}=prepare(meta,packApi);
- base=base||meta.distribution?.base;
- check(typeof base==='string'&&/^https:\/\/[^\s?#]+\/$/.test(base),'全国地図のWeb配布先は未接続です。GitHub Releasesの直接取得はCORS制限があります');
+ check(typeof loadChunk==='function','missing local or remote chunk loader');
  lib.sourceInfo(manifest,packApi);
  const stop=()=>check(!signal?.aborted&&allowed(),'通信を中止しました。Wi-Fi接続後に再開してください');
  stop();
@@ -66,14 +65,46 @@ async function install(meta,{packApi,lib,Archive,adapter,estimate,signal,onProgr
  const verified=packApi.store(facade,{estimate});
  await verified.install(manifest,{signal,onInspect:v=>{stop();completed=v.reusedBytes;onProgress({phase:'check',loaded:completed,total:TOTAL})},load:async p=>{
   stop();let b;
-  try{b=await fetchChunk(map.get(p.id),{fetcher,base,signal})}
-  catch(e){throw Error('地図配布先から取得できません。通信・配布先のCORS制限を確認してください。'+(e.message||''))}
+  b=await loadChunk(map.get(p.id),signal);
   stop();return b
- },onProgress:p=>onProgress({phase:'download',loaded:Math.min(TOTAL,completed+p.downloaded),total:TOTAL})});
+ },onProgress:p=>onProgress({phase:'download',loaded:Math.min(TOTAL,completed+p.downloaded),total:TOTAL}),onVerify:p=>onProgress({phase:'verify',loaded:p.bytes,total:TOTAL})});
  onProgress({phase:'complete',loaded:TOTAL,total:TOTAL});
  return manifest;
 }
-const api={TOTAL,HASH,CHUNK,VERSION,RELEASE,prepare,fetchChunk,install};
+async function install(meta,options){
+ const base=options.base||meta.distribution?.base;
+ check(typeof base==='string'&&/^https:\/\/[^\s?#]+\/$/.test(base),'全国地図のWeb配布先は未接続です。GitHub Releasesの直接取得はCORS制限があります');
+ return installFrom(meta,{...options,loadChunk:async(item,signal)=>{
+  try{return await fetchChunk(item,{fetcher:options.fetcher,base,signal})}
+  catch(e){throw Error('地図配布先から取得できません。通信・配布先のCORS制限を確認してください。'+(e.message||''))}
+ }})
+}
+function localFiles(meta,files){
+ const byName=new Map();
+ for(const file of Array.from(files||[])){
+  check(!byName.has(file.name),'同名ファイルが複数あります');
+  byName.set(file.name,file);
+ }
+ for(const part of meta.manifest.releaseParts){
+  const file=byName.get(part.file);
+  if(file)check(file.size===part.bytes,'ファイル容量が一致しません：'+part.file);
+ }
+ check(byName.size>0&&[...byName.keys()].every(name=>meta.manifest.releaseParts.some(p=>p.file===name)),'公開ファイルの part000〜002 を選択してください');
+ return byName
+}
+async function installLocal(meta,files,options){
+ prepare(meta,options.packApi);
+ const local=localFiles(meta,files);
+ return installFrom(meta,{...options,allowed:()=>true,loadChunk:async(item)=>{
+  const file=local.get(item.file);
+  check(file,'未保存の分割ファイルが必要です：'+item.file);
+  return file.slice(item.offset,item.offset+item.bytes)
+ }})
+}
+async function openSaved({lib,adapter,packApi,Archive}){
+ return lib.open({adapter,packApi,Archive})
+}
+const api={TOTAL,HASH,CHUNK,VERSION,RELEASE,prepare,fetchChunk,install,installLocal,localFiles,openSaved};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.OFFLINE_JAPAN_DOWNLOAD=api;
 })();
