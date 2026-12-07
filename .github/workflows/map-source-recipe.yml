@@ -1,0 +1,108 @@
+name: Verify direct nationwide map ranges
+on:
+  push:
+    branches: [map-offline-open-4133]
+    paths: ['.github/workflows/map-source-recipe.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  recipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: protomaps/go-pmtiles
+          ref: v1.31.2
+          path: pmtiles-src
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.0'
+          cache-dependency-path: pmtiles-src/go.sum
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-map-validation-20261206
+          run-id: 47819337224
+          github-token: ${{ github.token }}
+          path: validation
+      - name: Check public source range CORS
+        run: |
+          curl --fail --silent --show-error --max-time 30 -H 'Origin: https://azutaku202.github.io' -H 'Range: bytes=0-126' -D source-headers.txt -o source-header.bin https://build.protomaps.com/20261206.pmtiles
+          cat source-headers.txt
+          python3 - <<'PY'
+          import pathlib
+          h=pathlib.Path('source-headers.txt').read_text().lower()
+          assert ' 206 ' in h or ' 206\n' in h
+          assert 'access-control-allow-origin: *' in h or 'access-control-allow-origin: https://azutaku202.github.io' in h
+          assert pathlib.Path('source-header.bin').stat().st_size==127
+          PY
+      - name: Compile extractor with byte-range trace
+        working-directory: pmtiles-src
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('pmtiles/extract.go')
+          s=p.read_text()
+          needle='header.TileDataLength = tiledataLength'
+          assert s.count(needle)==1
+          s=s.replace(needle,'''if trace := os.Getenv("OFFLINE_RANGE_TRACE"); trace != "" {
+              f, err := os.Create(trace)
+              if err != nil { return err }
+              fmt.Fprintf(f, "%d\\n", header.TileDataOffset)
+              for _, part := range tileParts {
+                  fmt.Fprintf(f, "%d\\t%d\\t%d\\n", sourceTileDataOffset+part.SrcOffset, header.TileDataOffset+part.DstOffset, part.Length)
+              }
+              if err := f.Close(); err != nil { return err }
+          }
+          '''+needle)
+          p.write_text(s)
+          PY
+          go build -o "$RUNNER_TEMP/pmtiles" .
+      - name: Rebuild exact archive and measure further compression
+        run: |
+          region=$(find validation -name japan.geojson -print -quit)
+          test -n "$region"
+          OFFLINE_RANGE_TRACE="$PWD/trace.tsv" "$RUNNER_TEMP/pmtiles" extract https://build.protomaps.com/20261206.pmtiles japan.pmtiles --region="$region"
+          "$RUNNER_TEMP/pmtiles" verify japan.pmtiles
+          python3 - <<'PY'
+          import pathlib,hashlib,json,gzip
+          raw=pathlib.Path("trace.tsv").read_text().splitlines()
+          prefix=int(raw[0])
+          ranges=[list(map(int,line.split("\t"))) for line in raw[1:]]
+          ranges.sort(key=lambda r:r[1])
+          end=prefix
+          for src,dst,n in ranges:
+              assert src>=0 and dst==end and n>0
+              end+=n
+          assert end==2644807702
+          f=pathlib.Path('japan.pmtiles')
+          assert f.stat().st_size==end
+          h=hashlib.sha256()
+          n=0
+          gz=0
+          chosen=0
+          count=0
+          with f.open('rb') as stream:
+              while b:=stream.read(8*1024*1024):
+                  h.update(b); n+=len(b)
+                  z=gzip.compress(b,compresslevel=6,mtime=0)
+                  gz+=len(z)
+                  if len(z)<=len(b)*.92 and len(b)-len(z)>=65536:
+                      assert gzip.decompress(z)==b
+                      chosen+=len(z); count+=1
+                  else: chosen+=len(b)
+          assert h.hexdigest()=="dddeba171fbd947d0703de14e3e5b4fee8e7b5b7449b8ca842782e83d579d15e"
+          with f.open('rb') as stream: b=stream.read(prefix)
+          assert len(b)==prefix and prefix<=8*1024*1024
+          import base64
+          recipe={"schemaVersion":1,"source":"https://build.protomaps.com/20261206.pmtiles","archiveSHA256":h.hexdigest(),"archiveBytes":end,"prefixBytes":prefix,"prefixSHA256":hashlib.sha256(b).hexdigest(),"prefixBase64":base64.b64encode(b).decode(),"ranges":ranges,"compression":{"raw":n,"gzip":gz,"adaptive":chosen,"compressedChunks":count}}
+          pathlib.Path("map-source-recipe.json").write_text(json.dumps(recipe,separators=(",",":"))+"\n")
+          print("RECIPE VERIFIED",prefix,len(ranges),recipe["compression"])
+          PY
+      - name: Preserve verified direct recipe
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-japan-source-recipe
+          path: map-source-recipe.json
+          retention-days: 7

@@ -1,0 +1,39 @@
+name: Measure additional compression on real Japan map
+on:
+  push:
+    branches: [map-offline-open-4133]
+    paths: ['.github/workflows/map-compression-samples.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and measure fixed actual release chunks
+        run: |
+          python3 - <<'PY'
+          import gzip, hashlib, json, urllib.request, pathlib
+          m=json.loads(pathlib.Path('map-japan-download.json').read_text())['manifest']
+          ids=[0,1,2,15,31,47,63,79,95,111,127,128,143,159,175,191,207,223,239,255,256,271,287,303,315]
+          raw=gz=chosen=changed=0
+          for i in ids:
+              p=m['chunks'][i]
+              part=i//128
+              off=(i%128)*8388608
+              filename=m['releaseParts'][part]['file']
+              url='https://github.com/azutaku202/offline-tools/releases/download/map-japan-20261206/'+filename
+              req=urllib.request.Request(url,headers={'Range':f'bytes={off}-{off+p["bytes"]-1}','User-Agent':'OFFLINE-map-validation'})
+              with urllib.request.urlopen(req,timeout=40) as r:
+                  assert r.status==206
+                  b=r.read(p['bytes']+1)
+              assert len(b)==p['bytes'] and hashlib.sha256(b).hexdigest()==p['sha256']
+              z=gzip.compress(b,compresslevel=6,mtime=0)
+              assert gzip.decompress(z)==b
+              raw+=len(b); gz+=len(z)
+              take=len(z)<=len(b)*.92 and len(b)-len(z)>=65536
+              chosen+=len(z) if take else len(b)
+              changed+=int(take)
+          print(json.dumps({'sampleChunks':len(ids),'rawBytes':raw,'gzipBytes':gz,'adaptiveBytes':chosen,'chosenChunks':changed,'sampleOnly':True}))
+          PY
