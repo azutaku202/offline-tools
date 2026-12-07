@@ -1,0 +1,43 @@
+name: Build compact Japan atlas
+on:
+  push:
+    branches: [map-compact-install-4136]
+    paths: ['.github/workflows/build-japan-compact.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-map-validation-20261206
+          run-id: 47819337224
+          github-token: ${{ github.token }}
+          path: validation
+      - name: Extract verified source through zoom 13
+        run: |
+          set -euo pipefail
+          region=$(find validation -name japan.geojson -print -quit)
+          test -n "$region"
+          image=ghcr.io/protomaps/go-pmtiles@sha256:a52c195560a656b8309311a7d591b90eb2c5ae55ec9111f26049371d86a22a69
+          docker pull "$image"
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD" "$image" extract https://build.protomaps.com/20261206.pmtiles compact.pmtiles --region="$region" --maxzoom=13
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD" "$image" verify compact.pmtiles
+          node scripts/verify_japan_compact.cjs compact.pmtiles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-japan-compact
+          path: |
+            map-japan-compact-*.bin
+            map-japan-compact-meta.js
+            map-samples/JAPAN-COMPACT.json
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
