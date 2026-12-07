@@ -24,7 +24,7 @@ async function valid(blob,p,hash){
 }
 function store(adapter,{hash=digest,estimate=async()=>null}={}){
  let busy=false;
- async function install(manifest,{load,signal,onProgress=()=>{},onInspect=()=>{}}={}){
+ async function install(manifest,{load,signal,onProgress=()=>{},onInspect=()=>{},onVerify=()=>{}}={}){
   check(!busy,'install already running');check(typeof load==='function','missing explicit loader');busy=true;
   const stop=()=>check(!signal?.aborted,'installation cancelled');
   try{
@@ -39,7 +39,7 @@ function store(adapter,{hash=digest,estimate=async()=>null}={}){
     await adapter.putBlob(p.sha256,blob);stop();downloaded+=p.bytes;onProgress({downloaded,total:pendingBytes,id:p.id});
    }
    // Keep old active manifest on cancellation, quota failure or corrupt data.
-   for(const p of unique.values()){stop();check(await valid(await adapter.getBlob(p.sha256),p,hash),'stored pack failed verification: '+p.id)}
+   let verifiedBytes=0;for(const p of unique.values()){stop();check(await valid(await adapter.getBlob(p.sha256),p,hash),'stored pack failed verification: '+p.id);verifiedBytes+=p.bytes;onVerify({bytes:verifiedBytes,id:p.id})}
    stop();check(await adapter.activate(previous,m),'active dataset changed during installation');
    return {datasetVersion:m.datasetVersion,downloaded,reused:unique.size-missing.length,packs:m.packs.length};
   }finally{busy=false}
