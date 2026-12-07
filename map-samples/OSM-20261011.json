@@ -1,0 +1,234 @@
+{
+  "attribution": "© OpenStreetMap contributors",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "copyright": "https://www.openstreetmap.org/copyright",
+  "sourceLicense": "https://github.com/datugokugames/minecraft-ai-city/blob/971dc92408701c67b32b0c413a6a117db4cc0b70/DATA_LICENSE.md",
+  "note": "Filtered extracts; not exhaustive regional maps. Full source geometry, tags, IDs and relation members retained in normalized data; render-only GeoJSON omits unsupported relations and geometry. Query bounds are selection bounds, not a claim of coverage. No generated positions.",
+  "reports": [
+    {
+      "name": "tokyo",
+      "queryBounds": [
+        139.789,
+        35.705,
+        139.797,
+        35.711
+      ],
+      "sourceRef": "971dc92408701c67b32b0c413a6a117db4cc0b70",
+      "sourceBlob": "1447bb6d72d12f25aa6cace5e742fd45d84e62c2",
+      "sourcePath": "examples/osm-v2/raw/26b51718e6e7d9e57401cc077adf3e84d2f1553e94f4b0512909d8ac11831f6b.json",
+      "sourceURL": "https://github.com/datugokugames/minecraft-ai-city/blob/971dc92408701c67b32b0c413a6a117db4cc0b70/examples/osm-v2/raw/26b51718e6e7d9e57401cc077adf3e84d2f1553e94f4b0512909d8ac11831f6b.json",
+      "retrieved": "2026-10-11T01:19:02.038325+00:00",
+      "osmBase": "2026-10-11T01:18:00Z",
+      "license": "ODbL-1.0",
+      "counts": {
+        "node": 1,
+        "way": 2466,
+        "relation": 1
+      },
+      "layers": {
+        "leisure": 9,
+        "highway": 515,
+        "building": 1918,
+        "landuse": 23,
+        "railway": 4,
+        "ele": 33,
+        "waterway": 1
+      },
+      "uniqueKnownNodes": 11229,
+      "wayVertices": 14347,
+      "relationGeometryVertices": 265,
+      "missingRelationMembers": [
+        [
+          14352160,
+          "way",
+          1042631815,
+          "outer"
+        ],
+        [
+          14352160,
+          "way",
+          1078457688,
+          "outer"
+        ],
+        [
+          14352160,
+          "way",
+          1078457691,
+          "outer"
+        ],
+        [
+          14352160,
+          "way",
+          1078457690,
+          "outer"
+        ],
+        [
+          14352160,
+          "way",
+          1078457689,
+          "outer"
+        ]
+      ],
+      "renderCounts": {
+        "pois": 1,
+        "streets": 519,
+        "buildings": 1918,
+        "landuse": 30,
+        "water_lines": 1
+      },
+      "renderVerticesVerified": 14357,
+      "omitted": [
+        {
+          "type": "relation",
+          "id": 14352160,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        }
+      ],
+      "roundtrip": "exact JSON values and ordering",
+      "invalidInputsRejected": 5
+    },
+    {
+      "name": "kyoto",
+      "queryBounds": [
+        135.758,
+        35.001,
+        135.766,
+        35.007
+      ],
+      "sourceRef": "971dc92408701c67b32b0c413a6a117db4cc0b70",
+      "sourceBlob": "511223c76406319bdc9472a26df7ee9e81ac6dba",
+      "sourcePath": "examples/osm-v2/raw/fbb86cb1d479a5320d5fa4aa57ce0ef82bf5e08056480b9e524ac05af76101a6.json",
+      "sourceURL": "https://github.com/datugokugames/minecraft-ai-city/blob/971dc92408701c67b32b0c413a6a117db4cc0b70/examples/osm-v2/raw/fbb86cb1d479a5320d5fa4aa57ce0ef82bf5e08056480b9e524ac05af76101a6.json",
+      "retrieved": "2026-10-11T01:20:55.142605+00:00",
+      "osmBase": "2026-10-11T01:19:02Z",
+      "license": "ODbL-1.0",
+      "counts": {
+        "node": 1,
+        "way": 2350,
+        "relation": 3
+      },
+      "layers": {
+        "building": 2194,
+        "highway": 150,
+        "railway": 4,
+        "leisure": 1,
+        "landuse": 5
+      },
+      "uniqueKnownNodes": 12207,
+      "wayVertices": 14790,
+      "relationGeometryVertices": 82,
+      "missingRelationMembers": [
+        [
+          4731197,
+          "way",
+          256728158,
+          "outer"
+        ],
+        [
+          4731197,
+          "way",
+          256728159,
+          "inner"
+        ],
+        [
+          8293836,
+          "way",
+          587788817,
+          "outer"
+        ],
+        [
+          8293836,
+          "way",
+          587788816,
+          "inner"
+        ],
+        [
+          12315229,
+          "node",
+          1435033894,
+          ""
+        ],
+        [
+          12315229,
+          "node",
+          2684427729,
+          ""
+        ],
+        [
+          12315229,
+          "way",
+          907059180,
+          ""
+        ],
+        [
+          12315229,
+          "way",
+          907059183,
+          ""
+        ],
+        [
+          12315229,
+          "way",
+          907059181,
+          ""
+        ],
+        [
+          12315229,
+          "node",
+          8422865362,
+          ""
+        ],
+        [
+          12315229,
+          "node",
+          8422865363,
+          ""
+        ],
+        [
+          12315229,
+          "node",
+          8422865364,
+          ""
+        ],
+        [
+          12315229,
+          "node",
+          8422865365,
+          ""
+        ],
+        [
+          12315229,
+          "node",
+          8422865366,
+          ""
+        ]
+      ],
+      "renderCounts": {
+        "pois": 1,
+        "streets": 154,
+        "buildings": 2190,
+        "landuse": 6
+      },
+      "renderVerticesVerified": 14791,
+      "omitted": [
+        {
+          "type": "relation",
+          "id": 4731197,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        },
+        {
+          "type": "relation",
+          "id": 8293836,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        },
+        {
+          "type": "relation",
+          "id": 12315229,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        }
+      ],
+      "roundtrip": "exact JSON values and ordering",
+      "invalidInputsRejected": 5
+    }
+  ]
+}
