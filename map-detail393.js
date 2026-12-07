@@ -37,7 +37,7 @@ $('cancelDetail393').onclick=()=>controller?.abort();$('storage394').onclick=asy
 
 let largeAdapter=null,largeController=null;
 async function setupLargeArchive(previous){
- const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress');
+ const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress'),open=$('nationalArchiveOpen'),topOpen=$('nationalArchiveOpenTop'),parts=$('nationalArchiveParts'),optimize=$('nationalArchiveOptimize');
  if(!input||!status)return;
  const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS;
  const set=s=>{status.textContent=s};
@@ -52,21 +52,56 @@ async function setupLargeArchive(previous){
   return true
  }
  try{
-  largeAdapter=await packApi.idbAdapter('offline-national-archive-v1');
+  largeAdapter=window.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter('offline-national-archive-v1'),packApi);
   const existing=await lib.open(options());
   if(register(existing))set('取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB。未読込部分は利用時に検証します。');
   else set('全国向けファイルは未導入です。');
  }catch(e){set('全国地図を開けません：'+e.message)}
- if(!largeAdapter){input.disabled=audit.disabled=true;if(remove)remove.disabled=true;if(download)download.disabled=true;return}
- input.disabled=false;audit.disabled=false;if(remove)remove.disabled=false;if(download)download.disabled=false;
+ if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,parts,optimize])if(el)el.disabled=true;return}
+ for(const el of [input,audit,remove,download,open,topOpen,parts,optimize])if(el)el.disabled=false;
  cancel.onclick=()=>largeController?.abort();
- const controls=busy=>{input.disabled=audit.disabled=busy;if(remove)remove.disabled=busy;if(download)download.disabled=busy};
+ const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,parts,optimize])if(el)el.disabled=busy};
  const update=v=>{
   const mb=n=>(n/1e9).toFixed(2)+' GB';
   if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.loaded}
   if(v.phase==='check')set('保存済みデータを確認中：'+mb(v.loaded)+' / '+mb(v.total));
-  else if(v.phase==='download')set('全国地図を保存中：'+mb(v.loaded)+' / '+mb(v.total)+'（'+Math.floor(v.loaded/v.total*100)+'%）');
+  else if(v.phase==='download'||v.phase==='verify')set((v.phase==='verify'?'保存済みデータを最終検証中：':'全国地図を保存中：')+mb(v.loaded)+' / '+mb(v.total)+'（'+Math.floor(v.loaded/v.total*100)+'%）');
   else set('地図を切り替えています…');
+ };
+ async function openOffline(){
+  if(largeController||input.disabled)return;
+  controls(true);if(bar)bar.hidden=true;
+  set('端末内の全国地図を読み込み中…');
+  const waiting=window.OFFLINE_WAIT?.start({kind:'load',title:'全国地図を開く',message:'端末の保存領域から読み込み中',network:false});
+  try{
+   const rec=await window.OFFLINE_JAPAN_DOWNLOAD.openSaved(options());
+   if(!rec){$('detailPanel393').open=true;set('保存済みの全国地図がありません。初回は通信で取得、または保存済みの配布ファイルを取り込んでください。');waiting?.finish('error','全国地図が未保存です');return}
+   register(rec,false);activate(rec,false);set('全国地図を開きました（通信なし）。');waiting?.finish('success','保存済み全国地図を開きました')
+  }catch(e){$('detailPanel393').open=true;set('保存済み地図を開けません：'+e.message);waiting?.finish('error','地図を開けません')}
+  finally{controls(false)}
+ }
+ if(open)open.onclick=openOffline;if(topOpen)topOpen.onclick=openOffline;
+ if(parts)parts.onchange=async()=>{
+  const files=Array.from(parts.files||[]);if(!files.length||largeController||input.disabled)return;
+  const ac=new AbortController();largeController=ac;controls(true);cancel.hidden=false;
+  const wait=window.OFFLINE_WAIT?.start({kind:'load',title:'全国地図を取り込む',message:'端末内ファイルを照合中',network:false,cancel:()=>ac.abort()});
+  try{
+   await window.OFFLINE_JAPAN_DOWNLOAD.installLocal(window.OFFLINE_JAPAN_METADATA,files,{...options(),signal:ac.signal,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='verify'?'最終検証中':'ローカル地図の保存中'})}});
+   const rec=await lib.open(options());register(rec,false);activate(rec,false);
+   const result=await largeAdapter.stats();set('全国地図を保存しました（通信なし）。実保存量 '+(result.stored/1e9).toFixed(3)+' GB。');wait?.finish('success','全国地図を保存しました');
+  }catch(e){set('取り込みを完了できません：'+e.message+'。検証済み分割は再利用します。');wait?.finish('error','取り込み未完了')}
+  finally{largeController=null;controls(false);cancel.hidden=true;parts.value=''}
+ };
+ if(optimize)optimize.onclick=async()=>{
+  if(largeController||input.disabled)return;
+  if(!largeAdapter.compressionSupported){set('このブラウザの追加圧縮機能は非対応です。元のgzip地図を維持します。');return}
+  if(!confirm('保存済み地図を可逆圧縮で最適化します。情報は削除しません。画面を開いたまま実行しますか？'))return;
+  const ac=new AbortController();largeController=ac;controls(true);cancel.hidden=false;
+  try{
+   const result=await largeAdapter.optimize({signal:ac.signal,onProgress:v=>{if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.done}set('可逆圧縮の検証：'+v.done+' / '+v.total+'分割、削減 '+(v.saved/M).toFixed(1)+' MiB')}});
+   const stats=await largeAdapter.stats();set('最適化完了：'+result.changed+'分割を圧縮、削減 '+(result.saved/M).toFixed(1)+' MiB、要修復 '+result.failed+'分割。実保存量 '+(stats.stored/1e9).toFixed(3)+' GB。');
+  }catch(e){set('圧縮を完了できません：'+e.message+'。既存データは維持します。')}
+  finally{largeController=null;controls(false);cancel.hidden=true}
  };
  if(download)download.onclick=async()=>{
   if(largeController||input.disabled)return;
@@ -79,13 +114,12 @@ async function setupLargeArchive(previous){
   window.addEventListener('offline',stop);conn?.addEventListener?.('change',stop);
   const wait=window.OFFLINE_WAIT?.start({kind:'download',title:'日本全国詳細地図',message:'保存済み分割を確認中',network:true,cancel:()=>ac.abort()});
   try{
-   const response=await fetch('map-japan-download.json',{signal:ac.signal,credentials:'same-origin'});
-   if(!response.ok)throw Error('配布情報を読み込めません');
-   const meta=await response.json();
+   const meta=window.OFFLINE_JAPAN_METADATA;
+   if(!meta)throw Error('配布情報が不足しています');
    if(!meta.distribution?.base)throw Error('全国データは公開済みですが、Web配布先の接続設定が未完了です');
    await dl.install(meta,{...options(),signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済みデータを確認中':'全国地図を取得・検証中'})}});
    const rec=await lib.open(options());register(rec,false);
-   set('全国詳細地図の保存完了。以後は通信なしで表示できます。');if(bar)bar.value=bar.max;
+   const stats=await largeAdapter.stats();set('全国詳細地図の保存完了。実保存量 '+(stats.stored/1e9).toFixed(3)+' GB。以後は通信なしで表示できます。');if(bar)bar.value=bar.max;
    wait?.finish('success','全国詳細地図を保存しました');
   }catch(e){
    wait?.finish('error',ac.signal.aborted?'保存を中止しました':'全国地図の保存に失敗しました');
