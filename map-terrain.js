@@ -77,7 +77,7 @@ async function load(x,y){
  const epoch=frame;
  try{const r=await tx('readonly',s=>s.get(k));if(!r||epoch!==frame)return null;
   const data=decodePNG(await r.blob.arrayBuffer(),window.pako),rgba=shade(data,y),canvas=document.createElement('canvas');canvas.width=canvas.height=256;canvas.getContext('2d').putImageData(new ImageData(rgba,256,256),0,0);
-  const v={data,canvas,date:r.date,contours:null};cache.set(k,v);while(cache.size>12)cache.delete(cache.keys().next().value);hook?.schedule();return v
+  const v={data,canvas,date:r.date,contours:null};cache.set(k,v);while(cache.size>12)cache.delete(cache.keys().next().value);if(lastPoint){const p=tile(lastPoint);if(key(p.x,p.y)===k)point(lastPoint)}hook?.schedule();return v
  }catch(e){saved.delete(k);say('保存済み標高の破損：'+e.message);return null}finally{pending.delete(k)}
 }
 function point(p){
@@ -85,7 +85,7 @@ function point(p){
  let t;try{t=tile(p)}catch{return}
  const v=cache.get(key(t.x,t.y)),h=v?elevation(v.data,t.px,t.py):null,e=$('terrainElevation');
  if(e)e.textContent=h===null?'選択地点の標高：未保存・欠損':'選択地点の標高：約 '+h.toFixed(1)+' m（DEM10B、地表の標高）';
- if(!v&&saved.has(key(t.x,t.y)))load(t.x,t.y).then(v=>{if(v&&lastPoint===p)point(p)})
+ if(!v&&saved.has(key(t.x,t.y)))void load(t.x,t.y)
 }
 function draw(ctx,v){
  if(!on||!db||v.res>80)return;
@@ -108,9 +108,10 @@ async function setup(h){
   if(busy)return;let t;try{t=tile(hook.center())}catch(e){say(e.message);return}const k=key(t.x,t.y);
   if(saved.has(k)){on=toggle.checked=true;await load(t.x,t.y);hook.schedule();say('この範囲の標高は保存済みです');return}
   if(saved.size>=MAX_TILES){say('個人利用キャッシュ上限128枚。不要な標高を削除してください');return}
-  const c=navigator.connection;if(navigator.onLine===false||(c?.type&&!['wifi','ethernet','unknown','other'].includes(c.type))){say('Wi-Fi接続が必要です');return}
+  const c=navigator.connection||navigator.webkitConnection||navigator.mozConnection;if(navigator.onLine===false||(c?.type&&!['wifi','ethernet','unknown','other'].includes(c.type))){say('Wi-Fi接続が必要です');return}
   if(!confirm('地図中心を含む標高タイル1枚（約数km四方）を個人利用用に取得・保存します。座標とIPアドレスが国土地理院へ送信されます。Wi-Fiを確認しましたか？'))return;
-  busy=true;save.disabled=clear.disabled=true;const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),20000),wait=window.OFFLINE_WAIT?.start({kind:'download',title:'標高を保存',message:'地理院DEM取得中',network:true,cancel:()=>ac.abort()});
+  busy=true;save.disabled=clear.disabled=true;const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),20000),stop=()=>{if(navigator.onLine===false||(c?.type&&!['wifi','ethernet','unknown','other'].includes(c.type)))ac.abort()},wait=window.OFFLINE_WAIT?.start({kind:'download',title:'標高を保存',message:'地理院DEM取得中',network:true,cancel:()=>ac.abort()});
+  window.addEventListener('offline',stop);c?.addEventListener?.('change',stop);
   try{
    const r=await fetch('https://cyberjapandata.gsi.go.jp/xyz/dem_png/'+Z+'/'+t.x+'/'+t.y+'.png',{signal:ac.signal,credentials:'omit'});
    check(r.ok&&r.body?.getReader,'標高データを取得できません (HTTP '+r.status+')');
@@ -118,7 +119,7 @@ async function setup(h){
    const blob=new Blob(parts,{type:'image/png'});decodePNG(await blob.arrayBuffer(),window.pako);
    await tx('readwrite',s=>s.put({key:k,blob,date:new Date().toISOString()}));saved.add(k);on=toggle.checked=true;await load(t.x,t.y);hook.schedule();say('標高データを保存しました。以後は通信なしで表示できます（'+saved.size+'枚）');wait?.finish('success','標高を保存しました')
   }catch(e){say('標高を保存できません：'+e.message);wait?.finish('error','標高保存未完了')}
-  finally{clearTimeout(timer);busy=false;save.disabled=clear.disabled=false}
+  finally{clearTimeout(timer);window.removeEventListener('offline',stop);c?.removeEventListener?.('change',stop);busy=false;save.disabled=clear.disabled=false}
  };
  clear.onclick=async()=>{if(busy||!confirm('端末に保存した標高タイルだけを削除しますか？'))return;try{frame++;await tx('readwrite',s=>s.clear());saved.clear();cache.clear();say('保存済み標高を削除しました');hook.schedule();if(lastPoint)point(lastPoint)}catch(e){say(e.message)}};
 }
