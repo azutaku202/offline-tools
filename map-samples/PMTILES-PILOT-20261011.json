@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "compressorBlob": "2535eafcc30cfc6bf138e8861723cdb8fd491a80",
+  "reports": [
+    {
+      "region": "tokyo",
+      "sourceBlob": "1447bb6d72d12f25aa6cace5e742fd45d84e62c2",
+      "sourceURL": "https://github.com/datugokugames/minecraft-ai-city/blob/971dc92408701c67b32b0c413a6a117db4cc0b70/examples/osm-v2/raw/26b51718e6e7d9e57401cc077adf3e84d2f1553e94f4b0512909d8ac11831f6b.json",
+      "osmBase": "2026-10-11T01:18:00Z",
+      "queryBounds": [
+        139.789,
+        35.705,
+        139.797,
+        35.711
+      ],
+      "sourceBytes": 1429093,
+      "plainBytes": 516101,
+      "gzipBytes": 263784,
+      "compressionReductionPercent": 48.88907403783368,
+      "stats": [
+        {
+          "z": 14,
+          "features": 2469,
+          "tiles": 4,
+          "collapsed": [],
+          "outside": [],
+          "maxProjectedQuantizationMetres": 0.42048817320891585
+        },
+        {
+          "z": 15,
+          "features": 2469,
+          "tiles": 4,
+          "collapsed": [],
+          "outside": [],
+          "maxProjectedQuantizationMetres": 0.2095268365527047
+        },
+        {
+          "z": 16,
+          "features": 2469,
+          "tiles": 9,
+          "collapsed": [],
+          "outside": [],
+          "maxProjectedQuantizationMetres": 0.10448006097362168
+        }
+      ],
+      "verification": {
+        "initReads": 3,
+        "tiles": 17,
+        "copies": 8012,
+        "vertices": 54869,
+        "rangeReadChecks": 17
+      },
+      "renderOmissions": [
+        {
+          "type": "relation",
+          "id": 14352160,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        }
+      ],
+      "compressor": "pako 2.1.0 gzip level 6",
+      "license": "ODbL-1.0",
+      "attribution": "OpenStreetMap contributors",
+      "coverage": "filtered sample only",
+      "notes": "Both archives tested using actual map-detail393.js with instrumented Blob slice. Bounding-box duplication rather than production clipping. Node CLI uses zlib and may produce different gzip bytes. Browser, iPhone and nationwide coverage not tested."
+    },
+    {
+      "region": "kyoto",
+      "sourceBlob": "511223c76406319bdc9472a26df7ee9e81ac6dba",
+      "sourceURL": "https://github.com/datugokugames/minecraft-ai-city/blob/971dc92408701c67b32b0c413a6a117db4cc0b70/examples/osm-v2/raw/fbb86cb1d479a5320d5fa4aa57ce0ef82bf5e08056480b9e524ac05af76101a6.json",
+      "osmBase": "2026-10-11T01:19:02Z",
+      "queryBounds": [
+        135.758,
+        35.001,
+        135.766,
+        35.007
+      ],
+      "sourceBytes": 1308428,
+      "plainBytes": 426843,
+      "gzipBytes": 201071,
+      "compressionReductionPercent": 52.89345262778118,
+      "stats": [
+        {
+          "z": 14,
+          "features": 2351,
+          "tiles": 1,
+          "collapsed": [],
+          "outside": [],
+          "maxProjectedQuantizationMetres": 0.4204410077302083
+        },
+        {
+          "z": 15,
+          "features": 2351,
+          "tiles": 4,
+          "collapsed": [],
+          "outside": [],
+          "maxProjectedQuantizationMetres": 0.21039829052251402
+        },
+        {
+          "z": 16,
+          "features": 2351,
+          "tiles": 6,
+          "collapsed": [],
+          "outside": [],
+          "maxProjectedQuantizationMetres": 0.1049381402641542
+        }
+      ],
+      "verification": {
+        "initReads": 3,
+        "tiles": 11,
+        "copies": 7247,
+        "vertices": 46282,
+        "rangeReadChecks": 11
+      },
+      "renderOmissions": [
+        {
+          "type": "relation",
+          "id": 4731197,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        },
+        {
+          "type": "relation",
+          "id": 8293836,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        },
+        {
+          "type": "relation",
+          "id": 12315229,
+          "reason": "relation geometry retained in source pack; multipolygon assembly not implemented"
+        }
+      ],
+      "compressor": "pako 2.1.0 gzip level 6",
+      "license": "ODbL-1.0",
+      "attribution": "OpenStreetMap contributors",
+      "coverage": "filtered sample only",
+      "notes": "Both archives tested using actual map-detail393.js with instrumented Blob slice. Bounding-box duplication rather than production clipping. Node CLI uses zlib and may produce different gzip bytes. Browser, iPhone and nationwide coverage not tested."
+    }
+  ]
+}
