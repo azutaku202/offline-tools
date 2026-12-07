@@ -22,7 +22,8 @@ async function directOnly(pc){
  if(!pair)return; // Some browsers do not expose the selected pair.
  for(const id of [pair.localCandidateId,pair.remoteCandidateId]){const c=stats.get(id);if(c?.candidateType&&c.candidateType!=='host')throw Error('LAN内の直接接続のみ対応しています')}
 }
-function authenticate(c,s,role){
+async function rememberedSecret(s){return (await proof(s,'remember','device-registration-v1')).slice(0,32)}
+function authenticate(c,s,role,beforeHostProof){
  const {dc,pc}=verifyChannel(c),t=transcript(pc,role),other=role==='host'?'phone':'host';let finish;
  return new Promise((resolve,reject)=>{
   let ended=false,checking=false;
@@ -32,7 +33,7 @@ function authenticate(c,s,role){
    if(typeof e.data!=='string'||e.data.length>400)throw Error('接続認証が不正です');
    const m=JSON.parse(e.data);if(m.t!==LABEL||m.role!==other||!await verify(s,other,t,m.mac))throw Error('接続コードが一致しません');
    await directOnly(pc);if(ended)return;
-   if(role==='host')dc.send(JSON.stringify({t:LABEL,role:'host',mac:await proof(s,'host',t)}));
+   if(role==='host'){await beforeHostProof?.();if(ended)return;const mac=await proof(s,'host',t);if(ended)return;dc.send(JSON.stringify({t:LABEL,role:'host',mac}))}
    finish();
   }catch(e){finish(e)}};
   const timer=setTimeout(()=>finish(Error('接続認証がタイムアウトしました')),AUTH);
@@ -40,9 +41,9 @@ function authenticate(c,s,role){
   if(role==='phone')(async()=>{try{const mac=await proof(s,'phone',t);if(!ended)dc.send(JSON.stringify({t:LABEL,role:'phone',mac}))}catch(e){finish(e)}})();
  });
 }
-function start(role,raw,callbacks={},Ctor=globalThis.Peer){
- let peer=null,conn=null,timer=null,ended=false,linked=false;let secret=role==='host'?newCode():code(raw);
- function stop(message,notify){if(ended)return;ended=true;secret='';clearTimeout(timer);try{conn?.close()}catch{}try{peer?.destroy()}catch{}if(notify)callbacks.onError?.(message)}
+function start(role,raw,callbacks={},Ctor=globalThis.Peer,remembered=false){
+ let peer=null,conn=null,timer=null,ended=false,linked=false;let secret=role==='host'&&!remembered?newCode():code(raw),saved=null;
+ function stop(message,notify){if(ended)return;ended=true;secret='';saved=null;clearTimeout(timer);try{conn?.close()}catch{}try{peer?.destroy()}catch{}if(notify)callbacks.onError?.(message)}
  function fail(e){stop(String(e?.message||e||'PC接続に失敗しました').slice(0,240),true)}
  function deadline(ms,message){clearTimeout(timer);timer=setTimeout(()=>fail(Error(message)),ms)}
  function bind(c){
@@ -52,23 +53,23 @@ function start(role,raw,callbacks={},Ctor=globalThis.Peer){
   let started=false;
   const opened=async()=>{if(started||ended)return;started=true;try{
    if(c.label!==LABEL)throw Error('接続方式が違います');
-   const {dc,pc}=await authenticate(c,secret,role);if(ended)return;
+   const {dc,pc}=await authenticate(c,secret,role,role==='host'&&!remembered?()=>callbacks.onRegister?.(saved):undefined);if(ended)return;
    clearTimeout(timer);secret='';linked=true;try{peer.disconnect()}catch{}
-   callbacks.onReady?.(dc,pc);
+   callbacks.onReady?.(dc,pc,saved);saved=null;
   }catch(e){fail(e)}};
   c.on('open',opened);if(c.open)opened();
  }
  (async()=>{try{
   if(!globalThis.isSecureContext||typeof Ctor!=='function'||typeof crypto?.subtle?.digest!=='function')throw Error('このブラウザは簡単接続に対応していません');
-  const id=await rendezvous(secret);if(ended)return;
+  saved=remembered?secret:await rememberedSecret(secret);const id=await rendezvous(secret);if(ended)return;
   peer=new Ctor(role==='host'?id:'offline-pcq1-client-'+newCode(),{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:0,config:{iceServers:[],bundlePolicy:'max-bundle',sdpSemantics:'unified-plan'}});
   deadline(CONNECT,'接続仲介サービスに接続できません。詳細設定の手動接続を試してください');
   peer.on('error',e=>{if(!linked)fail(e)});
   peer.on('disconnected',()=>{if(!linked)fail(Error('接続仲介サービスとの通信が切れました'))});
   peer.on('connection',c=>{if(role==='host')bind(c);else c.close()});
-  peer.on('open',()=>{if(ended)return;if(role==='host'){deadline(TTL,'接続コードの有効時間が過ぎました');callbacks.onCode?.(formatted(secret))}else{try{bind(peer.connect(id,{label:LABEL,serialization:'raw',reliable:true}))}catch(e){fail(e)}}});
+  peer.on('open',()=>{if(ended)return;if(role==='host'){if(remembered){clearTimeout(timer);callbacks.onWaiting?.()}else{deadline(TTL,'接続コードの有効時間が過ぎました');callbacks.onCode?.(formatted(secret))}}else{try{bind(peer.connect(id,{label:LABEL,serialization:'raw',reliable:true}))}catch(e){fail(e)}}});
  }catch(e){fail(e)}})();
  return {close(){stop('接続を終了しました',false)}}
 }
-return {code,newCode,formatted,rendezvous,fingerprint,transcript,proof,verify,directOnly,authenticate,host:(cb,Ctor)=>start('host',null,cb,Ctor),join:(s,cb,Ctor)=>start('phone',s,cb,Ctor)};
+return {code,newCode,formatted,rendezvous,fingerprint,transcript,proof,verify,directOnly,authenticate,rememberedSecret,host:(cb,Ctor)=>start('host',null,cb,Ctor),listen:(s,cb,Ctor)=>start('host',s,cb,Ctor,true),join:(s,cb,Ctor,remembered=false)=>start('phone',s,cb,Ctor,remembered)};
 });
