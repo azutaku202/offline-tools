@@ -83,7 +83,7 @@ async function setupLargeArchive(previous){
   const stale=records.filter(r=>r.managed);
   for(const r of stale){archives.delete(r.id);for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k);r.blob.release?.()}
   records=records.filter(r=>!r.managed);records.unshift(rec);archives.set(rec.id,rec);
-  if(topSave&&compact?.isKnown(rec.datasetVersion)){topSave.textContent='日本全国の地図を開く';setState('ready','保存済み・オフライン')}
+  if(topSave&&rec.managed){topSave.textContent='日本全国の地図を開く';setState('ready','保存済み・オフライン')}
   if(focus||!active||active.managed||active.bundled||rec.id===previous)activate(rec,focus);
   else{renderList();hooks?.schedule()}
   return true
@@ -99,7 +99,7 @@ async function setupLargeArchive(previous){
  cancel.onclick=()=>largeController?.abort();if(topCancel)topCancel.onclick=()=>largeController?.abort();
  let onlineAvailable=false,compactManifest=null;
  try{compactManifest=compact.prepare(compactMeta,packApi,lib);onlineAvailable=true}catch(e){set('全国地図の配布情報を確認できません：'+e.message)}
- const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable);if(topCancel)topCancel.hidden=!(busy&&largeController);const x=$('nationalArchiveTransfer');if(x)x.disabled=busy;for(const b of $('nationalTransferPanel')?.querySelectorAll('button')||[])b.disabled=busy};
+ const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable);if(topCancel)topCancel.hidden=!(busy&&largeController);const x=$('nationalArchiveTransfer');if(x)x.disabled=busy;for(const id of ['castleAtlasImport','castleAtlasRecheck']){const el=$(id);if(el)el.disabled=busy}for(const b of $('nationalTransferPanel')?.querySelectorAll('button')||[])b.disabled=busy};
  controls(false);
 
  /* Export the existing verified archive, never contact a server. Keep one 64 MiB
@@ -164,7 +164,7 @@ async function setupLargeArchive(previous){
  window.addEventListener('pagehide',revokeExport);
 
  if(download)download.textContent=onlineAvailable?'軽量版を再取得・修復（'+(compactManifest.archive.bytes/1e6).toFixed(0)+' MB）':'全国地図の配布情報がありません';
- if(topSave){const known=records.find(r=>r.managed&&compact?.isKnown(r.datasetVersion));topSave.textContent=known?'日本全国の地図を開く':onlineAvailable?'日本全国を保存':'日本全国を保存（配布準備中）';topSave.onclick=()=>{if(input.disabled||largeController)return;const rec=records.find(r=>r.managed&&compact?.isKnown(r.datasetVersion));if(rec)return openOffline();if(!onlineAvailable){set('全国地図の配布情報がありません');return}download.click()}}
+ if(topSave){const known=records.find(r=>r.managed);topSave.textContent=known?'日本全国の地図を開く':onlineAvailable?'日本全国を保存':'日本全国を保存（配布準備中）';topSave.onclick=async()=>{if(input.disabled||largeController)return;try{if(await largeAdapter.getActive())return openOffline()}catch(e){set('保存領域を確認できません：'+e.message);return}if(!onlineAvailable){set('全国地図の配布情報がありません');return}download.click()}}
  const update=v=>{
   const mb=n=>(n/1e6).toFixed(0)+' MB';
   if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.loaded}
@@ -185,6 +185,53 @@ async function setupLargeArchive(previous){
   finally{controls(false)}
  }
  if(open)open.onclick=openOffline;if(topOpen)topOpen.onclick=openOffline;
+
+ // The castle app writes the same validated transfer format. Nothing here
+ // fetches the network; verify every chunk before atomic activation.
+ const castleImport=$('castleAtlasImport'),castleImportStatus=$('castleAtlasImportStatus'),castleRecheck=$('castleAtlasRecheck');
+ if(castleRecheck)castleRecheck.onclick=openOffline;
+ if(castleImport)castleImport.onchange=async()=>{
+  const files=Array.from(castleImport.files||[]);castleImport.value='';
+  if(!files.length||largeController||input.disabled||exporting)return;
+  const status=s=>{set(s);if(castleImportStatus)castleImportStatus.textContent=s};
+  const check=(v,msg)=>{if(!v)throw Error(msg)};
+  let meta,man,groups;
+  try{
+   const json=files.filter(f=>f.name.toLowerCase().endsWith('.json'));
+   check(json.length===1&&json[0].size<4*1024*1024,'転送用JSONを1個と全分割ファイルを選択してください');
+   meta=JSON.parse(await json[0].text());man=lib.sourceInfo(meta.manifest,packApi);
+   check(meta.format==='offline-map-transfer-v1'&&meta.group===8&&typeof meta.id==='string'&&/^[a-f0-9]{24}$/.test(meta.id),'転送情報が不正です');
+   const id=(await packApi.digest(new Blob([man.packs.map(p=>p.sha256).join('')]))).slice(0,24);
+   check(id===meta.id,'地図転送IDが一致しません');
+   const count=Math.ceil(man.packs.length/8);check(files.length===count+1,'必要な分割ファイルを全て選択してください');
+   groups=[];
+   for(let i=0;i<count;i++){
+    const name='offline-map-'+id+'-'+String(i+1).padStart(3,'0')+'.bin',file=files.find(f=>f.name===name),bytes=man.packs.slice(i*8,(i+1)*8).reduce((a,p)=>a+p.bytes,0);
+    check(file&&file.size===bytes,'分割ファイル '+(i+1)+' の容量・名前が一致しません');groups.push(file);
+   }
+  }catch(e){status('読み込みできません：'+e.message);return}
+  if(!confirm('端末内の城アプリ用地図 '+(man.archive.bytes/1e6).toFixed(0)+' MB を検証・保存します。別の全国地図がある場合は切り替えます。通信は発生しません。続けますか？'))return;
+  const ctl=new AbortController();largeController=ctl;controls(true);cancel.hidden=false;
+  const before=await largeAdapter.getActive().catch(()=>null);
+  try{
+   const verified={...largeAdapter,activate:async(old,next)=>{
+    check(JSON.stringify(old)===JSON.stringify(before),'別の操作で保存地図が変更されました');
+    const blob=lib.virtualBlob(next,largeAdapter,packApi);
+    try{const archive=await new Archive(blob).init();check(archive.schema===next.archive.schema,'地図形式が一致しません');return await largeAdapter.activate(old,next)}finally{blob.release()}
+   }};
+   await packApi.store(verified,{estimate:()=>navigator.storage?.estimate?.()}).install(man,{signal:ctl.signal,
+    load:p=>{const i=Number(p.id.slice(5)),o=(i%8)*lib.CHUNK;return groups[Math.floor(i/8)].slice(o,o+p.bytes)},
+    onInspect:v=>status('保存済み分割を確認 '+v.inspected+' / '+v.total),
+    onProgress:v=>status('保存中 '+(v.downloaded/1e6).toFixed(0)+' / '+(v.total/1e6).toFixed(0)+' MB'),
+    onVerify:v=>status('整合性を検証中 '+(v.bytes/1e6).toFixed(0)+' / '+(man.archive.bytes/1e6).toFixed(0)+' MB')
+   });
+   const rec=await lib.open(options());check(rec&&rec.datasetVersion===man.datasetVersion,'保存済み地図を開けません');
+   window.OFFLINE_RASTER395?.useVector();register(rec,false);activate(rec,false);setState('ready','保存済み・オフライン');
+   if(topSave)topSave.textContent='保存済み全国地図を開く';status('城アプリからの地図の取り込み完了。通信なしで使えます。');
+  }catch(e){status('取り込みできません：'+e.message+'。旧版は保持します。再選択で検証済み分割を再利用できます。')}
+  finally{largeController=null;controls(false);cancel.hidden=true}
+ };
+
  if(parts)parts.onchange=async()=>{
   const files=Array.from(parts.files||[]);if(!files.length||largeController||input.disabled)return;
   const ac=new AbortController();largeController=ac;controls(true);cancel.hidden=false;
