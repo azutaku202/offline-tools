@@ -25,7 +25,7 @@ function runChild(exe,args,{signal,onLine=()=>{},capture=false}={}){
  });
 }
 async function acquire(job,folder,signal,report,options){
- const args=['--ignore-config','--no-plugin-dirs','--no-cache-dir','--no-playlist','--no-overwrites','--no-mtime','--newline','--progress','--windows-filenames','--match-filters','!is_live','--format','bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*[ext=webm]+ba[ext=webm]/b[ext=webm]','--merge-output-format','mp4/webm','--output',path.join(folder,'%(title).140B [%(id)s].%(ext)s'),'--',job.url];
+ const args=['--ignore-config','--no-plugin-dirs','--no-cache-dir','--no-playlist','--no-overwrites','--no-mtime','--newline','--progress','--windows-filenames','--match-filters','!is_live','--format','bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*[ext=webm]+ba[ext=webm]/b[ext=webm]/b[ext=mov]/b[ext=m4v]/b[ext=ogv]','--merge-output-format','mp4/webm','--output',path.join(folder,'%(title).140B [%(id)s].%(ext)s'),'--',job.url];
  await runChild(options.ytdlp||'yt-dlp',args,{signal,onLine:l=>{const m=l.match(/\b(\d+(?:\.\d+)?)%/);if(m)report('PCで取得中 '+m[1]+'%');else if(l.includes('[Merger]'))report('映像と音声を再エンコードせず結合中')}});
 }
 async function verifyFile(file,signal,options){const out=await runChild(options.ffprobe||'ffprobe',['-v','error','-show_entries','stream=codec_type,codec_name:format=duration','-of','json',file],{signal,capture:true});let j;try{j=JSON.parse(out)}catch{throw Error('動画情報を検証できません')}if(!j.streams?.some(s=>s.codec_type==='video'&&s.codec_name&&s.codec_name!=='unknown')||!(Number(j.format?.duration)>0))throw Error('再生できる動画ファイルではありません')}
@@ -67,7 +67,7 @@ function createWorker(options={}){
  function cancel(id){const j=get(id);if(j.status==='queued')set(j,'cancelled','中止しました');else if(j.status==='running'&&active?.id===id){j.message='中止中';active.ac.abort()}return snapshot(j)}
  function remove(id){const j=get(id);if(['queued','running'].includes(j.status)||active?.id===id)throw fail('処理中のため削除できません',409);clean(path.join(exportsDir,id));clean(path.join(work,id));fs.unlinkSync(stateFile(id));jobs.delete(id)}
  function file(id,index){const j=get(id);if(j.status!=='done')throw fail('動画の取得が完了していません',409);const f=j.files.find(x=>x.index===index);if(!f||path.basename(f.name)!==f.name||!FORMATS[path.extname(f.name).slice(1).toLowerCase()])throw fail('動画が見つかりません',404);const p=path.join(exportsDir,id,f.name),st=fs.lstatSync(p);if(!st.isFile()||st.isSymbolicLink()||st.size!==f.size)throw fail('PC側のファイルが変更されています',409);return {...f,path:p}}
- async function close(){if(closed)return;closed=true;active?.ac.abort();for(const j of jobs.values())if(j.status==='queued')set(j,'cancelled','サービスを停止しました');try{await pumpPromise}finally{fs.closeSync(lock);fs.unlinkSync(lockFile)}}
+ async function close(){if(closed)return;closed=true;active?.ac.abort();try{for(const j of jobs.values())if(j.status==='queued'){try{set(j,'cancelled','サービスを停止しました')}catch{}}await pumpPromise}finally{fs.closeSync(lock);fs.unlinkSync(lockFile)}}
  return {root,exportsDir,submit,get:id=>snapshot(get(id)),list:()=>[...jobs.values()].map(snapshot).sort((a,b)=>b.created-a.created),cancel,remove,file,close};
 }
 function listen(server,host,p){return new Promise((ok,no)=>{server.once('error',no);server.listen(p,host,()=>{server.removeListener('error',no);ok(server.address().port)})})}
