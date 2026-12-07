@@ -122,7 +122,7 @@ async function startCompanion(options={}){
      if(req.method==='DELETE'){try{fs.unlinkSync(pairFile)}catch(e){if(e.code!=='ENOENT')throw e}return json(200,{registered:false})}
      throw fail('見つかりません',404)
     }
-    if(req.method==='GET'&&u==='/v1/health')return json(200,{protocol:1,platform:process.platform});
+    if(req.method==='GET'&&u==='/v1/health')return json(200,{protocol:1,platform:process.platform,deviceName:String(process.env.OFFLINE_PC_NAME||os.hostname()).replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,80)});
     if(req.method==='GET'&&u==='/v1/jobs')return json(200,{jobs:worker.list()});
     if(req.method==='POST'&&u==='/v1/jobs'){
      if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw fail('JSONを指定してください',415);

@@ -48,5 +48,30 @@ async function transferJob(pc,job,signal,saveFile,cleanup=true){
  if(cleanup&&!signal?.aborted){try{await pc.remove(job.id,signal);disposition='removed'}catch{disposition='failed'}}
  return {saved,duplicates,disposition};
 }
-return {source,endpoint,privateIP,validated,create,createPeer,exportRequest,syncPlan,transferJob};
+const MAX_DEVICES=3,DEVICE_ID=/^[a-f0-9]{32}$/;
+function deviceName(value,fallback='PC'){const n=String(value||'').replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,80);return n||fallback}
+function deviceRegistry(raw,legacy,newID){
+ let entries=[];try{const parsed=JSON.parse(raw||'null');if(Array.isArray(parsed))entries=parsed}catch{}
+ const result=[],ids=new Set(),secrets=new Set();
+ for(const r of entries){if(result.length>=MAX_DEVICES)break;if(!r||!DEVICE_ID.test(r.id||'')||!DEVICE_ID.test(r.secret||'')||ids.has(r.id)||secrets.has(r.secret))continue;ids.add(r.id);secrets.add(r.secret);result.push({id:r.id,secret:r.secret,name:deviceName(r.name,'PC '+(result.length+1)),platform:['win32','darwin','linux'].includes(r.platform)?r.platform:'',customName:r.customName===true})}
+ if(!result.length&&typeof legacy==='string'&&DEVICE_ID.test(legacy)){const id=newID();if(DEVICE_ID.test(id))result.push({id,secret:legacy,name:'登録済みPC',platform:''})}
+ return result
+}
+function addDevice(entries,entry){
+ if(!entry||!DEVICE_ID.test(entry.id||'')||!DEVICE_ID.test(entry.secret||''))throw Error('PC登録情報が不正です');
+ const old=entries.find(r=>r.secret===entry.secret);
+ if(old)return entries.map(r=>r.id===old.id?{...r,name:deviceName(entry.name,r.name),platform:entry.platform||r.platform}:r);
+ if(entries.length>=MAX_DEVICES)throw Error('PCは最大3台まで登録できます');
+ if(entries.some(r=>r.id===entry.id))throw Error('PC登録IDが重複しています');
+ return [...entries,{id:entry.id,secret:entry.secret,name:deviceName(entry.name,'PC '+(entries.length+1)),platform:entry.platform||'',customName:entry.customName===true}]
+}
+function selectedForPC(rows,deviceID){return rows.filter(r=>r.via!=='pc'||!r.pcDevice||r.pcDevice===deviceID)}
+function syncForPC(chosen,remote,queue,deviceID){
+ // Never attach another PC's job to the selected PC's tracked queue record.
+ const allowed=selectedForPC(queue,deviceID),ids=new Set(allowed.map(r=>r.id));
+ const blocked=new Set(queue.filter(r=>!ids.has(r.id)).map(r=>r.id));
+ if(remote.some(j=>blocked.has(j.id)&&['done','queued','running'].includes(j.status)))throw Error('別のPCに割り当て済みの依頼が見つかりました。PCを切り替えて同期してください。');
+ return syncPlan(selectedForPC(chosen,deviceID),remote,allowed)
+}
+return {source,endpoint,privateIP,validated,create,createPeer,exportRequest,syncPlan,transferJob,MAX_DEVICES,deviceRegistry,addDevice,deviceName,selectedForPC,syncForPC};
 });
