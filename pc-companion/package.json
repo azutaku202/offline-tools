@@ -1,0 +1,14 @@
+{
+  "name": "offline-pc-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OFFLINE personal PC companion",
+  "main": "server.cjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test test.cjs"
+  }
+}
