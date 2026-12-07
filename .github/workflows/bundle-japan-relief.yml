@@ -1,0 +1,42 @@
+name: Bundle verified relief and finish release
+on:
+  push:
+    branches: [map-relief-routing-4135]
+    paths: ['.github/workflows/bundle-japan-relief.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-japan-relief
+          run-id: 47827098077
+          github-token: ${{ github.token }}
+          path: .
+      - run: node scripts/finalize-relief-release.cjs
+      - name: Validate actual data and all release regressions (real-name fixture)
+        run: |
+          node --test tests/release-integrity.cjs
+          node tests/map-large-archive.cjs
+          node tests/map-japan-download.cjs
+          node tests/map-offline-compression.cjs
+          node tests/map-search-terrain.cjs
+          node tests/map-relief-detailed.cjs
+          node tests/map-detail-baseline.cjs
+          node tests/map-pack-store.cjs
+          python3 -m py_compile scripts/build_japan_pmtiles.py scripts/build_japan_relief.py
+      - name: Commit verified release data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- map-relief-*.bin map-relief-meta.js map-samples/RELIEF-ETOPO2022.json index.html install.html update.js version.json latest.json MAP-IMPLEMENTATION-PLAN.md
+          git commit -m "OFFLINE 4.1.35: verify and bundle 3,207,600 ETOPO relief cells"
+          git push origin HEAD:map-relief-routing-4135

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "source": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif",
+  "title": "NOAA ETOPO 2022 v1 (60 arc-second surface)",
+  "doi": "10.25921/fd45-gt74",
+  "bounds": [
+    122,
+    20,
+    155,
+    47
+  ],
+  "step": 0.016666666666666666,
+  "width": 1980,
+  "height": 1620,
+  "bandRows": 180,
+  "encoding": "gzip-byte-shuffled-float32-le",
+  "sourceDtype": "float32",
+  "rawSHA256": "61c6f7e72bb72c9efab331df06c814d052de7f2792240abba43799c47fbe0197",
+  "bands": [
+    {
+      "file": "map-relief-00.bin",
+      "startRow": 0,
+      "rows": 180,
+      "bytes": 859594,
+      "rawBytes": 1425600,
+      "sha256": "2bbc17d77bdc6dc958d75eef7b3c03959c9eda00f363914261a845447690982a",
+      "compressedSHA256": "59c62137564fd0b809dc9fe2477edb7a27294eb16038b9f631741a8fe4623701"
+    },
+    {
+      "file": "map-relief-01.bin",
+      "startRow": 180,
+      "rows": 180,
+      "bytes": 827800,
+      "rawBytes": 1425600,
+      "sha256": "70e6624f9a34bae0b87272110034df8dd3a1b2d87214613ab0b11203d348ba14",
+      "compressedSHA256": "0df5683f4aba992658685faf3d76fdfefaa3c64334300c6856c8b06c8454823f"
+    },
+    {
+      "file": "map-relief-02.bin",
+      "startRow": 360,
+      "rows": 180,
+      "bytes": 765696,
+      "rawBytes": 1425600,
+      "sha256": "e37bb4f7e0be272bc96f2164068c9e263cfb2efad1746f8f945c9006625ec15c",
+      "compressedSHA256": "9a327469aa34e28ead43b5c35b83070c90a297c71e29ff8e8cd16ce23f3c7366"
+    },
+    {
+      "file": "map-relief-03.bin",
+      "startRow": 540,
+      "rows": 180,
+      "bytes": 791441,
+      "rawBytes": 1425600,
+      "sha256": "8b32ac602ef77ca28649caefe56eb2994809fd1a6c45a47c050aff486c122da6",
+      "compressedSHA256": "e3fe26d576b0680392fb72dae18db99a6a77f3f792885d6689aab1b911998a28"
+    },
+    {
+      "file": "map-relief-04.bin",
+      "startRow": 720,
+      "rows": 180,
+      "bytes": 730990,
+      "rawBytes": 1425600,
+      "sha256": "24dc5ce9f600568acb95d69bbbd52eaa715b71eb0282d5fb42012052b6f22cd3",
+      "compressedSHA256": "2533ebaa46245cc3a44c0e2f447041d90ca07748c6ee70563e600f6d6a9415a2"
+    },
+    {
+      "file": "map-relief-05.bin",
+      "startRow": 900,
+      "rows": 180,
+      "bytes": 618614,
+      "rawBytes": 1425600,
+      "sha256": "0a508f6c78163f71f2dd8a411b81ec429f8d74777967f1df5f7e609956c88286",
+      "compressedSHA256": "5c8f2d8e9e8bb62e3729d4de6be04b0aa38d91cf94c4fc210f94cec5666a2bad"
+    },
+    {
+      "file": "map-relief-06.bin",
+      "startRow": 1080,
+      "rows": 180,
+      "bytes": 633880,
+      "rawBytes": 1425600,
+      "sha256": "4267105ef70190d342b56fc6b7303a15fdb09dfcc3aba9b3c5b47f199bd5ceba",
+      "compressedSHA256": "0b8723642b3a9dbfeae469aad91d9740be1e29ff8fed87b18878c5e8e468f048"
+    },
+    {
+      "file": "map-relief-07.bin",
+      "startRow": 1260,
+      "rows": 180,
+      "bytes": 647245,
+      "rawBytes": 1425600,
+      "sha256": "d01cdaccc2c987b46b40bc0415511ae3e991f89d2db531220e3b3f881ca39137",
+      "compressedSHA256": "5aa2a65902111eef68d9bdfe67abe37419839d1e64a440b52d09c9c57d506987"
+    },
+    {
+      "file": "map-relief-08.bin",
+      "startRow": 1440,
+      "rows": 180,
+      "bytes": 691949,
+      "rawBytes": 1425600,
+      "sha256": "3b4258cc353553df8fedafd5d2cc96b981035fa0e209eb0cb1d25a92071e0700",
+      "compressedSHA256": "da340838536279ccd6bd858a8ac2bf092e944ae2c4a789245347bac18004ccb1"
+    }
+  ],
+  "checks": {
+    "fuji_grid": 3377.92578125,
+    "tokyo_grid": 37.65647888183594,
+    "sapporo_grid": 23.153797149658203,
+    "naha_grid": 8.7463960647583,
+    "minamitorishima_grid": -305.48583984375,
+    "okinotorishima_grid": -462.5
+  }
+}
