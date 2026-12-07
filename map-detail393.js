@@ -91,9 +91,9 @@ async function setupLargeArchive(previous){
  try{
   largeAdapter=window.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter('offline-national-archive-v1'),packApi);
   const existing=await lib.open(options());
-  if(register(existing))set('取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB。未読込部分は利用時に検証します。');
+  if(register(existing))set(compact?.isKnown(existing.datasetVersion)?'端末に保存済み・'+(existing.blob.size/1e6).toFixed(0)+' MB':'取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB');
   else{set('初回だけWi-Fiで保存します。');setState('idle','未保存')}
- }catch(e){set('全国地図を開けません：'+e.message)}
+ }catch(e){setState('error','読み込み失敗');set('全国地図を開けません：'+e.message)}
  if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=true;return}
  for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=false;
  cancel.onclick=()=>largeController?.abort();if(topCancel)topCancel.onclick=()=>largeController?.abort();
