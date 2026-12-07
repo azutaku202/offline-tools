@@ -70,6 +70,16 @@ function createWorker(options={}){
  async function close(){if(closed)return;closed=true;active?.ac.abort();try{for(const j of jobs.values())if(j.status==='queued'){try{set(j,'cancelled','サービスを停止しました')}catch{}}await pumpPromise}finally{fs.closeSync(lock);fs.unlinkSync(lockFile)}}
  return {root,exportsDir,submit,get:id=>snapshot(get(id)),list:()=>[...jobs.values()].map(snapshot).sort((a,b)=>b.created-a.created),cancel,remove,file,close};
 }
+function openBrowser(url){
+ const cmd=process.platform==='darwin'?'open':process.platform==='win32'?'rundll32.exe':'xdg-open';
+ const args=process.platform==='win32'?['url.dll,FileProtocolHandler',url]:[url];
+ try{const child=spawn(cmd,args,{shell:false,windowsHide:true,stdio:'ignore',detached:true});child.on('error',()=>{});child.unref()}catch{}
+}
+async function jsonBody(req){
+ if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw fail('JSONを指定してください',415);
+ let n=0;const chunks=[];for await(const b of req){n+=b.length;if(n>32768)throw fail('要求が大きすぎます',413);chunks.push(b)}
+ try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw fail('JSONが不正です')}
+}
 function listen(server,host,p){return new Promise((ok,no)=>{server.once('error',no);server.listen(p,host,()=>{server.removeListener('error',no);ok(server.address().port)})})}
 function endServer(s){return new Promise(ok=>{if(!s?.listening)return ok();s.close(()=>ok());s.closeAllConnections?.()})}
 async function startCompanion(options={}){
@@ -78,7 +88,11 @@ async function startCompanion(options={}){
   const tf=path.join(worker.root,'token');let token=options.token||process.env.OFFLINE_PC_TOKEN;
   if(!token){try{token=fs.readFileSync(tf,'utf8').trim()}catch(e){if(e.code!=='ENOENT')throw e;token=crypto.randomBytes(32).toString('hex');fs.writeFileSync(tf,token+'\n',{mode:0o600,flag:'wx'})}}
   if(!/^[a-f0-9]{64}$/i.test(token))throw Error('接続キーは64桁の16進数が必要です');
-  const eq=s=>typeof s==='string'&&Buffer.byteLength(s)===Buffer.byteLength(token)&&crypto.timingSafeEqual(Buffer.from(s),Buffer.from(token));
+  const eq=(s,t=token)=>typeof s==='string'&&typeof t==='string'&&Buffer.byteLength(s)===Buffer.byteLength(t)&&crypto.timingSafeEqual(Buffer.from(s),Buffer.from(t));
+  const session=crypto.randomBytes(32).toString('hex'),pairFile=path.join(worker.root,'paired-device.json');let ticket=null;
+  function issueTicket(){ticket={value:crypto.randomBytes(32).toString('hex'),expires:Date.now()+5*60*1000};return ticket.value}
+  function getPair(){try{const j=JSON.parse(fs.readFileSync(pairFile,'utf8'));if(typeof j.secret==='string'&&/^[a-f0-9]{32}$/.test(j.secret))return j.secret;throw Error('登録データが不正です')}catch(e){if(e.code==='ENOENT')return null;throw e}}
+  function putPair(secret){if(typeof secret!=='string'||! /^[a-f0-9]{32}$/.test(secret))throw fail('端末登録情報が不正です');atomic(pairFile,{secret,registered:Date.now()})}
   let lp=port(options.port??process.env.OFFLINE_PC_PORT,17844),hp=port(options.lanPort??process.env.OFFLINE_PC_LAN_PORT,17845),host=options.lanHost||process.env.OFFLINE_PC_LAN_HOST;
   const cert=options.cert||process.env.OFFLINE_PC_CERT,key=options.key||process.env.OFFLINE_PC_KEY;
   if((host||cert||key)&&(!privateIPv4(host)||!cert||!key))throw Error('LAN HTTPSにはプライベートIPv4、信頼済み証明書、秘密鍵の指定が必要です');
@@ -93,8 +107,21 @@ async function startCompanion(options={}){
     if(allowed){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Expose-Headers','Content-Length, Content-Type')}
     if(req.method==='OPTIONS'){if(!allowed)throw fail('許可されていないオリジンです',403);res.setHeader('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');if(isLan&&req.headers['access-control-request-private-network']==='true')res.setHeader('Access-Control-Allow-Private-Network','true');res.writeHead(204);return res.end()}
     const u=req.url||'';if(!u.startsWith('/')||u.startsWith('//')||u.includes('?'))throw fail('無効なパス',404);
-    if(!isLan&&req.method==='GET'&&(u==='/'||u==='/app.js'||u==='/pc-link.js')){res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");res.writeHead(200,{'Content-Type':u==='/'?'text/html; charset=utf-8':'application/javascript; charset=utf-8'});return res.end(fs.readFileSync((u==='/pc-link.js'?path.join(__dirname,'pc-link.js'):path.join(__dirname,u==='/'?'ui.html':'ui.js'))))}
-    if(!eq(String(req.headers.authorization||'').replace(/^Bearer /,'')))throw fail('接続キーが正しくありません',401);
+    if(!isLan&&req.method==='GET'&&(u==='/'||u==='/app.js'||u==='/pc-link.js'||u==='/peerjs.js'||u==='/quick-link.js')){res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");res.writeHead(200,{'Content-Type':u==='/'?'text/html; charset=utf-8':'application/javascript; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,({'/':'ui.html','/app.js':'ui.js','/pc-link.js':'pc-link.js','/peerjs.js':'peerjs-1.5.5.min.js','/quick-link.js':'quick-link.js'})[u])))}
+    if(!isLan&&req.method==='POST'&&u==='/v1/local-session'){
+     if(origin!==base)throw fail('PC操作画面から接続してください',403);
+     const j=await jsonBody(req);if(!ticket||Date.now()>ticket.expires||!eq(j?.ticket,ticket.value))throw fail('起動時の認証リンクが期限切れです',401);
+     ticket=null;return json(200,{session});
+    }
+    const auth=String(req.headers.authorization||'').replace(/^Bearer /,'');
+    if(!eq(auth)&&!( !isLan&&eq(auth,session)))throw fail('接続キーが正しくありません',401);
+    if(!isLan&&u==='/v1/local-pair'){
+     if(req.method==='GET')return json(200,{secret:getPair()});
+     if(origin!==base)throw fail('PC操作画面から変更してください',403);
+     if(req.method==='POST'){const j=await jsonBody(req);putPair(j?.secret);return json(200,{registered:true})}
+     if(req.method==='DELETE'){try{fs.unlinkSync(pairFile)}catch(e){if(e.code!=='ENOENT')throw e}return json(200,{registered:false})}
+     throw fail('見つかりません',404)
+    }
     if(req.method==='GET'&&u==='/v1/health')return json(200,{protocol:1,platform:process.platform});
     if(req.method==='GET'&&u==='/v1/jobs')return json(200,{jobs:worker.list()});
     if(req.method==='POST'&&u==='/v1/jobs'){
@@ -112,8 +139,8 @@ async function startCompanion(options={}){
   }}
   local=http.createServer(handler(false));lp=await listen(local,'127.0.0.1',lp);
   if(host){lan=https.createServer({cert:fs.readFileSync(cert),key:fs.readFileSync(key),minVersion:'TLSv1.2'},handler(true));hp=await listen(lan,host,hp)}
-  let closing=null;return {worker,token,localURL:'http://127.0.0.1:'+lp,lanURL:host?'https://'+host+':'+hp:null,exportsDir:worker.exportsDir,close(){return closing||(closing=Promise.all([endServer(local),endServer(lan),worker.close()]))}};
+  const localURL='http://127.0.0.1:'+lp;let closing=null;return {worker,token,localURL,launchURL(){return localURL+'/#login='+issueTicket()},lanURL:host?'https://'+host+':'+hp:null,exportsDir:worker.exportsDir,close(){return closing||(closing=Promise.all([endServer(local),endServer(lan),worker.close()]))}};
  }catch(e){await Promise.all([endServer(local),endServer(lan),worker.close()]);throw e}
 }
 module.exports={startCompanion,createWorker,source,privateIPv4};
-if(require.main===module)(async()=>{try{const app=await startCompanion();console.log('OFFLINE PC Companion');console.log('PC操作画面: '+app.localURL);console.log('接続キー（他人に共有しない）: '+app.token);console.log('保存先: '+app.exportsDir);if(app.lanURL)console.log('OFFLINE HTTPS接続先: '+app.lanURL);else console.log('iPhone連携: PC操作画面の「iPhoneと接続」を使用（LAN HTTPS設定不要）');let stopping=false;const stop=async()=>{if(stopping)return;stopping=true;await app.close();process.exitCode=0};process.on('SIGINT',stop);process.on('SIGTERM',stop)}catch(e){console.error(e.message);process.exitCode=1}})();
+if(require.main===module)(async()=>{try{const app=await startCompanion();console.log('OFFLINE PC Companion');const launch=app.launchURL();console.log('PC操作画面（自動認証・5分間有効）: '+launch);console.log('手動接続キーは本人のPCだけで使用してください: '+app.token);if(process.env.OFFLINE_PC_NO_BROWSER!=='1')openBrowser(launch);console.log('保存先: '+app.exportsDir);if(app.lanURL)console.log('OFFLINE HTTPS接続先: '+app.lanURL);else console.log('iPhone連携: PC操作画面の「iPhoneと接続」を使用（LAN HTTPS設定不要）');let stopping=false;const stop=async()=>{if(stopping)return;stopping=true;await app.close();process.exitCode=0};process.on('SIGINT',stop);process.on('SIGTERM',stop)}catch(e){console.error(e.message);process.exitCode=1}})();
