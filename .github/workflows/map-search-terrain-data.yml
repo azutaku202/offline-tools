@@ -19,6 +19,7 @@ jobs:
           curl -fsS --max-time 30 -H 'Origin: https://azutaku202.github.io' -D dem-headers.txt -o dem.png https://cyberjapandata.gsi.go.jp/xyz/dem_png/14/14547/6463.png
           cat dem-headers.txt
           node tests/map-search-terrain.cjs dem.png
+          grep -qi '^access-control-allow-origin: \*' dem-headers.txt
       - name: Build actual national major-place index
         run: node scripts/build_major_index.cjs major-index.json
       - uses: actions/upload-artifact@v4
