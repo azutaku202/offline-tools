@@ -24,3 +24,8 @@ jobs:
             sha256sum "$file" "body-$n.bin"
             cmp "$file" "body-$n.bin"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise fixed loader against real compressed public data
+        run: node tests/map-public-delivery.cjs
