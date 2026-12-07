@@ -57,7 +57,7 @@ function contours(data,step=4,interval=20){
  const segments=[];
  for(let y=0;y<256-step;y+=step)for(let x=0;x<256-step;x+=step){
   const p=[[x,y],[x+step,y],[x+step,y+step],[x,y+step]],h=p.map(([a,b])=>elevation(data,a,b));if(h.includes(null))continue;
-  for(let level=Math.ceil(Math.min(...h)/interval)*interval;level<Math.max(...h);level+=interval){
+  for(let level=Math.ceil(Math.min(...h)/interval)*interval;level<=Math.max(...h);level+=interval){
    const edges=[];
    for(let i=0;i<4;i++){const j=(i+1)%4;if((h[i]>=level)===(h[j]>=level))continue;const t=(level-h[i])/(h[j]-h[i]);edges.push([p[i][0]+t*(p[j][0]-p[i][0]),p[i][1]+t*(p[j][1]-p[i][1])])}
    if(edges.length===2)segments.push([level,edges[0],edges[1]]);
