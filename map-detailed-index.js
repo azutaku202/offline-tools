@@ -37,7 +37,7 @@ async function encode(rows,Q){
    if(packed.size<blob.size){blob=packed;codec='gzip'}
   }
  }catch{}
- return {header:{count:rows.length,codec,rawBytes:raw.length,storedBytes:blob.size,sha256:await hash(raw),filter:filter(rows,Q)},blob}
+ const bits=filter(rows,Q);return {header:{count:rows.length,codec,rawBytes:raw.length,storedBytes:blob.size,sha256:await hash(raw),filter:bits,filterSHA256:await hash(bits)},blob}
 }
 async function decode(h,blob,pako){
  check(h&&Number.isInteger(h.count)&&h.count>=1&&h.count<=ROWS&&Number.isInteger(h.rawBytes)&&h.rawBytes>0&&h.rawBytes<=RAW&&blob?.size===h.storedBytes&&blob.size<=RAW&&/^[a-f0-9]{64}$/.test(h.sha256),'詳細索引分割が不正です');
@@ -68,7 +68,8 @@ async function build(rec,reader,Q,adapter,{signal,onProgress=()=>{},yieldWork=()
  const bounds=rec.archive.h.bounds;
  async function commit(complete=false){
   stop();const blocks=[];
-  for(let i=0;i<rows.length;i+=ROWS)blocks.push(await encode(rows.slice(i,i+ROWS),Q));
+  async function pack(part){try{blocks.push(await encode(part,Q))}catch(e){if(part.length<=1||!String(e.message).includes('分割上限'))throw e;const n=Math.floor(part.length/2);await pack(part.slice(0,n));await pack(part.slice(n))}}
+  for(let i=0;i<rows.length;i+=ROWS)await pack(rows.slice(i,i+ROWS));
   const next={...state,nextId,tiles,rows:state.rows+rows.length,blocks:state.blocks+blocks.length,bytes:state.bytes+blocks.reduce((n,b)=>n+b.blob.size+FILTER,0),complete};
   // The checkpoint and its blocks are stored in the same atomic transaction.
   verifyState(next,rec);stop();await adapter.commit(state,next,blocks);state=next;rows=[];seen.clear();onProgress(state);await yieldWork();stop()
@@ -98,7 +99,8 @@ async function search(rec,query,center,Q,adapter,pako,{signal,onProgress=()=>{},
  for(let i=0;i<state.blocks;i++){
   check(!signal?.aborted,'検索を中止しました');
   const h=await adapter.header(i);check(h,'詳細索引の一部が欠損しています。作成し直してください');
-  if(possible(h.filter,q)){
+  const verifiedFilter=h.filter instanceof Uint8Array&&h.filter.length===FILTER&&await hash(h.filter)===h.filterSHA256;
+  if(!verifiedFilter||possible(h.filter,q)){
    const rows=await decode(h,await adapter.blob(i),pako);read++;
    for(const r of rows){if(!Q.key(r[0]).includes(q))continue;found++;best.push({name:r[0],kind:r[1],p:[r[2],r[3]],address:r[4],source:rec.name,rank:score(r),d:Q.distance(center,[r[2],r[3]])})}
    best.sort((a,b)=>a.rank-b.rank||a.d-b.d);
@@ -140,7 +142,7 @@ async function setup(h){
  go.onclick=async()=>{
   if(controller)return;const rec=reader().managed(),q=h.query();if(!rec){say('詳細地図を先に保存してください');return}
   const ac=new AbortController();controller=ac;busy(true);
-  try{const r=await search(rec,q,h.center(),Q,db,window.pako,{signal:ac.signal,yieldWork,onProgress:s=>say('検索中 '+s.blocks+'/'+s.total+'分割・一致 '+s.found+'件')});h.results(r.items,q);say('一致 '+r.found.toLocaleString()+'件（最大100件を表示）'+(r.complete?'':'・索引作成途中の範囲のみ')+'／収録施設名の検索です。全店舗の網羅は保証しません。')}
+  try{const r=await search(rec,q,h.center(),Q,db,window.pako,{signal:ac.signal,yieldWork,onProgress:s=>say('検索中 '+s.blocks+'/'+s.total+'分割・一致 '+s.found+'件')});check(reader().managed()?.datasetVersion===rec.datasetVersion,'検索中に地図が変更されました');h.results(r.items,q);say('一致 '+r.found.toLocaleString()+'件（最大100件を表示）'+(r.complete?'':'・索引作成途中の範囲のみ')+'／収録施設名の検索です。全店舗の網羅は保証しません。')}
   catch(e){say(e.message)}finally{controller=null;busy(false)}
  };
  clear.onclick=async()=>{if(controller||!confirm('詳細施設索引のみ削除しますか？地図本体・同梱主要索引は残ります。'))return;busy(true);try{await db.clear();say('詳細索引を削除しました')}catch(e){say(e.message)}finally{busy(false)}}
