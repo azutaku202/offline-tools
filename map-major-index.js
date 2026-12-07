@@ -43,7 +43,7 @@ async function openDB(){
  return new Promise((ok,bad)=>{const r=indexedDB.open('offline-major-place-index-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('index');r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error);r.onblocked=()=>bad(Error('index database blocked'))})
 }
 function tx(db,mode,fn){return new Promise((ok,bad)=>{const t=db.transaction('index',mode),r=fn(t.objectStore('index'));t.oncomplete=()=>ok(r?.result);t.onabort=t.onerror=()=>bad(t.error||Error('index storage failed'))})}
-let db=null,loaded=null,controller=null,loading=null;
+let db=null,loaded=null,controller=null,loading=null,bundled=null,bundleLoading=null;
 const $=id=>document.getElementById(id),reader=()=>window.OFFLINE_DETAIL393;
 function say(s){const e=$('majorIndexStatus');if(e)e.textContent=s}
 async function load(){
@@ -53,11 +53,38 @@ async function load(){
  loading=(async()=>{const data=await tx(db,'readonly',s=>s.get('active'));if(data?.version!==rec.datasetVersion)return null;loaded=validate(data);return loaded})().finally(()=>{loading=null});
  return loading
 }
-async function query(q,p){if(!String(q||'').trim())return [];const data=await load();if(data?.version!==reader()?.managed()?.datasetVersion)return [];return search(data,window.OFFLINE_MAP394,q,p)}
+async function loadBundle(){
+ if(bundled)return bundled;if(bundleLoading)return bundleLoading;
+ bundleLoading=(async()=>{
+  const parts=window.OFFLINE_MAJOR_INDEX_BUNDLE;
+  if(!Array.isArray(parts)||!parts.length)return null;
+  check(parts.length<=16&&parts.every(p=>typeof p==='string'&&p.length<=360000),'同梱索引の形式が不正です');
+  const buffers=parts.map(p=>Uint8Array.from(atob(p),c=>c.charCodeAt(0))),size=buffers.reduce((n,b)=>n+b.length,0);
+  check(size<=3*1024*1024,'同梱索引の容量上限');
+  const zip=new Uint8Array(size);let offset=0;for(const b of buffers){zip.set(b,offset);offset+=b.length}
+  const inflator=new window.pako.Inflate({chunkSize:65536});let n=0,decoded=[];
+  inflator.onData=c=>{n+=c.length;check(n<=MAX_JSON,'同梱索引の展開上限');decoded.push(c)};inflator.push(zip,true);
+  check(!inflator.err&&inflator.ended&&n===6115472,'同梱索引の復元に失敗');
+  const raw=new Uint8Array(n);offset=0;for(const b of decoded){raw.set(b,offset);offset+=b.length}
+  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  check(hash==='e64c70dbd1883b2768f9f38c816f933bb8cd280f6834bb678bb10254b2788d40','同梱索引のSHA-256不一致');
+  const data=validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)));
+  check(data.rows.length===59449&&data.tiles===18471&&data.version==='japan-20261206','同梱索引の件数不一致');
+  bundled=data;window.OFFLINE_MAJOR_INDEX_BUNDLE=[];return data
+ })().finally(()=>{bundleLoading=null});
+ return bundleLoading
+}
+async function query(q,p){
+ if(!String(q||'').trim())return [];
+ let data=null;try{data=await load()}catch{}
+ if(data?.version!==reader()?.managed()?.datasetVersion)data=null;
+ if(!data)data=await loadBundle();
+ return search(data,window.OFFLINE_MAP394,q,p)
+}
 async function setup(){
  const button=$('majorIndexBuild'),cancel=$('majorIndexCancel'),remove=$('majorIndexRemove');if(!button)return;
- try{db=await openDB();button.disabled=remove.disabled=false;const d=await load();say(d?'全国主要索引：'+d.rows.length.toLocaleString()+'件（z'+d.zoom+'）':'全国詳細地図を保存後、主要地名・施設の索引を作成できます。')}
- catch(e){say('索引保存領域を開けません：'+e.message);return}
+ try{db=await openDB();button.disabled=remove.disabled=false;const d=await load();say(d?'追加索引：'+d.rows.length.toLocaleString()+'件（z'+d.zoom+'）':'全国主要地名・施設59,449件を同梱済み。保存済みの別版地図から索引を作ることもできます。')}
+ catch(e){say('追加索引の保存領域を開けません。同梱索引は検索可能です：'+e.message);return}
  cancel.onclick=()=>controller?.abort();
  button.onclick=async()=>{
   if(controller)return;const rec=reader().managed();if(!rec){say('全国詳細地図を先に保存してください。');return}
@@ -70,9 +97,9 @@ async function setup(){
   }catch(e){say('索引作成未完了：'+e.message);wait?.finish('error','索引作成未完了')}
   finally{controller=null;button.disabled=remove.disabled=false;cancel.hidden=true}
  };
- remove.onclick=async()=>{if(controller||!confirm('主要施設検索索引だけを削除しますか？ 地図本体は残ります。'))return;try{await tx(db,'readwrite',s=>s.delete('active'));loaded=null;say('索引を削除しました')}catch(e){say(e.message)}}
+ remove.onclick=async()=>{if(controller||!confirm('主要施設検索索引だけを削除しますか？ 地図本体は残ります。'))return;try{await tx(db,'readwrite',s=>s.delete('active'));loaded=null;say('追加索引を削除しました。同梱59,449件は維持します。')}catch(e){say(e.message)}}
 }
-const api={build,validate,search,query,setup,MAX_ROWS,MAX_TILES};
+const api={build,validate,search,query,setup,loadBundle,MAX_ROWS,MAX_TILES};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.OFFLINE_MAJOR_INDEX=api;
 })();
