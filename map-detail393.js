@@ -99,8 +99,70 @@ async function setupLargeArchive(previous){
  cancel.onclick=()=>largeController?.abort();if(topCancel)topCancel.onclick=()=>largeController?.abort();
  let onlineAvailable=false,compactManifest=null;
  try{compactManifest=compact.prepare(compactMeta,packApi,lib);onlineAvailable=true}catch(e){set('全国地図の配布情報を確認できません：'+e.message)}
- const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable);if(topCancel)topCancel.hidden=!(busy&&largeController)};
+ const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable);if(topCancel)topCancel.hidden=!(busy&&largeController);const x=$('nationalArchiveTransfer');if(x)x.disabled=busy;for(const b of $('nationalTransferPanel')?.querySelectorAll('button')||[])b.disabled=busy};
  controls(false);
+
+ /* Export the existing verified archive, never contact a server. Keep one 64 MiB
+    part at a time in memory; actual files are written only at an explicit tap. */
+ const transferOpen=$('nationalArchiveTransfer'),transferPanel=$('nationalTransferPanel'),transferMeta=$('nationalTransferMeta'),transferParts=$('nationalTransferParts'),transferStatus=$('nationalTransferStatus'),transferClose=$('nationalTransferClose');
+ let transferSnapshot=null,exporting=false,exportURL=null,exportTimer=null;
+ function revokeExport(){if(exportTimer){clearTimeout(exportTimer);exportTimer=null}if(exportURL){URL.revokeObjectURL(exportURL);exportURL=null}}
+ function transferMessage(s){if(transferStatus)transferStatus.textContent=s}
+ async function transferCurrent(){
+  if(!transferSnapshot)throw Error('まず書き出す地図を選択してください');
+  const active=await largeAdapter.getActive();
+  if(!active||JSON.stringify(active)!==JSON.stringify(transferSnapshot.manifest))throw Error('保存地図が変わりました。書き出しを開き直してください');
+  return active
+ }
+ function saveTransferBlob(blob,name){
+  revokeExport();
+  exportURL=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=exportURL;a.download=name;a.textContent=name+' を保存';a.className='transfer-file-link';
+  const out=$('nationalTransferReady');out.replaceChildren(a);
+  exportTimer=setTimeout(()=>{revokeExport();out.replaceChildren();transferMessage('保存リンクの期限が切れました。必要なファイルを再準備してください。')},180000);
+  transferMessage('準備完了。下のファイル名をタップして「ファイル」に保存してください。');
+ }
+ async function transferPrepare(){
+  if(exporting||largeController||!largeAdapter)return;
+  exporting=true;controls(true);
+  try{
+   revokeExport();$('nationalTransferReady').replaceChildren();
+   const active=await largeAdapter.getActive();
+   if(!active)throw Error('全国地図が未保存です。');
+   const manifest=lib.sourceInfo(active,packApi);
+   // Confirm the stored header and schema before offering any transfer.
+   const rec=await lib.open(options());if(!rec)throw Error('全国地図を開けません');rec.blob.release?.();
+   const id=(await packApi.digest(new Blob([manifest.packs.map(p=>p.sha256).join('')]))).slice(0,24),group=8,count=Math.ceil(manifest.packs.length/group);
+   transferSnapshot={format:'offline-map-transfer-v1',id,group,manifest};
+   transferPanel.hidden=false;transferMeta.disabled=false;transferParts.replaceChildren();
+   transferMessage('転送用JSONと '+count+' 個の分割ファイルを同じフォルダに保存します。通信は不要です。');
+   for(let i=0;i<count;i++){
+    const button=document.createElement('button');button.type='button';button.textContent='地図 '+(i+1)+' / '+count+' を準備';
+    button.onclick=()=>exportPart(i);transferParts.append(button)
+   }
+  }catch(e){transferMessage('準備できません：'+e.message)}
+  finally{exporting=false;controls(false)}
+ }
+ async function exportPart(i){
+  if(exporting||largeController)return;exporting=true;controls(true);
+  try{
+   const m=await transferCurrent();const chunks=m.packs.slice(i*8,(i+1)*8),out=[];
+   for(let j=0;j<chunks.length;j++){
+    transferMessage('分割 '+(i+1)+' を確認中 '+(j+1)+' / '+chunks.length);
+    const p=chunks[j],b=await largeAdapter.getBlob(p.sha256);
+    if(!b||b.size!==p.bytes||await packApi.digest(b)!==p.sha256)throw Error('地図データの不足・破損。元の地図を修復してください');
+    out.push(b);
+   }
+   await transferCurrent();
+   saveTransferBlob(new Blob(out,{type:'application/octet-stream'}),'offline-map-'+transferSnapshot.id+'-'+String(i+1).padStart(3,'0')+'.bin')
+  }catch(e){transferMessage('書き出せません：'+e.message)}
+  finally{exporting=false;controls(false)}
+ }
+ if(transferOpen)transferOpen.onclick=transferPrepare;
+ if(transferMeta)transferMeta.onclick=async()=>{if(exporting||largeController)return;try{await transferCurrent();saveTransferBlob(new Blob([JSON.stringify(transferSnapshot)],{type:'application/json'}),'offline-map-'+transferSnapshot.id+'.json')}catch(e){transferMessage(e.message)}};
+ if(transferClose)transferClose.onclick=()=>{if(exporting)return;revokeExport();$('nationalTransferReady').replaceChildren();transferSnapshot=null;transferPanel.hidden=true};
+ window.addEventListener('pagehide',revokeExport);
+
  if(download)download.textContent=onlineAvailable?'軽量版を再取得・修復（'+(compactManifest.archive.bytes/1e6).toFixed(0)+' MB）':'全国地図の配布情報がありません';
  if(topSave){const known=records.find(r=>r.managed&&compact?.isKnown(r.datasetVersion));topSave.textContent=known?'日本全国の地図を開く':onlineAvailable?'日本全国を保存':'日本全国を保存（配布準備中）';topSave.onclick=()=>{if(input.disabled||largeController)return;const rec=records.find(r=>r.managed&&compact?.isKnown(r.datasetVersion));if(rec)return openOffline();if(!onlineAvailable){set('全国地図の配布情報がありません');return}download.click()}}
  const update=v=>{
