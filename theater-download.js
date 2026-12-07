@@ -133,7 +133,7 @@ function activePC(){if(peerPC&&linkChannel?.readyState==='open')return peerPC;re
 function pcJobRows(){const q=C.norm($('pcJobsSearch').value).split(/\s+/).filter(Boolean);return pcJobs.filter(j=>q.every(t=>C.norm([j.files.map(f=>f.name).join(' '),j.url].join(' ')).includes(t)))}
 function linkControls(){
  const locked=busy||mutating||peerBusy||pcTesting||linkCreating;
- const connected=!!(peerPC||pcChecked);$('pcConnectedActions').hidden=!connected;$('pcSyncSummary').textContent=connected?'PC：'+pcJobs.length+'件待機'+(pcPending?'・'+pcPending+'件取得中':'')+' ／ 選択：'+queue.filter(x=>x.status!=='done'&&selected.has(x.id)).length+'件':'PCを起動し、接続すると同期できます。';$('pcSyncTop').disabled=locked||!ready||!connected;
+ const connected=!!(peerPC||pcChecked);$('pcConnectedActions').hidden=!connected;$('quickPCShortcut').hidden=connected||linkCreating;$('pcCleanupHint').textContent=$('pcCleanup').checked?'iPhone保存後、PCの一時ファイルを自動削除します。':'iPhoneとPCの両方に動画を残します。';$('pcCancelConnect').hidden=connected||!(linkCreating||linkSession||quickPhone);$('pcSyncSummary').textContent=connected?'PC：'+pcJobs.length+'件同期待ち'+(pcPending?'・'+pcPending+'件取得中':'')+' ／ 選択：'+queue.filter(x=>x.status!=='done'&&selected.has(x.id)).length+'件':'PCを起動し、接続すると同期できます。';$('pcSyncTop').disabled=locked||!ready||!connected;
  $('rememberedPC').hidden=!trustedPC||!!peerPC;$('quickPhoneSetup').hidden=!!trustedPC||!!peerPC;$('reconnectPC').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;$('forgetPC').disabled=locked||!!quickPhone||!!peerPC;
  $('quickJoin').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;$('quickPaste').disabled=$('quickPhoneCode').disabled=$('quickJoin').disabled;$('linkAnswer').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;
  $('linkOfferInput').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;
@@ -192,7 +192,7 @@ $('linkAnswer').onclick=async()=>{
  }catch(e){closeLink(e.message)}finally{linkCreating=false;syncPC();render()}
 };
 $('linkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('linkAnswerCode').value);$('linkStatus').textContent='コピーしました。PCの応答コード欄へ貼り付けてください。'}catch{$('linkAnswerCode').focus();$('linkAnswerCode').select();$('linkStatus').textContent='選択した応答コードをコピーしてください。'}};
-$('linkDisconnect').onclick=()=>{if(!busy&&!peerBusy){closeLink('接続を終了しました');render()}};
+$('linkDisconnect').onclick=$('pcCancelConnect').onclick=()=>{if(!busy&&!peerBusy){closeLink('接続を終了しました');render()}};$('pcCleanup').onchange=linkControls;
 async function loadPCJobs(alreadyConfirmed=false){
  if(busy||mutating||peerBusy||pcTesting||!ready)return;
  if(!D.allowed(navigator))return $('linkStatus').textContent='同じWi-Fiに接続してください';
