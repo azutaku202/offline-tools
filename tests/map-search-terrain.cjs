@@ -18,7 +18,7 @@ async function run(){
  const fixture={datasetVersion:'fixture',name:'fixture',archive:{h:{min:0,max:15,bounds:[139,35,140,36]},metadata:{timestamp:'2026-10-11'}}};
  const q={name:'東京試験施設',kind:'施設',p:[139.7,35.6],aliases:['とうきょう'],address:'東京'};
  const mock={async *tileEntriesAt(){yield {xy:[1,2],entry:1};yield {xy:[1,3],entry:2}},readEntry:async()=>[],pointRecords:()=>[q,{...q,unnamed:true},{...q,p:[120,35]}]};
- const data=await index.build(fixture,mock,Q);assert.equal(data.tiles,2);assert.equal(data.rows.length,1);assert.equal(index.search(data,Q,'とうきょう',[139.5,35.5])[0].name,q.name);
+ const data=await index.build(fixture,mock,Q);assert.equal(data.zoom,11);assert.equal(data.tiles,2);assert.equal(data.rows.length,1);assert.equal(index.search(data,Q,'とうきょう',[139.5,35.5])[0].name,q.name);
  await assert.rejects(()=>index.build(fixture,mock,Q,{signal:{aborted:true}}));
  assert.throws(()=>index.validate({...data,rows:[['bad','test',NaN,0,[],'']]}));
  const raw=png(),d=terrain.decodePNG(raw,global.pako);eq([terrain.elevation(d,0,0),terrain.elevation(d,1,0),terrain.elevation(d,255,255)],[null,-1,2.55]);
