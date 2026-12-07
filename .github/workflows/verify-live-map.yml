@@ -1,0 +1,41 @@
+name: Verify live OFFLINE 4.1.37
+on:
+  push:
+    branches: [verify-live-map-4137]
+    paths: ['.github/workflows/verify-live-map.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the deployed release directly
+        run: |
+          python3 - <<'PY'
+          import urllib.request,json,hashlib,gzip
+          root='https://azutaku202.github.io/offline-tools/'
+          def get(path):
+              req=urllib.request.Request(root+path,headers={'Accept-Encoding':'gzip','Cache-Control':'no-cache','User-Agent':'OFFLINE-public-release-verification'})
+              with urllib.request.urlopen(req,timeout=25) as r:
+                  assert r.status==200
+                  data=r.read()
+                  if r.headers.get('Content-Encoding')=='gzip': data=gzip.decompress(data)
+                  return data
+          latest=json.loads(get('latest.json?offline-notice=4137-live'))
+          assert latest['version']=='4.1.37',latest
+          raw=get('version.json?offline-install=4.1.37')
+          assert hashlib.sha256(raw).hexdigest()==latest['manifestHash']
+          m=json.loads(raw)
+          for f in ['index.html','install.html','update.js','map39.html','map39.css','map-detail393.js','map-japan-compact.js','map-ui4137.js','sw.js']:
+              b=get(f+'?offline-install=4.1.37')
+              assert hashlib.sha256(b).hexdigest()==m['sha256']['./'+f],f
+              if f=='map-japan-compact.js':
+                  assert b"const n=r.headers.get('Content-Length')" not in b
+                  assert b'check(received===p.bytes' in b
+              if f=='map39.html':
+                  assert b'id="mapSettingsToggle"' in b
+                  assert b'id="nationalArchiveProgress"' in b
+              print('LIVE ASSET VERIFIED',f,len(b),flush=True)
+          print('LIVE RELEASE VERIFIED',latest['version'],latest['manifestHash'],flush=True)
+          PY
