@@ -82,6 +82,7 @@ async function setupLargeArchive(previous){
    const response=await fetch('map-japan-download.json',{signal:ac.signal,credentials:'same-origin'});
    if(!response.ok)throw Error('配布情報を読み込めません');
    const meta=await response.json();
+   if(!meta.distribution?.base)throw Error('全国データは公開済みですが、Web配布先の接続設定が未完了です');
    await dl.install(meta,{...options(),signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済みデータを確認中':'全国地図を取得・検証中'})}});
    const rec=await lib.open(options());register(rec,false);
    set('全国詳細地図の保存完了。以後は通信なしで表示できます。');if(bar)bar.value=bar.max;
