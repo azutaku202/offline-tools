@@ -22,7 +22,7 @@ jobs:
           github-token: ${{ github.token }}
           path: .
       - run: node scripts/finalize-relief-release.cjs
-      - name: Validate actual data and all release regressions
+      - name: Validate actual data and all release regressions (real-name fixture)
         run: |
           node --test tests/release-integrity.cjs
           node tests/map-large-archive.cjs
