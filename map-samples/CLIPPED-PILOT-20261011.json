@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "syntheticCases": 4,
+  "reports": [
+    {
+      "region": "tokyo",
+      "sourceBlob": "1447bb6d72d12f25aa6cace5e742fd45d84e62c2",
+      "baselineBytes": 263784,
+      "clippedBytes": 226447,
+      "tiles": 17,
+      "decodedCopies": 7955,
+      "decodedVertices": 45635,
+      "lineVertices": 9329,
+      "lineSegments": 7483,
+      "segmentComparisons": 7483,
+      "verified": "existing PMTiles reader and every original line segment clipped to tile+8px buffer",
+      "limits": "polygon duplication and multipolygon assembly unchanged; filtered source only; no iPhone performance measurement"
+    },
+    {
+      "region": "kyoto",
+      "sourceBlob": "511223c76406319bdc9472a26df7ee9e81ac6dba",
+      "baselineBytes": 201071,
+      "clippedBytes": 197771,
+      "tiles": 11,
+      "decodedCopies": 7246,
+      "decodedVertices": 45096,
+      "lineVertices": 3089,
+      "lineSegments": 2569,
+      "segmentComparisons": 2569,
+      "verified": "existing PMTiles reader and every original line segment clipped to tile+8px buffer",
+      "limits": "polygon duplication and multipolygon assembly unchanged; filtered source only; no iPhone performance measurement"
+    }
+  ]
+}
