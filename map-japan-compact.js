@@ -1,7 +1,7 @@
 /* Same-origin Japan atlas: explicit one-button install, immutable 8MiB parts.
    Ordinary app update and all saved-map reads remain network-free. */
 (()=>{'use strict';
-const VERSION='japan-compact-20261206-z13',RELEASE='4.1.36',CHUNK=8*1024*1024,MAX=650*1024*1024;
+const VERSION='japan-compact-20261206-z13',RELEASE='4.1.37',CHUNK=8*1024*1024,MAX=650*1024*1024;
 const check=(x,m)=>{if(!x)throw Error(m)};
 function prepare(meta,packApi,lib){
  const m=lib.sourceInfo(meta?.manifest,packApi);
@@ -17,12 +17,13 @@ async function fetchPart(p,{fetcher=fetch,base=location.href,signal}={}){
  url.searchParams.set('offline-install',RELEASE);
  const r=await fetcher(url.href,{signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
  if(r.status!==200||!r.body?.getReader){try{await r.body?.cancel()}catch{}throw Error('全国地図を取得できません（HTTP '+r.status+'）')}
- const n=r.headers.get('Content-Length');
- if(n!==null&&Number(n)!==p.bytes){try{await r.body.cancel()}catch{}throw Error('配布データ容量が一致しません')}
+ // Content-Length describes the encoded HTTP representation, not the decoded
+ // Fetch body. GitHub Pages sends gzip (including incompressible chunks).
+ // The bounded decoded-byte count and SHA-256 are authoritative.
  const rd=r.body.getReader(),parts=[];let received=0;
- try{for(;;){const x=await rd.read();if(x.done)break;received+=x.value.byteLength;check(received<=p.bytes,'配布データ容量超過');parts.push(x.value)}}
+ try{for(;;){const x=await rd.read();if(x.done)break;received+=x.value.byteLength;check(received<=p.bytes,'展開後の地図データ容量超過：'+p.id);parts.push(x.value)}}
  finally{try{await rd.cancel()}catch{}}
- check(received===p.bytes,'配布データが途中で切れました');
+ check(received===p.bytes,'地図データ容量不一致：'+p.id+'（受信 '+received+' / 必要 '+p.bytes+' バイト）');
  return new Blob(parts,{type:'application/octet-stream'})
 }
 async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgress=()=>{},allowed=()=>true,fetcher,base}){
