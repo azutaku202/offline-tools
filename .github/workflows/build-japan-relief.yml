@@ -1,0 +1,28 @@
+name: Build verified Japan overview relief
+on:
+  push:
+    branches: [map-relief-routing-4135]
+    paths: ['.github/workflows/build-japan-relief.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check numpy==2.2.6 rasterio==1.4.3
+      - run: python scripts/build_japan_relief.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-japan-relief
+          path: |
+            map-relief-*.bin
+            map-relief-meta.js
+            map-samples/RELIEF-ETOPO2022.json
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
