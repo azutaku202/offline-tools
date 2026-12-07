@@ -26,7 +26,7 @@ function normalize(features,schema){
  for(const f of features){
   const l=f.layer,t=f.type,p={...f.props};
   if(!p.kind&&p.class)p.kind=p.class;
-  if(!p['name:ja']&&p['name:ja-Latn']===undefined&&typeof p.name_ja==='string')p['name:ja']=p.name_ja;
+  if(!p['name:ja']&&typeof p.name_ja==='string')p['name:ja']=p.name_ja;
   if(l==='roads'||l==='transportation'){
    const r=road(p);if(r&&t===2)push(f,r.kind==='ferry'?'ferries':r.kind==='aerialway'?'aerialways':'streets',r);
    else if(r&&t===3&&['pedestrian','footway','path'].includes(r.kind))push(f,'street_polygons',r);
