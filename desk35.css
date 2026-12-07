@@ -124,3 +124,6 @@ html.desk35:not([data-contrast32=high]){background-image:var(--wood-filter),url(
 
 /* Search rests below the cards; results are displayed immediately below the search field. */
 html.desk35 #home .desk-search-box{margin:12px 0 4px!important;position:relative}html.desk35 #home .desk-results:empty{display:none}html.desk35 #home .desk-results:not(:empty){scroll-margin-top:12px}
+
+/* The theater is a normal desk card; the urgent panel occupies the last complete row. */
+html.desk35 .desk-grid-theater>.desk-urgent-card{grid-column:1/-1;min-height:76px!important}
