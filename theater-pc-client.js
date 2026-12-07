@@ -28,7 +28,7 @@ function exportRequest(rows){const jobs=rows.filter(r=>r.via==='pc'&&r.status!==
 // and is attempted only after every local save callback has completed.
 function syncPlan(chosen,remote,queue){
  const pending=new Map(chosen.map(r=>[r.id,r])),known=new Map(queue.map(r=>[r.id,r])),tasks=[];
- for(const job of remote){
+ const order={done:0,running:1,queued:2};for(const job of [...remote].sort((a,b)=>(order[a.status]??3)-(order[b.status]??3)||(a.created||0)-(b.created||0))){
   if(!['done','queued','running'].includes(job.status))continue;
   const existing=known.get(job.id);
   if(existing&&(existing.via!=='pc'||existing.url!==job.url))throw Error('PCとiPhoneの登録IDが一致しません。同期を中止しました。');
@@ -42,7 +42,7 @@ async function transferJob(pc,job,signal,saveFile,cleanup=true){
  validated(job,job.id);if(job.status!=='done')throw Error('PCでの取得が完了していません');
  let saved=0,duplicates=0;for(const file of job.files){
   if(signal?.aborted)throw Error('中止しました');
-  const result=await saveFile(file);if(result?.duplicate)duplicates++;else saved++;
+  const result=await saveFile(file);if(!result||result.size!==file.size)throw Error('iPhone側の保存完了を確認できません');if(result.duplicate)duplicates++;else saved++;
  }
  let disposition='kept';
  if(cleanup&&!signal?.aborted){try{await pc.remove(job.id,signal);disposition='removed'}catch{disposition='failed'}}
