@@ -1,6 +1,6 @@
 {
   "name": "offline-pc-companion",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "OFFLINE personal PC companion",
   "main": "server.cjs",
@@ -9,6 +9,6 @@
   },
   "scripts": {
     "start": "node server.cjs",
-    "test": "node --test test.cjs ui-test.cjs link-test.cjs quick-link-test.cjs"
+    "test": "node --test test.cjs ui-test.cjs link-test.cjs quick-link-test.cjs sync-test.cjs"
   }
 }
