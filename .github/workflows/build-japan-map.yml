@@ -1,0 +1,61 @@
+name: Build verified Japan map
+on:
+  push:
+    branches: [map-data-build-20261206]
+    paths: ['.github/workflows/build-japan-map.yml']
+permissions:
+  contents: read
+concurrency:
+  group: offline-japan-20261206
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract real Japan vector tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=ghcr.io/protomaps/go-pmtiles@sha256:a52c195560a656b8309311a7d591b90eb2c5ae55ec9111f26049371d86a22a69
+          docker pull "$image"
+          cat > "$RUNNER_TEMP/pmtiles" <<'SH'
+          #!/bin/bash
+          exec docker run --rm --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" ghcr.io/protomaps/go-pmtiles@sha256:a52c195560a656b8309311a7d591b90eb2c5ae55ec9111f26049371d86a22a69 "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/pmtiles"
+          python3 scripts/build_japan_pmtiles.py japan-build --pmtiles "$RUNNER_TEMP/pmtiles"
+      - name: Check all municipal office sample tiles
+        run: node scripts/verify_japan_archive.cjs japan-build/japan.pmtiles japan-build/coverage-report.json
+      - name: Prepare verified distribution parts
+        run: python3 scripts/prepare_japan_release.py japan-build
+      - name: Upload validation metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: japan-map-validation-20261206
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            japan-build/japan-manifest.json
+            japan-build/release/japan-manifest.json
+            japan-build/coverage-report.json
+            japan-build/japan.geojson
+            japan-build/archive-header.json
+            japan-build/archive-metadata.json
+            japan-build/source-header.json
+            japan-build/source-metadata.json
+      - name: Save verified national map files
+        uses: actions/upload-artifact@v4
+        with:
+          name: japan-map-pmtiles-20261206
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            japan-build/release/japan.pmtiles.part*
+            japan-build/release/japan-manifest.json
