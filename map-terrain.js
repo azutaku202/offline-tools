@@ -41,7 +41,7 @@ function decodePNG(input,pako){
  }
  return out
 }
-function elevation(data,px,py){if(!data||!Number.isInteger(px)||!Number.isInteger(py)||px<0||py<0||px>=256||py>=256)return null;const n=data[py*256+px];return n===NA?null:n/100}
+function elevation(data,px,py){if(!data||!Number.isInteger(px)||!Number.isInteger(py)||px<0||py<0||px>=256||py>=256)return null;const n=data[py*256+px];return n===NA||!Number.isFinite(n)?null:n/100}
 function shade(data,y){
  const lat=Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)/N))),metres=S*Math.cos(lat)/256,rgba=new Uint8ClampedArray(256*256*4);
  for(let j=1;j<255;j++)for(let i=1;i<255;i++){
@@ -106,7 +106,7 @@ async function setup(h){
  toggle.onchange=()=>{on=toggle.checked;hook.schedule()};$('terrainContours').onchange=hook.schedule;
  save.onclick=async()=>{
   if(busy)return;let t;try{t=tile(hook.center())}catch(e){say(e.message);return}const k=key(t.x,t.y);
-  if(saved.has(k)){on=toggle.checked=true;hook.schedule();say('この範囲の標高は保存済みです');return}
+  if(saved.has(k)){on=toggle.checked=true;await load(t.x,t.y);hook.schedule();say('この範囲の標高は保存済みです');return}
   if(saved.size>=MAX_TILES){say('個人利用キャッシュ上限128枚。不要な標高を削除してください');return}
   const c=navigator.connection;if(navigator.onLine===false||(c?.type&&!['wifi','ethernet','unknown','other'].includes(c.type))){say('Wi-Fi接続が必要です');return}
   if(!confirm('地図中心を含む標高タイル1枚（約数km四方）を個人利用用に取得・保存します。座標とIPアドレスが国土地理院へ送信されます。Wi-Fiを確認しましたか？'))return;
