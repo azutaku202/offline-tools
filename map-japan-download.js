@@ -11,9 +11,9 @@ function prepare(meta,packApi){
  check(m?.bytes===TOTAL&&m.sha256===HASH&&m.chunkBytes===CHUNK&&m.license==='ODbL-1.0','全国地図の版・容量・出典が一致しません');
  check(v?.municipalRecords===1916&&v.prefectures===47&&v.missingCount===0,'全国地図の検証情報が不足しています');
  check(Array.isArray(m.chunks)&&m.chunks.length===Math.ceil(TOTAL/CHUNK)&&Array.isArray(m.releaseParts)&&m.releaseParts.length===3,'分割一覧が不正です');
- const bounds=[h.min_lon??h.minLon??h.min_lon_e7/1e7,h.min_lat??h.minLat??h.min_lat_e7/1e7,h.max_lon??h.maxLon??h.max_lon_e7/1e7,h.max_lat??h.maxLat??h.max_lat_e7/1e7];
+ const bounds=Array.isArray(h?.bounds)?h.bounds.slice():[];
  // Bounds are read again from the independently verified PMTiles header before activation.
- check(bounds.every(Number.isFinite)&&bounds[0]<bounds[2]&&bounds[1]<bounds[3],'配布範囲が不正です');
+ check(bounds.length===4&&bounds.every(Number.isFinite)&&bounds[0]<bounds[2]&&bounds[1]<bounds[3],'配布範囲が不正です');
  let pos=0,part=0,offset=0;const map=new Map();
  for(let i=0;i<m.releaseParts.length;i++){
   const p=m.releaseParts[i];check(p.file==='japan.pmtiles.part'+String(i).padStart(3,'0')&&hex(p.sha256)&&p.bytes===Math.min(1024**3,TOTAL-i*1024**3),'配布ファイル一覧が不正です')
@@ -35,7 +35,7 @@ async function fetchChunk(item,{fetcher=fetch,base=RELEASE,signal}={}){
  check(url.protocol==='https:','配布URLが不正です');
  const end=item.offset+item.bytes-1;
  const r=await fetcher(url.href,{signal,credentials:'omit',cache:'no-store',headers:{Range:'bytes='+item.offset+'-'+end}});
- check(r.status===206,'配布先が分割取得に対応していません (HTTP '+r.status+')');
+ if(r.status!==206){try{await r.body?.cancel()}catch{};throw Error('配布先が分割取得に対応していません (HTTP '+r.status+')')}
  const range=r.headers.get('Content-Range');
  if(range)check(range.startsWith('bytes '+item.offset+'-'+end+'/'),'配布先の取得範囲が不正です');
  const size=r.headers.get('Content-Length');
@@ -51,16 +51,9 @@ async function install(meta,{packApi,lib,Archive,adapter,estimate,signal,onProgr
  const {manifest,map}=prepare(meta,packApi);
  lib.sourceInfo(manifest,packApi);
  const stop=()=>check(!signal?.aborted&&allowed(),'通信を中止しました。Wi-Fi接続後に再開してください');
- const store=packApi.store(adapter,{estimate});
  stop();
  let completed=0;
- // Check all hashes before fetching; duplicate chunks may be reused.
- for(const p of manifest.packs){
-  stop();const b=await adapter.getBlob(p.sha256);
-  if(b&&b.size===p.bytes&&await packApi.digest(b)===p.sha256)completed+=p.bytes;
-  onProgress({phase:'check',loaded:completed,total:TOTAL});
- }
- stop();
+ onProgress({phase:'check',loaded:0,total:TOTAL});
  // Verify the real PMTiles directory from the first downloaded chunk(s)
  // before activating a newly staged dataset, not after switching the pointer.
  const facade={...adapter,activate:async(previous,next)=>{
@@ -69,7 +62,7 @@ async function install(meta,{packApi,lib,Archive,adapter,estimate,signal,onProgr
   stop();return adapter.activate(previous,next);
  }};
  const verified=packApi.store(facade,{estimate});
- await verified.install(manifest,{signal,load:async p=>{
+ await verified.install(manifest,{signal,onInspect:v=>{stop();completed=v.reusedBytes;onProgress({phase:'check',loaded:completed,total:TOTAL})},load:async p=>{
   stop();let b;
   try{b=await fetchChunk(map.get(p.id),{fetcher,base,signal})}
   catch(e){throw Error('地図配布先から取得できません。通信・配布先のCORS制限を確認してください。'+(e.message||''))}
