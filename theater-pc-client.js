@@ -15,12 +15,38 @@ function buildClient(base,transport){
  async function request(route,method,body,signal,file=false){const r=await transport(route,method,body,signal);if(file&&r.ok&&r.status===200)return r;
  let j;try{j=await r.json()}catch{throw Error('PCの応答を読み取れません')};if(!r.ok)throw Error(String(j?.error||'PCの処理に失敗しました').slice(0,400));return j}
  function jobRoute(id){if(!ID.test(id))throw Error('PC処理IDが不正です');return 'jobs/'+id}
- return {base,async list(signal){const j=await request('jobs','GET',null,signal);if(!Array.isArray(j.jobs))throw Error('PCの取得リストが不正です');return j.jobs.filter(r=>r&&ID.test(r.id)&&r.status==='done').map(r=>validated(r,r.id))},async get(id,signal){return validated(await request(jobRoute(id),'GET',null,signal),id)},async health(signal){const j=await request('health','GET',null,signal);if(j.protocol!==1)throw Error('PCプログラムのバージョンが合いません');return j},
- async prepare(row,signal,onStatus=()=>{}){const id=row.id,route=jobRoute(id);let j=validated(await request('jobs','POST',{id,url:source(row.url).url,permission:true,retry:true},signal),id);while(true){onStatus(j);if(j.status==='done')return j;if(j.status==='error'||j.status==='cancelled')throw Error(j.message);await pause(1000,signal);j=validated(await request(route,'GET',null,signal),id)}},
+ async function listAll(signal){const j=await request('jobs','GET',null,signal);if(!Array.isArray(j.jobs))throw Error('PCの取得リストが不正です');return j.jobs.map(r=>{if(!r||!ID.test(r.id)||typeof r.url!=='string')throw Error('PCの取得情報が不正です');return validated(r,r.id)})}
+ async function waitFor(id,signal,onStatus=()=>{},initial=null){let j=initial||validated(await request(jobRoute(id),'GET',null,signal),id);while(true){if(signal?.aborted)throw Error('中止しました');onStatus(j);if(j.status==='done')return j;if(j.status==='error'||j.status==='cancelled')throw Error(j.message);await pause(1000,signal);j=validated(await request(jobRoute(id),'GET',null,signal),id)}}
+ return {base,listAll,waitFor,async list(signal){return (await listAll(signal)).filter(r=>r.status==='done')},async get(id,signal){return validated(await request(jobRoute(id),'GET',null,signal),id)},async health(signal){const j=await request('health','GET',null,signal);if(j.protocol!==1)throw Error('PCプログラムのバージョンが合いません');return j},
+ async prepare(row,signal,onStatus=()=>{}){const id=row.id,route=jobRoute(id);const j=validated(await request('jobs','POST',{id,url:source(row.url).url,permission:true,retry:true},signal),id);return waitFor(id,signal,onStatus,j)},
  file(id,f,signal){return request(jobRoute(id)+'/files/'+f.index,'GET',null,signal,true)},
  cancel(id,signal){return request(jobRoute(id)+'/cancel','POST',null,signal)},
  remove(id,signal){return request(jobRoute(id),'DELETE',null,signal)}};
 }
 function exportRequest(rows){const jobs=rows.filter(r=>r.via==='pc'&&r.status!=='done').map(r=>{if(!ID.test(r.id))throw Error('処理IDが不正です');return {id:r.id,url:source(r.url).url,permission:true}});return {version:1,kind:'offline-pc-jobs',jobs}}
-return {source,endpoint,privateIP,validated,create,createPeer,exportRequest};
+// Synchronization is additive: remote deletion is restricted to managed PC files
+// and is attempted only after every local save callback has completed.
+function syncPlan(chosen,remote,queue){
+ const pending=new Map(chosen.map(r=>[r.id,r])),known=new Map(queue.map(r=>[r.id,r])),tasks=[];
+ for(const job of remote){
+  if(!['done','queued','running'].includes(job.status))continue;
+  const existing=known.get(job.id);
+  if(existing&&(existing.via!=='pc'||existing.url!==job.url))throw Error('PCとiPhoneの登録IDが一致しません。同期を中止しました。');
+  const row=existing||{id:job.id,url:job.url,via:'pc',title:job.files?.[0]?.name?.replace(/\.[^.]+$/,'')||source(job.url).name,status:'queued'};
+  tasks.push({row,remote:job,tracked:!!existing});pending.delete(job.id);
+ }
+ for(const row of pending.values())tasks.push({row,remote:null,tracked:true});
+ return tasks;
+}
+async function transferJob(pc,job,signal,saveFile,cleanup=true){
+ validated(job,job.id);if(job.status!=='done')throw Error('PCでの取得が完了していません');
+ let saved=0,duplicates=0;for(const file of job.files){
+  if(signal?.aborted)throw Error('中止しました');
+  const result=await saveFile(file);if(result?.duplicate)duplicates++;else saved++;
+ }
+ let disposition='kept';
+ if(cleanup&&!signal?.aborted){try{await pc.remove(job.id,signal);disposition='removed'}catch{disposition='failed'}}
+ return {saved,duplicates,disposition};
+}
+return {source,endpoint,privateIP,validated,create,createPeer,exportRequest,syncPlan,transferJob};
 });
