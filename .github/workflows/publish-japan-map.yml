@@ -1,0 +1,73 @@
+name: Publish verified Japan map
+on:
+  push:
+    branches: [map-one-touch-4132]
+    paths: ['.github/workflows/publish-japan-map.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: offline-publish-japan-20261206
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-map-pmtiles-20261206
+          run-id: 47819337224
+          github-token: ${{ github.token }}
+          path: map-distribution
+      - name: Verify and prepare manifest
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, hashlib
+          r=pathlib.Path("map-distribution")
+          m=json.loads((r/"japan-manifest.json").read_text())
+          assert m["sha256"]=="dddeba171fbd947d0703de14e3e5b4fee8e7b5b7449b8ca842782e83d579d15e"
+          assert m["bytes"]==2644807702
+          sha=hashlib.sha256()
+          chunks=[]
+          total=0
+          for i,p in enumerate(m["releaseParts"]):
+              name=f"japan.pmtiles.part{i:03d}"
+              assert p["file"]==name
+              h=hashlib.sha256()
+              n=0
+              with (r/name).open("rb") as f:
+                  while b:=f.read(8*1024*1024):
+                      h.update(b);sha.update(b)
+                      chunks.append({"part":i,"offset":n,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest()})
+                      n+=len(b)
+              assert n==p["bytes"] and h.hexdigest()==p["sha256"]
+              total+=n
+          assert total==m["bytes"] and sha.hexdigest()==m["sha256"]
+          out={"schemaVersion":1,"datasetVersion":"japan-20261206","bytes":total,"sha256":m["sha256"],"chunkSize":8*1024*1024,"source":m["source"],"license":"ODbL-1.0","attribution":"OpenStreetMap contributors / Protomaps / Natural Earth","parts":m["releaseParts"],"chunks":chunks}
+          b=(json.dumps(out,separators=(",",":"))+"\n").encode()
+          (r/"download-manifest.json").write_bytes(b)
+          print("DOWNLOAD_MANIFEST_SHA256="+hashlib.sha256(b).hexdigest())
+          print("CHUNKS="+str(len(chunks)))
+          PY
+      - name: Publish immutable map data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=map-japan-20261206
+          if gh release view "$tag" >/dev/null 2>&1; then echo 'Existing release must be inspected manually'; exit 1; fi
+          gh release create "$tag" --target 2f613cb73e9bd441be554a69f7ce0117f820aeb5 --title 'Japan offline vector map 2026-12-06' --notes 'Verified 2.64 GB Japan Protomaps extract; 47 prefectures and 1,916 municipality office samples tested. ODbL 1.0; copyright OpenStreetMap contributors, Protomaps, Natural Earth. Source: https://build.protomaps.com/20261206.pmtiles ; https://download.geofabrik.de/index-v1.json ; https://www.openstreetmap.org/copyright ; https://opendatacommons.org/licenses/odbl/1-0/ . Data only; not a routing graph or elevation model.' --latest=false map-distribution/japan.pmtiles.part* map-distribution/download-manifest.json map-distribution/japan-manifest.json
+      - name: Inspect anonymous browser range access
+        run: |
+          set -euo pipefail
+          url=https://github.com/azutaku202/offline-tools/releases/download/map-japan-20261206/japan.pmtiles.part000
+          echo "DIRECT RESPONSE HEADERS:"
+          curl -sS -I -L --max-time 30 -H 'Origin: https://azutaku202.github.io' -H 'Range: bytes=0-126' "$url" | grep -Ei '^(HTTP/|access-control-|content-range:|content-length:)' || true
+          id=$(gh api repos/azutaku202/offline-tools/releases/tags/map-japan-20261206 --jq '.assets[] | select(.name=="japan.pmtiles.part000") | .id')
+          echo "ASSET_ID=$id"
+          echo "API RESPONSE HEADERS:"
+          curl -sS -I -L --max-time 30 -H 'Accept: application/octet-stream' -H 'Origin: https://azutaku202.github.io' -H 'Range: bytes=0-126' "https://api.github.com/repos/azutaku202/offline-tools/releases/assets/$id" | grep -Ei '^(HTTP/|access-control-|content-range:|content-length:)' || true
+        env:
+          GH_TOKEN: ${{ github.token }}
