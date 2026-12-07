@@ -3,7 +3,7 @@
 const MAX_ROWS=120000,MAX_TILES=60000,MAX_JSON=24*1024*1024;
 const check=(v,m)=>{if(!v)throw Error(m)};
 const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=85.052;
-function row(q){return [q.name,q.kind,q.p[0],q.p[1],q.aliases||[],q.address||'']}
+function row(q){return [q.name,q.kind,q.p[0],q.p[1],q.aliases||[],String(q.address||'').slice(0,200)]}
 function object(r,source,date){return {name:r[0],kind:r[1],p:[r[2],r[3]],aliases:r[4],address:r[5],source,sourceDate:date}}
 function validate(data){
  check(data?.schemaVersion===1&&typeof data.version==='string'&&data.version.length<=100&&Number.isInteger(data.zoom)&&data.zoom>=0&&data.zoom<=12&&typeof data.source==='string'&&typeof data.date==='string','invalid index metadata');
