@@ -27,24 +27,21 @@ function tileXY(z,id){
  for(let s=1;s<n;s*=2){const rx=1&(Math.floor(t/2)),ry=1&(t^rx);if(!ry){if(rx){x=s-1-x;y=s-1-y}[x,y]=[y,x]}x+=s*rx;y+=s*ry;t=Math.floor(t/4)}
  return [x,y]
 }
-async function* tileEntriesAt(archive,z){
- const h=archive.h,n=2**z,first=(n*n-1)/3,last=first+n*n;
- assert(Number.isInteger(z)&&z>=h.min&&z<=h.max,'zoom out of archive range');
- let previous=first-1;
+async function* tileRunsAt(archive,z,fromId=0){
+ const h=archive.h,n=2**z,first=(n*n-1)/3,last=first+n*n,start=Math.max(first,fromId);
+ assert(Number.isInteger(z)&&z>=h.min&&z<=h.max&&Number.isSafeInteger(fromId)&&fromId>=0,'zoom or resume ID out of range');
+ let previous=start;
  async function* walk(entries,depth,limit){
   assert(depth<=4,'directory depth');
   for(let i=0;i<entries.length;i++){
    const e=entries[i],next=Math.min(limit,entries[i+1]?.id??limit);
    if(e.id>=last)break;
    if(e.run){
-    const end=Math.min(last,e.id+e.run,next);
-    if(end<=first)continue;
-    assert(e.off+e.len<=h.tl&&e.len<=8*M,'tile bounds');
-    for(let id=Math.max(e.id,first);id<end;id++){
-     assert(id>previous,'overlapping tile ids');previous=id;
-     yield {z,id,xy:tileXY(z,id),entry:e};
-    }
-   }else if(next>first){
+    const lo=Math.max(e.id,start),end=Math.min(last,e.id+e.run,next);
+    if(end<=lo)continue;
+    assert(e.off+e.len<=h.tl&&e.len<=8*M&&lo>=previous,'tile bounds or order');previous=end;
+    yield {z,start:lo,end,entry:e};
+   }else if(next>start){
     assert(e.off+e.len<=h.ll&&e.len<=8*M,'leaf bounds');
     const key=e.off+':'+e.len;let leaf=archive.leaves.get(key);
     if(!leaf){leaf=directory(inflate(await bytes(archive.blob,h.lo+e.off,e.len),h.ic,16*M));if(archive.leaves.size>=24)archive.leaves.delete(archive.leaves.keys().next().value);archive.leaves.set(key,leaf)}
@@ -54,6 +51,7 @@ async function* tileEntriesAt(archive,z){
  }
  yield* walk(archive.root,0,Infinity)
 }
+async function* tileEntriesAt(archive,z,fromId=0){for await(const t of tileRunsAt(archive,z,fromId))for(let id=t.start;id<t.end;id++)yield {z,id,xy:tileXY(z,id),entry:t.entry}}
 async function readEntry(archive,e){const h=archive.h;assert(e.run&&e.off+e.len<=h.tl&&e.len<=8*M,'tile bounds');return Schema.normalize(decodeTile(inflate(await bytes(archive.blob,h.to+e.off,e.len),h.tc,16*M)),archive.schema)}
 
 function merc(p){return [p[0]/360*WORLD,Math.log(Math.tan(PI/4+clamp(p[1],-85.051128,85.051128)*PI/360))*WORLD/(2*PI)]}function inv(p){return [p[0]/WORLD*360,(2*Math.atan(Math.exp(p[1]/WORLD*2*PI))-PI/2)*180/PI]}
@@ -203,5 +201,5 @@ function tilesFor394(h,p,radius,preferred=14){const z=clamp(preferred,h.min,h.ma
 async function scan394(regions,p,radius,{cancel=()=>false,maxTiles=180,query=''}={}){assert(Number.isFinite(radius)&&radius>0&&radius<=5000,'検索範囲は5km以下です');let tasks=[],out=[],errors=0,missing=0,scanned=0,used=new Set();for(const r of regions){for(const [z,x,y] of tilesFor394(r.archive.h,p,radius,r.archive.schema==='protomaps'?15:14)){tasks.push({r,z,x,y});used.add(r.id)}}assert(tasks.length<=maxTiles,'対象地域が多いため検索半径を小さくしてください');for(const {r,z,x,y} of tasks){if(cancel())return {cancelled:true,items:[]};const k=r.id+'/'+z+'/'+x+'/'+y;try{let pts=poiCache394.get(k);if(!pts){const tile=cache.has(k)?cache.get(k):await r.archive.tile(z,x,y);if(tile===null){missing++;continue}pts=pointRecords(tile,z,x,y);poiCache394.set(k,pts);while(poiCache394.size>48)poiCache394.delete(poiCache394.keys().next().value)}scanned++;for(const q of pts){if(q.p[0]>=r.archive.h.bounds[0]&&q.p[0]<=r.archive.h.bounds[2]&&q.p[1]>=r.archive.h.bounds[1]&&q.p[1]<=r.archive.h.bounds[3]&&distance(q.p,p)<=radius&&Q.matches(q,query)!==null)out.push({...q,source:r.name,sourceDate:dataDate(r)})}if(out.length>150000)fail('検索結果が多すぎます。範囲を狭くしてください')}catch(e){if(out.length>150000)throw e;errors++}}return {items:out,regions:used.size,tiles:scanned,missing,errors,requested:tasks.length}}
 async function nearbyDetailed(p,radius,options){return scan394([...records],p,radius,options)}
 async function nearby(p,radius){return (await nearbyDetailed(p,radius)).items}
-if(typeof window!=='undefined')window.OFFLINE_DETAIL393={setup,draw,nearby,nearbyDetailed,points:()=>visiblePoints,hitPoints:()=>hitPoints394,managed:()=>records.find(r=>r.managed)||null,tileEntriesAt,readEntry,pointRecords,storage:()=>records.map(r=>({name:r.name,bytes:r.blob.size,dataDate:dataDate(r),bounds:r.archive.h.bounds}))};if(typeof module!=='undefined'&&module.exports)module.exports={Reader,Archive,tileXY,tileEntriesAt,readEntry,decodeTile,directory,tileId,entry,unarchive,crc32,merc,inv,category,pointRecords,distance,tilesFor394,scan394,groupLayers394,poiGroup395,poiFilter395};
+if(typeof window!=='undefined')window.OFFLINE_DETAIL393={setup,draw,nearby,nearbyDetailed,points:()=>visiblePoints,hitPoints:()=>hitPoints394,managed:()=>records.find(r=>r.managed)||null,tileXY,tileRunsAt,tileEntriesAt,readEntry,pointRecords,storage:()=>records.map(r=>({name:r.name,bytes:r.blob.size,dataDate:dataDate(r),bounds:r.archive.h.bounds}))};if(typeof module!=='undefined'&&module.exports)module.exports={Reader,Archive,tileXY,tileRunsAt,tileEntriesAt,readEntry,decodeTile,directory,tileId,entry,unarchive,crc32,merc,inv,category,pointRecords,distance,tilesFor394,scan394,groupLayers394,poiGroup395,poiFilter395};
 })();
