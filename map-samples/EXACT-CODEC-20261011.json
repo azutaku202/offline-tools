@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "compressor": "pako 2.1.0 gzip level 6",
+  "compressorBlob": "2535eafcc30cfc6bf138e8861723cdb8fd491a80",
+  "chunkSize": 256,
+  "notes": "Only exact element payloads measured, not manifests or render tiles. Per chunk choose smallest lossless encoding. Source metadata kept separately.",
+  "reports": [
+    {
+      "region": "tokyo",
+      "sourceBlob": "1447bb6d72d12f25aa6cace5e742fd45d84e62c2",
+      "records": 2468,
+      "chunks": 10,
+      "jsonBytes": 1258573,
+      "jsonGzip": 220468,
+      "binaryBytes": 380330,
+      "binaryGzip": 178899,
+      "selectedBytes": 178899,
+      "selectedReductionPercent": 18.85489050565161,
+      "invalidInputsRejected": 5,
+      "roundtrip": "all source values and order preserved",
+      "chunkDetails": [
+        {
+          "offset": 0,
+          "count": 256,
+          "jsonGzip": 29808,
+          "binaryGzip": 23821,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 256,
+          "count": 256,
+          "jsonGzip": 23399,
+          "binaryGzip": 19055,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 512,
+          "count": 256,
+          "jsonGzip": 20682,
+          "binaryGzip": 16830,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 768,
+          "count": 256,
+          "jsonGzip": 20597,
+          "binaryGzip": 16621,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1024,
+          "count": 256,
+          "jsonGzip": 19182,
+          "binaryGzip": 15370,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1280,
+          "count": 256,
+          "jsonGzip": 19844,
+          "binaryGzip": 15828,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1536,
+          "count": 256,
+          "jsonGzip": 20106,
+          "binaryGzip": 16081,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1792,
+          "count": 256,
+          "jsonGzip": 23543,
+          "binaryGzip": 19670,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 2048,
+          "count": 256,
+          "jsonGzip": 25906,
+          "binaryGzip": 20966,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 2304,
+          "count": 164,
+          "jsonGzip": 17401,
+          "binaryGzip": 14657,
+          "selected": "binary-gzip"
+        }
+      ]
+    },
+    {
+      "region": "kyoto",
+      "sourceBlob": "511223c76406319bdc9472a26df7ee9e81ac6dba",
+      "records": 2354,
+      "chunks": 10,
+      "jsonBytes": 1139784,
+      "jsonGzip": 203840,
+      "binaryBytes": 365400,
+      "binaryGzip": 162003,
+      "selectedBytes": 162003,
+      "selectedReductionPercent": 20.524430926216642,
+      "invalidInputsRejected": 5,
+      "roundtrip": "all source values and order preserved",
+      "chunkDetails": [
+        {
+          "offset": 0,
+          "count": 256,
+          "jsonGzip": 30114,
+          "binaryGzip": 25250,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 256,
+          "count": 256,
+          "jsonGzip": 23326,
+          "binaryGzip": 18924,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 512,
+          "count": 256,
+          "jsonGzip": 19635,
+          "binaryGzip": 14807,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 768,
+          "count": 256,
+          "jsonGzip": 19405,
+          "binaryGzip": 14951,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1024,
+          "count": 256,
+          "jsonGzip": 18053,
+          "binaryGzip": 13671,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1280,
+          "count": 256,
+          "jsonGzip": 19716,
+          "binaryGzip": 15042,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1536,
+          "count": 256,
+          "jsonGzip": 19547,
+          "binaryGzip": 15033,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 1792,
+          "count": 256,
+          "jsonGzip": 25391,
+          "binaryGzip": 21112,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 2048,
+          "count": 256,
+          "jsonGzip": 23223,
+          "binaryGzip": 18111,
+          "selected": "binary-gzip"
+        },
+        {
+          "offset": 2304,
+          "count": 50,
+          "jsonGzip": 5430,
+          "binaryGzip": 5102,
+          "selected": "binary-gzip"
+        }
+      ]
+    }
+  ]
+}
