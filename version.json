@@ -1,6 +1,6 @@
 {
-  "version": "4.1.22",
-  "cache": "offline-v4.1.22",
+  "version": "4.1.23",
+  "cache": "offline-v4.1.23",
   "files": [
     "./",
     "./index.html",
@@ -139,10 +139,11 @@
     "./theater-yt-prep.html",
     "./theater-yt-prep.js",
     "./theater-pc-client.js",
-    "./theater-list-core.js"
+    "./theater-list-core.js",
+    "./pc-companion/pc-link.js"
   ],
   "sha256": {
-    "./index.html": "5fe68b1a99f9177a18d4a99de3fadb0922a6a47c698a7b48babe6e90e14607dc",
+    "./index.html": "2ce69d6c7260c876a2da3449ce78aae4da8ed401b833b48a866bbd63d93db4dd",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -190,7 +191,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "88a59fcc4e4fdf57e23ea6badf0a5b21bb34af735bd6ad787cded164c4cd7178",
+    "./update.js": "072b2092994f2bfa5448d436d7166ca6ae5b74c82307394e7c7eeea82fc4660f",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "325fe49e38fd428c595455449b493fb605ab45ed02c0e790b49315af1f0127c4",
     "./privacy.html": "68f59dd880375ac338203caa1eb4a5983f7621224fd8904d9494dbbb1b1f11d8",
@@ -232,7 +233,7 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "43e6ac49a161072589aa897b1d9aaf3ae8123b1c3979a6dd4ef817f0d053af1f",
+    "./install.html": "922f1e59f05173a60cc6a7c46d7c01d510936f0d56e93461b071ea4703dec94d",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -265,18 +266,19 @@
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
-    "./theater-download.html": "4bcadeea21499b158f97c11fab931e6ae852f8f02589c9858a6a569825553b94",
-    "./theater-download.js": "d1b483fd88210e8add8e3d4b2aebff3cff53b9cb9e8a8def84aac787ac22a209",
+    "./theater-download.html": "1a2016177f168b9ee85619634b2ba4bca2a5cf15609d5af63ca14962122fc289",
+    "./theater-download.js": "edc430d2487d25a114a0065ab63e837877c615294053e80f27597ea0c5a8a420",
     "./theater-online.html": "a9c9d65d74a55d39c80a891186526247c363d41d7c34de3a58d930a537acbf02",
     "./theater-online.js": "14344d98328c5264ea77869da46733889c21ab696055d48422603b643112d32d",
     "./theater-worker.js": "c25dd28658e563f303d4721827848e0fe5b0fbc679eecd7b65050bdc7294d554",
-    "./theater.css": "fff5abb58dec1c3b9c75b9be67629ff9bfb78615a92f2f898f583f320f6a411a",
+    "./theater.css": "5436e38ab540580ddef217c0964b785159c1596fb1a99e229eafe6351fb2c27e",
     "./theater.html": "95fb7d6ba7f47bc514a600e3b7e7e5f4c65dc4e307c8ca4dd497da6b5c4fc69b",
     "./theater.js": "45eb8a41edc36c2c55ca085c32cf39dedc179481c56aa758224ab0e72b62fa1a",
     "./theater-yt-prep-core.js": "d0ff543b891d7635cf348a360c67904fe247ac0091237488185653906ac23cde",
     "./theater-yt-prep.html": "fa53c1d0b0dd6f3cbee35905088ffacadc9685048e2ad7d12d4080be6618068a",
     "./theater-yt-prep.js": "c4ea645f3da87fcb6a035a940776580bd16d2d3342770e3140b6740f778fb5bb",
-    "./theater-pc-client.js": "f8822980cd52c68e9a1dae43668eccb37101046491e8e07c561571bd7b54fa37",
-    "./theater-list-core.js": "bdcd4bee18ca64f6b2205a5baff3ed32565dea6f39488b8badb9f54292c5dd0a"
+    "./theater-pc-client.js": "fd8876b84167c4c5a1753cefe2d96f18fc94e240dca9eeb253e66ab4766a344e",
+    "./theater-list-core.js": "bdcd4bee18ca64f6b2205a5baff3ed32565dea6f39488b8badb9f54292c5dd0a",
+    "./pc-companion/pc-link.js": "500c56ca8a11f890ac63e4b72a8242ee43fc0ced18a2ba7f2e6b662eaf70627f"
   }
 }
