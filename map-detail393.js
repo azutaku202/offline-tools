@@ -37,7 +37,7 @@ $('cancelDetail393').onclick=()=>controller?.abort();$('storage394').onclick=asy
 
 let largeAdapter=null,largeController=null;
 async function setupLargeArchive(previous){
- const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove');
+ const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress');
  if(!input||!status)return;
  const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS;
  const set=s=>{status.textContent=s};
@@ -57,25 +57,58 @@ async function setupLargeArchive(previous){
   if(register(existing))set('取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB。未読込部分は利用時に検証します。');
   else set('全国向けファイルは未導入です。');
  }catch(e){set('全国地図を開けません：'+e.message)}
- if(!largeAdapter){input.disabled=audit.disabled=true;if(remove)remove.disabled=true;return}
- input.disabled=false;audit.disabled=false;if(remove)remove.disabled=false;
+ if(!largeAdapter){input.disabled=audit.disabled=true;if(remove)remove.disabled=true;if(download)download.disabled=true;return}
+ input.disabled=false;audit.disabled=false;if(remove)remove.disabled=false;if(download)download.disabled=false;
  cancel.onclick=()=>largeController?.abort();
+ const controls=busy=>{input.disabled=audit.disabled=busy;if(remove)remove.disabled=busy;if(download)download.disabled=busy};
+ const update=v=>{
+  const mb=n=>(n/1e9).toFixed(2)+' GB';
+  if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.loaded}
+  if(v.phase==='check')set('保存済みデータを確認中：'+mb(v.loaded)+' / '+mb(v.total));
+  else if(v.phase==='download')set('全国地図を保存中：'+mb(v.loaded)+' / '+mb(v.total)+'（'+Math.floor(v.loaded/v.total*100)+'%）');
+  else set('地図を切り替えています…');
+ };
+ if(download)download.onclick=async()=>{
+  if(largeController||input.disabled)return;
+  const dl=window.OFFLINE_JAPAN_DOWNLOAD,conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
+  const allowed=()=>navigator.onLine!==false&&(!conn?.type||['wifi','unknown','other'].includes(conn.type));
+  if(!allowed()){set('Wi-Fiに接続してください。');return}
+  if(!confirm('全国の詳細地図を最大2.65GB取得します。Wi-Fi接続・モバイルデータ通信OFF・十分な空き容量を確認してください。開始しますか？'))return;
+  const ac=new AbortController();largeController=ac;controls(true);cancel.hidden=false;
+  const stop=()=>{if(!allowed())ac.abort()};
+  window.addEventListener('offline',stop);conn?.addEventListener?.('change',stop);
+  const wait=window.OFFLINE_WAIT?.start({kind:'download',title:'日本全国詳細地図',message:'保存済み分割を確認中',network:true,cancel:()=>ac.abort()});
+  try{
+   const response=await fetch('map-japan-download.json',{signal:ac.signal,credentials:'same-origin'});
+   if(!response.ok)throw Error('配布情報を読み込めません');
+   const meta=await response.json();
+   await dl.install(meta,{...options(),signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済みデータを確認中':'全国地図を取得・検証中'})}});
+   const rec=await lib.open(options());register(rec,false);
+   set('全国詳細地図の保存完了。以後は通信なしで表示できます。');if(bar)bar.value=bar.max;
+   wait?.finish('success','全国詳細地図を保存しました');
+  }catch(e){
+   wait?.finish('error',ac.signal.aborted?'保存を中止しました':'全国地図の保存に失敗しました');
+   set((ac.signal.aborted?'中止しました：':'保存できません：')+e.message+'。確認済みデータは次回再利用します。');
+  }finally{
+   window.removeEventListener('offline',stop);conn?.removeEventListener?.('change',stop);largeController=null;controls(false);cancel.hidden=true;
+  }
+ };
  input.onchange=async()=>{
   const file=input.files?.[0];if(!file||largeController)return;
   if(!/\.pmtiles$/i.test(file.name)){set('展開済みのPMTilesファイルを選択してください。');input.value='';return}
   if(!confirm('このファイルを端末に保存します。サイズ '+(file.size/M).toFixed(1)+' MiB。元ファイルの保存容量とは別に必要です。開始しますか？')){input.value='';return}
-  largeController=new AbortController();input.disabled=audit.disabled=true;if(remove)remove.disabled=true;cancel.hidden=false;
+  largeController=new AbortController();controls(true);cancel.hidden=false;
   const progress=v=>{set((v.phase==='hash'?'分割・SHA-256検証中 ':'保存中 ')+(v.loaded/M).toFixed(1)+' / '+(v.total/M).toFixed(1)+' MiB')};
   try{await lib.installFile(file,{...options(),signal:largeController.signal,onProgress:progress});const rec=await lib.open(options());register(rec,true);set('取り込み完了：'+rec.name+'。通信なしで表示できます。地図の内容・範囲は元ファイルによります。')}
   catch(e){set('取り込みできません：'+e.message+'。旧版の地図は維持します。再選択すると検証済み部分を再利用できます。')}
-  finally{largeController=null;input.disabled=audit.disabled=false;if(remove)remove.disabled=false;cancel.hidden=true;input.value=''}
+  finally{largeController=null;controls(false);cancel.hidden=true;input.value=''}
  };
  audit.onclick=async()=>{
-  if(largeController)return;input.disabled=audit.disabled=true;if(remove)remove.disabled=true;set('全分割データを検証中…');
+  if(largeController||input.disabled)return;controls(true);set('全分割データを検証中…');
   try{const r=await packApi.store(largeAdapter).audit();set(r.ready?'全分割データのSHA-256検証に合格しました。':r.version?'破損または不足 '+r.missing.length+'分割。元ファイルを再選択してください。':'全国向けファイルは未導入です。')}
-  catch(e){set('検証できません：'+e.message)}finally{input.disabled=audit.disabled=false;if(remove)remove.disabled=false}
+  catch(e){set('検証できません：'+e.message)}finally{controls(false)}
  };
- if(remove)remove.onclick=async()=>{if(largeController||input.disabled||!confirm('他のタブを閉じてください。全国向け地図の取り込み済みデータ・旧版・途中データをすべて削除します。従来の地域地図と試験地図は削除しません。続けますか？'))return;input.disabled=audit.disabled=remove.disabled=true;try{await largeAdapter.clearAll();const old=records.filter(r=>r.managed);for(const r of old){archives.delete(r.id);r.blob.release?.();for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k)}records=records.filter(r=>!r.managed);if(active?.managed){active=null;cache.clear();pending.clear();queue=[];wanted=new Set();if(records.length)activate(records[0],false)}renderList();hooks?.schedule();set('全国向け地図を削除しました。')}catch(e){set('削除できません：'+e.message)}finally{input.disabled=audit.disabled=remove.disabled=false}};
+ if(remove)remove.onclick=async()=>{if(largeController||input.disabled||!confirm('他のタブを閉じてください。全国向け地図の取り込み済みデータ・旧版・途中データをすべて削除します。従来の地域地図と試験地図は削除しません。続けますか？'))return;controls(true);try{await largeAdapter.clearAll();const old=records.filter(r=>r.managed);for(const r of old){archives.delete(r.id);r.blob.release?.();for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k)}records=records.filter(r=>!r.managed);if(active?.managed){active=null;cache.clear();pending.clear();queue=[];wanted=new Set();if(records.length)activate(records[0],false)}renderList();hooks?.schedule();set('全国向け地図を削除しました。')}catch(e){set('削除できません：'+e.message)}finally{controls(false)}};
 }
 
 function requestTile(rec,z,x,y,k){if(cache.has(k)||pending.has(k))return;pending.add(k);queue.push({rec,z,x,y,k});pump()}
@@ -91,7 +124,7 @@ ctx.font='12px sans-serif';ctx.textAlign='left';labels.sort((a,b)=>a.priority-b.
 function distance(a,b){const r=Math.PI/180,d=(b[1]-a[1])*r,l=(b[0]-a[0])*r,h=Math.sin(d/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(l/2)**2;return 6371008.8*2*Math.asin(Math.sqrt(clamp(h,0,1)))}
 function pointRecords(tile,z,x,y){const step=WORLD/2**z,out=[];for(const f of tile||[]){if(!['pois','public_transport','place_labels','addresses'].includes(f.layer)||f.type!==1)continue;const info=Q.place(f.props,f.layer==='place_labels'?'地名':f.layer==='addresses'?'住所番号':null,['pois','public_transport'].includes(f.layer));if(!info)continue;for(const path of f.paths){const g=path[0];if(!g||g[0]<0||g[1]<0||g[0]>=f.extent||g[1]>=f.extent)continue;const ll=inv([x*step-WORLD/2+g[0]/f.extent*step,WORLD/2-y*step-g[1]/f.extent*step]);out.push({...info,p:ll})}}return out}
 const poiCache394=new Map();
-function tilesFor394(h,p,radius){const z=clamp(14,h.min,h.max);const center=merc(p),delta=radius/Math.max(.1,Math.cos(p[1]*Math.PI/180)),step=WORLD/2**z,n=2**z,xf=v=>clamp(Math.floor((v+WORLD/2)/step),0,n-1),yf=v=>clamp(Math.floor((WORLD/2-v)/step),0,n-1),lo=merc(h.bounds.slice(0,2)),hi=merc(h.bounds.slice(2));const left=Math.max(center[0]-delta,lo[0]),right=Math.min(center[0]+delta,hi[0]),bottom=Math.max(center[1]-delta,lo[1]),top=Math.min(center[1]+delta,hi[1]);if(left>right||bottom>top)return [];const out=[];assert((xf(right)-xf(left)+1)*(yf(bottom)-yf(top)+1)<=180,'検索範囲を狭くしてください');for(let x=xf(left);x<=xf(right);x++)for(let y=yf(top);y<=yf(bottom);y++)out.push([z,x,y]);return out}
+function tilesFor394(h,p,radius){const z=clamp(15,h.min,h.max);const center=merc(p),delta=radius/Math.max(.1,Math.cos(p[1]*Math.PI/180)),step=WORLD/2**z,n=2**z,xf=v=>clamp(Math.floor((v+WORLD/2)/step),0,n-1),yf=v=>clamp(Math.floor((WORLD/2-v)/step),0,n-1),lo=merc(h.bounds.slice(0,2)),hi=merc(h.bounds.slice(2));const left=Math.max(center[0]-delta,lo[0]),right=Math.min(center[0]+delta,hi[0]),bottom=Math.max(center[1]-delta,lo[1]),top=Math.min(center[1]+delta,hi[1]);if(left>right||bottom>top)return [];const out=[];assert((xf(right)-xf(left)+1)*(yf(bottom)-yf(top)+1)<=180,'検索範囲を狭くしてください');for(let x=xf(left);x<=xf(right);x++)for(let y=yf(top);y<=yf(bottom);y++)out.push([z,x,y]);return out}
 async function scan394(regions,p,radius,{cancel=()=>false,maxTiles=180,query=''}={}){assert(Number.isFinite(radius)&&radius>0&&radius<=5000,'検索範囲は5km以下です');let tasks=[],out=[],errors=0,missing=0,scanned=0,used=new Set();for(const r of regions){for(const [z,x,y] of tilesFor394(r.archive.h,p,radius)){tasks.push({r,z,x,y});used.add(r.id)}}assert(tasks.length<=maxTiles,'対象地域が多いため検索半径を小さくしてください');for(const {r,z,x,y} of tasks){if(cancel())return {cancelled:true,items:[]};const k=r.id+'/'+z+'/'+x+'/'+y;try{let pts=poiCache394.get(k);if(!pts){const tile=cache.has(k)?cache.get(k):await r.archive.tile(z,x,y);if(tile===null){missing++;continue}pts=pointRecords(tile,z,x,y);poiCache394.set(k,pts);while(poiCache394.size>48)poiCache394.delete(poiCache394.keys().next().value)}scanned++;for(const q of pts){if(q.p[0]>=r.archive.h.bounds[0]&&q.p[0]<=r.archive.h.bounds[2]&&q.p[1]>=r.archive.h.bounds[1]&&q.p[1]<=r.archive.h.bounds[3]&&distance(q.p,p)<=radius&&Q.matches(q,query)!==null)out.push({...q,source:r.name,sourceDate:dataDate(r)})}if(out.length>150000)fail('検索結果が多すぎます。範囲を狭くしてください')}catch(e){if(out.length>150000)throw e;errors++}}return {items:out,regions:used.size,tiles:scanned,missing,errors,requested:tasks.length}}
 async function nearbyDetailed(p,radius,options){return scan394([...records],p,radius,options)}
 async function nearby(p,radius){return (await nearbyDetailed(p,radius)).items}
