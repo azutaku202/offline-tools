@@ -1,0 +1,41 @@
+name: Pin verified Japan download metadata
+on:
+  push:
+    branches: [map-one-touch-4132]
+    paths: ['.github/workflows/pin-japan-metadata.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-map-validation-20261206
+          run-id: 47819337224
+          github-token: ${{ github.token }}
+          path: validation
+      - name: Pin exact chunk hashes and bounds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,base64,subprocess
+          p=pathlib.Path("validation")
+          files=list(p.rglob("japan-manifest.json"))
+          manifests=[json.loads(f.read_text()) for f in files]
+          m=next(x for x in manifests if "releaseParts" in x)
+          h=json.loads(next(p.rglob("archive-header.json")).read_text())
+          assert m["bytes"]==2644807702 and m["sha256"]=="dddeba171fbd947d0703de14e3e5b4fee8e7b5b7449b8ca842782e83d579d15e"
+          assert sum(x["bytes"] for x in m["chunks"])==m["bytes"]
+          assert sum(x["bytes"] for x in m["releaseParts"])==m["bytes"]
+          report=json.loads(next(p.rglob("coverage-report.json")).read_text())
+          assert report["missingCount"]==0 and report["municipalRecords"]==1916 and report["prefecturesWithTiles"]==47
+          out={"manifest":m,"header":h,"validation":{"municipalRecords":1916,"prefectures":47,"distinctTiles":report["distinctTiles"],"missingCount":0}}
+          b=(json.dumps(out,separators=(",",":"))+"\n").encode()
+          payload={"message":"Pin verified Japan map metadata from successful build","content":base64.b64encode(b).decode(),"branch":"map-one-touch-4132"}
+          subprocess.run(["gh","api","--method","PUT","repos/azutaku202/offline-tools/contents/map-japan-download.json","--input","-"],input=json.dumps(payload),text=True,check=True,stdout=subprocess.DEVNULL)
+          print("PINNED",len(b),"bytes",len(m["chunks"]),"chunks",h)
+          PY
