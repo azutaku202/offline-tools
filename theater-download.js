@@ -113,7 +113,7 @@ function joinPC(remembered){
  }catch(e){closeLink(e.message);render()}
 }
 $('quickJoin').onclick=()=>joinPC(false);
-$('reconnectPC').onclick=()=>joinPC(true);
+$('reconnectPC').onclick=()=>joinPC(true);$('quickPCShortcut').onclick=()=>{if(trustedPC&&ready&&!peerPC)joinPC(true)};
 $('forgetPC').onclick=()=>{if(busy||peerBusy||quickPhone||!trustedPC||!confirm('この端末に記録したPC登録を解除しますか？ PC側でも端末登録を解除してください。'))return;trustedPC=null;try{localStorage.removeItem(pairedKey)}catch{}closeLink('PC登録を解除しました');render()};
 $('linkAnswer').onclick=async()=>{
  if(busy||mutating||peerBusy||pcTesting||linkCreating||linkSession||quickPhone)return;
