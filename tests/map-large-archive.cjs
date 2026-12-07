@@ -46,7 +46,7 @@ async function run({lib,schema,packApi,reader,blob,source}){
 module.exports={run};
 if(typeof require!=='undefined'&&require.main===module){
  const lib=require('../map-large-archive.js'),schema=require('../map-tile-schema.js'),packApi=require('../map-pack-store.js');
- global.crypto=require('node:crypto').webcrypto;global.pako=require('../map-inflate393.js');
+ if(!global.crypto)global.crypto=require('node:crypto').webcrypto;global.pako=require('../map-inflate393.js');
  const reader=require('../map-detail393.js'),fs=require('node:fs'),vm=require('node:vm'),window={};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../map-pilot-tokyo.js'),'utf8'),{window});
  run({lib,schema,packApi,reader,blob:parts=>new Blob(parts),source:Buffer.from(window.OFFLINE_PILOT_DATA[0].base64,'base64')}).then(console.log).catch(e=>{console.error(e);process.exitCode=1});
