@@ -1,4 +1,4 @@
-# OFFLINE Personal PC Companion 1.2.0
+# OFFLINE Personal PC Companion 1.3.0
 
 各利用者の Windows / macOS で動画取得を実行する、OFFLINE の個人用補助サービスです。Node.js 22 以上で動作する設計です。npm パッケージの追加インストールは不要です。YouTube 等の配布元で取得が認められ、必要な権利者の許諾を得た動画だけを使用してください。許諾の有無はプログラムでは判定できません。公式の一時保存とは別機能であり、あらゆる URL の取得を保証するものではありません。ログイン・DRM・配信制限の回避は行いません。
 
