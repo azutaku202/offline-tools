@@ -20,7 +20,7 @@ jobs:
           cat dem-headers.txt
           node tests/map-search-terrain.cjs dem.png
           grep -qi '^access-control-allow-origin: \*' dem-headers.txt
-      - name: Build actual national major-place index
+      - name: Build actual national major-place index at bounded zoom 11
         run: node scripts/build_major_index.cjs major-index.json
       - uses: actions/upload-artifact@v4
         with:
