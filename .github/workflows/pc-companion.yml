@@ -3,12 +3,16 @@ on:
   push:
     paths:
       - 'pc-companion/**'
-      - 'theater-pc-client.js'
+      - 'theater-*.js'
+      - 'theater*.html'
+      - 'theater.css'
       - '.github/workflows/pc-companion.yml'
   pull_request:
     paths:
       - 'pc-companion/**'
-      - 'theater-pc-client.js'
+      - 'theater-*.js'
+      - 'theater*.html'
+      - 'theater.css'
       - '.github/workflows/pc-companion.yml'
   workflow_dispatch:
 permissions:
