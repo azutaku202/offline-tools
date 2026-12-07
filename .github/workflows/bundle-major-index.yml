@@ -1,0 +1,41 @@
+name: Bundle verified national search index
+on:
+  push:
+    branches: [map-search-terrain-4134]
+    paths: ['.github/workflows/bundle-major-index.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-national-major-index
+          run-id: 47825693947
+          github-token: ${{ github.token }}
+          path: verified
+      - name: Build exact verified bundle and manifest
+        run: node scripts/bundle_major_index.cjs verified/major-index.json
+      - name: Validate full release
+        run: |
+          node --test tests/release-integrity.cjs
+          node tests/map-large-archive.cjs
+          node tests/map-japan-download.cjs
+          node tests/map-offline-compression.cjs
+          node tests/map-search-terrain.cjs
+          node tests/map-detail-baseline.cjs
+          node tests/map-pack-store.cjs
+      - name: Commit only verified bundle and release metadata
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- map-major-index-bundle-*.js map39.html version.json latest.json MAP-IMPLEMENTATION-PLAN.md
+          git commit -m "Bundle 59,449 verified nationwide major-place records for OFFLINE 4.1.34"
+          git push origin HEAD:map-search-terrain-4134

@@ -1,0 +1,29 @@
+name: Validate terrain and major-place index
+on:
+  push:
+    branches: [map-search-terrain-4134]
+    paths: ['.github/workflows/map-search-terrain-data.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify real GSI DEM tile and browser CORS
+        run: |
+          curl -fsS --max-time 30 -H 'Origin: https://azutaku202.github.io' -D dem-headers.txt -o dem.png https://cyberjapandata.gsi.go.jp/xyz/dem_png/14/14547/6463.png
+          cat dem-headers.txt
+          node tests/map-search-terrain.cjs dem.png
+          grep -qi '^access-control-allow-origin: \*' dem-headers.txt
+      - name: Build actual national major-place index at bounded zoom 11
+        run: node scripts/build_major_index.cjs major-index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-national-major-index
+          path: major-index.json
+          retention-days: 7
