@@ -24,13 +24,13 @@ async function valid(blob,p,hash){
 }
 function store(adapter,{hash=digest,estimate=async()=>null}={}){
  let busy=false;
- async function install(manifest,{load,signal,onProgress=()=>{}}={}){
+ async function install(manifest,{load,signal,onProgress=()=>{},onInspect=()=>{}}={}){
   check(!busy,'install already running');check(typeof load==='function','missing explicit loader');busy=true;
   const stop=()=>check(!signal?.aborted,'installation cancelled');
   try{
    const m=validate(manifest),previous=await adapter.getActive(),unique=new Map(),missing=[];
    for(const p of m.packs){const old=unique.get(p.sha256);check(!old||old.bytes===p.bytes,'conflicting content length');if(!old)unique.set(p.sha256,p)}
-   let pendingBytes=0;for(const p of unique.values()){stop();if(!await valid(await adapter.getBlob(p.sha256),p,hash)){missing.push(p);pendingBytes+=p.bytes}}
+   let pendingBytes=0,reusedBytes=0,inspected=0;for(const p of unique.values()){stop();if(!await valid(await adapter.getBlob(p.sha256),p,hash)){missing.push(p);pendingBytes+=p.bytes}else reusedBytes+=p.bytes;onInspect({inspected:++inspected,total:unique.size,reusedBytes,pendingBytes})}
    check(Number.isSafeInteger(pendingBytes),'size overflow');
    const e=await estimate();if(e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage))check(pendingBytes<=Math.max(0,e.quota-e.usage),'insufficient storage');
    let downloaded=0;
