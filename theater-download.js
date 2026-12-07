@@ -1,6 +1,17 @@
 'use strict';
 (()=>{const D=TheaterDownloadCore,C=TheaterCore,P=OfflinePCClient,L=TheaterListCore,$=id=>document.getElementById(id),key='offline-theater-download-queue-v1',pendingKey='offline-theater-download-pending-v1',lockKey='offline-theater-import-v1';
-let db=null,queueDB=null,dir=null,queue=[],busy=false,mutating=false,ac=null,ready=false,storageOK=true,page=0;const pageSize=30,selected=new Set();let pcChecked=false,pcTesting=false,currentCard=null,peerPC=null,linkSession=null,linkChannel=null,linkCreating=false,linkTimer=null,quickPhone=null,peerBusy=false,pcJobs=[],pcJobsPage=0,pcPending=0;const pcJobSelection=new Set(),pairedKey='offline-pc-trusted-v1';let trustedPC=null;try{const v=localStorage.getItem(pairedKey);if(/^[a-f0-9]{32}$/.test(v||''))trustedPC=v}catch{}
+let db=null,queueDB=null,dir=null,queue=[],busy=false,mutating=false,ac=null,ready=false,storageOK=true,page=0;const pageSize=30,selected=new Set();let pcChecked=false,pcTesting=false,currentCard=null,peerPC=null,linkSession=null,linkChannel=null,linkCreating=false,linkTimer=null,peerBusy=false,pcJobs=[],pcJobsPage=0,pcPending=0;const pcJobSelection=new Set(),pairedKey='offline-pc-trusted-v1',devicesKey='offline-pc-devices-v2';
+const randomDeviceID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+let devices=[],activeDevice=null,pairing=null,deviceSessions=new Map();
+try{devices=P.deviceRegistry(localStorage.getItem(devicesKey),localStorage.getItem(pairedKey),randomDeviceID);if(devices.length){localStorage.setItem(devicesKey,JSON.stringify(devices));localStorage.removeItem(pairedKey)}}catch{}
+function persistDevices(){try{localStorage.setItem(devicesKey,JSON.stringify(devices));localStorage.removeItem(pairedKey);return true}catch{return false}}
+const connectedDevices=()=>devices.filter(d=>deviceSessions.get(d.id)?.state==='connected'&&deviceSessions.get(d.id)?.dc?.readyState==='open');
+const checkingDevices=()=>devices.filter(d=>deviceSessions.get(d.id)?.state==='checking');
+const deviceNameFor=id=>devices.find(d=>d.id===id)?.name||'以前のPC';
+const manualActive=()=>!!(linkSession||pcChecked||linkCreating||peerPC&&!activeDevice);
+const selectedPCID=()=>activeDevice||'';
+const deviceActionsLocked=()=>busy||mutating||peerBusy||pcTesting||linkCreating;
+
 function shortSignal(ms){const a=new AbortController();setTimeout(()=>a.abort(),ms);return a.signal}const qNotice=s=>{$('queueNotice').textContent=s;$('queueFeedback').textContent=s},notice=s=>$('downloadStatus').textContent=s,uid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 function el(tag,t,cls){const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n}function button(t,fn){const b=el('button',t);b.type='button';b.onclick=fn;return b}
 function req(r){return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('保存領域エラー'))})}
@@ -8,7 +19,7 @@ function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('offline-t
 function tx(stores,fn){return new Promise((ok,no)=>{const t=db.transaction(stores,'readwrite');t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||Error('保存エラー'));try{fn(t)}catch(e){t.abort();no(e)}})}
 const all=()=>req(db.transaction('items').objectStore('items').getAll());
 async function getDir(){try{return await(await navigator.storage.getDirectory()).getDirectoryHandle('offline-theater-v1',{create:true})}catch{return null}}
-function normalizeRow(r){try{const via=r.via==='pc'?'pc':'direct',p=via==='pc'?P.source(r.url):D.direct(r.url);return {id:String(r.id||uid()),via,url:p.url,host:p.host,title:D.normalizeTitle(r.title,p.name),customTitle:typeof r.customTitle==='boolean'?r.customTitle:!L.oldAutoTitle(r,p.name),status:r.status==='done'?'done':r.status==='error'?'error':'queued',detail:String(r.detail||'').slice(0,500),added:Number(r.added)||Date.now(),selected:r.selected===undefined?r.status!=='done':r.selected===true}}catch{return null}}
+function normalizeRow(r){try{const via=r.via==='pc'?'pc':'direct',p=via==='pc'?P.source(r.url):D.direct(r.url);return {id:String(r.id||uid()),via,url:p.url,host:p.host,title:D.normalizeTitle(r.title,p.name),pcDevice:via==='pc'&&/^[a-f0-9]{32}$/.test(r.pcDevice||'')?r.pcDevice:'',customTitle:typeof r.customTitle==='boolean'?r.customTitle:!L.oldAutoTitle(r,p.name),status:r.status==='done'?'done':r.status==='error'?'error':'queued',detail:String(r.detail||'').slice(0,500),added:Number(r.added)||Date.now(),selected:r.selected===undefined?r.status!=='done':r.selected===true}}catch{return null}}
 function openQueue(){return new Promise((ok,no)=>{const r=indexedDB.open('offline-theater-queue-v2',1);r.onupgradeneeded=()=>{r.result.createObjectStore('queue',{keyPath:'id'});r.result.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('別画面で保存リストを使用中です'))})}
 function queueTx(stores,fn){return new Promise((ok,no)=>{const t=queueDB.transaction(stores,'readwrite');t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||Error('リストの保存に失敗しました'));try{fn(t)}catch(e){t.abort();no(e)}})}
 async function load(){queueDB=await openQueue();const done=await req(queueDB.transaction('meta').objectStore('meta').get('legacyImported'));if(!done){let legacy=[];const raw=localStorage.getItem(key);if(raw){const a=JSON.parse(raw);if(!Array.isArray(a))throw Error('旧保存リストの形式が不正です');legacy=a.map(normalizeRow).filter(Boolean)}await queueTx(['queue','meta'],t=>{const s=t.objectStore('queue');for(const r of legacy)s.put(r);t.objectStore('meta').put(true,'legacyImported')});try{localStorage.removeItem(key)}catch{}}queue=(await req(queueDB.transaction('queue').objectStore('queue').getAll())).map(normalizeRow).filter(Boolean).sort((a,b)=>a.added-b.added);selected.clear();for(const r of queue)if(r.selected)selected.add(r.id);storageOK=true}
@@ -21,7 +32,7 @@ async function removeBin(id){if(!dir)return;try{await dir.removeEntry(id+'.bin')
 async function clearPending(){if(!dir||!navigator.locks?.request)return;const keep=new Set((await all()).filter(r=>r.backend==='opfs').map(r=>r.id));for(const id of loadPending()){if(keep.has(id)){markPending(id,false);continue}try{await removeBin(id);markPending(id,false)}catch{}}}
 function visibleRows(){return L.filter(queue,$('queueSearch').value,$('queueFilter').value,$('queueSort').value,$('queueVia').value)}
 function inputSummary(){const lines=$('urls').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),pc=lines.filter(x=>L.mode(x,$('sourceMode').value)==='pc').length; $('urlSummary').textContent=lines.length?lines.length+'件のURL・PC '+pc+'件／直接 '+(lines.length-pc)+'件':'複数のURLは改行で追加できます';$('queueAdd').disabled=!ready||busy||mutating||!lines.length||!$('rights').checked;}
-function syncPC(){const b=$('pcBadge'),connected=!!(peerPC||pcChecked);b.textContent=connected?'接続済み':linkCreating||pcTesting?'接続中…':trustedPC?'登録済み・未接続':'未接続';b.className='tag '+(connected?'local':'remote');$('pcConnection').setAttribute('data-connected',String(connected));linkControls()}
+function syncPC(){const b=$('pcBadge'),connected=!!(peerPC||pcChecked),n=connectedDevices().length;b.textContent=n?n+'台接続済み':connected?'接続済み':linkCreating||pcTesting||pairing||checkingDevices().length?'確認中…':devices.length?'登録済み':'未接続';b.className='tag '+(n||connected?'local':'remote');$('pcConnection').setAttribute('data-connected',String(connected));linkControls()}
 function progressCard(r,message,value=null){if(r.status!=='working')return;const card=currentCard;if(!card||card.id!==r.id)return;card.detail.textContent=message;if(Number.isFinite(value)){card.progress.value=Math.max(0,Math.min(1,value))}else card.progress.removeAttribute('value')}
 async function editName(r){if(busy||mutating||!ready)return;const name=prompt('動画名を変更',L.displayTitle(r));if(name===null||!name.trim())return;mutating=true;try{const next={...r,title:name.trim().slice(0,200),customTitle:true};if(await save([next]))queue=queue.map(x=>x.id===r.id?next:x)}finally{mutating=false;render()}}
 async function retryRow(r){if(busy||mutating||!ready)return;mutating=true;try{const next={...r,status:'queued',detail:'',selected:true};if(await save([next])){queue=queue.map(x=>x.id===r.id?next:x);selected.add(r.id);qNotice('保存対象に戻しました')}}finally{mutating=false;render()}}
@@ -39,12 +50,12 @@ $('selectAll').disabled=locked||!shown.length;$('selectNone').disabled=locked||!
 const pages=Math.max(1,Math.ceil(shown.length/pageSize));page=Math.max(0,Math.min(page,pages-1));$('previousPage').disabled=page===0;$('nextPage').disabled=page>=pages-1;$('pageCount').textContent=(page+1)+' / '+pages+' ページ・'+shown.length+'件';
 const openRows=new Set(Array.from(root.querySelectorAll('details[data-row][open]'),x=>x.dataset.row));root.replaceChildren();
 for(const r of shown.slice(page*pageSize,(page+1)*pageSize)){
- const y=L.yt(r.url),state=L.status(r),item=el('article',undefined,'download-item queue-card state-'+state),main=el('div',undefined,'queue-card-main'),art=el('div',y?'▶':r.via==='pc'?'PC':'↓','video-glyph'+(y?' youtube-glyph':'')),info=el('div',undefined,'queue-card-info'),head=el('div',undefined,'queue-card-heading'),h=el('h3',L.displayTitle(r)),badge=el('span',({queued:'待機中',working:'処理中',done:'完了',error:'失敗'})[state],'state-pill '+state),host=el('p',(y?'YouTube':r.host)+' ・ '+(r.via==='pc'?'PC取得':'直接取得'),'muted'),label=el('label',undefined,'queue-check'),check=el('input');
+ const y=L.yt(r.url),state=L.status(r),item=el('article',undefined,'download-item queue-card state-'+state),main=el('div',undefined,'queue-card-main'),art=el('div',y?'▶':r.via==='pc'?'PC':'↓','video-glyph'+(y?' youtube-glyph':'')),info=el('div',undefined,'queue-card-info'),head=el('div',undefined,'queue-card-heading'),h=el('h3',L.displayTitle(r)),badge=el('span',({queued:'待機中',working:'処理中',done:'完了',error:'失敗'})[state],'state-pill '+state),host=el('p',(y?'YouTube':r.host)+' ・ '+(r.via==='pc'?'PC取得'+(r.pcDevice?'・'+deviceNameFor(r.pcDevice):''):'直接取得'),'muted'),label=el('label',undefined,'queue-check'),check=el('input');
  check.type='checkbox';check.checked=selected.has(r.id);check.disabled=busy||mutating;check.setAttribute('aria-label',L.displayTitle(r)+'を選択');check.onchange=()=>selectEntries([r.id],check.checked);label.append(check);head.append(h,badge);info.append(head,host);main.append(art,info,label);item.append(main);
  const detail=el('p',r.detail||({queued:'保存開始を待っています',done:'保存処理が完了しました',error:'詳細を確認して再取得してください',working:'処理中'})[state],'queue-detail');item.append(detail);
  if(state==='working'){const bar=el('progress');bar.max=1;bar.setAttribute('aria-label','取得進捗');item.append(bar);currentCard={id:r.id,detail,progress:bar}}
  const menu=el('details',undefined,'queue-menu');menu.dataset.row=r.id;menu.open=openRows.has(r.id);menu.append(el('summary','詳細・編集'));const url=el('p',r.url,'queue-url muted');const actions=el('div',undefined,'actions');const rename=button('名前を変更',()=>editName(r)),remove=button('登録を削除',()=>removeEntries([r.id]));rename.disabled=remove.disabled=busy||mutating;remove.className='danger';actions.append(rename,remove);
- if(state==='done'||state==='error'){const retry=button('再取得',()=>retryRow(r));retry.disabled=busy||mutating;actions.append(retry)}menu.append(url,actions);item.append(menu);root.append(item);
+ if(state==='done'||state==='error'){const retry=button('再取得',()=>retryRow(r));retry.disabled=busy||mutating;actions.append(retry)}if(r.pcDevice&&r.status!=='done'){const release=button('PCの割当を解除',async()=>{if(busy||mutating||peerBusy||!confirm('この依頼のPC割当を解除します。元のPCに取得済みファイルが残る場合があります。'))return;mutating=true;try{const next={...r,pcDevice:''};if(await save([next]))queue=queue.map(x=>x.id===r.id?next:x)}finally{mutating=false;render()}});release.disabled=busy||mutating||peerBusy;actions.append(release)}menu.append(url,actions);item.append(menu);root.append(item);
 }
 if(!shown.length){const empty=el('div',undefined,'empty-state');empty.append(el('div','▷','empty-icon'),el('strong',queue.length?'条件に合う動画はありません':'保存したい動画を追加しましょう'),el('p',queue.length?'検索や絞り込みを変更してください。':'上の入力欄へリンクを貼り付けてください。','muted'));root.append(empty)}
 }
@@ -71,12 +82,12 @@ async function downloadOne(r,signal,wait,index,total,transfer=null){const p=tran
 async function run(options={}){
  const sync=options.sync===true,remoteIds=options.remoteIds||null,remoteMode=sync||!!remoteIds;
  if(busy||mutating||peerBusy||pcTesting||linkCreating||!ready)return;
- const chosen=remoteIds?[]:queue.filter(x=>x.status!=='done'&&selected.has(x.id));
- if(!remoteMode&&!chosen.length)return;
+ const deviceID=selectedPCID(),allChosen=remoteIds?[]:queue.filter(x=>x.status!=='done'&&selected.has(x.id)),chosen=P.selectedForPC(allChosen,deviceID);
+ if(!remoteMode&&!chosen.length){if(allChosen.length)notice('選択した動画は別のPCに割り当て済みです。PCを切り替えてください。');return}
  if(!D.allowed(navigator))return notice('Wi-Fiに接続してください。通信は開始していません。');
- let pc=null;try{if(remoteMode||chosen.some(x=>x.via==='pc'))pc=activePC()}catch(e){$('pcConnection').scrollIntoView({block:'start',behavior:'auto'});notice('先にPCと接続してください。');if(trustedPC&&!linkSession&&!quickPhone)joinPC(true);return}
+ let pc=null;try{if(remoteMode||chosen.some(x=>x.via==='pc'))pc=activePC()}catch(e){$('pcConnection').scrollIntoView({block:'start',behavior:'auto'});notice('先にPCと接続してください。');if(devices.length&&!manualActive())scanDevices();return}
  const cleanupPC=$('pcCleanup').checked;
- const scope=sync?'PCの待機・取得中の動画と、iPhoneで選択した動画をまとめて保存します。':remoteIds?'選択したPC動画を保存します。':'選択した動画を保存します。';
+ const scope=(pc&&deviceID?deviceNameFor(deviceID)+'：':'')+(sync?'このPCの待機・取得中の動画と、iPhoneで選択した動画をまとめて保存します。':remoteIds?'選択したPC動画を保存します。':'選択した動画を保存します。')+(allChosen.length>chosen.length?'\n別のPCに割り当てた '+(allChosen.length-chosen.length)+'件はそのPCで同期してください。':'');
  if(!confirm(scope+'\n'+(pc&&cleanupPC?'iPhoneへの保存成功後にPCの一時ファイルを削除します。\n':'')+'Wi-Fi接続・モバイルデータOFF・保存許可と配布元の利用条件を確認しましたか？'))return;
  busy=true;ac=new AbortController();const controller=ac,signal=ac.signal,c=navigator.connection||navigator.webkitConnection||navigator.mozConnection,stop=()=>{if(!D.allowed(navigator)||document.hidden)controller.abort()};
  window.addEventListener('offline',stop);document.addEventListener('visibilitychange',stop);c?.addEventListener?.('change',stop);
@@ -87,12 +98,12 @@ async function run(options={}){
   if(pc)await pc.health(signal);
   let remote=[];
   if(remoteMode){const allJobs=await pc.listAll(signal);remote=remoteIds?allJobs.filter(j=>remoteIds.includes(j.id)&&j.status==='done'):allJobs;pcJobs=allJobs.filter(j=>j.status==='done');pcPending=allJobs.filter(j=>['queued','running'].includes(j.status)).length}
-  const tasks=P.syncPlan(chosen,remote,queue);
+  const tasks=P.syncForPC(chosen,remote,queue,deviceID);
   const work=async()=>{
    await clearPending();
    for(let i=0;i<tasks.length;i++){
     if(signal.aborted)break;
-    const {row:r,remote:job,tracked}=tasks[i];r.status='working';r.detail='取得準備中';if(tracked&&!await save([r]))throw Error('保存リストを更新できません');render();
+    const {row:r,remote:job,tracked}=tasks[i];if(tracked&&r.via==='pc'&&deviceID)r.pcDevice=deviceID;r.status='working';r.detail='取得準備中';if(tracked&&!await save([r]))throw Error('保存リストを更新できません');render();
     const timeout=r.via==='pc'?null:setTimeout(()=>controller.abort(),30*60*1000);
     try{
      if(r.via==='pc'){
@@ -122,7 +133,7 @@ async function run(options={}){
    }
   };
   if(navigator.locks?.request)await navigator.locks.request(lockKey,{ifAvailable:true},l=>l?work():Promise.reject(Error('別の画面で動画を保存中です')));else await work();
-  if(pc&&!signal.aborted){try{const jobs=await pc.listAll(shortSignal(15000));pcJobs=jobs.filter(j=>j.status==='done');pcPending=jobs.filter(j=>['queued','running'].includes(j.status)).length;for(const id of [...pcJobSelection])if(!pcJobs.some(j=>j.id===id))pcJobSelection.delete(id)}catch{}}
+  if(pc&&!signal.aborted){try{const jobs=await pc.listAll(shortSignal(15000));pcJobs=jobs.filter(j=>j.status==='done');pcPending=jobs.filter(j=>['queued','running'].includes(j.status)).length;if(deviceID&&deviceSessions.has(deviceID)){const d=deviceSessions.get(deviceID);d.jobs=pcJobs;d.pending=pcPending}for(const id of [...pcJobSelection])if(!pcJobs.some(j=>j.id===id))pcJobSelection.delete(id)}catch{}}
   const summary=tasks.length?'保存 '+complete+'件・失敗 '+failed+'件'+(cleanupFailed?'・PCの削除保留 '+cleanupFailed+'件':'')+(signal.aborted?'・中止しました':''):'保存・同期する動画はありません';
   notice(summary);if(pc)$('linkStatus').textContent=summary;wait?.finish(signal.aborted||failed||cleanupFailed?'error':'success',summary);
  }catch(e){notice(e.message);if(pc)$('linkStatus').textContent=e.message;wait?.finish('error',e.message)}finally{busy=false;ac=null;window.removeEventListener('offline',stop);document.removeEventListener('visibilitychange',stop);c?.removeEventListener?.('change',stop);$('overall').hidden=true;render();renderPCJobs();await capacity()}
@@ -131,18 +142,39 @@ $('queueForm').onsubmit=async e=>{e.preventDefault();if(busy||mutating||!ready||
 
 function activePC(){if(peerPC&&linkChannel?.readyState==='open')return peerPC;return P.create($('pcEndpoint').value,$('pcToken').value)}
 function pcJobRows(){const q=C.norm($('pcJobsSearch').value).split(/\s+/).filter(Boolean);return pcJobs.filter(j=>q.every(t=>C.norm([j.files.map(f=>f.name).join(' '),j.url].join(' ')).includes(t)))}
+function renderDevices(){
+ const root=$('pcDeviceList');root.replaceChildren();const n=connectedDevices().length,checking=checkingDevices().length,locked=deviceActionsLocked();
+ $('pcDeviceCount').textContent=devices.length+' / '+P.MAX_DEVICES+'台登録・'+n+'台接続';
+ $('rememberedPC').hidden=!devices.length;$('reconnectPC').disabled=locked||!!pairing||manualActive()||!!checking||!devices.length;
+ $('reconnectPC').textContent=checking?'接続確認中…':'近くのPCを確認';
+ for(const d of devices){
+  const session=deviceSessions.get(d.id),state=session?.state||'idle',live=state==='connected'&&session.dc?.readyState==='open',selected=d.id===activeDevice;
+  const row=el('article',undefined,'pc-device-row'+(selected?' is-active':'')),heading=el('div',undefined,'pc-device-heading'),icon=el('span',d.platform==='darwin'?'Mac':d.platform==='win32'?'Win':'PC','pc-device-icon'),info=el('div',undefined,'pc-device-info'),status=live?(selected?'使用中':'接続済み'):state==='checking'?'確認中':state==='failed'?'接続不可':'未接続';
+  info.append(el('strong',d.name),el('small',status+(live?'・'+(session.jobs?.length||0)+'件同期待ち':''),live?'device-online':'muted'));heading.append(icon,info);
+  const action=button(live?(selected?'選択中':'使用する'):(state==='checking'?'確認中':'接続'),()=>live?chooseDevice(d.id):connectKnown(d));
+  action.disabled=locked||!!pairing||manualActive()||state==='checking'||selected&&live;heading.append(action);row.append(heading);
+  const details=el('details',undefined,'pc-device-detail');details.append(el('summary','端末設定'));if(session?.error)details.append(el('p',session.error,'muted'));
+  const controls=el('div',undefined,'actions'),rename=button('名前を変更',()=>{if(deviceActionsLocked())return;const name=prompt('PC名',d.name);if(name===null||!name.trim())return;devices=devices.map(v=>v.id===d.id?{...v,name:P.deviceName(name,v.name),customName:true}:v);persistDevices();render()}),remove=button('登録解除',()=>forgetDevice(d.id));rename.disabled=remove.disabled=locked||!!pairing||state==='checking';controls.append(rename,remove);
+  if(live){const disconnect=button('このPCを切断',()=>disconnectDevice(d.id));disconnect.disabled=locked;controls.append(disconnect)}
+  details.append(controls);row.append(details);root.append(row)
+ }
+ $('quickPhoneSetup').hidden=devices.length>=P.MAX_DEVICES||manualActive();if(!devices.length)$('quickPhoneSetup').open=true;
+ $('pcRegisterLimit').textContent=devices.length>=P.MAX_DEVICES?'3台登録済みです。追加するには端末設定で登録解除してください。':'初回登録は各PCで1回だけ行います。';
+}
 function linkControls(){
- const locked=busy||mutating||peerBusy||pcTesting||linkCreating;
- const connected=!!(peerPC||pcChecked);$('pcConnectedActions').hidden=!connected;$('quickPCShortcut').hidden=connected||linkCreating;$('pcCleanupHint').textContent=$('pcCleanup').checked?'iPhone保存後、PCの一時ファイルを自動削除します。':'iPhoneとPCの両方に動画を残します。';$('pcCancelConnect').hidden=connected||!(linkCreating||linkSession||quickPhone);$('pcSyncSummary').textContent=connected?'PC：'+pcJobs.length+'件同期待ち'+(pcPending?'・'+pcPending+'件取得中':'')+' ／ 選択：'+queue.filter(x=>x.status!=='done'&&selected.has(x.id)).length+'件':'PCを起動し、接続すると同期できます。';$('pcSyncTop').disabled=locked||!ready||!connected;
- $('rememberedPC').hidden=!trustedPC||!!peerPC;$('quickPhoneSetup').hidden=!!trustedPC||!!peerPC;$('reconnectPC').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;$('forgetPC').disabled=locked||!!quickPhone||!!peerPC;
- $('quickJoin').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;$('quickPaste').disabled=$('quickPhoneCode').disabled=$('quickJoin').disabled;$('linkAnswer').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;
- $('linkOfferInput').disabled=locked||!!linkSession||!!quickPhone||!!peerPC;
- $('linkCopy').disabled=!$('linkAnswerCode').value;
- $('linkDisconnect').disabled=busy||peerBusy||(!linkSession&&!quickPhone&&!linkCreating&&!peerPC&&!pcChecked);
- $('pcLoadJobs').disabled=locked||!ready||(!peerPC&&!pcChecked);
- $('pcJobsImport').disabled=locked||!ready||(!peerPC&&!pcChecked)||!pcJobSelection.size;
- $('pcJobsAll').disabled=locked||!pcJobRows().length;$('pcJobsNone').disabled=locked||!pcJobSelection.size;
- $('pcJobsImport').textContent=pcJobSelection.size?pcJobSelection.size+'件をiPhoneに保存':'選択した動画を保存';
+ const locked=deviceActionsLocked(),checking=checkingDevices().length,connected=!!(peerPC||pcChecked),manual=manualActive();
+ $('pcConnectedActions').hidden=!connected;$('quickPCShortcut').hidden=connected||linkCreating;$('pcCleanupHint').textContent=$('pcCleanup').checked?'iPhone保存後、選択したPCの一時ファイルを自動削除します。':'iPhoneと選択したPCの両方に動画を残します。';
+ $('pcCancelConnect').hidden=!(pairing||checking||linkCreating||linkSession&&!peerPC);
+ const count=queue.filter(x=>x.status!=='done'&&selected.has(x.id)),chosen=P.selectedForPC(count,selectedPCID());
+ $('pcSyncSummary').textContent=connected?(activeDevice?deviceNameFor(activeDevice):'PC')+'：'+pcJobs.length+'件同期待ち'+(pcPending?'・'+pcPending+'件取得中':'')+' ／ 選択：'+chosen.length+'件'+(count.length>chosen.length?'（別PC '+(count.length-chosen.length)+'件）':''):'接続したPCを選ぶと同期できます。';
+ $('pcSyncTop').disabled=locked||!ready||!connected;
+ $('quickJoin').disabled=locked||!!pairing||manual||devices.length>=P.MAX_DEVICES||!!checking;$('quickPaste').disabled=$('quickPhoneCode').disabled=$('quickJoin').disabled;
+ $('linkAnswer').disabled=locked||!!pairing||!!checking||connectedDevices().length>0||!!linkSession||!!peerPC;
+ $('linkOfferInput').disabled=$('linkAnswer').disabled;$('linkCopy').disabled=!$('linkAnswerCode').value;
+ $('linkDisconnect').disabled=busy||peerBusy||!connected;
+ $('pcLoadJobs').disabled=locked||!ready||!connected;$('pcJobsImport').disabled=locked||!ready||!connected||!pcJobSelection.size;
+ $('pcJobsAll').disabled=locked||!pcJobRows().length;$('pcJobsNone').disabled=locked||!pcJobSelection.size;$('pcJobsImport').textContent=pcJobSelection.size?pcJobSelection.size+'件をiPhoneに保存':'選択した動画を保存';
+ renderDevices()
 }
 function renderPCJobs(){
  const root=$('pcJobsList'),rows=pcJobRows(),pages=Math.max(1,Math.ceil(rows.length/30));pcJobsPage=Math.max(0,Math.min(pcJobsPage,pages-1));root.replaceChildren();
@@ -154,28 +186,101 @@ function renderPCJobs(){
  }
  if(!rows.length)root.append(el('p',pcJobs.length?'条件に合う動画はありません':'PCに取得済み動画がありません','muted'));linkControls()
 }
+function clearActive(){
+ activeDevice=null;peerPC=null;linkChannel=null;pcJobs=[];pcPending=0;pcJobSelection.clear();$('pcJobsPanel').hidden=true;
+}
+function chooseDevice(id,internal=false){
+ if(!internal&&deviceActionsLocked())return;
+ const d=devices.find(x=>x.id===id),session=deviceSessions.get(id);if(!d||session?.state!=='connected'||session.dc?.readyState!=='open')return;
+ if(activeDevice===id)return;
+ activeDevice=id;peerPC=session.client;linkChannel=session.dc;pcChecked=false;
+ pcJobs=session.jobs||[];pcPending=session.pending||0;pcJobSelection.clear();pcJobsPage=0;$('pcJobsPanel').hidden=false;
+ $('linkStatus').textContent=d.name+' と接続済み。保存・同期を押してください。';renderPCJobs();render()
+}
+function loseDevice(id,message,session){
+ if(deviceSessions.get(id)!==session)return;
+ session.state='failed';session.error=String(message||'接続できませんでした').slice(0,240);
+ try{session.handle?.close()}catch{}session.dc=null;session.client=null;
+ if(activeDevice===id){if(busy)ac?.abort();clearActive();$('linkStatus').textContent=deviceNameFor(id)+' との接続が切れました。再接続してください。'}
+ render()
+}
+async function authenticateDevice(d,session,dc,remembered,saved){
+ try{
+  session.dc=dc;session.client=P.createPeer(OfflinePCLink.client(dc));
+  const health=await session.client.health(shortSignal(10000));
+  if(deviceSessions.get(d.id)!==session||dc.readyState!=='open')return;
+  const current=devices.find(v=>v.id===d.id);
+  const name=current?.customName?current.name:P.deviceName(health.deviceName,current?.name||d.name);
+  devices=devices.map(v=>v.id===d.id?{...v,name,platform:['darwin','win32','linux'].includes(health.platform)?health.platform:v.platform}:v);persistDevices();
+  const jobs=await session.client.listAll(shortSignal(15000));
+  if(deviceSessions.get(d.id)!==session||dc.readyState!=='open')return;
+  session.jobs=jobs.filter(j=>j.status==='done');session.pending=jobs.filter(j=>['queued','running'].includes(j.status)).length;session.state='connected';session.error='';
+  if(!activeDevice&&!manualActive()&&!busy&&!peerBusy)chooseDevice(d.id,true);else render();
+ }catch(e){loseDevice(d.id,e.message,session)}
+}
+function connectKnown(d){
+ if(deviceActionsLocked()||manualActive()||pairing||!devices.some(v=>v.id===d.id))return;
+ if(!D.allowed(navigator)){ $('linkStatus').textContent='Wi-Fiに接続してください。';return }
+ const old=deviceSessions.get(d.id);if(old?.state==='checking'||old?.state==='connected'&&old.dc?.readyState==='open')return;
+ try{old?.handle?.close()}catch{}
+ const session={state:'checking',handle:null,client:null,dc:null,jobs:[],pending:0,error:''};deviceSessions.set(d.id,session);render();
+ try{
+  session.handle=OfflineQuickLink.join(d.secret,{onReady(dc){if(deviceSessions.get(d.id)!==session){session.handle?.close();return}authenticateDevice(d,session,dc,true,d.secret)},onError(message){loseDevice(d.id,message,session)}},undefined,true)
+ }catch(e){loseDevice(d.id,e.message,session)}
+}
+function scanDevices(){
+ if(deviceActionsLocked()||manualActive()||pairing||!devices.length)return;
+ if(!D.allowed(navigator))return $('linkStatus').textContent='Wi-Fiに接続してください。';
+ $('linkStatus').textContent='登録済みPCの直接接続を確認しています。';for(const d of devices)connectKnown(d);render()
+}
+function disconnectDevice(id,silent=false){
+ if(!silent&&deviceActionsLocked())return;
+ const session=deviceSessions.get(id);deviceSessions.delete(id);try{session?.handle?.close()}catch{}
+ if(activeDevice===id){clearActive();if(!silent)$('linkStatus').textContent=deviceNameFor(id)+' を切断しました。'}
+ if(!silent)render()
+}
+function forgetDevice(id){
+ if(deviceActionsLocked()||pairing||!devices.some(d=>d.id===id)||!confirm(deviceNameFor(id)+' の登録を解除しますか？ PC側でも端末登録を解除してください。割当済みの依頼は別途割当解除できます。'))return;
+ disconnectDevice(id,true);devices=devices.filter(d=>d.id!==id);persistDevices();$('linkStatus').textContent='PC登録を解除しました。';render()
+}
+function cancelPairing(){
+ const pending=pairing;pairing=null;try{pending?.handle?.close()}catch{}
+}
 function closeLink(message){
- clearTimeout(linkTimer);linkTimer=null;const old=linkSession,q=quickPhone;linkSession=null;quickPhone=null;try{q?.close()}catch{}$('quickPhoneSetup').hidden=false;$('quickPhoneCode').value='';linkChannel=null;peerPC=null;linkCreating=false;try{old?.pc?.close()}catch{}$('linkSetup').hidden=false;$('linkReply').hidden=true;$('linkOfferInput').value='';$('linkAnswerCode').value='';$('linkStatus').textContent=message;
- pcChecked=false;pcJobs=[];pcPending=0;pcJobSelection.clear();$('pcJobsPanel').hidden=true;syncPC()
+ clearTimeout(linkTimer);linkTimer=null;const old=linkSession;linkSession=null;linkCreating=false;
+ if(activeDevice)disconnectDevice(activeDevice,true);else clearActive();
+ try{old?.pc?.close()}catch{}pcChecked=false;$('linkSetup').hidden=false;$('linkReply').hidden=true;$('linkOfferInput').value='';$('linkAnswerCode').value='';$('linkStatus').textContent=message;syncPC()
+}
+function closeEverything(){
+ cancelPairing();for(const id of [...deviceSessions.keys()])disconnectDevice(id,true);closeLink('接続を終了しました')
 }
 $('quickPaste').onclick=async()=>{try{$('quickPhoneCode').value=await navigator.clipboard.readText()}catch{$('quickPhoneCode').focus();$('linkStatus').textContent='入力欄を長押ししてペーストしてください。'}};
-function joinPC(remembered){
- if(busy||mutating||peerBusy||pcTesting||linkCreating||linkSession||quickPhone||peerPC)return;
- if(!D.allowed(navigator))return $('linkStatus').textContent='同じWi-Fiに接続してください';
- try{const code=remembered?trustedPC:OfflineQuickLink.code($('quickPhoneCode').value);if(!code)return;
- if(!remembered&&!confirm('このPCを登録し、次回から自動認証します。Wi-Fi接続・モバイルデータOFFと、PeerJS Cloudでの接続情報交換を確認してください。'))return;
- linkCreating=true;syncPC();$('linkStatus').textContent='PCに接続・認証中…';
- quickPhone=OfflineQuickLink.join(code,{
- onReady(dc,pc,saved){linkCreating=false;linkChannel=dc;peerPC=P.createPeer(OfflinePCLink.client(dc));if(saved){trustedPC=saved;try{localStorage.setItem(pairedKey,saved)}catch{}}$('quickPhoneSetup').hidden=true;$('quickPhoneCode').value='';$('linkStatus').textContent='認証完了・PCの動画を確認中…';syncPC();render();loadPCJobs(true)},
- onError(message){closeLink(message);render()}
- },undefined,remembered);syncPC();
- }catch(e){closeLink(e.message);render()}
-}
-$('quickJoin').onclick=()=>joinPC(false);
-$('reconnectPC').onclick=()=>joinPC(true);$('quickPCShortcut').onclick=()=>{if(trustedPC&&ready&&!peerPC)joinPC(true)};
-$('forgetPC').onclick=()=>{if(busy||peerBusy||quickPhone||!trustedPC||!confirm('この端末に記録したPC登録を解除しますか？ PC側でも端末登録を解除してください。'))return;trustedPC=null;try{localStorage.removeItem(pairedKey)}catch{}closeLink('PC登録を解除しました');render()};
+$('quickJoin').onclick=()=>{
+ if(deviceActionsLocked()||manualActive()||pairing||checkingDevices().length||devices.length>=P.MAX_DEVICES)return;
+ if(!D.allowed(navigator))return $('linkStatus').textContent='Wi-Fiに接続してください。';
+ try{
+  const code=OfflineQuickLink.code($('quickPhoneCode').value);
+  if(!confirm('このPCを登録します。同じWi-Fi・モバイルデータOFFを確認してください。接続情報交換にはPeerJS Cloudを使用します。'))return;
+  const pending={handle:null};pairing=pending;$('linkStatus').textContent='PCを登録・認証中…';render();
+  pending.handle=OfflineQuickLink.join(code,{
+   onReady(dc,pc,saved){
+    if(pairing!==pending){pending.handle?.close();return}pairing=null;
+    try{
+     const entry={id:randomDeviceID(),secret:saved,name:'PC '+(devices.length+1),platform:''},existing=devices.find(v=>v.secret===saved),d=existing||entry;
+     devices=P.addDevice(devices,d);const stored=persistDevices();
+     const old=deviceSessions.get(d.id);try{old?.handle?.close()}catch{}
+     const session={state:'checking',handle:pending.handle,client:null,dc,jobs:[],pending:0,error:''};deviceSessions.set(d.id,session);
+     $('quickPhoneCode').value='';$('quickPhoneSetup').open=false;$('linkStatus').textContent=stored?'登録完了・PCの情報を確認中…':'端末内に登録情報を保持できません。次回は再登録が必要です。';render();authenticateDevice(d,session,dc,false,saved);
+    }catch(e){pending.handle?.close();$('linkStatus').textContent=e.message;render()}
+   },
+   onError(message){if(pairing===pending){pairing=null;$('linkStatus').textContent=message;render()}else{for(const [id,session] of deviceSessions)if(session.handle===pending.handle){loseDevice(id,message,session);break}}}
+  });
+ }catch(e){cancelPairing();$('linkStatus').textContent=e.message;render()}
+};
+$('reconnectPC').onclick=scanDevices;
+$('quickPCShortcut').onclick=()=>{if(devices.length&&ready&&!manualActive())scanDevices()};
 $('linkAnswer').onclick=async()=>{
- if(busy||mutating||peerBusy||pcTesting||linkCreating||linkSession||quickPhone)return;
+ if(deviceActionsLocked()||pairing||checkingDevices().length||connectedDevices().length||linkSession||peerPC||pcChecked)return;
  if(!D.allowed(navigator))return $('linkStatus').textContent='同じWi-Fiに接続してください';
  if(!confirm('自分のPCと同じWi-Fiに接続し、モバイルデータ通信をオフにしましたか？ 接続コードは自分のPCのものだけを使ってください。'))return;
  linkCreating=true;syncPC();$('linkStatus').textContent='応答コードを準備中…';
@@ -192,17 +297,17 @@ $('linkAnswer').onclick=async()=>{
  }catch(e){closeLink(e.message)}finally{linkCreating=false;syncPC();render()}
 };
 $('linkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('linkAnswerCode').value);$('linkStatus').textContent='コピーしました。PCの応答コード欄へ貼り付けてください。'}catch{$('linkAnswerCode').focus();$('linkAnswerCode').select();$('linkStatus').textContent='選択した応答コードをコピーしてください。'}};
-$('linkDisconnect').onclick=$('pcCancelConnect').onclick=()=>{if(!busy&&!peerBusy){closeLink('接続を終了しました');render()}};$('pcCleanup').onchange=linkControls;
+$('linkDisconnect').onclick=()=>{if(!busy&&!peerBusy){if(activeDevice)disconnectDevice(activeDevice);else closeLink('接続を終了しました');render()}};$('pcCancelConnect').onclick=()=>{if(busy||peerBusy)return;cancelPairing();for(const d of checkingDevices())disconnectDevice(d.id,true);if(linkCreating||linkSession&&!peerPC)closeLink('接続確認を中止しました');$('linkStatus').textContent='接続確認を中止しました。';render()};$('pcCleanup').onchange=linkControls;
 async function loadPCJobs(alreadyConfirmed=false){
  if(busy||mutating||peerBusy||pcTesting||!ready)return;
  if(!D.allowed(navigator))return $('linkStatus').textContent='同じWi-Fiに接続してください';
  if(!alreadyConfirmed&&!confirm('PCの取得済み動画の一覧を読み込みます。同じWi-Fi接続とモバイルデータ通信OFFを確認してください。'))return;
- peerBusy=true;render();try{const pc=activePC();const jobs=await pc.listAll(shortSignal(20000));pcJobs=jobs.filter(j=>j.status==='done');pcPending=jobs.filter(j=>['queued','running'].includes(j.status)).length;pcJobSelection.clear();pcJobsPage=0;$('pcJobsPanel').hidden=false;renderPCJobs();$('linkStatus').textContent='接続済み。保存・同期でiPhoneへ取り込みます。'}catch(e){$('linkStatus').textContent=e.message}finally{peerBusy=false;renderPCJobs();render()}
+ peerBusy=true;render();try{const pc=activePC();const jobs=await pc.listAll(shortSignal(20000));pcJobs=jobs.filter(j=>j.status==='done');pcPending=jobs.filter(j=>['queued','running'].includes(j.status)).length;if(activeDevice&&deviceSessions.has(activeDevice)){const session=deviceSessions.get(activeDevice);session.jobs=pcJobs;session.pending=pcPending}pcJobSelection.clear();pcJobsPage=0;$('pcJobsPanel').hidden=false;renderPCJobs();$('linkStatus').textContent='接続済み。保存・同期でiPhoneへ取り込みます。'}catch(e){$('linkStatus').textContent=e.message}finally{peerBusy=false;renderPCJobs();render()}
 }
 $('pcLoadJobs').onclick=()=>loadPCJobs();
 $('pcJobsSearch').oninput=()=>{pcJobsPage=0;renderPCJobs()};$('pcJobsPrev').onclick=()=>{pcJobsPage--;renderPCJobs()};$('pcJobsNext').onclick=()=>{pcJobsPage++;renderPCJobs()};
 $('pcJobsAll').onclick=()=>{for(const j of pcJobRows())pcJobSelection.add(j.id);renderPCJobs()};$('pcJobsNone').onclick=()=>{pcJobSelection.clear();renderPCJobs()};
 $('pcJobsImport').onclick=()=>{if(pcJobSelection.size)return run({remoteIds:[...pcJobSelection]})};
 $('pcSync').onclick=$('pcSyncTop').onclick=()=>run({sync:true});
-$('pcTest').onclick=async()=>{if(busy||mutating||pcTesting||peerBusy||linkCreating)return;try{if(!D.allowed(navigator))throw Error('Wi-Fiに接続してください');if(!confirm('自分のPCと同じWi-Fiに接続し、モバイルデータ通信をオフにしましたか？'))return;const endpoint=$('pcEndpoint').value,token=$('pcToken').value,pc=P.create(endpoint,token);pcTesting=true;pcChecked=false;syncPC();$('pcTest').disabled=true;$('pcStatus').textContent='接続確認中';const v=await pc.health(shortSignal(10000));if(endpoint!==$('pcEndpoint').value||token!==$('pcToken').value)return;pcChecked=true;$('pcStatus').textContent='接続できました（'+(v.platform==='win32'?'Windows':v.platform==='darwin'?'Mac':v.platform)+'）';$('linkStatus').textContent='接続済み。保存・同期を押してください。'}catch(e){pcChecked=false;$('pcStatus').textContent=e.message}finally{pcTesting=false;syncPC();$('pcTest').disabled=busy||mutating||peerBusy||linkCreating;render()}};$('pcExport').onclick=()=>{if(busy||mutating)return;try{const data=P.exportRequest(queue.filter(x=>selected.has(x.id)));if(!data.jobs.length)return qNotice('PC取得用の登録を選択してください');const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='offline-pc-jobs-'+Date.now()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);qNotice(data.jobs.length+'件の依頼を書き出しました。PC操作画面で読み込んでください。')}catch(e){qNotice(e.message)}};$('downloadAll').onclick=()=>run();$('stopDownloads').onclick=()=>ac?.abort();$('clearQueue').onclick=()=>removeEntries(queue.filter(x=>x.status==='done').map(x=>x.id));$('removeSelected').onclick=()=>removeEntries([...selected]);$('selectAll').onclick=()=>selectEntries(visibleRows().map(x=>x.id),true);$('selectNone').onclick=()=>selectEntries([...selected],false);$('previousPage').onclick=()=>{page--;render()};$('nextPage').onclick=()=>{page++;render()};$('queueSearch').oninput=()=>{page=0;render()};$('queueFilter').onchange=$('queueSort').onchange=$('queueVia').onchange=()=>{page=0;render()};$('queueTabs').onclick=e=>{const b=e.target.closest('[data-state]');if(!b)return;$('queueFilter').value=b.dataset.state;page=0;render()};$('urls').oninput=$('rights').onchange=$('sourceMode').onchange=inputSummary;$('pasteUrls').onclick=async()=>{try{if(!navigator.clipboard?.readText)throw Error('クリップボード非対応');const t=await navigator.clipboard.readText();if(!t.trim())throw Error('クリップボードが空です');$('urls').value=[$('urls').value.trim(),t.trim()].filter(Boolean).join('\n');inputSummary();$('urls').focus()}catch{qNotice('入力欄を長押しして「ペースト」を選択してください');$('urls').focus()}};for(const id of ['pcEndpoint','pcToken'])$(id).oninput=()=>{pcChecked=false;syncPC()};window.addEventListener('pagehide',()=>{ac?.abort();closeLink('接続を終了しました')});try{if(location.hash.startsWith('#add=')){const y=L.yt(decodeURIComponent(location.hash.slice(5)));if(y){$('urls').value=y.url;$('sourceMode').value='pc';history.replaceState(null,'',location.pathname+location.search)}}}catch{}render();(async()=>{try{db=await openDB();dir=await getDir();await load();ready=true;if(navigator.locks?.request)await navigator.locks.request(lockKey,{ifAvailable:true},l=>l?clearPending():undefined);render();await capacity();notice('保存する動画を選択し、Wi-Fi接続後に開始してください。')}catch(e){notice('保存領域を利用できません：'+e.message)}})();
+$('pcTest').onclick=async()=>{if(busy||mutating||pcTesting||peerBusy||linkCreating||pairing||checkingDevices().length||connectedDevices().length||linkSession)return;try{if(!D.allowed(navigator))throw Error('Wi-Fiに接続してください');if(!confirm('自分のPCと同じWi-Fiに接続し、モバイルデータ通信をオフにしましたか？'))return;const endpoint=$('pcEndpoint').value,token=$('pcToken').value,pc=P.create(endpoint,token);pcTesting=true;pcChecked=false;syncPC();$('pcTest').disabled=true;$('pcStatus').textContent='接続確認中';const v=await pc.health(shortSignal(10000));if(endpoint!==$('pcEndpoint').value||token!==$('pcToken').value)return;pcChecked=true;$('pcStatus').textContent='接続できました（'+(v.platform==='win32'?'Windows':v.platform==='darwin'?'Mac':v.platform)+'）';$('linkStatus').textContent='接続済み。保存・同期を押してください。'}catch(e){pcChecked=false;$('pcStatus').textContent=e.message}finally{pcTesting=false;syncPC();$('pcTest').disabled=busy||mutating||peerBusy||linkCreating;render()}};$('pcExport').onclick=()=>{if(busy||mutating)return;try{const data=P.exportRequest(queue.filter(x=>selected.has(x.id)));if(!data.jobs.length)return qNotice('PC取得用の登録を選択してください');const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='offline-pc-jobs-'+Date.now()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);qNotice(data.jobs.length+'件の依頼を書き出しました。PC操作画面で読み込んでください。')}catch(e){qNotice(e.message)}};$('downloadAll').onclick=()=>run();$('stopDownloads').onclick=()=>ac?.abort();$('clearQueue').onclick=()=>removeEntries(queue.filter(x=>x.status==='done').map(x=>x.id));$('removeSelected').onclick=()=>removeEntries([...selected]);$('selectAll').onclick=()=>selectEntries(visibleRows().map(x=>x.id),true);$('selectNone').onclick=()=>selectEntries([...selected],false);$('previousPage').onclick=()=>{page--;render()};$('nextPage').onclick=()=>{page++;render()};$('queueSearch').oninput=()=>{page=0;render()};$('queueFilter').onchange=$('queueSort').onchange=$('queueVia').onchange=()=>{page=0;render()};$('queueTabs').onclick=e=>{const b=e.target.closest('[data-state]');if(!b)return;$('queueFilter').value=b.dataset.state;page=0;render()};$('urls').oninput=$('rights').onchange=$('sourceMode').onchange=inputSummary;$('pasteUrls').onclick=async()=>{try{if(!navigator.clipboard?.readText)throw Error('クリップボード非対応');const t=await navigator.clipboard.readText();if(!t.trim())throw Error('クリップボードが空です');$('urls').value=[$('urls').value.trim(),t.trim()].filter(Boolean).join('\n');inputSummary();$('urls').focus()}catch{qNotice('入力欄を長押しして「ペースト」を選択してください');$('urls').focus()}};for(const id of ['pcEndpoint','pcToken'])$(id).oninput=()=>{pcChecked=false;syncPC()};window.addEventListener('pagehide',()=>{ac?.abort();closeEverything()});window.addEventListener('offline',()=>{ac?.abort();closeEverything();render()});try{if(location.hash.startsWith('#add=')){const y=L.yt(decodeURIComponent(location.hash.slice(5)));if(y){$('urls').value=y.url;$('sourceMode').value='pc';history.replaceState(null,'',location.pathname+location.search)}}}catch{}render();(async()=>{try{db=await openDB();dir=await getDir();await load();ready=true;if(navigator.locks?.request)await navigator.locks.request(lockKey,{ifAvailable:true},l=>l?clearPending():undefined);render();await capacity();notice('保存する動画を選択し、Wi-Fi接続後に開始してください。');if(devices.length&&navigator.connection?.type==='wifi'&&!document.hidden)scanDevices()}catch(e){notice('保存領域を利用できません：'+e.message)}})();
 })();
