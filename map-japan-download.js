@@ -49,6 +49,8 @@ async function fetchChunk(item,{fetcher=fetch,base=RELEASE,signal}={}){
 }
 async function install(meta,{packApi,lib,Archive,adapter,estimate,signal,onProgress=()=>{},fetcher,base,allowed=()=>true}){
  const {manifest,map}=prepare(meta,packApi);
+ base=base||meta.distribution?.base;
+ check(typeof base==='string'&&/^https:\/\/[^\s?#]+\/$/.test(base),'全国地図のWeb配布先は未接続です。GitHub Releasesの直接取得はCORS制限があります');
  lib.sourceInfo(manifest,packApi);
  const stop=()=>check(!signal?.aborted&&allowed(),'通信を中止しました。Wi-Fi接続後に再開してください');
  stop();
