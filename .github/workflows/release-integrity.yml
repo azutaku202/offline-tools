@@ -13,6 +13,7 @@ jobs:
       - run: node --test tests/release-integrity.cjs
       - run: node tests/map-large-archive.cjs
       - run: node tests/map-japan-download.cjs
+      - run: node tests/map-offline-compression.cjs
       - run: node tests/map-detail-baseline.cjs
       - run: node tests/map-pack-store.cjs
       - run: python3 -m py_compile scripts/build_japan_pmtiles.py
