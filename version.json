@@ -1,6 +1,6 @@
 {
-  "version": "4.1.30",
-  "cache": "offline-v4.1.30",
+  "version": "4.1.31",
+  "cache": "offline-v4.1.31",
   "files": [
     "./",
     "./index.html",
@@ -157,10 +157,12 @@
     "./map-pack-store.js",
     "./map-pilot-tokyo.js",
     "./map-pilot-kyoto.js",
-    "./map-bundled-detail.js"
+    "./map-bundled-detail.js",
+    "./map-large-archive.js",
+    "./map-tile-schema.js"
   ],
   "sha256": {
-    "./index.html": "b5e785c6e72d31d0bf2b5c595a42a92b9fc1f18a4e1157a849d250f30bbc7a1b",
+    "./index.html": "38788c425a0daf399925cb8f49f130f41e370313dc438643eff70be9304aa90b",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -208,7 +210,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "b04871691f2c03c934b3b6f7849db7ccf1e7df5268eb736349d79fe4c2214c9e",
+    "./update.js": "209475925a360827bc9647937fda21f59f11c615e8c43f6cc1887397744f039c",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "325fe49e38fd428c595455449b493fb605ab45ed02c0e790b49315af1f0127c4",
     "./privacy.html": "68f59dd880375ac338203caa1eb4a5983f7621224fd8904d9494dbbb1b1f11d8",
@@ -250,11 +252,11 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "2a92bed617fdfc498a635732c4d4b7e440e582d49de496fd0a47587d77699cf4",
+    "./install.html": "290f4a45e1346cdaa036cb175bf25d49daff6bea59021084a0ed5841ab0d4e2f",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
-    "./map39.html": "c4273f20914eacc5049e520736e652db011859cfb3ab2ff0f8939297cd16a655",
+    "./map39.html": "848fac7a5d0d84036e9a4c897699e373a03d37fa83775f5018741b376098a6d7",
     "./map39.css": "f17325b0c1c8e542a3badb022475718db38f19b8974cf74488a60080dff45635",
     "./map39.js": "ebc6117c15bb9a2b86afdbbf9190e7180a978f2bbb306b0d53ec11ac5bf917a3",
     "./release391.css": "775ca3f63c0f1653712e4870a0f9a5f331dfea983075d36bfadb782f21f186f6",
@@ -262,7 +264,7 @@
     "./arcade392.js": "1d6f2c757d567cb04b1cf6f839e9375e9629b906a4becce4453c8606a42bf34d",
     "./map-base392.js": "abf0fc04549235d13672e0e192b4749dee4a33ffd0141c57b35b805351d9b274",
     "./map-inflate393.js": "2ca27e9a8dae569cdeac42752ed1aed1afeff7f19282d3cc12c0aaa54a08bc04",
-    "./map-detail393.js": "6f47566b89a86863455c04c60e466429f687a720553d28157af24d39e18ce009",
+    "./map-detail393.js": "2e0e8dc82cafabae73930e2a530e9357a974f0e365ed6d9371a4b83a60c36a63",
     "./map-quality394.js": "cb420ec87e6871795cea10f45feba25a3d6e404b94b189300f62c54c0b9ad10c",
     "./map-raster395.js": "b65fe2d69cd951032ee7b70581e4bebf074e2faca24e267718688a25bf627aa5",
     "./map-seed396.js": "a2385fc7a9a5b83c62fbd7b29c29939850f41dcef4eb727077611f9dcf1c91a3",
@@ -311,8 +313,10 @@
     "./map-rail-data-07.js": "9241302ac1b78aedc831873c0a3e739dbab87a4692ea6f803f72acf35709cdbe",
     "./map-rail-data-08.js": "3f530f545130d46cb12754cafc8bcc406f1b7419e881518523d91c8ba6f4862f",
     "./map-bundled-detail.js": "0cb8c0e58dfaddf9717a1f92f7c6c541af41b77e35c7e2767041dac4c0fec7c0",
-    "./map-pack-store.js": "d94f6b12a296eafef7372c76017e08f4c9e11d69c8aea25783a9289786e8e3da",
+    "./map-pack-store.js": "b1cbff298dd81d552b5e37aea2a7c96cb9e7381d06ffc7873f5f3d4cbde2c619",
     "./map-pilot-tokyo.js": "8c7c90fe08a8084c1df7e30c093b1d751a50efafe695a74f09f82334b88487b1",
-    "./map-pilot-kyoto.js": "732d8ec28a361a9b9c2ab2e79ed86f563e9656d6652f20785615bb8289fa1f8d"
+    "./map-pilot-kyoto.js": "732d8ec28a361a9b9c2ab2e79ed86f563e9656d6652f20785615bb8289fa1f8d",
+    "./map-large-archive.js": "36a1bfb5e6a47b856393d37efa2d178183c78aa3096cc71a89a3c6679e1491ab",
+    "./map-tile-schema.js": "626bf63edd8cdc3c6a440fcd2b30704dc93f8fbad19031d343b36250b23bd8eb"
   }
 }
