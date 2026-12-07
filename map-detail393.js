@@ -73,7 +73,7 @@ let largeAdapter=null,largeController=null;
 async function setupLargeArchive(previous){
  const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress'),open=$('nationalArchiveOpen'),topOpen=$('nationalArchiveOpenTop'),topSave=$('nationalArchiveSaveTop'),summary=$('nationalArchiveSummary'),parts=$('nationalArchiveParts'),optimize=$('nationalArchiveOptimize');
  if(!input||!status)return;
- const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS;
+ const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS,compact=window.OFFLINE_COMPACT_MAP,compactMeta=window.OFFLINE_COMPACT_META;
  const set=s=>{status.textContent=s;if(summary)summary.textContent=s};
  const options=()=>({adapter:largeAdapter,packApi,Archive,estimate:async()=>navigator.storage?.estimate?.()});
  function register(rec,focus=false){
@@ -81,6 +81,7 @@ async function setupLargeArchive(previous){
   const stale=records.filter(r=>r.managed);
   for(const r of stale){archives.delete(r.id);for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k);r.blob.release?.()}
   records=records.filter(r=>!r.managed);records.unshift(rec);archives.set(rec.id,rec);
+  if(topSave&&compact?.isKnown(rec.datasetVersion))topSave.textContent='日本全国の地図を開く（オフライン）';
   if(focus||!active||active.managed||active.bundled||rec.id===previous)activate(rec,focus);
   else{renderList();hooks?.schedule()}
   return true
@@ -94,11 +95,12 @@ async function setupLargeArchive(previous){
  if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=true;return}
  for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=false;
  cancel.onclick=()=>largeController?.abort();
- const onlineAvailable=!!window.OFFLINE_JAPAN_METADATA?.distribution?.base;
+ let onlineAvailable=false,compactManifest=null;
+ try{compactManifest=compact.prepare(compactMeta,packApi,lib);onlineAvailable=true}catch(e){set('全国地図の配布情報を確認できません：'+e.message)}
  const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable)};
  controls(false);
- if(download&&!onlineAvailable)download.textContent='通信で一括保存（配布先接続待ち）';
- if(topSave)topSave.onclick=()=>{const panel=$('detailPanel393');panel.open=true;panel.scrollIntoView({block:'start'});if(onlineAvailable)download?.click();else set('全国データの通信配布先は接続待ちです。端末内の3分割をまとめて取り込むことはできます。')};
+ if(download)download.textContent=onlineAvailable?'軽量版を再取得・修復（'+(compactManifest.archive.bytes/1e6).toFixed(0)+' MB）':'全国地図の配布情報がありません';
+ if(topSave){const known=records.find(r=>r.managed&&compact?.isKnown(r.datasetVersion));topSave.textContent=known?'日本全国の地図を開く（オフライン）':onlineAvailable?'日本全国を保存（'+(compactManifest.archive.bytes/1e6).toFixed(0)+' MB）':'日本全国を保存（配布準備中）';topSave.onclick=()=>{if(input.disabled||largeController)return;const rec=records.find(r=>r.managed&&compact?.isKnown(r.datasetVersion));if(rec)return openOffline();if(!onlineAvailable){set('全国地図の配布情報がありません');return}$('detailPanel393').open=true;download.click()}}
  const update=v=>{
   const mb=n=>(n/1e9).toFixed(2)+' GB';
   if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.loaded}
@@ -142,30 +144,31 @@ async function setupLargeArchive(previous){
   finally{largeController=null;controls(false);cancel.hidden=true}
  };
  if(download)download.onclick=async()=>{
-  if(largeController||input.disabled)return;
-  const dl=window.OFFLINE_JAPAN_DOWNLOAD,conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
-  const allowed=()=>navigator.onLine!==false&&(!conn?.type||['wifi','unknown','other'].includes(conn.type));
-  if(!allowed()){set('Wi-Fiに接続してください。');return}
-  if(!confirm('全国の詳細地図を最大2.65GB取得します。Wi-Fi接続・モバイルデータ通信OFF・十分な空き容量を確認してください。開始しますか？'))return;
+  if(largeController||input.disabled||!onlineAvailable)return;
+  const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
+  const allowed=()=>navigator.onLine!==false&&(!conn?.type||['wifi','ethernet','unknown','other'].includes(conn.type));
+  if(!allowed()){set('初回保存にはWi-Fi接続が必要です。保存後は通信なしで開けます。');return}
   const ac=new AbortController();largeController=ac;controls(true);cancel.hidden=false;
   const stop=()=>{if(!allowed())ac.abort()};
   window.addEventListener('offline',stop);conn?.addEventListener?.('change',stop);
-  const wait=window.OFFLINE_WAIT?.start({kind:'download',title:'日本全国詳細地図',message:'保存済み分割を確認中',network:true,cancel:()=>ac.abort()});
+  const wait=window.OFFLINE_WAIT?.start({kind:'download',title:'日本全国の地図を保存',message:'保存済み分割を確認中',network:true,cancel:()=>ac.abort()});
   try{
-   const meta=window.OFFLINE_JAPAN_METADATA;
-   if(!meta)throw Error('配布情報が不足しています');
-   if(!meta.distribution?.base)throw Error('全国データは公開済みですが、Web配布先の接続設定が未完了です');
-   await dl.install(meta,{...options(),signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済みデータを確認中':'全国地図を取得・検証中'})}});
-   const rec=await lib.open(options());window.OFFLINE_RASTER395?.useVector();register(rec,false);
-   const stats=await largeAdapter.stats();set('全国詳細地図の保存完了。実保存量 '+(stats.stored/1e9).toFixed(3)+' GB。以後は通信なしで表示できます。');if(bar)bar.value=bar.max;
-   wait?.finish('success','全国詳細地図を保存しました');
+   const current=await largeAdapter.getActive();
+   if(current?.datasetVersion==='japan-20261206')throw Error('詳細版が保存済みです。軽量版に置き換えません。保存済み地図を開いてください');
+   if(current&&!compact.isKnown(current.datasetVersion))throw Error('別の全国向けファイルが保存されています。置き換える場合は専用管理から削除してください');
+   try{await navigator.storage?.persist?.()}catch{}
+   await compact.install(compactMeta,{...options(),lib,signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済み分割を確認中':v.phase==='verify'?'全分割の整合性を検証中':'全国地図を取得・圧縮保存中'})}});
+   const rec=await lib.open(options());window.OFFLINE_RASTER395?.useVector();register(rec,false);activate(rec,false);
+   const stats=await largeAdapter.stats();set('日本全国の軽量地図を保存しました（最大z13・実保存量 '+(stats.stored/1e6).toFixed(0)+' MB）。通信なしで開けます。');if(bar)bar.value=bar.max;
+   wait?.finish('success','全国地図の保存完了');
   }catch(e){
    wait?.finish('error',ac.signal.aborted?'保存を中止しました':'全国地図の保存に失敗しました');
-   set((ac.signal.aborted?'中止しました：':'保存できません：')+e.message+'。確認済みデータは次回再利用します。');
+   set((ac.signal.aborted?'中止しました：':'保存できません：')+e.message+'。検証済みデータは次回再利用します。');
   }finally{
    window.removeEventListener('offline',stop);conn?.removeEventListener?.('change',stop);largeController=null;controls(false);cancel.hidden=true;
   }
  };
+
  input.onchange=async()=>{
   const file=input.files?.[0];if(!file||largeController)return;
   if(!/\.pmtiles$/i.test(file.name)){set('展開済みのPMTilesファイルを選択してください。');input.value='';return}
@@ -181,7 +184,7 @@ async function setupLargeArchive(previous){
   try{const r=await packApi.store(largeAdapter).audit();set(r.ready?'全分割データのSHA-256検証に合格しました。':r.version?'破損または不足 '+r.missing.length+'分割。元ファイルを再選択してください。':'全国向けファイルは未導入です。')}
   catch(e){set('検証できません：'+e.message)}finally{controls(false)}
  };
- if(remove)remove.onclick=async()=>{if(largeController||input.disabled||!confirm('他のタブを閉じてください。全国向け地図の取り込み済みデータ・旧版・途中データをすべて削除します。従来の地域地図と試験地図は削除しません。続けますか？'))return;controls(true);try{await largeAdapter.clearAll();const old=records.filter(r=>r.managed);for(const r of old){archives.delete(r.id);r.blob.release?.();for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k)}records=records.filter(r=>!r.managed);if(active?.managed){active=null;cache.clear();pending.clear();queue=[];wanted=new Set();if(records.length)activate(records[0],false)}renderList();hooks?.schedule();set('全国向け地図を削除しました。')}catch(e){set('削除できません：'+e.message)}finally{controls(false)}};
+ if(remove)remove.onclick=async()=>{if(largeController||input.disabled||!confirm('他のタブを閉じてください。全国向け地図の取り込み済みデータ・旧版・途中データをすべて削除します。従来の地域地図と試験地図は削除しません。続けますか？'))return;controls(true);try{await largeAdapter.clearAll();const old=records.filter(r=>r.managed);for(const r of old){archives.delete(r.id);r.blob.release?.();for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k)}records=records.filter(r=>!r.managed);if(active?.managed){active=null;cache.clear();pending.clear();queue=[];wanted=new Set();if(records.length)activate(records[0],false)}renderList();hooks?.schedule();if(topSave)topSave.textContent=onlineAvailable?'日本全国を保存（'+(compactManifest.archive.bytes/1e6).toFixed(0)+' MB）':'日本全国を保存（配布準備中）';set('全国向け地図を削除しました。')}catch(e){set('削除できません：'+e.message)}finally{controls(false)}};
 }
 
 function requestTile(rec,z,x,y,k){if(cache.has(k)||pending.has(k))return;pending.add(k);queue.push({rec,z,x,y,k});pump()}
@@ -193,7 +196,7 @@ function poiFilter395(info,p,mode){return mode==='all'||mode===poiGroup395(info,
 function drawPoi395(ctx,x,y,g,res){const spec={shop:['#b86d26','店'],transport:['#2465a0','駅'],food:['#ad553d','食'],essential:['#b64c64','＋'],sight:['#7353a0','観'],other:['#527b59','・']}[g]||['#527b59','・'];const r=res<=3?7:4.5;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=spec[0];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.stroke();if(res<=3){ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(spec[1],x,y+.5)}ctx.restore()}
 function draw(ctx,view){visiblePoints=[];hitPoints394=[];if(!active){if($('coverage393'))$('coverage393').textContent='概略地図 · 詳細地図を保存すると施設名・道路が表示されます';return}const cp=inv([(view.a[0]+view.b[0])/2,(view.a[1]+view.b[1])/2]);const contains=r=>{const b=r.archive.h.bounds;return cp[0]>=b[0]&&cp[0]<=b[2]&&cp[1]>=b[1]&&cp[1]<=b[3]};if(!contains(active)||active.bundled){const next=records.find(r=>r!==active&&(!active.bundled||r.managed||!contains(active))&&contains(r));if(next){activate(next,false);return}}const rec=active,h=rec.archive.h,a=view.a,b=view.b,lo=merc(h.bounds.slice(0,2)),hi=merc(h.bounds.slice(2));if(a[0]>hi[0]||b[0]<lo[0]||a[1]>hi[1]||b[1]<lo[1]){const other=records.find(r=>{if(r===rec)return false;const l=merc(r.archive.h.bounds.slice(0,2)),u=merc(r.archive.h.bounds.slice(2));return !(a[0]>u[0]||b[0]<l[0]||a[1]>u[1]||b[1]<l[1])});if(other){activate(other,false);return}$('coverage393').textContent='この範囲の詳細地図は未保存';wanted=new Set();return}const z=clamp(Math.round(Math.log2(WORLD/(256*view.res))),h.min,h.max),n=2**z,step=WORLD/n,xf=v=>clamp(Math.floor((v+WORLD/2)/step),0,n-1),yf=v=>clamp(Math.floor((WORLD/2-v)/step),0,n-1);let x0=xf(Math.max(a[0],lo[0])),x1=xf(Math.min(b[0],hi[0])),y0=yf(Math.min(b[1],hi[1])),y1=yf(Math.max(a[1],lo[1]));if((x1-x0+1)*(y1-y0+1)>64){$('coverage393').textContent='拡大すると保存済み詳細地図を表示します';return}wanted=new Set();let tiles=[];for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=rec.id+'/'+z+'/'+x+'/'+y;wanted.add(k);tiles.push({k,x,y})}for(const t of tiles)requestTile(rec,z,t.x,t.y,t.k);
 let loaded=0,loading=0,labels=[],width=step/view.res;const layers=view.layers;ctx.save();for(const t of tiles){if(!cache.has(t.k)){loading++;continue}const f=cache.get(t.k);if(!f)continue;loaded++;const xy=view.screen([t.x*step-WORLD/2,WORLD/2-t.y*step]);ctx.save();ctx.beginPath();ctx.rect(xy[0],xy[1],width+.4,width+.4);ctx.clip();const lower=view.screen(lo),upper=view.screen(hi);ctx.beginPath();ctx.rect(lower[0],upper[1],upper[0]-lower[0],lower[1]-upper[1]);ctx.clip();if(!rec.bundled){ctx.fillStyle='#e9eadf';ctx.fillRect(xy[0],xy[1],width+.4,width+.4)}const grouped=groupLayers394(f);for(const layer of LAYERS){for(const q of grouped.get(layer)||[]){const p=q.props,kind=String(p.kind||''),rail=p.rail===true||/^(rail|subway|tram|light_rail|monorail|narrow_gauge|funicular)$/.test(kind);const px=v=>[xy[0]+v[0]/q.extent*width,xy[1]+v[1]/q.extent*width];if(q.type===3){let color=null;if((layer==='ocean'||layer==='water_polygons')&&layers.water)color='#b8d9eb';if(['land','landuse','landcover','sites'].includes(layer)&&layers.land)color=/wood|forest|park|grass|garden|recreation/.test(kind)?'#c4deb5':'#e1e3d0';if(layer==='buildings'&&layers.buildings&&view.res<=5)color='#d8cdc2';if((layer==='dam_polygons'||layer==='pier_polygons')&&layers.water)color='#c5c0af';if(layer==='street_polygons'&&layers.roads)color='#fefbf4';if(!color)continue;ctx.beginPath();for(const path of q.paths){for(let j=0;j<path.length;j++){const [x,y]=px(path[j]);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}ctx.fillStyle=color;ctx.fill('evenodd');if(layer==='buildings'&&view.res<=2.5){ctx.strokeStyle='#b4a79b';ctx.lineWidth=.65;ctx.stroke()}}else if(q.type===2&&!/labels/.test(layer)){let color=null,w=1;if(['streets','bridges'].includes(layer)){if(rail&&layers.rail){color='#697b7b';w=1.6}else if(!rail&&layers.roads){const big=/motorway|trunk|primary|secondary/.test(kind);color=big?(kind==='motorway'?'#edbd71':'#f4d49a'):'#fffdf8';w=big?clamp(18/view.res,2,10):clamp(7/view.res,1,6)}}if(layer==='water_lines'&&layers.water){color='#90c2de';w=2}if(['dam_lines','pier_lines'].includes(layer)&&layers.water){color='#989486';w=2}if(layer==='boundaries'&&layers.boundaries){color='#ae91b7';w=1}if(['ferries','aerialways'].includes(layer)&&layers.rail){color='#778f9f';w=1.3}if(!color)continue;ctx.beginPath();for(const path of q.paths)for(let j=0;j<path.length;j++){const [x,y]=px(path[j]);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}if(['streets','bridges'].includes(layer)&&!rail&&view.res<10){ctx.strokeStyle='#bbb9ae';ctx.lineWidth=w+1.4;ctx.stroke()}ctx.strokeStyle=color;ctx.lineWidth=w;if(rail||p.tunnel)ctx.setLineDash(rail?[6,3]:[4,4]);ctx.stroke();ctx.setLineDash([])}if(!layers.places)continue;const poi=layer==='pois'||layer==='public_transport',address=layer==='addresses';const info=(poi||address)?Q.place(p,address?'住所番号':null,poi):null;if(poi&&!poiFilter395(info,p,$('poiMode395')?.value||'all'))continue;const name=info?.name||String(p['name:ja']||p.name_ja||p.name||p.ref||'').slice(0,100);if(!name)continue;if(!poi&&!address&&!/labels|places/.test(layer))continue;if(address&&view.res>1.5)continue;if(poi&&view.res>12&&layer==='pois')continue;if(!q.paths.length||!q.paths[0].length)continue;const g=q.paths[0][Math.floor(q.paths[0].length/2)],s=px(g);if(s[0]<xy[0]||s[0]>=xy[0]+width||s[1]<xy[1]||s[1]>=xy[1]+width||s[0]<0||s[1]<0||s[0]>view.w||s[1]>view.h)continue;const ll=inv([t.x*step-WORLD/2+g[0]/q.extent*step,WORLD/2-t.y*step-g[1]/q.extent*step]);labels.push({...info,name,p:ll,s,poi,kind:info?.kind||'地名',priority:layer==='public_transport'?0:poi&&p.shop?1:poi?2:3,shop:!!p.shop,group:poi?poiGroup395(info,p):'',source:rec.name,sourceDate:dataDate(rec)})}}ctx.restore()}
-ctx.font='12px sans-serif';ctx.textAlign='left';labels.sort((a,b)=>a.priority-b.priority);const used=new Map(),markerCells=new Map();for(const l of labels){const [x,y]=l.s;if(l.poi){visiblePoints.push(l);const mk=Math.floor(x/14)+':'+Math.floor(y/14);if(!markerCells.has(mk)){markerCells.set(mk,l);hitPoints394.push(l);drawPoi395(ctx,x,y,l.group,view.res)}}const tw=Math.min(180,ctx.measureText(l.name).width),box=[x-3,y-15,x+tw+10,y+4];const cells=[];for(let i=Math.floor(box[0]/96);i<=Math.floor(box[2]/96);i++)for(let j=Math.floor(box[1]/32);j<=Math.floor(box[3]/32);j++)cells.push(i+':'+j);if(cells.some(k=>(used.get(k)||[]).some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1])))continue;for(const k of cells){if(!used.has(k))used.set(k,[]);used.get(k).push(box)}if(l.poi&&l.unnamed&&view.res>2.5)continue;ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(l.name,x+9,y-6,180);ctx.fillStyle='#273d34';ctx.fillText(l.name,x+9,y-6,180)}ctx.restore();$('coverage393').textContent=loaded?rec.name+(rec.bundled?' · 限定収録・通信なし':' · 保存済み詳細地図（通信なし）')+' · データ時点 '+dataDate(rec)+(loading?' · 表示準備中':'')+(rec.bundled?' · 一部の施設・地物は未収録':view.res>12?' · 店舗を見るには拡大':' · 地図上の施設 '+visiblePoints.length+'件'):loading?'保存済み詳細地図を展開中…':'この範囲の詳細タイルはありません';}
+ctx.font='12px sans-serif';ctx.textAlign='left';labels.sort((a,b)=>a.priority-b.priority);const used=new Map(),markerCells=new Map();for(const l of labels){const [x,y]=l.s;if(l.poi){visiblePoints.push(l);const mk=Math.floor(x/14)+':'+Math.floor(y/14);if(!markerCells.has(mk)){markerCells.set(mk,l);hitPoints394.push(l);drawPoi395(ctx,x,y,l.group,view.res)}}const tw=Math.min(180,ctx.measureText(l.name).width),box=[x-3,y-15,x+tw+10,y+4];const cells=[];for(let i=Math.floor(box[0]/96);i<=Math.floor(box[2]/96);i++)for(let j=Math.floor(box[1]/32);j<=Math.floor(box[3]/32);j++)cells.push(i+':'+j);if(cells.some(k=>(used.get(k)||[]).some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1])))continue;for(const k of cells){if(!used.has(k))used.set(k,[]);used.get(k).push(box)}if(l.poi&&l.unnamed&&view.res>2.5)continue;ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(l.name,x+9,y-6,180);ctx.fillStyle='#273d34';ctx.fillText(l.name,x+9,y-6,180)}ctx.restore();$('coverage393').textContent=loaded?rec.name+(rec.bundled?' · 限定収録・通信なし':rec.datasetVersion==='japan-compact-20261206-z13'?' · 全国軽量版・通信なし（最大z13）':' · 保存済み詳細地図（通信なし）')+' · データ時点 '+dataDate(rec)+(loading?' · 表示準備中':'')+(rec.bundled||rec.datasetVersion==='japan-compact-20261206-z13'?' · 一部の施設・地物は未収録':view.res>12?' · 店舗を見るには拡大':' · 地図上の施設 '+visiblePoints.length+'件'):loading?'保存済み詳細地図を展開中…':'この範囲の詳細タイルはありません';}
 function distance(a,b){const r=Math.PI/180,d=(b[1]-a[1])*r,l=(b[0]-a[0])*r,h=Math.sin(d/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(l/2)**2;return 6371008.8*2*Math.asin(Math.sqrt(clamp(h,0,1)))}
 function pointRecords(tile,z,x,y){const step=WORLD/2**z,out=[];for(const f of tile||[]){if(!['pois','public_transport','place_labels','addresses'].includes(f.layer)||f.type!==1)continue;const info=Q.place(f.props,f.layer==='place_labels'?'地名':f.layer==='addresses'?'住所番号':null,['pois','public_transport'].includes(f.layer));if(!info)continue;for(const path of f.paths){const g=path[0];if(!g||g[0]<0||g[1]<0||g[0]>=f.extent||g[1]>=f.extent)continue;const ll=inv([x*step-WORLD/2+g[0]/f.extent*step,WORLD/2-y*step-g[1]/f.extent*step]);out.push({...info,p:ll})}}return out}
 const poiCache394=new Map();

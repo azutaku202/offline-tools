@@ -1,0 +1,42 @@
+name: Bundle verified one-button Japan atlas
+on:
+  push:
+    branches: [map-compact-install-4136]
+    paths: ['.github/workflows/bundle-japan-compact.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-japan-compact
+          run-id: 47829189588
+          github-token: ${{ github.token }}
+          path: .
+      - run: node scripts/finalize-compact-release.cjs
+      - name: Verify actual nationwide archive and release regressions
+        run: |
+          node tests/map-japan-compact.cjs
+          node --test tests/release-integrity.cjs
+          node tests/map-large-archive.cjs
+          node tests/map-japan-download.cjs
+          node tests/map-offline-compression.cjs
+          node tests/map-search-terrain.cjs
+          node tests/map-relief-detailed.cjs
+          node tests/map-detail-baseline.cjs
+          node tests/map-pack-store.cjs
+      - name: Commit verified national map and release metadata
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- map-japan-compact-*.bin map-japan-compact-meta.js map-samples/JAPAN-COMPACT.json index.html install.html update.js version.json latest.json MAP-IMPLEMENTATION-PLAN.md
+          git commit -m "OFFLINE 4.1.36: publish verified nationwide one-button map data"
+          git push origin HEAD:map-compact-install-4136
