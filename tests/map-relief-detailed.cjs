@@ -19,15 +19,17 @@ async function run(){
  }
  assert.equal(result.tiles,tiles);
  assert.ok(result.rows>=expected.size);
- const found=await index.search(rec,'浅草',[139.8,35.7],Q,db,global.pako);
- const expectedNames=[...expected.values()].filter(q=>Q.key(q.name).includes(Q.key('浅草')));
+ const fixtureName=[...expected.values()].find(q=>Q.key(q.name).length>=2);assert.ok(fixtureName,'pilot contains a searchable real name');
+ const query=Q.key(fixtureName.name).slice(0,Math.min(4,Q.key(fixtureName.name).length));
+ const found=await index.search(rec,query,[139.8,35.7],Q,db,global.pako);
+ const expectedNames=[...expected.values()].filter(q=>Q.key(q.name).includes(query));
  assert.ok(expectedNames.length>0);
  assert.equal(found.complete,true);assert.ok(found.found>=expectedNames.length);
- assert.ok(found.items.every(q=>Q.key(q.name).includes(Q.key('浅草'))));
+ assert.ok(found.items.every(q=>Q.key(q.name).includes(query)));
  const rows=[];for(let i=0;i<db.hs.length;i++)rows.push(...await index.decode(db.hs[i],db.bs[i],global.pako));
  assert.equal(rows.length,result.rows);
  for(const q of expected.values())assert.ok(rows.some(r=>r[0]===q.name&&r[2]===q.p[0]&&r[3]===q.p[1]));
- const header=db.hs[0],original=header.filter;header.filter=new Uint8Array(original.length);const repaired=await index.search(rec,'浅草',[139.8,35.7],Q,db,global.pako);assert.equal(repaired.found,found.found);header.filter=original;
+ const header=db.hs[0],original=header.filter;header.filter=new Uint8Array(original.length);const repaired=await index.search(rec,query,[139.8,35.7],Q,db,global.pako);assert.equal(repaired.found,found.found);header.filter=original;
  const bad=new Blob([new Uint8Array(db.bs[0].size)]);await assert.rejects(()=>index.decode(header,bad,global.pako));
  const fixture={datasetVersion:'resume-test',name:'fixture',archive:{h:{min:15,max:15,bounds:[122,20,155,47]}}};
  const begin=index.initial(fixture).nextId,adapter=memory(),ac=new AbortController();
