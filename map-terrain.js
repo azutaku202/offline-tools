@@ -85,7 +85,8 @@ function point(p){
  let t;try{t=tile(p)}catch{return}
  const v=cache.get(key(t.x,t.y)),h=v?elevation(v.data,t.px,t.py):null,e=$('terrainElevation');
  if(e)e.textContent=h===null?'選択地点の標高：未保存・欠損':'選択地点の標高：約 '+h.toFixed(1)+' m（DEM10B、地表の標高）';
- if(!v&&saved.has(key(t.x,t.y)))void load(t.x,t.y)
+ if(!v&&saved.has(key(t.x,t.y)))void load(t.x,t.y);
+ if(h===null)void window.OFFLINE_RELIEF?.point(p,e,()=>lastPoint===p&&elevation(cache.get(key(t.x,t.y))?.data,t.px,t.py)===null)
 }
 function draw(ctx,v){
  if(!on||!db||v.res>80)return;
@@ -102,7 +103,7 @@ function draw(ctx,v){
 async function setup(h){
  hook=h;const save=$('terrainSave'),toggle=$('terrainToggle'),clear=$('terrainClear');if(!save)return;
  try{db=await openDB();saved=new Set(await tx('readonly',s=>s.getAllKeys()));save.disabled=clear.disabled=toggle.disabled=false;say('保存済み標高タイル '+saved.size+'枚（地理院 DEM10B）')}
- catch(e){say('標高保存領域を開けません：'+e.message);return}
+ catch(e){say('詳細標高保存領域を開けません：'+e.message);toggle.disabled=false;toggle.onchange=()=>{on=toggle.checked;hook.schedule()};return}
  toggle.onchange=()=>{on=toggle.checked;hook.schedule()};$('terrainContours').onchange=hook.schedule;
  save.onclick=async()=>{
   if(busy)return;let t;try{t=tile(hook.center())}catch(e){say(e.message);return}const k=key(t.x,t.y);
