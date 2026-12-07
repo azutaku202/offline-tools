@@ -6,13 +6,13 @@ const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Ma
 function row(q){return [q.name,q.kind,q.p[0],q.p[1],q.aliases||[],String(q.address||'').slice(0,200)]}
 function object(r,source,date){return {name:r[0],kind:r[1],p:[r[2],r[3]],aliases:r[4],address:r[5],source,sourceDate:date}}
 function validate(data){
- check(data?.schemaVersion===1&&typeof data.version==='string'&&data.version.length<=100&&Number.isInteger(data.zoom)&&data.zoom>=0&&data.zoom<=12&&typeof data.source==='string'&&typeof data.date==='string','invalid index metadata');
+ check(data?.schemaVersion===1&&typeof data.version==='string'&&data.version.length<=100&&Number.isInteger(data.zoom)&&data.zoom>=0&&data.zoom<=11&&typeof data.source==='string'&&typeof data.date==='string','invalid index metadata');
  check(Array.isArray(data.rows)&&data.rows.length<=MAX_ROWS&&Number.isInteger(data.tiles)&&data.tiles>=0&&data.tiles<=MAX_TILES,'invalid index size');
  for(const r of data.rows)check(Array.isArray(r)&&r.length===6&&typeof r[0]==='string'&&r[0].length>0&&r[0].length<=200&&typeof r[1]==='string'&&r[1].length<=200&&validPoint([r[2],r[3]])&&Array.isArray(r[4])&&r[4].length<=30&&r[4].every(x=>typeof x==='string'&&x.length<=200)&&typeof r[5]==='string'&&r[5].length<=200,'invalid index row');
  return data
 }
 async function build(rec,reader,Q,{signal,onProgress=()=>{},yieldWork=()=>Promise.resolve()}={}){
- const z=Math.min(12,rec.archive.h.max);
+ const z=Math.min(11,rec.archive.h.max);
  check(z>=rec.archive.h.min,'この地図には主要施設索引用の縮尺がありません');
  const bounds=rec.archive.h.bounds,rows=[],seen=new Set();let tiles=0;
  for await(const t of reader.tileEntriesAt(rec.archive,z)){
