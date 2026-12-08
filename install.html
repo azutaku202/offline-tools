@@ -29,7 +29,7 @@ return {progress,size,newRun,jump,step};
 });
 
 </script><script>(()=>{'use strict';
- const CURRENT='4.1.53', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
+ const CURRENT='4.1.54', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
  const button=document.getElementById('updateCheck'),status=document.getElementById('updateStatus'),download=document.getElementById('updateDownload36');
  if(!button||!status||!download)return;
  const setup=document.body.dataset.setup36==='1', scope=new URL('./',location.href), path=f=>new URL(f,scope).href;
@@ -46,19 +46,19 @@ return {progress,size,newRun,jump,step};
  const validVersion=v=>typeof v==='string'&&/^\d+\.\d+(?:\.\d+)?$/.test(v), hashOk=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);
  function cmp(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
  function say(s){status.textContent=s}
- let available=null,busy=false,lastCheck=0;
+ let available=null,busy=false,lastCheck=0,dismissedVersion='';
  async function active(){if(!('caches'in window))return null;const keys=await caches.keys();if(keys.includes(META)){try{const m=await caches.open(META),r=await m.match(PTR),v=await r?.json();if(v&&/^offline-release-v\d+\.\d+(?:\.\d+)?-[a-f0-9]+$/.test(v.cache)&&keys.includes(v.cache))return v}catch{}}
   for(const k of keys.filter(k=>/^offline-v\d+\.\d+(?:\.\d+)?$/.test(k)).sort((a,b)=>cmp(b.slice(9),a.slice(9)))){const c=await caches.open(k);if(await c.match(path('index.html')))return {cache:k,version:k.slice(9)}}return null;}
  async function activeCache(){const a=await active();return a?caches.open(a.cache):null}
  window.OFFLINE_UPDATE36={activeCache};
- function showAvailable(installed='0.0',saved=true){download.hidden=!available;if(later)later.hidden=!available;if(available){download.textContent=saved?'更新する':'オフライン保存する';say(saved?'最新版 Ver.'+available.version+' があります。アップデートしますか？':'Ver.'+available.version+' をオフライン保存しますか？')}else say('')}
- later?.addEventListener('click',()=>{if(busy)return;download.hidden=true;later.hidden=true;say('')});
+ function showAvailable(installed='0.0',saved=true,manual=false){const show=!!available&&(manual||available.version!==dismissedVersion);download.hidden=!show;if(later)later.hidden=!show;if(show){download.textContent=saved?'更新する':'オフライン保存する';say(saved?'最新版 Ver.'+available.version+' があります。アップデートしますか？':'Ver.'+available.version+' をオフライン保存しますか？')}else say('')}
+ later?.addEventListener('click',()=>{if(busy)return;dismissedVersion=available?.version||'';download.hidden=true;later.hidden=true;say('')});
  function authorize(){if(navigator.onLine===false){say('オフラインです。');return false}if(wifi())return 'wifi';if(!unknown()){say('Wi-Fiに接続してから操作してください。');return false}return confirm('Wi-Fiに接続し、iPhoneのモバイルデータ通信をオフにしましたか？\n確認した場合だけ通信します。')?'confirmed':false}
  function networkGuard(confirmed,metadata=false){const ac=new AbortController();const allowed=()=>navigator.onLine!==false&&(wifi()||(unknown()&&(confirmed||metadata&&autoOpt())));const changed=()=>{if(!allowed())ac.abort()};conn?.addEventListener?.('change',changed);window.addEventListener('offline',changed);return {signal:ac.signal,abort(){ac.abort()},assert(){if(!allowed()||ac.signal.aborted)throw Error('通信が中断されたか、許可された接続ではありません。')},close(){conn?.removeEventListener?.('change',changed);window.removeEventListener('offline',changed)}}}
  async function request(file,param,value,g){g.assert();const u=new URL(file,scope);u.searchParams.set(param,value);const r=await fetch(u,{cache:'no-store',credentials:'same-origin',signal:g.signal,redirect:'error'});g.assert();if(!r.ok||r.status!==200)throw Error('取得できません：'+file);return r}
- async function check(manual=false){if(busy||(!manual&&(!autoAllowed()||document.hidden||emergency()||Date.now()-lastCheck<5000)))return;
-  const permission=manual?authorize():'auto';if(!permission)return;busy=true;button.disabled=true;lastCheck=Date.now();const g=networkGuard(permission==='confirmed',!manual);const timer=setTimeout(()=>g.abort(),12000);const waiting=manual?window.OFFLINE_WAIT?.start({kind:'download',title:'更新情報を確認',message:'最新バージョンを確認しています',network:true,cancel:()=>g.abort()}):null;
-  try{const r=await request('latest.json','offline-notice',String(Date.now()),g);const latest=await r.json();g.assert();if(!validVersion(latest.version)||!hashOk(latest.manifestHash))throw Error('更新情報が不正です');const a=await active();const installed=a?.version||(!setup?CURRENT:'0.0');available=cmp(latest.version,installed)>0||(!a&&cmp(latest.version,installed)>=0)?latest:null;showAvailable(installed,!!a);if(manual&&!available)say('更新データはありません。');waiting?.finish('success',available?'新しいバージョンがあります。':'最新版です。');}
+ async function check(manual=false){if(busy||(!manual&&(!autoAllowed()||document.hidden||emergency()||Date.now()-lastCheck<30000)))return;
+  const permission=manual?authorize():'auto';if(!permission)return;busy=true;button.disabled=true;lastCheck=Date.now();const g=networkGuard(permission==='confirmed',!manual);const timer=setTimeout(()=>g.abort(),manual?12000:6000);const waiting=manual?window.OFFLINE_WAIT?.start({kind:'download',title:'更新情報を確認',message:'最新バージョンを確認しています',network:true,cancel:()=>g.abort()}):null;
+  try{const r=await request('latest.json','offline-notice',String(Date.now()),g);const latest=await r.json();g.assert();if(!validVersion(latest.version)||!hashOk(latest.manifestHash))throw Error('更新情報が不正です');const a=await active();const installed=a?.version||(!setup?CURRENT:'0.0');available=cmp(latest.version,installed)>0||(!a&&cmp(latest.version,installed)>=0)?latest:null;showAvailable(installed,!!a,manual);if(manual&&!available)say('更新データはありません。');waiting?.finish('success',available?'新しいバージョンがあります。':'最新版です。');}
   catch(e){if(manual)say(e.message||'更新情報を確認できません。');waiting?.finish('error',e.message||'確認できませんでした。');}
   finally{clearTimeout(timer);g.close();busy=false;button.disabled=false;updateAutoButton()}
  }
@@ -77,6 +77,6 @@ return {progress,size,newRun,jump,step};
   finally{clearTimeout(timer);g.close();busy=false;button.disabled=false;download.disabled=false;if(later)later.disabled=false}
  }
  button.addEventListener('click',()=>check(true));download.addEventListener('click',install);
- if(!setup){const auto=()=>{updateAutoButton();if(autoAllowed()&&!document.hidden&&!emergency())check(false)};window.addEventListener('online',auto);window.addEventListener('pageshow',auto);document.addEventListener('visibilitychange',auto);conn?.addEventListener?.('change',auto);auto();if(typeof refreshOffline==='function')refreshOffline();}
+ if(!setup){const auto=()=>{updateAutoButton();if(autoAllowed()&&!document.hidden&&!emergency())check(false)};window.addEventListener('online',auto);window.addEventListener('pageshow',auto);document.addEventListener('visibilitychange',auto);conn?.addEventListener?.('change',auto);window.setInterval(auto,600000);auto();if(typeof refreshOffline==='function')refreshOffline();}
 })();
 </script></body></html>

@@ -1,6 +1,6 @@
 {
-  "version": "4.1.53",
-  "cache": "offline-v4.1.53",
+  "version": "4.1.54",
+  "cache": "offline-v4.1.54",
   "files": [
     "./",
     "./index.html",
@@ -206,7 +206,7 @@
     "./sc-audio53-harmonic-03.js"
   ],
   "sha256": {
-    "./index.html": "e7f1a6b00baaf7c6b761d80852ddb380e2419c841f6429ef56a23ca3667fb840",
+    "./index.html": "001ea154cb4d62f220a7d2b97e0965547b237a3334d944e2af5747cd7a164334",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -254,7 +254,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "f0a2c1cdfd381e5747fbb30cdf2d7f3471158638f886d6e76c48295f2a094bf6",
+    "./update.js": "75cd0589cefe085f4ad1daab0248643164ed3325b0e265eb1e594ad1a008210e",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "c5db9d05e66b21c9f3046fe11422c4b701bcc0825fd379a060efdc6fb32a6b22",
     "./privacy.html": "939db57bcacfa73d91402e72bf81ed4e01c6e342cd22f6298b2d8658f152c8ae",
@@ -296,7 +296,7 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "581d28c9bd1fd60b13e41e284c82711482a356dd63bb4ca992a978e5cd5154e5",
+    "./install.html": "e863aab79a5350d1b312e740c172a23697b9a4f4753d26a6124eaa73d12f9735",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -318,8 +318,8 @@
     "./vault40.html": "9136e7b245e3f9c9df5b88346b884eab288caa808dccdb86b97321dee7a357a7",
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
-    "./ui41.js": "f0b553c8d29dfd9f155302bc89836ce6ed0d182acfebd293eafb865a0b47bacc",
-    "./ui41.css": "903fb3a3022fa2362cd29395801d945705c807d97ab365b4c0d39667fb37e482",
+    "./ui41.js": "c2fff004006f0bca685ffc219c2be3235407bd8df69fc3d04a98970370ad3501",
+    "./ui41.css": "c38f6b2a30361dea8a69600620cfe8717e704e77ed830a8220e54bedc541450b",
     "./arcade418.js": "5070f5493de5463782b82ffc418c0c398947a73c260d3beac970a5690f8fd868",
     "./battle411.js": "7b5f9c34e84b2c239e22c5f08d2f636c41b98b49f3b3e617be5a4211334abd27",
     "./online412.js": "d71125a864d67ee18b9d326315a713853bf7655188b437b72007b47b7e8e9f7c",
