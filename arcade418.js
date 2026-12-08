@@ -78,7 +78,7 @@ function bomberModel(cfg={}){
  function valid(x,y,player){return cell(x,y)===0&&!m.bombs.some(b=>b.x===x&&b.y===y&&!b.pass.has(player?.id))}
  function setupRound(){m.board=Array(C*R).fill(0);m.hidden=Array(C*R).fill(null);m.items.clear();m.flames.clear();m.bombs=[];m.clock=Math.max(60,Math.min(240,+cfg.time||150));m.roundOver=0;m.control=[0,0];m.result=null;m.controls=[[0,0],[0,0]];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const k=idx(x,y),protectedCell=spawns.some(([sx,sy])=>Math.abs(x-sx)+Math.abs(y-sy)<=1);if(x===0||y===0||x===C-1||y===R-1||x%2===0&&y%2===0)m.board[k]=1;else if(!protectedCell&&Math.random()<.58){m.board[k]=2;if(Math.random()<.42)m.hidden[k]=types[Math.floor(Math.random()*types.length)]}}
  if(cfg.online){for(let k=0;k<m.board.length/2;k++){const j=m.board.length-1-k;m.board[j]=m.board[k];m.hidden[j]=m.hidden[k]}}
- m.players=spawns.slice(0,cfg.online||cfg.mode==='duel'?2:4).map(([x,y],id)=>({id,x,y,px:x,py:y,fromX:x,fromY:y,move:1,alive:true,range:2,capacity:1,speed:4,kick:false,think:0,plan:[],dir:[0,1],inv:0,placeAt:-1}));event(m,'round',0,0,{round:m.round})}
+ m.players=spawns.slice(0,cfg.online||cfg.mode==='duel'?2:4).map(([x,y],id)=>({id,x,y,px:x,py:y,fromX:x,fromY:y,move:1,alive:true,range:2,capacity:1,speed:4,kick:false,think:0,plan:[],dir:[0,1],prevDir:[0,1],inv:0,placeAt:-1,fearAt:-1,fearDX:0,fearDY:0,fearPower:0,blastAt:-1,blastDX:0,blastDY:0,koAt:-1,koDX:0,koDY:0}));event(m,'round',0,0,{round:m.round})}
  function blastCells(b,board=m.board){const a=[idx(b.x,b.y)];for(const [dx,dy] of DIR)for(let j=1;j<=b.range;j++){const x=b.x+dx*j,y=b.y+dy*j;if(!inside(x,y)||board[idx(x,y)]===1)break;const k=idx(x,y);a.push(k);if(board[k]===2)break}return a}
  m.blastCells=blastCells;
  function danger(extra){const a=new Map();for(const [k,t] of m.flames)if(t>0)a.set(k,0);const list=extra?[...m.bombs,extra]:m.bombs.slice();const times=list.map(b=>Math.max(0,b.t));let changed=true;for(let n=0;n<list.length&&changed;n++){changed=false;for(let i=0;i<list.length;i++){const cells=blastCells(list[i]);for(let j=0;j<list.length;j++)if(i!==j&&times[j]>times[i]&&cells.includes(idx(list[j].x,list[j].y))){times[j]=times[i];changed=true}}}for(let i=0;i<list.length;i++)for(const k of blastCells(list[i]))a.set(k,Math.min(a.get(k)??Infinity,times[i]));return a}
@@ -86,7 +86,7 @@ function bomberModel(cfg={}){
  function search(p,threat,goal,extra,limit=10){const start=idx(p.x,p.y),q=[{x:p.x,y:p.y,path:[]}],seen=new Set([start]);for(let i=0;i<q.length;i++){const n=q[i],k=idx(n.x,n.y),d=n.path.length/p.speed;if(n.path.length&&goal(n,k,d))return n.path;if(n.path.length>=limit)continue;for(const [dx,dy] of DIR){const x=n.x+dx,y=n.y+dy,k2=idx(x,y);if(seen.has(k2)||!valid(x,y,p)||extra&&x===extra.x&&y===extra.y)continue;const eta=(n.path.length+1)/p.speed,t=threat.get(k2);if(t!==undefined&&t<=eta+.38&&t+.62>=eta)continue;seen.add(k2);q.push({x,y,path:[...n.path,[dx,dy]]})}}return []}
  function escape(p,threat,extra){return search(p,threat,(n,k,d)=>!threat.has(k),extra,12)}
  function move(p,dx,dy){if(!p.alive||p.move<1||(!dx&&!dy))return false;const x=p.x+dx,y=p.y+dy;if(!valid(x,y,p)){const b=bombAt(x,y);if(!p.kick||!b||b.slide||cell(x+dx,y+dy)!==0||bombAt(x+dx,y+dy)||m.players.some(a=>a.alive&&a.x===x+dx&&a.y===y+dy))return false;b.slide=[dx,dy];b.slideT=0;b.x+=dx;b.y+=dy;b.pass.clear();event(m,'kick',x*27+13,y*27+13)}
- if(!valid(x,y,p))return false;p.fromX=p.x;p.fromY=p.y;p.x=x;p.y=y;p.move=0;p.dir=[dx,dy];event(m,'walk',p.fromX*27+13.5,p.fromY*27+13.5,{id:p.id});for(const b of m.bombs)if(b.x!==x||b.y!==y)b.pass.delete(p.id);const k=idx(x,y),item=m.items.get(k);if(item){m.items.delete(k);if(item==='fire')p.range=Math.min(8,p.range+1);else if(item==='bomb')p.capacity=Math.min(7,p.capacity+1);else if(item==='speed')p.speed=Math.min(6.5,p.speed+.55);else p.kick=true;if(p.id===0)points(m,100,x*27+13,y*27+13);event(m,'pickup',x*27+13,y*27+13,{item,id:p.id})}return true}
+ if(!valid(x,y,p))return false;p.fromX=p.x;p.fromY=p.y;p.x=x;p.y=y;p.move=0;p.prevDir=p.dir;p.dir=[dx,dy];event(m,'walk',p.fromX*27+13.5,p.fromY*27+13.5,{id:p.id});for(const b of m.bombs)if(b.x!==x||b.y!==y)b.pass.delete(p.id);const k=idx(x,y),item=m.items.get(k);if(item){m.items.delete(k);if(item==='fire')p.range=Math.min(8,p.range+1);else if(item==='bomb')p.capacity=Math.min(7,p.capacity+1);else if(item==='speed')p.speed=Math.min(6.5,p.speed+.55);else p.kick=true;if(p.id===0)points(m,100,x*27+13,y*27+13);event(m,'pickup',x*27+13,y*27+13,{item,id:p.id})}return true}
  m.move=move;
  function place(p){if(!p.alive||m.done||m.roundOver||bombAt(p.x,p.y)||m.bombs.filter(b=>b.owner===p.id).length>=p.capacity)return false;const b={x:p.x,y:p.y,owner:p.id,range:p.range,t:2.5,pass:new Set(m.players.filter(a=>a.alive&&a.x===p.x&&a.y===p.y).map(a=>a.id)),slide:null,slideT:0};m.bombs.push(b);p.placeAt=m.time;event(m,'bomb',p.x*27+13,p.y*27+13,{id:p.id});return true}
  m.place=(id=0)=>Number.isInteger(id)&&id>=0&&id<m.players.length&&(cfg.online||id===0)?place(m.players[id]):false;
@@ -98,14 +98,33 @@ function bomberModel(cfg={}){
  const route=search(p,d,(n,k)=>m.items.has(k)||DIR.some(([x,y])=>cell(n.x+x,n.y+y)===2)||target&&Math.abs(n.x-target.x)+Math.abs(n.y-target.y)<=2,null,9);if(route.length){move(p,...route[0]);return}
  const choices=DIR.filter(([x,y])=>valid(p.x+x,p.y+y,p)&&!d.has(idx(p.x+x,p.y+y)));if(choices.length){const q=hard&&target?choices.sort((a,b)=>Math.abs(p.x+a[0]-target.x)+Math.abs(p.y+a[1]-target.y)-Math.abs(p.x+b[0]-target.x)-Math.abs(p.y+b[1]-target.y))[0]:choices[Math.floor(Math.random()*choices.length)];move(p,...q)}
  }
- function explode(){const queue=m.bombs.filter(b=>b.t<=0||m.flames.has(idx(b.x,b.y))),used=new Set(),blocks=new Set(),snapshot=m.board.slice();while(queue.length){const b=queue.shift();if(used.has(b))continue;used.add(b);event(m,'explode',b.x*27+13,b.y*27+13,{id:b.owner,range:b.range});for(const k of blastCells(b,snapshot)){m.flames.set(k,.58);if(snapshot[k]===2){blocks.add(k);if(b.owner===0)points(m,40,...xy(k).map(v=>v*27+13))}else m.items.delete(k);for(const other of m.bombs)if(!used.has(other)&&idx(other.x,other.y)===k)queue.push(other)}}if(used.size>=2){const first=used.values().next().value;event(m,'chain',first.x*27+13,first.y*27+13,{count:used.size})}m.bombs=m.bombs.filter(b=>!used.has(b));for(const k of blocks){m.board[k]=0;if(m.hidden[k]){m.items.set(k,m.hidden[k]);m.hidden[k]=null}const [x,y]=xy(k);event(m,'crate',x*27+13,y*27+13)}}
+ // Presentation events only: use actual blast cells, not the nominal bomb radius.
+ function blastReaction(b,cells,board){
+  const affected=new Set(cells);
+  for(const p of m.players){
+   if(!p.alive)continue;
+   const lethal=affected.has(idx(p.x,p.y))||(p.move<.5&&affected.has(idx(p.fromX,p.fromY)));
+   let nearest=null,best=Infinity;
+   for(const k of cells){const [x,y]=xy(k),dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy);if(d>1.45)continue;
+    if(dx&&dy&&board[idx(p.x,y)]!==0&&board[idx(x,p.y)]!==0)continue;
+    if(d<best){nearest=[x,y];best=d}}
+   if(!lethal&&!nearest)continue;
+   let dx=p.x-(lethal?b.x:nearest[0]),dy=p.y-(lethal?b.y:nearest[1]),len=Math.hypot(dx,dy);
+   if(!len){dx=-p.dir[0];dy=-p.dir[1];len=Math.hypot(dx,dy)||1}
+   if(lethal){p.blastAt=m.time;p.blastDX=dx/len;p.blastDY=dy/len;continue}
+   const power=best<=1?1:.72;
+   if(p.fearAt===m.time&&p.fearPower>=power)continue;
+   p.fearAt=m.time;p.fearDX=dx/len;p.fearDY=dy/len;p.fearPower=power;
+  }
+ }
+ function explode(){const queue=m.bombs.filter(b=>b.t<=0||m.flames.has(idx(b.x,b.y))),used=new Set(),blocks=new Set(),snapshot=m.board.slice();while(queue.length){const b=queue.shift();if(used.has(b))continue;used.add(b);event(m,'explode',b.x*27+13,b.y*27+13,{id:b.owner,range:b.range});const cells=blastCells(b,snapshot);blastReaction(b,cells,snapshot);for(const k of cells){m.flames.set(k,.58);if(snapshot[k]===2){blocks.add(k);if(b.owner===0)points(m,40,...xy(k).map(v=>v*27+13))}else m.items.delete(k);for(const other of m.bombs)if(!used.has(other)&&idx(other.x,other.y)===k)queue.push(other)}}if(used.size>=2){const first=used.values().next().value;event(m,'chain',first.x*27+13,first.y*27+13,{count:used.size})}m.bombs=m.bombs.filter(b=>!used.has(b));for(const k of blocks){m.board[k]=0;if(m.hidden[k]){m.items.set(k,m.hidden[k]);m.hidden[k]=null}const [x,y]=xy(k);event(m,'crate',x*27+13,y*27+13)}}
  m.explode=explode;
  function finish(winner){if(m.roundOver||m.done)return;m.result=winner==null?'draw':winner.id===0?'win':'lose';if(winner)m.wins[winner.id]++;if(winner?.id===0)points(m,1000,175,145);event(m,'roundResult',175,145,{winner:winner?.id??-1});if(m.goal===1||winner&&m.wins[winner.id]>=m.goal||m.round>=9){m.done=true;const max=Math.max(...m.wins),leaders=m.players.filter(p=>m.wins[p.id]===max);const result=leaders.length!==1?'draw':leaders[0].id===0?'win':'lose';m.result=result;event(m,result,175,145)}else m.roundOver=2.5}
  m.step=dt=>{if(m.done||m.paused)return;m.time+=dt;if(m.roundOver){m.roundOver=Math.max(0,m.roundOver-dt);if(!m.roundOver){m.round++;setupRound()}return}m.clock=Math.max(0,m.clock-dt);
  for(const [k,t] of [...m.flames]){if(t<=dt)m.flames.delete(k);else m.flames.set(k,t-dt)}
  for(const b of m.bombs){b.t-=dt;if(b.slide){b.slideT+=dt;if(b.slideT>=.10){b.slideT-=.10;const [dx,dy]=b.slide,x=b.x+dx,y=b.y+dy;if(cell(x,y)===0&&!bombAt(x,y)&&!m.players.some(p=>p.alive&&p.x===x&&p.y===y)){b.x=x;b.y=y}else b.slide=null}}}
  explode();
- for(const p of m.players){if(!p.alive)continue;p.think=Math.max(0,p.think-dt);p.move=Math.min(1,p.move+dt*p.speed);p.px=p.fromX+(p.x-p.fromX)*p.move;p.py=p.fromY+(p.y-p.fromY)*p.move;if(m.flames.has(idx(p.x,p.y))||p.move<.5&&m.flames.has(idx(p.fromX,p.fromY))){p.alive=false;event(m,'ko',p.px*27+13,p.py*27+13,{id:p.id});continue}if(p.move>=1){if(cfg.online)move(p,...m.controls[p.id]);else if(p.id===0)move(p,...m.control);else cpu(p)}}
+ for(const p of m.players){if(!p.alive)continue;p.think=Math.max(0,p.think-dt);p.move=Math.min(1,p.move+dt*p.speed);p.px=p.fromX+(p.x-p.fromX)*p.move;p.py=p.fromY+(p.y-p.fromY)*p.move;if(m.flames.has(idx(p.x,p.y))||p.move<.5&&m.flames.has(idx(p.fromX,p.fromY))){p.alive=false;p.koAt=m.time;const known=p.blastAt>=0&&m.time-p.blastAt<=.6;p.koDX=known?p.blastDX:-p.dir[0];p.koDY=known?p.blastDY:-p.dir[1];event(m,'ko',p.px*27+13,p.py*27+13,{id:p.id});continue}if(p.move>=1){if(cfg.online)move(p,...m.controls[p.id]);else if(p.id===0)move(p,...m.control);else cpu(p)}}
  const alive=m.players.filter(p=>p.alive);if(alive.length<=1||m.clock<=0)finish(alive.length===1?alive[0]:null)
  };setupRound();return m
 }
@@ -206,7 +225,7 @@ function drawBreak(g,m,reduced,world){floor(g,m);if(!reduced){const glow=g.creat
  for(const l of m.lasers){if(!reduced)line(g,l.x,l.y,l.x,l.y+21,'#ff719b60',8);line(g,l.x,l.y,l.x,l.y+13,'#ff719b',3);line(g,l.x,l.y,l.x,l.y+9,'#fff5c4',1.3)}
  const p=m.paddle;rect(g,p.x-p.w/2,p.y,p.w,p.h,'#5ba5d5',6);rect(g,p.x-p.w/2+4,p.y+2,p.w-8,4,'#c1edff',3);if(m.power.laser>0){circle(g,p.x-p.w*.36,p.y,5,'#ff7798');circle(g,p.x+p.w*.36,p.y,5,'#ff7798')}if(m.shield){if(!reduced)line(g,5,m.H-5,m.W-5,m.H-5,'#7fffe245',10);line(g,5,m.H-5,m.W-5,m.H-5,'#7fffe2',4)}drawBalls(g,m,reduced);if(m.ready)text(g,'タップ・発射でスタート',180,400,15,'#ffebaa')}
 const ITEM={fire:['火','#ff9365'],bomb:['＋','#d5c6ff'],speed:['速','#8ee3b4'],kick:['蹴','#72d6ed']};
-function drawBomber(g,m,reduced,you=0,world){const S=27;rect(g,0,0,m.W,m.H,'#11283d');for(let y=0;y<m.R;y++)for(let x=0;x<m.C;x++){const k=y*m.C+x,a=m.board[k],X=x*S,Y=y*S;rect(g,X+1,Y+1,S-2,S-2,(x+y)%2?'#25485a':'#2a5060',3)}
+function drawBomber(g,m,reduced,you=0,world,view={}){const S=27;rect(g,0,0,m.W,m.H,'#11283d');for(let y=0;y<m.R;y++)for(let x=0;x<m.C;x++){const k=y*m.C+x,a=m.board[k],X=x*S,Y=y*S;rect(g,X+1,Y+1,S-2,S-2,(x+y)%2?'#25485a':'#2a5060',3)}
  world?.();
  for(let y=0;y<m.R;y++)for(let x=0;x<m.C;x++){const k=y*m.C+x,a=m.board[k],X=x*S,Y=y*S;if(a===1){rect(g,X+1,Y+1,S-2,S-2,'#172b44',4);rect(g,X+3,Y+3,S-6,7,'#587a97',2);line(g,X+3,Y+S-5,X+S-3,Y+S-5,'#081928',3)}else if(a===2){rect(g,X+2,Y+2,S-4,S-4,'#ad7854',3);line(g,X+4,Y+4,X+S-4,Y+S-4,'#e8bd78',3);line(g,X+4,Y+S-4,X+S-4,Y+4,'#e8bd78',3);rect(g,X+9,Y+9,9,9,'#725240',2)}else if(m.items.has(k)){const [label,c]=ITEM[m.items.get(k)];circle(g,X+S/2,Y+S/2,10,c,'#fff');text(g,label,X+S/2,Y+S/2,12,'#183040')}}
  for(const b of m.bombs){const x=b.x*S+S/2,y=b.y*S+S/2,u=reduced?0:Math.sin(m.time*(b.t<.8?14:6))*.75;
@@ -224,16 +243,36 @@ function drawBomber(g,m,reduced,you=0,world){const S=27;rect(g,0,0,m.W,m.H,'#112
   if(!reduced){g.globalAlpha=.85*Math.sqrt(u);for(let j=0;j<5;j++){const a=j*TAU/5+k*.41+(1-u)*.7,d=3+7*(1-u),sx=X+Math.cos(a)*d,sy=Y+Math.sin(a)*d;line(g,sx,sy,sx+Math.cos(a)*3.2,sy+Math.sin(a)*3.2,'#fff2b2',1.1)}}
   g.restore();
  }
- const rig=window.StarCoreRig,alive=m.players.filter(p=>p.alive).sort((a,b)=>a.py-b.py);
- for(const p of alive){const x=p.px*S+S/2,y=p.py*S+S/2,[dx,dy]=p.dir,yaw=Math.atan2(dy,dx),moving=!reduced&&p.move<1?1:0,gait=p.move*TAU,run=clamp(p.speed/4,0,1.65),t=reduced?0:m.time;
-  const age=m.time-(p.placeAt??-1),phase=clamp(age/.28,0,1),place=reduced||age<0||age>=.28?0:phase<.28?(.25+.75*Math.sin(phase/.28*Math.PI/2)):Math.cos((phase-.28)/.72*Math.PI/2)**2;
-  rig.draw(g,{x,y:y+8,anim:{scarfYaw:yaw},ftPalette:rig.skins[p.id],jumpZ:0},{yaw,fx:Math.cos(yaw),fy:Math.sin(yaw),m:moving,run,gait,q:0,sw:0,progress:0,hit:0,land:0,dash:0,burstQ:0,spin:false,sx:1+.12*place,sy:1-.14*place,z:27+Math.sin(t*4)*(1-moving)*1.3+Math.abs(Math.sin(gait))*moving*(3+run*2)-9*place,lean:Math.cos(yaw)*(moving*.12+.12*place),ox:0,oy:0,scale:.32,place},t,t,0,null,null);
+ // The presentation clock and visual projection never write to authoritative state.
+ const rig=window.StarCoreRig,ahead=reduced||m.done?0:clamp(Number(view.ahead)||0,0,.075),after=m.done?clamp(Number(view.after)||0,0,1.2):0,vt=m.time+ahead+after;
+ const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+ const visible=m.players.filter(p=>p.alive||p.koAt>=0&&vt-p.koAt<1.05).map(p=>{
+  const move=p.alive?Math.min(1,p.move+ahead*p.speed):p.move;
+  const px=p.alive&&ahead>0?p.fromX+(p.x-p.fromX)*move:p.px,py=p.alive&&ahead>0?p.fromY+(p.y-p.fromY)*move:p.py;
+  return {p,move,x:px*S+S/2,y:py*S+S/2};
+ }).sort((a,b)=>a.y-b.y);
+ for(const {p,move,x,y} of visible){
+  const [dx,dy]=p.dir,target=Math.atan2(dy,dx),prev=p.prevDir||p.dir,prevYaw=Math.atan2(prev[1],prev[0]),yaw=reduced?target:target+rig.angleDelta(target,prevYaw)*(1-smooth(move/.3));
+  const moving=!reduced&&p.alive&&move<1?smooth(move/.12)*smooth((1-move)/.12):0,gait=move*TAU,run=clamp(p.speed/4,0,1.65),t=reduced?0:vt;
+  const age=vt-(p.placeAt??-1),phase=clamp(age/.28,0,1),place=reduced||!p.alive||age<0||age>=.28?0:phase<.28?(.25+.75*Math.sin(phase/.28*Math.PI/2)):Math.cos((phase-.28)/.72*Math.PI/2)**2;
+  const fa=vt-(p.fearAt??-1),fu=clamp(fa/.48,0,1),fear=!p.alive||reduced||fa<0||fa>=.48?0:(p.fearPower||0)*(fu<.18?.28+.72*smooth(fu/.18):1-smooth((fu-.18)/.82));
+  const ko=!p.alive,ka=ko?clamp(vt-p.koAt,0,1.05):0,flight=ko&&!reduced?Math.sin(Math.PI*clamp(ka/.55,0,1)):0,fall=ko&&!reduced?smooth(ka/.58):0,fade=ko?1-smooth((ka-.76)/.29):1;
+  const kdx=p.koDX||0,kdy=p.koDY||0,kSign=kdx<0?-1:kdx>0?1:(kdy<0?-1:1),shift=ko&&!reduced?7*smooth(ka/.45):0;
+  const panicX=(p.fearDX||0)*fear*1.5,panicY=(p.fearDY||0)*fear*1.1,shiver=fear*Math.sin(fa*34)*.35;
+  const crouch=Math.max(place,fear*.7),baseZ=27+Math.sin(t*4)*(1-moving)*1.3+Math.abs(Math.sin(gait))*moving*(3+run*2);
+  g.save();
+  if(ko){g.translate(x+kdx*shift,y+kdy*shift-9*flight);g.rotate(reduced?0:kSign*fall*1.35);g.globalAlpha*=fade;}
+  else if(fear){g.translate(panicX+shiver,panicY);}
+  rig.draw(g,{x:ko?0:x,y:ko?8:y+8,anim:{scarfYaw:yaw},ftPalette:rig.skins[p.id],jumpZ:0},{yaw,fx:Math.cos(yaw),fy:Math.sin(yaw),m:moving,run,gait,q:0,sw:0,progress:0,hit:ko&&!reduced&&ka<.16?1-smooth(ka/.16):0,land:ko?fall:0,dash:0,burstQ:0,spin:false,sx:1+.12*crouch+.12*fall,sy:1-.14*crouch-.2*fall,z:baseZ-9*crouch-9*fall,lean:Math.cos(yaw)*(moving*.12+.12*place)+(p.fearDX||0)*fear*.22,ox:0,oy:0,scale:.32,place:place*(1-fear),fear,ko},t,t,0,null,null);
+  g.restore();
+  if(ko){g.save();g.globalAlpha*=fade;text(g,'K.O.',x,y-17,8,'#ffc2c5');g.restore();}
  }
- for(const p of alive)if(p.id===you){const x=p.px*S+S/2,y=p.py*S+S/2;g.save();g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.arc(x,y,12,0,TAU);g.stroke();text(g,'YOU',x,y-17,7,'#fff');g.restore()}
+ for(const {p,x,y} of visible)if(p.alive&&p.id===you){g.save();g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.arc(x,y,12,0,TAU);g.stroke();text(g,'YOU',x,y-17,7,'#fff');g.restore()}
+
 }
 const labels={pinball:'ピンボール',breakout:'ブロック崩し',bomber:'爆発王'};
 function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel(cfg):kind==='breakout'?breakoutModel(cfg):bomberModel(cfg),name=labels[kind],token=api.setup(name,kind==='bomber'?'CPU対戦・爆風バトル':cfg.mode==='practice'?'練習・残機無制限':cfg.mode==='mission'?'ミッション制':cfg.mode==='endless'?'エンドレス':'スコア・ステージ制',kind==='pinball'?'左右のフリッパーを同時に操作。発射は長押しで強さ調整。全ターゲットとレーン点灯でマルチボール。':kind==='breakout'?'パドルを左右へ動かして全ブロックを破壊。落下アイテムを拾って強化。':'スティックで移動、爆弾で十字の爆風。壁の破壊、強化、連鎖、爆風回避で勝利。');
- const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),board=el('div','','arc420-board'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);board.append(canvas);stage.append(hud,board,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),core=kind==='bomber'?starCore420(reduce):null,key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0;const inputs=new Map();
+ const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),board=el('div','','arc420-board'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);board.append(canvas);stage.append(hud,board,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),core=kind==='bomber'?starCore420(reduce):null,key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0,endAge=0;const inputs=new Map();
  const root=document.documentElement;
  if(root?.dataset)root.dataset.arcade420=kind;
  let fitObserver=null;
@@ -296,20 +335,21 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
   }
  }
  function stat(n,v){if(n.textContent!==v)n.textContent=v}
- function draw(){const reduced=reduce(),off=kind==='bomber'?[0,0]:fx.offset();g.setTransform(canvas.width/m.W,0,0,canvas.height/m.H,0,0);rect(g,0,0,m.W,m.H,'#071322');g.save();g.translate(off[0],off[1]);drawOnlineFrame(g,m,reduced,0,fx,core);g.restore();fx.border(g,m.W,m.H);
+ function draw(){const reduced=reduce(),off=kind==='bomber'?[0,0]:fx.offset();g.setTransform(canvas.width/m.W,0,0,canvas.height/m.H,0,0);rect(g,0,0,m.W,m.H,'#071322');g.save();g.translate(off[0],off[1]);drawOnlineFrame(g,m,reduced,0,fx,core,{after:endAge});g.restore();fx.border(g,m.W,m.H);
  if(kind==='bomber'){const p=m.players[0];stat(h1,'TIME '+Math.ceil(m.clock));stat(h2,'生存 '+m.players.filter(p=>p.alive).length+'/'+m.players.length);stat(h3,'WIN '+m.wins[0]+'/'+m.goal);stat(sub,'火力 '+p.range+'　爆弾 '+m.bombs.filter(b=>b.owner===0).length+'/'+p.capacity+'　速度 '+p.speed.toFixed(1)+(p.kick?'　キック可':'')+'　BEST '+Math.max(best,m.score))}
  else{stat(h1,'SCORE '+m.score);stat(h2,'残機 '+(Number.isFinite(m.stock)?m.stock:'∞'));stat(h3,kind==='pinball'?'×'+m.mult+' / M '+m.mission:'STAGE '+m.level);stat(sub,kind==='pinball'?'BEST '+Math.max(best,m.score)+'　'+m.balls.length+' BALL　'+(m.ready?'発射待ち':'COMBO '+m.combo):'BEST '+Math.max(best,m.score)+'　残り '+m.bricks.filter(r=>r.hp>0).length+'　'+Object.keys(m.power).filter(k=>m.power[k]>0).map(k=>japanese[k]+' '+Math.ceil(m.power[k])+'s').join(' / '))}
  const title=m.done?(kind==='bomber'?m.result==='win'?'VICTORY!':m.result==='draw'?'DRAW':'FINISH':m.stock<=0?'GAME OVER':'CLEAR!'):m.paused?'PAUSE':overlayT>0?overlay:'';
- if(title){const central=m.done||m.paused||m.roundOver>0,y=central?m.H/2:Math.min(m.H-36,kind==='pinball'?286:kind==='breakout'?17:15),h=central?58:28,w=central?m.W-20:m.W-12,u=reduced||central?1:Math.min(1,(overlayMax-overlayT)*9,overlayT*7);g.save();g.globalAlpha=clamp(u,0,1);rect(g,(m.W-w)/2,y-h/2,w,h,'#081523eb',8);line(g,(m.W-w)/2+12,y+h/2-3,(m.W+w)/2-12,y+h/2-3,'#70dfff',2);text(g,title,m.W/2,y,Math.min(central?27:16,w/(title.length||1)*1.55),'#ffe8a7');g.restore()}
+ const watchKO=kind==='bomber'&&!reduced&&!m.paused&&(m.done||m.roundOver>0)&&m.players.some(p=>!p.alive&&p.koAt>=0&&m.time+endAge-p.koAt<1.05);
+ if(title&&!watchKO){const central=m.done||m.paused||m.roundOver>0,y=central?m.H/2:Math.min(m.H-36,kind==='pinball'?286:kind==='breakout'?17:15),h=central?58:28,w=central?m.W-20:m.W-12,u=reduced||central?1:Math.min(1,(overlayMax-overlayT)*9,overlayT*7);g.save();g.globalAlpha=clamp(u,0,1);rect(g,(m.W-w)/2,y-h/2,w,h,'#081523eb',8);line(g,(m.W-w)/2+12,y+h/2-3,(m.W+w)/2-12,y+h/2-3,'#70dfff',2);text(g,title,m.W/2,y,Math.min(central?27:16,w/(title.length||1)*1.55),'#ffe8a7');g.restore()}
  const status=m.done?'結果：'+title+'　スコア '+m.score:m.paused?'一時停止':kind==='bomber'&&!m.players[0].alive?'撃破されました。残りの対戦を観戦中。':m.ready?'発射待ち':kind==='bomber'?'爆風を避けて最後まで生き残ろう！':'プレイ中';
  if(status!==shown){shown=status;say(status)}
  }
- function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!resultSaved){save();resultSaved=true}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
+ function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){if(m.done)endAge+=dt;fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!resultSaved){save();resultSaved=true}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
  clean.push(()=>{cancelAnimationFrame(raf);release();fitObserver?.disconnect();if(root?.dataset?.arcade420===kind)delete root.dataset.arcade420;save()});
  consume();draw();resizeBoard();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(resizeBoard);fitObserver.observe(board)}
  listen(window,'resize',resizeBoard);raf=requestAnimationFrame(frame);return m
 }
 // Shared render path for local and network matches; slot identity is preserved.
-function drawOnlineFrame(g,m,reduced,slot=0,fx=null,core=null){const world=()=>{core?.draw(g);fx?.draw(g,'world')};if(m.kind==='pinball')drawPin(g,m,reduced,world);else if(m.kind==='breakout')drawBreak(g,m,reduced,world);else drawBomber(g,m,reduced,slot,world);fx?.draw(g,'labels')}
+function drawOnlineFrame(g,m,reduced,slot=0,fx=null,core=null,view={}){const world=()=>{core?.draw(g);fx?.draw(g,'world')};if(m.kind==='pinball')drawPin(g,m,reduced,world);else if(m.kind==='breakout')drawBreak(g,m,reduced,world);else drawBomber(g,m,reduced,slot,world,view);fx?.draw(g,'labels')}
 window.OfflineArcade418={pinballModel,breakoutModel,bomberModel,mount,rectHit,segmentHit,circleHit,effects418,starCore420,fitArcade420,drawOnlineFrame};
 })();

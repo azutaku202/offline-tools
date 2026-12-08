@@ -55,7 +55,7 @@ function decode(d,kind){
 function mount(ctx,name,board,msg,status,beep){
  const A=root.OfflineArcade418,kind=names[name],slot=ctx.slot,dc=ctx.links[0]?.dc;if(!A||!kind||!dc||(slot!==0&&slot!==1))throw Error('対戦を初期化できません');
  const host=slot===0,g=host?newMatch(kind,A):null,clean=[],held=new Map(),keys=new Set(),control=neutral();
- let live=true,seq=0,act=0,remote=null,received=0,rev=-1,lastEvent=0,prev=performance.now(),raf=0,packetTimer=0,tick=0,lastPacket=0,latestPhase='waiting',lastFrame=0,drag=null;
+ let live=true,seq=0,act=0,remote=null,received=0,rev=-1,lastEvent=0,prev=performance.now(),raf=0,packetTimer=0,tick=0,lastPacket=0,latestPhase='waiting',lastFrame=0,drag=null,doneAt=null;
  const el=(tag,t)=>{const e=document.createElement(tag);if(t)e.textContent=t;return e};
  const on=(n,t,f,o)=>{n.addEventListener(t,f,o);clean.push(()=>n.removeEventListener(t,f,o))};
  const reduce=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -89,17 +89,17 @@ function mount(ctx,name,board,msg,status,beep){
  dc.onmessage=receive;dc.onclose=lost;
  function phase(p){if(p!==latestPhase){latestPhase=p;if(p!=='playing')clear();for(const b of controls.querySelectorAll('button'))b.disabled=p!=='playing'}}
  for(const b of controls.querySelectorAll('button'))b.disabled=true;
- function present(d){
-  const m=d.state;if(!m)return;phase(d.phase);time.textContent=d.phase==='done'?(d.winner===-1?'引き分け':d.winner===slot?'あなたの勝ち！':'相手の勝ち'):d.phase==='countdown'?'開始まで '+Math.ceil(d.countdown):d.phase==='waiting'?'対戦相手の準備を待っています':d.phase==='paused'?'通信・画面復帰を待っています':'残り '+Math.ceil(d.remaining)+' 秒';
+ function present(d,now){
+  const m=d.state;if(!m)return;phase(d.phase);if(d.phase==='done'){if(doneAt===null)doneAt=now;}else doneAt=null;time.textContent=d.phase==='done'?(d.winner===-1?'引き分け':d.winner===slot?'あなたの勝ち！':'相手の勝ち'):d.phase==='countdown'?'開始まで '+Math.ceil(d.countdown):d.phase==='waiting'?'対戦相手の準備を待っています':d.phase==='paused'?'通信・画面復帰を待っています':'残り '+Math.ceil(d.remaining)+' 秒';
   scores.textContent=d.scores.map((s,i)=>(i===slot?'自分':'相手')+' '+(kind==='bomber'?(s.alive?'生存 / 火力 '+s.range:'撃破'):s.score+' 点 / 残機 '+s.stock)).join('　｜　');
   msg.textContent=d.phase==='playing'?'オンライン対戦中':time.textContent;
   for(const e of d.events){if(!Number.isSafeInteger(e.seq)||e.seq<=lastEvent)continue;lastEvent=e.seq;if(!Number.isFinite(e.x)||!Number.isFinite(e.y))continue;const boom=e.type==='explode'||e.type==='chain',hit=['brick','break','flipper','hit','ko','pickup','launch','paddle','crate'].includes(e.type);if(boom||hit){const chip=e.type==='crate'||e.type==='break';fx.emit(e.x,e.y,boom?'#e5ecff':chip?'#e5c5a0':'#80e4ff',boom?46:chip?24:14,boom?58:32,boom?240:170,boom?1.6:chip?.65:.55,chip?'chip':'spark')}if(core){const k=e.type==='explode'?'blast':e.type==='crate'?'crush':e.type==='walk'?'step':e.type==='kick'?'intercept':null;if(k)core.emit(k,e.x,e.y)}if(e.type==='points')fx.label(clamp(e.x,25,W-25),clamp(e.y,20,H-20),'+'+e.n,'#ffe8a3',13)}
-  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);A.drawOnlineFrame(c,m,reduce(),slot,fx,core);fx.border(c,W,H)
+  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);A.drawOnlineFrame(c,m,reduce(),slot,fx,core,{ahead:!host&&d.phase==='playing'?clamp((now-received)/1000,0,.075):0,after:doneAt===null?0:clamp((now-doneAt)/1000,0,1.2)});fx.border(c,W,H)
  }
  function frame(now){if(!live)return;try{const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;lastFrame=now;fx.step(dt);core?.step(dt);
   if(dc.readyState!=='open'){lost();return}
-  if(host){const d=snapshot(g,0);d.state=g.models[0];present(d)}
-  else if(remote){if(now-received>1800){phase('paused');time.textContent='通信を再同期中…';msg.textContent=time.textContent}else present(remote)}
+  if(host){const d=snapshot(g,0);d.state=g.models[0];present(d,now)}
+  else if(remote){if(now-received>1800){phase('paused');time.textContent='通信を再同期中…';msg.textContent=time.textContent}else present(remote,now)}
   else if(now-received>5000){msg.textContent='開始データを待っています。通信環境をご確認ください。'}
  }catch(err){stop();msg.textContent='対戦画面のエラー：'+err.message;return}raf=requestAnimationFrame(frame)}
  received=performance.now();packet();packetTimer=setInterval(packet,80);
