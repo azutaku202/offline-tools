@@ -51,3 +51,43 @@ const a=H.merc([120,19]),b=H.merc([156,49]);
 H.drawFerries(ctx,{a,b,res:100,w:(b[0]-a[0])/100,h:(b[1]-a[1])/100,screen:p=>p});
 assert(moves>0&&lines>=moves&&strokes>0,'ferry rendering');
 console.log(JSON.stringify({shorelineTiles:tiles,landWaterChecks:checks,ferryRecords:ferry.length,ferrySubpaths:moves,labels:true}));
+
+// Japan-only boundary policy, separate from the GSI prefectural layer.
+for(const layer of ['boundary','boundaries','boundary_labels','boundaries_labels']){
+ assert.equal(H.allowAdministrativeLayer(layer,'jp'),false,layer);
+ assert.equal(H.allowAdministrativeLayer(layer,'eu'),true,layer);
+}
+for(const layer of ['land','ocean','water_polygons','streets','ferries','place_labels','pois']){
+ assert.equal(H.allowAdministrativeLayer(layer,'jp'),true,layer);
+}
+// Representative points strictly inside each island's sourced outline.
+// When the detailed tile is missing, the bundled GSHHG coastline is the fallback.
+if(fs.existsSync(path.join(root,'map-base392.js')))require(path.join(root,'map-base392.js'));
+else require(path.join(root,'coast.js'));
+const base=global.MAPBASE392?.land||global.COAST.jp;
+const northern=[['Etorofu',147.9122576,45.103874],['Kunashiri',146.153592,44.3801232],['Shikotan',146.718098,43.7853988],['Habomai',145.9119428,43.4325008],['Habomai east',146.143144,43.5100672]];
+let northernChecks=0;
+for(const [name,lon,lat] of northern){
+ assert(base.some(poly=>wind(poly,lon,lat)!==0),name+' bundled land');
+ for(const z of [6,8,9]){
+  const [mx,my]=H.merc([lon,lat]),res=H.W/(256*2**z),v={a:[mx-1,my-1],b:[mx+1,my+1],res,w:2/res,h:2/res,screen:p=>p};
+  const t=H.select(v)[0];
+  if(t){
+   const size=H.W/2**t.k,x=(mx+H.W/2-t.xx*size)/size*4096,y=(H.W/2-my-t.yy*size)/size*4096;
+   const g=t.t.g.map(r=>wind(r,x,y)!==0);
+   assert(g[0]&&!g[1]&&!g[2],name+' land at z'+z);
+  }
+  northernChecks++;
+ }
+}
+const renderer=fs.readFileSync(path.join(root,global.MAPBASE392?'map-detail393.js':'shared-map.js'),'utf8');
+assert(renderer.includes("allowAdministrativeLayer(layer,view.region||'jp')"),'detail drawing policy wired');
+if(global.MAPBASE392){
+ const main=fs.readFileSync(path.join(root,'map39.js'),'utf8');
+ assert(main.includes("allowAdministrativeLayer(f.kind,'jp')"),'imported map policy wired');
+ assert(main.includes('for(const f of borders392)'),'official prefectural layer retained');
+}else{
+ const main=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert(main.includes("borderPath('pref')"),'official prefectural layer retained');
+}
+console.log(JSON.stringify({japanBoundaryPolicy:true,northernLandChecks:northernChecks,prefecturalLayerRetained:true}));

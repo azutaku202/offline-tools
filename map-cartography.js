@@ -27,5 +27,14 @@ let ferries;
 function ferryRecords(){if(ferries)return ferries;ferries=[];for(const [service,lines] of window.MAP_FERRY_OVERVIEW||[]){try{const paths=lines.map(decodePolyline).filter(p=>p.length>1),b=[Infinity,Infinity,-Infinity,-Infinity];let length=0;for(const path of paths)for(let i=0;i<path.length;i++){const [x,y]=path[i];b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);if(i)length+=Math.hypot(x-path[i-1][0],y-path[i-1][1])}if(paths.length)ferries.push({service,paths,b,length})}catch(e){console.warn('Ferry shape skipped',e)}}return ferries}
 function drawFerries(ctx,v){const wide=isOverview(v);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(const r of ferryRecords()){if(r.b[2]<v.a[0]||r.b[0]>v.b[0]||r.b[3]<v.a[1]||r.b[1]>v.b[1])continue;if(wide&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<35000))continue;if(!wide&&v.res>450&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<10000))continue;ctx.strokeStyle=r.service==='longferry'?'#447da3':'#729fba';ctx.globalAlpha=wide?.85:.94;ctx.lineWidth=r.service==='longferry'?1.55:wide?1:1.2;ctx.beginPath();for(const path of r.paths){for(let i=0;i<path.length;i++){const p=v.screen(path[i]);i?ctx.lineTo(...p):ctx.moveTo(...p)}}ctx.stroke()}ctx.restore()}
 function majorLabels(ctx,v,avoid=[]){if(!isOverview(v))return;ctx.save();ctx.font='600 13px '+font;ctx.textAlign='center';ctx.textBaseline='alphabetic';const used=[];for(const [name,lon,lat] of major){const [x,y]=v.screen(merc([lon,lat])),w=ctx.measureText(name).width;if(x<4||x>v.w-4||y<5||y>v.h-5)continue;const options=[[x,y-8],[x,y+18],[x+20,y-5],[x-20,y-5]],valid=([a,b])=>{const box=[a-w/2-3,b-14,a+w/2+3,b+3];return box[0]>=0&&box[2]<=v.w&&box[1]>=0&&box[3]<=v.h&&!used.some(q=>box[0]<q[2]&&box[2]>q[0]&&box[1]<q[3]&&box[3]>q[1])&&!avoid.some(p=>box[0]<p[0]+9&&box[2]>p[0]-9&&box[1]<p[1]+9&&box[3]>p[1]-9)};const pos=options.find(valid);if(!pos)continue;const [a,b]=pos;used.push([a-w/2-3,b-14,a+w/2+3,b+3]);ctx.fillStyle='#536777';ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.strokeText(name,a,b);ctx.fillStyle='#30424b';ctx.fillText(name,a,b)}ctx.restore()}
-window.MAP_CARTOGRAPHY={W,merc,zoom,isOverview,cityAllowed,cleanName,decode,select,draw,svgMask,clearMask,decodePolyline,ferryRecords,drawFerries,majorLabels,font};
+
+// Japan display policy: GSI-derived prefectural lines are the only administrative
+// outlines. Third-party administrative overlays use different jurisdiction
+// conventions, including those of the de facto administration of disputed islands.
+// Do not fabricate a border or infer one from a bounding box.
+function allowAdministrativeLayer(layer,region='jp'){
+ return region!=='jp'||!(/^(?:boundary|boundaries)(?:_|$)/.test(String(layer||'')));
+}
+
+window.MAP_CARTOGRAPHY={allowAdministrativeLayer,W,merc,zoom,isOverview,cityAllowed,cleanName,decode,select,draw,svgMask,clearMask,decodePolyline,ferryRecords,drawFerries,majorLabels,font};
 })();
