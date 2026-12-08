@@ -6860,7 +6860,7 @@ const scHurtBase=hurt;hurt=function(x,y,n=1){const hp=p?.hp,owner=p;const r=scHu
 // Life loss is handled once at the defeat boundary, not inside the physics loop.
 function scCheckpointCapture(){if(!p||practiceMode||scRestoring)return;scCP={stage:wave,room:round,x:p.x,y:p.y,face:p.face,stats:{...persistentStats(),roadLevels:{...p.roadLevels}},shopOpen:true,element:p.element||null,elementTime:p.elementTime||0,score,killCount,chainKills,peakChain,dodges,heavyKills};if(round!==0)banner={s:'CHECKPOINT',life:1.5,max:1.5};}
 function scAtSupply(){return !!(p&&state==='play'&&!cinematic&&!practiceMode&&scCP?.stage===wave&&scCP.room===round&&scCP.shopOpen&&killCount===scCP.killCount&&score===scCP.score&&!marching&&Math.hypot(p.x-scCP.x,p.y-scCP.y)<105&&!scArt&&p.fallT<=0&&p.jumpZ<=0);}
-const scStartWave=beginWave;beginWave=function(){scLives=3;scCP=null;scPatrols=[];scArt=null;scArtCd=0;scRadioClock=0;scRadioStep=0;scRadioRoom=-1;scRadio=null;scStartWave();if(p)p.scCoins=scGold();};
+const scStartWave=beginWave;beginWave=function(){scLives=storyHandicap71==='p1'?5:storyHandicap71==='p2'?1:3;scCP=null;scPatrols=[];scArt=null;scArtCd=0;scRadioClock=0;scRadioStep=0;scRadioRoom=-1;scRadio=null;scStartWave();if(p)p.scCoins=scGold();};
 const scLaunchGroup=launchGroup;launchGroup=function(){scPatrols=[];scArt=null;scLaunchGroup();if(!p||practiceMode)return;
  // Exploration rooms contain actual regional AI opponents; the exit does not require kills.
  if(ascentEncounter?.scExplore){const kinds=chapter().waves[round]||['grunt'];const count=1+(round+wave)%2;for(let i=0;i<count;i++){spawn(kinds[i%kinds.length]||'grunt');const e=enemies.at(-1);if(e){e.scOptional=true;e.born=.35;}}}
@@ -7794,6 +7794,13 @@ const ftThink69=ft05Think;ft05Think=function(a,z,s,dt){const tier=ftLevel69(ft?.
  if(swing&&d<s.reach+32&&tier>=4&&a.cd>.04){const sign=a.id%2?1:-1;r.dx=-dir[0]*.55-dir[1]*sign*.83;r.dy=-dir[1]*.55+dir[0]*sign*.83;r.attackNow=false;r.dashNow=true;return r}
  if(a.cd<=0&&d<s.reach+8){a.aiAim=Math.atan2(py-a.y,px-a.x);r.attackNow=true;}
  if(tier===5&&d>s.reach*.8&&d<s.reach+30){const look={x:a.x+dir[0]*48,y:a.y+dir[1]*48};if(!z.obs.some(o=>dist(o,look)<o.r+20)){r.dx=dir[0];r.dy=dir[1];}}return r;};
+
+ let storyHandicap71='none';try{storyHandicap71=localStorage.getItem('starcore-story-handicap71')||'none'}catch{}
+ const scHandSelect71=(id,label,entries,key)=>{const l=document.createElement('label'),sel=document.createElement('select');l.textContent=label;sel.id=id;for(const [v,name] of entries){const o=document.createElement('option');o.value=v;o.textContent=name;sel.append(o)}try{sel.value=localStorage.getItem(key)||'none'}catch{}if(!sel.value)sel.value='none';sel.onchange=()=>{try{localStorage.setItem(key,sel.value)}catch{}if(id==='scHand71')storyHandicap71=sel.value};l.append(sel);return l};
+ const titleHand71=title;title=function(){const out=titleHand71();const box=panel.querySelector('.sc09-center')||panel;if(!box.querySelector('#scHand71'))box.append(scHandSelect71('scHand71','ストーリー ハンデ（残機）',[['none','なし：3機'],['p1','有利：5機'],['p2','不利：1機']],'starcore-story-handicap71'));return out};
+ const ftMenuHand71=ftMenu;ftMenu=function(){const out=ftMenuHand71();const form=panel.querySelector('.ft-form');if(form&&!form.querySelector('#ftHand71'))form.append(scHandSelect71('ftHand71','ハンデ（初期チャージ・ターン強化）',[['none','なし'],['p1','P1有利'],['p2','相手有利']],'starcore-ft-handicap71'));return out};
+ const ftOptsHand71=ftOptions;ftOptions=function(final=false){return {...ftOptsHand71(final),handicap:root.querySelector('#ftHand71')?.value||'none'}};
+ const ftStartHand71=ftStart;ftStart=function(opts={}){const out=ftStartHand71(opts);if(ft&&['p1','p2'].includes(opts.handicap)){for(const a of ft.actors){if(opts.handicap==='p1'?a.id===0:a.id!==0){a.levels.charge=Math.min(50,(a.levels.charge||0)+4);a.levels.turn=Math.min(50,(a.levels.turn||0)+4)}}ftApply();ftAnnounce('ハンデ：'+(opts.handicap==='p1'?'P1':'相手')+' 初期チャージ・ターン強化',2)}return out};
  title();syncTouchUi();window.__starCoreBooted=true;requestAnimationFrame(frame);if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady();
  if(new URLSearchParams(location.search).get('online')==='1')ftNetMenu();
 
