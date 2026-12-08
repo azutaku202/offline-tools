@@ -1,0 +1,9 @@
+# Optional game BGM preparation — NOT a release
+Base: OFFLINE 4.1.59 (bc059360199eb1ba82faa0b80bc18d02670fa097). This branch contains engine support and synthetic tests, not the 18 audio files. The active pack is intentionally still the previously distributed single track. Do not deploy this branch as a release.
+
+- Source: OpenTracks official rules revised 2026-12-01: https://opentracks.com/news/detail/20 ; https://opentracks.com/help/articles/game_trpg/ ; https://opentracks.com/help/articles/license-usage/
+- OFFLINE is also a utility app. Consult OpenTracks before public distribution of this package; explain the game-only use, public GitHub/Pages, reversible compression, explicit user acceptance, and enforcement. Keep the response privately; do not publish correspondence or credentials.
+- Confirm all 18 files originate from official downloads; the file called 和テイスト has conflicting embedded title Sotsusei despite matching creator/duration. Verify this file with its official source before approving it.
+- Do not add absent or unapproved tracks to approvedPack. Do not publish MP3s or separate music collections. The packed files are optional game data, not part of the regular update manifest. GZIP is not encryption.
+- The developer package OFFLINE_BGM_18_developer.zip is separate and is not published here. Its 18 original MP3 streams were byte-identical after decompression and decoded successfully with FFmpeg. The upload requires a local authenticated checkout; no binary upload was performed from ChatGPT.
+- Before release: integrate the reviewed payload atomically with the active pack and a new version, verify all files and source/packed hashes, add per-track credits, test offline consent, cancellation, retry, deletion, Safari/iPhone playback and GitHub Pages. Run node tests/bgm-pack-gzip.test.js and existing release tests. Confirm actual deployment.
