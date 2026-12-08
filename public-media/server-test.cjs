@@ -2,14 +2,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {loadCatalog,makeBudget,createService,month}=require('./server.cjs');
 const ID='abcdefghijk',ORIGIN='https://azutaku202.github.io';
-function fixture(t){
+function fixture(t,cleanup=true){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'offline-approved-'));
- t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ if(cleanup)t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const media=path.join(dir,'media'),state=path.join(dir,'state');fs.mkdirSync(media);fs.mkdirSync(state);
  const bytes=Buffer.from('test fixture only: not a real video');
  const item={id:ID,title:'Fixture',approved:true,rightsRecord:'Synthetic test data',sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
  fs.writeFileSync(path.join(media,ID+'.mp4'),bytes);fs.writeFileSync(path.join(media,'catalog.json'),JSON.stringify([item]));fs.writeFileSync(path.join(state,'budget.json'),JSON.stringify({month:month(Date.now()),bytes:0}));
- return {media,state,bytes,item};
+ return {dir,media,state,bytes,item};
 }
 test('catalog rejects unapproved, bad digest and path traversal',t=>{
  const f=fixture(t),p=path.join(f.media,'catalog.json');
@@ -23,10 +23,10 @@ test('budget persists across restart and rejects excess',t=>{
  b=makeBudget(f.state,{limit:20});assert.equal(b.reserve(8),true);assert.equal(b.reserve(1),false);b.close();
 });
 test('public API has no arbitrary URL, upload, or user history endpoint',async t=>{
- const f=fixture(t),b=makeBudget(f.state,{limit:f.bytes.length});
+ const f=fixture(t,false),b=makeBudget(f.state,{limit:f.bytes.length});
  const s=createService({catalog:loadCatalog(f.media),budget:b});
  await new Promise(ok=>s.listen(0,'127.0.0.1',ok));
- t.after(async()=>{s.closeAllConnections();await new Promise(ok=>s.close(ok));b.close()});
+ t.after(async()=>{s.closeAllConnections();await new Promise(ok=>s.close(ok));b.close();fs.rmSync(f.dir,{recursive:true,force:true})});
  const url='http://127.0.0.1:'+s.address().port;
  const get=(p,options={})=>fetch(url+p,{headers:{Origin:ORIGIN},...options});
  assert.equal((await get('/v1/health')).status,200);

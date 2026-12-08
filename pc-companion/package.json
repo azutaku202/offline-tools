@@ -9,6 +9,6 @@
   },
   "scripts": {
     "start": "node server.cjs",
-    "test": "node --test test.cjs ui-test.cjs link-test.cjs quick-link-test.cjs sync-test.cjs devices-test.cjs"
+    "test": "node --test test.cjs ui-test.cjs link-test.cjs quick-link-test.cjs sync-test.cjs devices-test.cjs public-media-test.cjs ../tests/public-media-client.cjs"
   }
 }
