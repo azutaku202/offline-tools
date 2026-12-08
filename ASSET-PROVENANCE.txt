@@ -123,3 +123,5 @@ Card solid-fill foreground/background contrast: at least 6.19:1. Not a full WCAG
 
 OPTIONAL LOCAL GAME BGM (4.1.52)
 No external audio is included. The game supports user-imported official MP3s in device-local IndexedDB only. Credit and license: garden / 稿屋 隆 https://opentracks.com/bgm/detail/146; Trick style / まんぼう二等兵 https://opentracks.com/bgm/detail/10367; 追跡者 / まんぼう二等兵 https://opentracks.com/bgm/detail/5160. https://opentracks.com/help/articles/license/ . Extraction for other purposes and redistribution are prohibited. Existing original music remains the default. No Oteca source or music copied.
+
+4.1.53: Shared local BGM playback (desk / arcade / STAR CORE). No third-party audio files or remote audio sources added. Optional files are validated as decodable audio and stored only on the user's device. Existing special STAR CORE cues and soundtrack lab remain original-only. Original internal sound banks were split into eight scripts without changing any of their 111 entries. OpenTracks official game usage: https://opentracks.com/help/articles/game_trpg/ (checked 2026-12-08).

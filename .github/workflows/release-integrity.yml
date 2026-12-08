@@ -11,6 +11,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/release-integrity.cjs
+      - run: node --test tests/shared-bgm53.cjs
       - run: node --test tests/theater-quick-save.cjs
       - run: node tests/puzzle-stick.test.cjs
       - run: node tests/starcore-rig.test.cjs
