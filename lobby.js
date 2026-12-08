@@ -20,7 +20,7 @@ function profileControl(onChange){
 }
 function disclosure(text){const d=el('details',null,'match-privacy'),s=el('summary','接続先・プライバシー');d.append(s,el('p',text));return d}
 function modeMenu(create,join,random,codeLabel){
- const box=el('div',null,'battle-mode-menu'),top=el('div',null,'battle-mode-top');random.classList.add('battle-primary');top.append(random,el('small','同じゲームの相手と対戦・レート変動なし'));
+ const box=el('div',null,'battle-mode-menu'),top=el('div',null,'battle-mode-top');random.classList.add('battle-primary');top.append(random,el('small','同じゲームで対戦・両者が公開登録済みならレート集計（対応ゲームのみ）'));
  const friends=el('details',null,'battle-friends');friends.append(el('summary','フレンド対戦'),create,codeLabel,join);
  box.append(top,friends,el('small','対戦時に相手や接続先へ名前・通信情報が伝わる場合があります。','battle-privacy-line'));return box;
 }

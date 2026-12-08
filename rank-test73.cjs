@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),{create}=require('./rank-core73.cjs'),crypto=require('node:crypto');
+const db={},engine=create(db,{random:n=>crypto.randomBytes(n).toString('hex'),hash:t=>crypto.createHash('sha256').update(t).digest('hex')});
+const a=engine.dispatch('register',{nick:'A',avatar:'star'}).account,b=engine.dispatch('register',{nick:'B',avatar:'moon'}).account;
+const match='a'.repeat(32),base={match,game:'三目並べ',players:[a.id,b.id],winner:0};
+const one={...base,id:a.id,token:a.token},two={...base,id:b.id,token:b.token};
+assert.equal(engine.dispatch('report',one).status,'pending');
+assert.equal(engine.dispatch('list',{game:base.game}).total,0);
+assert.equal(engine.dispatch('report',two).status,'applied');
+assert.equal(engine.dispatch('report',one).delta,12);
+assert.equal(engine.dispatch('profile',{id:a.id}).profile.stats[base.game].played,1);
+assert.equal(engine.dispatch('list',{game:base.game}).rows[0].rating,1512);
+assert.throws(()=>engine.dispatch('report',{...one,token:'0'.repeat(64)}));
+const c={...one,match:'b'.repeat(32)},d={...two,match:'b'.repeat(32),winner:1};
+assert.equal(engine.dispatch('report',c).status,'pending');assert.equal(engine.dispatch('report',d).status,'conflict');
+assert.equal(engine.dispatch('profile',{id:a.id}).profile.stats[base.game].played,1);
+engine.dispatch('delete',{id:b.id,token:b.token});assert.equal(engine.dispatch('list',{game:base.game}).total,1);
+console.log('Ranking regression tests passed');

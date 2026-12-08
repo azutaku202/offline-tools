@@ -1,6 +1,6 @@
 /* OFFLINE's local achievements. Award only from completed game events or saved story clears. */
 (function(root){'use strict';
-const titles={fall:['手とリスのパズル','blocks'],germs:['細菌撲滅','flask'],pinball:['ピンボール','ball'],breakout:['ブロック崩し','blocks'],bomber:['爆発王','bomb'],reversi:['リバーシ','stone'],shogi:['将棋','rook'],tic:['三目並べ','seal'],air:['エアホッケー','paddle'],magnet:['マグネットホッケー','paddle'],memory:['神経衰弱','book'],merge:['2048','blocks'],cards:['四色つなぎ','book'],guess:['数字当て','seal'],wolf:['人狼','seal'],dice:['サイコロ','blocks'],coin:['コイン','stone'],starcore:['STAR CORE','crystal']};
+const titles={online:['オンライン対戦','seal'],fall:['手とリスのパズル','blocks'],germs:['細菌撲滅','flask'],pinball:['ピンボール','ball'],breakout:['ブロック崩し','blocks'],bomber:['爆発王','bomb'],reversi:['リバーシ','stone'],shogi:['将棋','rook'],tic:['三目並べ','seal'],air:['エアホッケー','paddle'],magnet:['マグネットホッケー','paddle'],memory:['神経衰弱','book'],merge:['2048','blocks'],cards:['四色つなぎ','book'],guess:['数字当て','seal'],wolf:['人狼','seal'],dice:['サイコロ','blocks'],coin:['コイン','stone'],starcore:['STAR CORE','crystal']};
 const defs=[],d=(id,g,name,metric,target,tier,description,hidden=false,derived=false)=>defs.push({id,category:titles[g][0],name,metric,target,tier,description,shape:titles[g][1],hidden,derived});
 for(const g of ['fall','germs','pinball','breakout','bomber']){
  d(g+'-first',g,'初挑戦',g+'-complete',1,'bronze','練習以外のプレイを最後まで終える');
@@ -23,6 +23,7 @@ d('dice-first','dice','最初の一投','dice-complete',1,'bronze','抽選結果
 d('coin-first','coin','運試し','coin-complete',1,'bronze','コインの抽選結果を1回表示する（実力評価ではない）');
 for(const [n,t] of [[1,'bronze'],[4,'silver'],[8,'gold'],[12,'crystal'],[16,'legend']])d('starcore-'+n,'starcore',n===16?'星核の伝説':'星の記録 '+n,'starcore-stages',n,t,'通常セーブで '+n+' 種類のステージをクリア',false,true);
 for(const [g,metric,name,target,derived] of [['fall','fall-complete','パズル初挑戦',1,false],['germs','germs-clear','細菌撲滅達成',1,false],['air','air-win','ホッケー初勝利',1,false],['magnet','magnet-win','反発の達人',1,false],['reversi','reversi-win','盤上の一勝',1,false],['merge','merge-tile','合体の一歩',512,false],['starcore','starcore-stages','星の旅立ち',1,true]]){d('stamp-'+g,g,name,metric,target,'bronze','記念スタンプ：'+name,false,derived);defs.at(-1).kind='stamp';defs.at(-1).shape='seal'}
+d('online-first-win','online','ネットの初勝利','online-win',1,'gold','相互確認済みのレート対戦で勝利');d('stamp-online','online','オンラインデビュー','online-first',1,'bronze','相互確認済みのレート対戦を完了');defs.at(-1).kind='stamp';defs.at(-1).shape='seal';
 let book;function get(){return book||(book=root.TrophyCollection.local('offline-trophies-v1',defs))}
 function starMetrics(){let n=0;try{const data=JSON.parse(root.localStorage.getItem('starcore-ascent-progress-v4')||'null');for(let i=1;i<=16;i++){const r=data?.records?.[i];if(Number.isSafeInteger(r?.clears)&&r.clears>0)n++}}catch{}return {'starcore-stages':n}}
 function metrics(){const r=starMetrics();for(const m of new Set(defs.map(d=>d.metric))){if(m==='starcore-stages')continue;try{const n=Number(root.localStorage.getItem('offline-trophy-progress-v1:'+m)||0);if(Number.isSafeInteger(n)&&n>=0)r[m]=n}catch{}}return r}
