@@ -1,4 +1,4 @@
-/* Device-local, optional BGM shared by OFFLINE. Optional attributed CC BY 4.0 recording; other candidates not distributed. */
+/* OFFLINE optional game BGM. Only approvedPack entries can be saved or played. */
 (function(){'use strict';
 // Research candidates only; no sound files or distribution permissions implied.
 const tracks=[
@@ -87,8 +87,8 @@ const tracks=[
     "group": "boss"
   }
 ];
-const approvedPack=Object.freeze([{"id":"burning","file":"bgm-pack-burning.bin","size":6249399,"audioSize":6249384,"sha256":"3beec64f987397f33c5abca0bde9740927171cdc5f6fc8798f87029a18f05001","authorization":"CC BY 4.0 per official https://maou.audio/rule/ ; source https://maou.audio/08_burning_heart/ ; attributed copy https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3 ; no audio modifications by OFFLINE, game package header only."}]);
-const packVersion='4.1.57';
+const approvedPack=Object.freeze([{"id":"burning","file":"bgm-pack-burning.bin","size":6249399,"audioSize":6249384,"sha256":"3beec64f987397f33c5abca0bde9740927171cdc5f6fc8798f87029a18f05001","authorization":"Game integration permitted by current official rules https://maou.audio/rule/ ; source https://maou.audio/08_burning_heart/ ; attributed copy https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3 ; no audio modifications by OFFLINE, game package header only."}]);
+const packVersion='4.1.58';
 const choiceKey='offline-bgm-consent-2026-12-v2-'+(approvedPack.length?approvedPack.map(p=>p.id+'-'+p.sha256.slice(0,12)).join('_'):'empty');
 const musicAllowed=x=>x==='accepted'||x==='original';
 function packHeader(id){return Uint8Array.from(('OFBGM1\0'+id+'\0').split(''),c=>c.charCodeAt(0))}
@@ -146,7 +146,7 @@ function createPlayer(loader=decode,changed=()=>{},hidden=()=>false){
 }
 if(typeof module==='object'&&module.exports)module.exports={roleFor,starRole,eligible,createPlayer,validPack,musicAllowed,pickTrack,tracks,approvedPack,packHeader,unpackAudio,createRouter};
 if(typeof window==='undefined'||typeof document==='undefined')return;
-let dbPromise,items=new Map(),panel,status,loaded=false,storageError=false,panelVisible=true,queued=false,choice='pending',dialog,check,accept,original,info,job;
+let dbPromise,items=new Map(),panel,status,loaded=false,storageError=false,panelVisible=true,queued=false,choice='pending',dialog,accept,original,info,job,off,closeBtn,removeBtn,settingsMode=false,actionBusy=false;
 try{const x=localStorage.getItem(choiceKey);if(['accepted','declined','original'].includes(x))choice=x}catch{}
 const listeners=new Set();
 function notify(){if(queued)return;queued=true;Promise.resolve().then(()=>{queued=false;syncUI();for(const fn of listeners){try{fn()}catch(e){console.warn('BGM observer',e)}}})}
@@ -163,24 +163,29 @@ async function refresh(){
  }catch{storageError=true}finally{loaded=true;notify()}
 }
 function allowed(){return musicAllowed(choice)}
-function syncUI(){if(status){const active=tracks.find(t=>t.id===player.active());status.textContent=!allowed()?'BGM OFF（効果音は別設定）':choice==='original'?'オリジナルBGMを使用中':storageError?'保存領域を開けません。':active?'再生中：'+active.title+' / '+active.author:'追加曲 '+items.size+' / '+approvedPack.length+' 曲保存済み'}}
+function allSaved(){return loaded&&!storageError&&approvedPack.length>0&&approvedPack.every(p=>items.has(p.id))}
+function syncUI(){if(status){const active=tracks.find(t=>t.id===player.active());status.textContent=!allowed()?'BGM：オフ':choice==='original'?'BGM：オリジナル':storageError?'BGM：保存領域を開けません':active?'再生中：'+active.title:allSaved()?'追加BGM：保存済み':'追加BGM：未保存'}if(dialog?.open)update()}
 function node(tag,txt){const e=document.createElement(tag);if(txt)e.textContent=txt;return e}
 function link(text,href){const a=node('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
 function button(text,fn){const x=node('button',text);x.type='button';x.onclick=fn;return x}
 function setChoice(x){choice=x;try{localStorage.setItem(choiceKey,x);localStorage.setItem('offline-desk-bgm31',allowed()?'on':'off');localStorage.setItem('offline-game-music392',allowed()?'yes':'no');localStorage.setItem('starcore-bgm-muted',allowed()?'0':'1')}catch{}if(choice!=='accepted')player.stop(true);notify();window.dispatchEvent(new Event('offline-bgm-choice'))}
 function close(){if(dialog?.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')}}
-function decline(){if(job){job.abort();job=null}setChoice('declined');close()}
-function update(){if(accept)accept.disabled=!!job||!check?.checked||!approvedPack.length||!validPack(approvedPack)}
+function cancelJob(){if(job){job.abort();job=null}}
+function decline(){cancelJob();setChoice('declined');close();update()}
+function dismiss(){cancelJob();if(choice==='pending')setChoice('declined');close();update()}
+function update(){if(!accept)return;const busy=!!job||actionBusy;accept.disabled=busy||!approvedPack.length||!validPack(approvedPack);accept.textContent=job?'保存中…':allSaved()?'追加BGMを使用':'同意してダウンロード';original.disabled=busy;off.hidden=!settingsMode||!allowed();off.disabled=busy;removeBtn.hidden=!settingsMode||!items.size;removeBtn.disabled=busy;closeBtn.setAttribute('aria-label',choice==='pending'?'BGMなしで閉じる':'設定を閉じる')}
 async function download(){
- if(job||!check?.checked||!approvedPack.length||!validPack(approvedPack))return;
- const controller=new AbortController();job=controller;update();original.disabled=true;
+ if(job||actionBusy||!approvedPack.length||!validPack(approvedPack))return;
+ const controller=new AbortController();job=controller;update();
  const guard=()=>{if(controller.signal.aborted||job!==controller)throw Error('中止')};
  try{
+  if(!loaded)await refresh();guard();
+  if(allSaved()){setChoice('accepted');close();return}
   if(!navigator.onLine)throw Error('Wi-Fiに接続してください');
   if(!globalThis.crypto?.subtle)throw Error('ハッシュ検証に対応していません');
   const entries=[];
   for(const p of approvedPack){
-   guard();info.textContent='保存中 '+entries.length+' / '+approvedPack.length+' 曲';
+   guard();if(items.has(p.id))continue;info.textContent='保存中：'+tracks.find(t=>t.id===p.id)?.title;
    const u=new URL(p.file,location.href);u.searchParams.set('offline-install',packVersion);
    const res=await fetch(u,{cache:'no-store',redirect:'error',signal:controller.signal});if(!res.ok)throw Error('配布ファイルを取得できません');
    const data=await res.arrayBuffer();guard();if(data.byteLength!==p.size)throw Error('配布データ容量が一致しません');
@@ -191,32 +196,37 @@ async function download(){
   }
   guard();await tx('readwrite',s=>{let q;for(const e of entries)q=s.put(e);return q});guard();await refresh();guard();if(entries.some(e=>!items.has(e.id)))throw Error('保存を確認できません');
   setChoice('accepted');close()
- }catch(e){if(!controller.signal.aborted)info.textContent='保存できません：'+String(e.message||e)+'。BGMの設定は変更していません。'}finally{if(job===controller)job=null;original.disabled=false;update()}
+ }catch(e){if(!controller.signal.aborted)info.textContent='保存できません：'+String(e.message||e)+'。もう一度お試しください。'}finally{if(job===controller){job=null;update()}}
+}
+async function removeSaved(){
+ if(job||actionBusy||!items.size||!window.confirm('追加BGMの端末内データを削除しますか？'))return;
+ actionBusy=true;update();
+ try{await tx('readwrite',s=>s.clear());await refresh();if(storageError||items.size)throw Error('削除を確認できません');if(choice==='accepted')setChoice('original');info.textContent='追加BGMを削除しました。'}
+ catch{info.textContent='削除できませんでした。'}finally{actionBusy=false;update()}
 }
 function openConsent(settings=false){
  if(!dialog){
-  dialog=node('dialog');dialog.id='bgmConsent55';dialog.setAttribute('aria-labelledby','bgmConsentTitle55');dialog.style.cssText='box-sizing:border-box;width:min(92vw,460px);max-height:85dvh;overflow:auto;background:#fff9ed;color:#282f2a;border:1px solid #8b7254;border-radius:18px;padding:20px;font:16px/1.55 system-ui,sans-serif;z-index:10001;';
-  const x=button('×',decline);x.setAttribute('aria-label','BGMなしで閉じる');x.style.cssText='float:right;font:22px system-ui;min-width:44px;min-height:44px;border:1px solid #8b7254;background:#f1e9db;color:#222;border-radius:9px;';
-  const h=node('h2','追加BGMの利用規約');h.id='bgmConsentTitle55';
-  dialog.append(x,h,node('p','以下の規約を読み、同意してから追加してください。'));
-  const rules=node('ol');for(const s of ['OpenTracksの音源についてはゲーム内での使用に限り、抽出・ゲーム外への転用・再配布・販売は禁止します。','魔王魂のBurning HeartはCC BY 4.0です。CC BY 4.0に基づく利用者の権利は、このアプリの規約によって制限されません。','楽曲の権利は各権利者に帰属します。各作曲者・配布元の利用条件を守ってください。','違反が確認された場合は該当音源の提供停止など適切な対応を行います。','同意後に限り、配布条件を確認済みのゲーム用データを端末へ保存します。保存後はオフラインで再生できます。'])rules.append(node('li',s));dialog.append(rules);
-  const l=node('p');l.append(link('OpenTracks 利用ライセンス','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'));l.append(' ／ ',link('魔王魂の利用ルール','https://maou.audio/rule/'));l.append(' ／ ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));dialog.append(l);
-  const credit=node('p','音楽：魔王魂「Burning Heart」／ 作詞作曲：森田交一、歌：KEI。OFFLINEによる音源の改変なし。');credit.append(' ',link('公式配布元','https://maou.audio/08_burning_heart/'),' ／ ',link('取得元','https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3'));dialog.append(credit);
-  const details=node('details');details.append(node('summary','追加候補 '+tracks.length+' 曲・作曲者（配信状況）'));for(const t of tracks){const row=node('p');row.append(link(t.title+' / '+t.author,t.url),node('small',approvedPack.some(p=>p.id===t.id)?' — 配布対象':' — 未配布'));details.append(row)}dialog.append(details);
-  const label=node('label');label.style.cssText='display:block;margin:12px 0;';check=node('input');check.type='checkbox';check.onchange=update;label.append(check,' 利用規約を読み、同意します');dialog.append(label);
-  info=node('p');info.setAttribute('role','status');info.setAttribute('aria-live','polite');dialog.append(info);
-  accept=button('同意してダウンロード',()=>void download());accept.style.cssText='display:block;width:100%;min-height:46px;margin:10px 0;background:#315a43;color:white;border:0;border-radius:10px;font:700 16px system-ui;';dialog.append(accept);
-  const skip=button('BGMなしで続ける',decline);skip.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:16px system-ui;';dialog.append(skip);
-  original=button('既存のオリジナルBGMを使用',()=>{if(!job){setChoice('original');close()}});original.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:15px system-ui;';dialog.append(original);
-  dialog.addEventListener('cancel',e=>{e.preventDefault();decline()});document.body.append(dialog)
+  dialog=node('dialog');dialog.id='bgmConsent55';dialog.setAttribute('aria-labelledby','bgmConsentTitle55');dialog.style.cssText='box-sizing:border-box;width:min(92vw,420px);max-height:85vh;max-height:85dvh;overflow:auto;background:var(--panel,#fff9ed);color:var(--ink,#282f2a);border:1px solid var(--line,#8b7254);border-radius:18px;padding:20px;font:16px/1.5 system-ui,sans-serif;z-index:10001;';
+  closeBtn=button('×',dismiss);closeBtn.style.cssText='float:right;font:24px system-ui;min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;'; 
+  const h=node('h2','ゲームBGM');h.id='bgmConsentTitle55';h.style.cssText='margin:6px 0 14px;font-size:22px;';
+  dialog.append(closeBtn,h,node('p','追加BGMは一度保存すれば、通信なしで再生できます。'));
+  const available=node('div');available.style.cssText='padding:12px;border:1px solid var(--line,#b9b1a4);border-radius:12px;margin:12px 0;';
+  for(const p of approvedPack){const t=tracks.find(t=>t.id===p.id);if(!t)continue;available.append(node('strong',t.title),node('div','音楽：魔王魂 ／ 作詞作曲：森田交一 ／ 歌：KEI'))}
+  dialog.append(available);
+  const rules=node('p','楽曲はゲーム内で使用し、素材としての再配布・販売はしないでください。配布元の規約に従ってください。個別に取得したライセンス上の権利は制限しません。');rules.style.fontSize='14px';rules.append(' ',link('公式利用規約','https://maou.audio/rule/'));dialog.append(rules);
+  info=node('p');info.setAttribute('role','status');info.setAttribute('aria-live','polite');info.style.cssText='font-size:14px;margin:12px 0;';dialog.append(info);
+  accept=button('同意してダウンロード',()=>void download());accept.style.cssText='display:block;width:100%;min-height:48px;margin:8px 0;background:#315a43;color:white;border:0;border-radius:10px;font:700 16px system-ui;';dialog.append(accept);
+  original=button('オリジナルBGMで続ける',()=>{if(!job&&!actionBusy){setChoice('original');close()}});original.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:16px system-ui;';dialog.append(original);
+  off=button('BGMをオフにする',decline);off.style.cssText='width:100%;min-height:44px;margin:4px 0;font:15px system-ui;';dialog.append(off);
+  removeBtn=button('追加BGMの保存データを削除',()=>void removeSaved());removeBtn.style.cssText='width:100%;min-height:44px;margin:4px 0;font:14px system-ui;';dialog.append(removeBtn);
+  const details=node('details');details.style.cssText='font-size:13px;margin-top:12px';details.append(node('summary','楽曲クレジット・出典'));for(const p of approvedPack){const t=tracks.find(t=>t.id===p.id);if(!t)continue;const row=node('p');row.append(link(t.title+' / '+t.author,t.url));details.append(row)}details.append(node('p','音源は公開ゲームから取得。公式ファイルとの完全一致は未確認。'),link('取得元','https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3'));dialog.append(details);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});document.body.append(dialog)
  }
- if(dialog.open)return;check.checked=false;original.hidden=false;original.style.display='block';
- info.textContent=approvedPack.length?'初回のみ通信が必要です。配布対象 '+approvedPack.length+' / '+tracks.length+' 曲（残りは未配信）・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB。':'追加曲は未配信です（0 / '+tracks.length+' 曲）。西園寺の曲はまだ取得できません。今すぐ使う場合は「既存のオリジナルBGMを使用」を選んでください。';
- update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')
+ if(dialog.open)return;settingsMode=settings;info.textContent=allSaved()?'保存済み・通信不要':approvedPack.length?approvedPack.length+' 曲・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB（初回のみ通信）':'追加BGMはありません。';update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')
 }
 function mount(){
  const anchor=document.getElementById('intro37');
- if(anchor&&!panel){panel=node('details');panel.id='localBgm52';panel.hidden=!panelVisible;panel.style.cssText='margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:12px;line-height:1.55';panel.open=location.hash==='#localBgm52';panel.append(node('summary','BGMの設定・楽曲クレジット'));status=node('p');status.setAttribute('role','status');panel.append(status,button('BGM利用規約・追加設定',()=>openConsent(true)),button('BGMを停止',()=>setChoice('declined')));anchor.after(panel);syncUI()}
+ if(anchor&&!panel){panel=node('details');panel.id='localBgm52';panel.hidden=!panelVisible;panel.style.cssText='margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:12px;line-height:1.55';panel.open=location.hash==='#localBgm52';panel.append(node('summary','BGM設定'));status=node('p');status.setAttribute('role','status');panel.append(status,button('BGM設定',()=>openConsent(true)));anchor.after(panel);syncUI()}
  const a=document.querySelector('[data-bgm-settings55]');if(a)a.onclick=e=>{e.preventDefault();openConsent(true)};
  if(choice==='pending')openConsent(false);else if(location.hash==='#localBgm52'&&anchor)openConsent(true)
 }

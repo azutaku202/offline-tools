@@ -17,3 +17,6 @@ The script validates all 12 sources, MP3 duration, full decode, duplicate files,
 
 ## 4.1.57
 Burning Heart: attributed game copy, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), source https://maou.audio/08_burning_heart/, rights https://maou.audio/rule/, words/music Koichi Morita, vocals KEI. Retrieved from https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3 (Git blob ede30c60e0ff0982cb16fed3eee252aa6bf85f5b). No audio modification by OFFLINE; not compared byte-for-byte with the official download. Non-DRM package header. CC BY rights are not limited by in-app terms. Other 11 tracks are not distributed. The preceding all-track review workflow still applies to those sources.
+
+## 4.1.58
+Current official game-integration rules verified 2026-12-08: https://maou.audio/rule/ . Current page does not establish the previously asserted CC BY 4.0 license. Do not claim this license without proof. No audio changed or added. Pending tracks are hidden from the user interface, not falsely described as available. OpenTracks conditions: https://opentracks.com/help/articles/game_trpg/ . Only release lawfully obtained game-integrated audio after review. The existing package's official-file match is still unverified. Existing independently granted licenses are unaffected.
