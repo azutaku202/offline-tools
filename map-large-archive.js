@@ -11,15 +11,26 @@ function sourceInfo(manifest,packApi){
  return m
 }
 function virtualBlob(m,adapter,packApi){
- m=sourceInfo(m,packApi);const size=m.archive.bytes,cache=new Map(),pending=new Map();
+ m=sourceInfo(m,packApi);const size=m.archive.bytes,cache=new Map(),pending=new Map();let epoch=0;
  async function chunk(i){
   if(cache.has(i)){const b=cache.get(i);cache.delete(i);cache.set(i,b);return b}
   if(pending.has(i))return pending.get(i);
-  const p=m.packs[i];check(p,'chunk out of range');
-  const q=(async()=>{const blob=await adapter.getBlob(p.sha256);check(blob&&blob.size===p.bytes,'地図データが不足しています');check(await packApi.digest(blob)===p.sha256,'地図データが破損しています');const bytes=new Uint8Array(await blob.arrayBuffer());cache.set(i,bytes);while(cache.size>3)cache.delete(cache.keys().next().value);return bytes})();
-  pending.set(i,q);try{return await q}finally{pending.delete(i)}
+  const p=m.packs[i];check(p,'chunk out of range');const current=epoch;
+  const q=(async()=>{const blob=await adapter.getBlob(p.sha256);check(blob&&blob.size===p.bytes,'地図データが不足しています');const raw=await blob.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),n=>n.toString(16).padStart(2,'0')).join('');check(digest===p.sha256,'地図データが破損しています');const bytes=new Uint8Array(raw);if(epoch===current){cache.set(i,bytes);while(cache.size>3)cache.delete(cache.keys().next().value)}return bytes})();
+  pending.set(i,q);try{return await q}finally{if(pending.get(i)===q)pending.delete(i)}
  }
- return {size,slice(start,end){check(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&start<=end&&end<=size&&end-start<=READ,'invalid archive read range');return {size:end-start,async arrayBuffer(){const out=new Uint8Array(end-start);let offset=start;while(offset<end){const i=Math.floor(offset/CHUNK),b=await chunk(i),local=offset-i*CHUNK,n=Math.min(b.length-local,end-offset);check(n>0,'chunk read failed');out.set(b.subarray(local,local+n),offset-start);offset+=n}return out.buffer}}},release(){cache.clear()}};
+ return {size,slice(start,end){
+  check(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&start<=end&&end<=size&&end-start<=READ,'invalid archive read range');
+  return {size:end-start,async arrayBuffer(){
+   if(start===end)return new ArrayBuffer(0);
+   const first=Math.floor(start/CHUNK),last=Math.floor((end-1)/CHUNK);
+   if(first===last){const b=await chunk(first),local=start-first*CHUNK;check(local+end-start<=b.length,'chunk read failed');return b.slice(local,local+end-start).buffer}
+   const parts=await Promise.all(Array.from({length:last-first+1},(_,j)=>chunk(first+j)));
+   const out=new Uint8Array(end-start);let offset=start;
+   for(let j=0;j<parts.length;j++){const b=parts[j],local=offset-(first+j)*CHUNK,n=Math.min(b.length-local,end-offset);check(n>0,'chunk read failed');out.set(b.subarray(local,local+n),offset-start);offset+=n}
+   check(offset===end,'chunk read incomplete');return out.buffer
+  }}
+ },release(){epoch++;cache.clear();pending.clear()}};
 }
 async function installFile(file,{adapter,packApi,Archive,estimate,signal,onProgress=()=>{}}){
  check(file&&Number.isSafeInteger(file.size)&&file.size>127&&file.size<=MAX,'PMTilesは16GiB以下にしてください');
