@@ -1,1 +1,50 @@
 .match-lobby{max-width:42rem;text-align:left;padding:17px;margin:12px auto;background:#181d22eb;color:#f4e8cd;border:1px solid #a8997b;border-radius:15px;box-shadow:0 6px 16px #0005;font:15px system-ui;line-height:1.5}.match-lobby h3{margin:0 0 8px;font-size:21px}.match-lobby label{display:block;margin:12px 0 5px;font-weight:600}.match-lobby input{display:block;width:100%;min-height:44px;border:1px solid #858b8a;background:#10191f;color:#fff;border-radius:9px;padding:9px;font:16px system-ui;box-sizing:border-box}.match-lobby button{min-height:44px;font:600 14px system-ui;margin:4px 3px 4px 0;padding:9px 13px;background:#324c4c;color:#fff;border:1px solid #78958c;border-radius:9px}.match-lobby button[hidden],.match-lobby[hidden]{display:none!important}.match-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.match-actions button:last-child{grid-column:1/-1;background:#705932}.match-status{font-size:13px;color:#d9c6a1}.match-info{font:bold 17px system-ui;overflow-wrap:anywhere}.match-players{padding:7px 0}.match-lobby button:disabled{opacity:.45}.match-lobby input:focus-visible,.match-lobby button:focus-visible{outline:2px solid #c9f4e3;outline-offset:2px}
+
+/* Shared battle lobby: registration -> mode selection -> waiting -> match. */
+.match-lobby,.battle-profile-page{--battle-paper:#fffdf6;--battle-ink:#23362e;--battle-muted:#536557;--battle-line:#c6bb9f;--battle-accent:#285b46;--battle-soft:#e9f1e7;--battle-button:#fffaf0;color:var(--battle-ink);background:var(--battle-paper);border:1px solid var(--battle-line);border-radius:12px;box-shadow:0 2px 0 #241a1433}
+.match-lobby{margin:0;padding:14px;display:grid;gap:9px;max-width:100%;box-sizing:border-box}
+.match-lobby [hidden],.battle-profile-page [hidden]{display:none!important}
+.match-lobby :is(h3,h4,p),.battle-profile-page :is(h3,h4,p){margin:0;line-height:1.5}
+.match-lobby h3,.battle-profile-page h3{font-size:20px;font-weight:800;letter-spacing:.02em}
+.match-lobby h4,.battle-profile-page h4{font-size:18px;font-weight:800}
+.match-lobby label,.battle-profile-page label{font-size:14px;margin:6px 0;font-weight:650;display:block}
+.match-lobby input,.battle-profile-page input{display:block;box-sizing:border-box;width:100%;min-height:46px;background:#fff;color:var(--battle-ink);border:1px solid var(--battle-line);border-radius:8px;padding:9px;font:16px system-ui}
+.match-lobby button,.battle-profile-page button{box-sizing:border-box;min-height:44px;padding:10px 12px;margin:0;border:1px solid var(--battle-line);border-radius:8px;color:var(--battle-ink);background:var(--battle-button);font:650 15px system-ui;cursor:pointer}
+.match-lobby button:disabled,.battle-profile-page button:disabled{opacity:.6;cursor:default}
+.battle-profile-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--battle-soft);border:1px solid var(--battle-line);border-radius:9px;padding:9px 10px}
+.battle-profile-card strong{min-width:0;overflow-wrap:anywhere;font-size:15px}
+.battle-profile-card button{flex:none}
+.battle-profile-form{display:grid;gap:8px}
+.battle-profile-form>p,.battle-profile-note{font-size:13px;color:var(--battle-muted)}
+.battle-profile-actions{display:flex;gap:8px}
+.battle-profile-actions button[type=submit],.match-lobby button.battle-primary{background:var(--battle-accent);color:#fff;border-color:var(--battle-accent);font-weight:800;min-height:50px;flex:1}
+.battle-mode-menu,.battle-mode-top{display:grid;gap:7px}
+.battle-mode-menu small{font-size:12px;line-height:1.5;color:var(--battle-muted);text-align:center}
+.battle-mode-menu .battle-privacy-line{text-align:left;color:var(--battle-muted)}
+.battle-friends,.match-privacy{border-top:1px solid var(--battle-line);padding-top:5px}
+.battle-friends summary,.match-privacy summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:24px;color:var(--battle-ink)}
+.battle-friends[open]{display:grid;gap:7px}
+.battle-friends button{width:100%}
+.match-privacy p{font-size:12px;color:var(--battle-muted)}
+.match-lobby .match-status{font-size:14px;color:var(--battle-muted);overflow-wrap:anywhere}
+.match-lobby .match-info{font-size:18px;color:var(--battle-ink);font-variant-numeric:tabular-nums}
+.match-lobby .match-players{display:grid;gap:4px;padding:0}
+.match-lobby .match-players>div{padding:8px;border-radius:7px;border:1px solid var(--battle-line);background:var(--battle-soft);overflow-wrap:anywhere}
+.match-lobby :is(.match-info,.match-players,.match-status,.battle-profile-note):empty{display:none}
+.battle-plaza .battle-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 12px}
+.battle-plaza .battle-heading h1{font:800 clamp(24px,6vw,31px) system-ui;margin:0;color:#fff5e4}
+.battle-plaza .battle-heading a{color:#fff5e4;font-size:13px;min-height:44px;display:flex;align-items:center}
+.battle-plaza .battle-selection{display:grid;gap:6px;padding:10px 12px;margin-bottom:9px}
+.battle-plaza .battle-selection label{font-weight:750;font-size:14px}
+.battle-plaza .battle-selection select{width:100%;box-sizing:border-box;min-height:48px;margin:0}
+.battle-plaza .battle-selection a{display:block;font-weight:700;padding:10px 0;line-height:1.5}
+.battle-plaza .battle-selection small{font-size:12px;line-height:1.5}
+html.desk35 body.battle-plaza>#lobby{padding:0!important;background:none!important;box-shadow:none!important;border:none!important}
+.battle-plaza #lobby:empty,.battle-plaza #board:empty,.battle-plaza #net:empty,.battle-plaza #msg:empty{display:none!important}
+.battle-plaza .battle-sound{padding:7px 0;font-size:13px}
+.battle-profile-page{padding:16px;max-width:500px;margin:15px auto;display:grid;gap:12px;font:16px system-ui;box-sizing:border-box}
+.battle-profile-page .battle-profile-nav{display:flex;gap:12px;flex-wrap:wrap}
+.battle-profile-page .battle-profile-nav a{color:#285b46;min-height:44px;display:flex;align-items:center;font-weight:650}
+.battle-profile-page .battle-profile-lead{font-size:14px;color:var(--battle-muted)}
+@media(prefers-contrast:more){.match-lobby,.battle-profile-page{--battle-ink:#111;--battle-muted:#222;--battle-line:#222;--battle-soft:#fff;box-shadow:none}}
+@media(prefers-reduced-motion:no-preference){html[data-ui41-motion=rich] .battle-profile-form:not([hidden]),html[data-ui41-motion=rich] .battle-mode-menu:not([hidden]){animation:battle-appear .18s ease-out both}@keyframes battle-appear{from{opacity:.75;translate:0 3px}to{opacity:1;translate:0 0}}}
