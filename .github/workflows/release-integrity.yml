@@ -18,6 +18,7 @@ jobs:
       - run: node tests/map-relief-detailed.cjs
       - name: Verify one-button national atlas (when included in release)
         run: if [ -f map-japan-compact-meta.js ]; then node tests/map-japan-compact.cjs; fi
+      - run: node tests/map-cartography.cjs
       - run: node tests/map-detail-baseline.cjs
       - run: node tests/map-pack-store.cjs
       - run: python3 -m py_compile scripts/build_japan_pmtiles.py

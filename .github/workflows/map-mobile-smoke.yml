@@ -1,8 +1,8 @@
 name: Map mobile smoke test
 on:
   push:
-    branches: [map-ui-download-fix-4137]
-    paths: ['.github/workflows/map-mobile-smoke.yml']
+    branches: [main, map-ui-download-fix-4137]
+    paths: ['map*.js', 'map39.html', 'tests/map-mobile-smoke.cjs', '.github/workflows/map-mobile-smoke.yml']
 permissions:
   contents: read
 jobs:

@@ -1,0 +1,53 @@
+'use strict';
+// Verify the real bundled shoreline data at each zoom, not a synthetic map.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=fs.existsSync(path.join(__dirname,'map-cartography.js'))?__dirname:path.resolve(__dirname,'..');
+global.window=global;
+global.Path2D=class {moveTo(){} lineTo(){} closePath(){}};
+for(const z of [6,8,9])require(path.join(root,'map-shoreline-z'+z+'.js'));
+require(path.join(root,'map-ferry-overview.js'));
+require(path.join(root,'map-cartography.js'));
+const H=MAP_CARTOGRAPHY;
+const wind=(rings,x,y)=>rings.reduce((n,r)=>{for(let i=0,j=r.length-1;i<r.length;j=i++){
+ const [ax,ay]=r[j],[bx,by]=r[i],d=(bx-ax)*(y-ay)-(x-ax)*(by-ay);
+ if(ay<=y&&by>y&&d>0)n++;if(ay>y&&by<=y&&d<0)n--;
+}return n},0);
+const samples=[
+ ['Tokyo',139.7671,35.6812,'land'],['Tokyo Bay',139.85,35.50,'water'],
+ ['Lake Biwa',136.10,35.25,'water'],['Takashima',136.04,35.36,'land'],
+ ['Kasumigaura',140.37,36.02,'water'],['Osaka',135.4983,34.7025,'land'],
+ ['Osaka Bay',135.22,34.51,'water'],['Takamatsu',134.043,34.342,'land'],
+ ['Seto Inland Sea',134.17,34.43,'water'],['Sapporo',141.35,43.06,'land'],
+ ['Naha',127.681,26.212,'land'],['Sado',138.36,38.00,'land'],
+ ['Tsushima',129.32,34.38,'land'],['Lake Shinji',132.96,35.44,'water'],
+ ['Nakaumi',133.22,35.46,'water'],['Lake Hamana',137.59,34.75,'water'],
+ ['Lake Suwa',138.085,36.047,'water'],['Lake Inawashiro',140.09,37.47,'water'],
+ ['Lake Towada',140.88,40.45,'water'],['Kagoshima Bay',130.70,31.46,'water'],
+ ['Shodoshima',134.29,34.50,'land'],['Ishigaki',124.19,24.42,'land']
+];
+let tiles=0,checks=0;
+for(const z of [6,8,9]){
+ const table=MAP_SHORELINE_TILES[z];
+ for(const [key,s] of Object.entries(table)){assert.match(key,/^\d+\/\d+$/);const [x,y]=key.split('/').map(Number);assert(x>=0&&x<2**z&&y>=0&&y<2**z);assert.equal(H.decode(s).length,3);tiles++;}
+ for(const [name,lon,lat,expected] of samples){
+  const [mx,my]=H.merc([lon,lat]),res=H.W/(256*2**z),v={a:[mx-1,my-1],b:[mx+1,my+1],res,w:2/res,h:2/res,screen:p=>[(p[0]-mx+1)/res,(my+1-p[1])/res]};
+  const t=H.select(v)[0];assert(t,name+' missing at z'+z);assert.equal(t.k,z,name+' unexpectedly fell back');
+  const size=H.W/2**t.k,x=(mx+H.W/2-t.xx*size)/size*4096,y=(H.W/2-my-t.yy*size)/size*4096;
+  const g=t.t.g.map(r=>wind(r,x,y)!==0);
+  assert.equal(g[1]||g[2]?'water':g[0]?'land':'unclassified',expected,name+' z'+z);checks++;
+ }
+}
+assert(tiles>=742);
+assert(H.isOverview({w:390,h:844,res:2400}));
+assert(!H.isOverview({w:390,h:844,res:50}));
+assert(!H.cityAllowed('高島市',500));assert(H.cityAllowed('高島市',100));assert(H.cityAllowed('札幌',500));
+assert.equal(H.cleanName({'name:ja':'東京','name':'Tokyo'}),'東京');
+assert.equal(H.cleanName({name:'x\uFFFD'}),'');
+const ferry=H.ferryRecords();assert.equal(ferry.length,MAP_FERRY_OVERVIEW.length);assert(ferry.length>=300);
+for(const r of ferry){assert(r.paths.length>0);assert(r.paths.every(p=>p.length>1&&p.every(q=>q.every(Number.isFinite))));assert(Number.isFinite(r.length)&&r.length>0);}
+let moves=0,lines=0,strokes=0;
+const ctx={save(){},restore(){},beginPath(){},moveTo(){moves++},lineTo(){lines++},stroke(){strokes++}};
+const a=H.merc([120,19]),b=H.merc([156,49]);
+H.drawFerries(ctx,{a,b,res:100,w:(b[0]-a[0])/100,h:(b[1]-a[1])/100,screen:p=>p});
+assert(moves>0&&lines>=moves&&strokes>0,'ferry rendering');
+console.log(JSON.stringify({shorelineTiles:tiles,landWaterChecks:checks,ferryRecords:ferry.length,ferrySubpaths:moves,labels:true}));
