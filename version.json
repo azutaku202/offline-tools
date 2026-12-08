@@ -1,6 +1,6 @@
 {
-  "version": "4.1.47",
-  "cache": "offline-v4.1.47",
+  "version": "4.1.48",
+  "cache": "offline-v4.1.48",
   "files": [
     "./",
     "./index.html",
@@ -192,16 +192,17 @@
     "./map-shoreline-z8.js",
     "./map-shoreline-z9.js",
     "./map-ferry-overview.js",
-    "./map-cartography.js"
+    "./map-cartography.js",
+    "./starcore-rig.js"
   ],
   "sha256": {
-    "./index.html": "6cc7d3a613d96f0776062ea4064ead8807af68000010386cf038d70f425a908d",
+    "./index.html": "0580631180e8dab13cbbf4233caf1051348c77250cd171abdc11227e4df328ce",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "2ce99535b02c3cdb6bedc867d1cada8bfdcdc9062fecce1382afba0a4b020182",
-    "./games.html": "9256eeaa9a19fe52fdb6f19f67a4c550db5c60733d701a53d308352f12efed29",
+    "./games.html": "f34e063ba45cde69911e6aba8d70e7a08a31d75acd7a2e7bca9219923812b1f4",
     "./tools.html": "5bf0e94914ef4c7a4e3cf02c7609bcf7ace55c221c57b4c3819b2a035952aa69",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./music-00.mp3": "c5263306c42946225ee6d0a7437a0a8daaf560c1a774a75c699ef0f6f4a10dc1",
@@ -243,9 +244,9 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "87df2d11abf0814a87021d690f66a1dc79f921efd5aa8c0b0a608a20e7c201b7",
+    "./update.js": "a7eb238ed389bf32443d46d917f1da413346bdb3290d09845afe0874790194fe",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
-    "./versus.html": "325fe49e38fd428c595455449b493fb605ab45ed02c0e790b49315af1f0127c4",
+    "./versus.html": "c5db9d05e66b21c9f3046fe11422c4b701bcc0825fd379a060efdc6fb32a6b22",
     "./privacy.html": "68f59dd880375ac338203caa1eb4a5983f7621224fd8904d9494dbbb1b1f11d8",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "b70149f0b42cc2a4e023aacf9e7ca221884cff51a133e70005c6008f45d971b6",
@@ -285,7 +286,7 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "9fcf5424f8cf63b1764652dbdd8ec3d305cb1b85bb5382b6a684c7c910f937f4",
+    "./install.html": "1de4b72281ef864cb80091ea796ee0dd0d356c0d6e80796eedae4af363c82f24",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -309,7 +310,7 @@
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
     "./ui41.js": "f0b553c8d29dfd9f155302bc89836ce6ed0d182acfebd293eafb865a0b47bacc",
     "./ui41.css": "903fb3a3022fa2362cd29395801d945705c807d97ab365b4c0d39667fb37e482",
-    "./arcade418.js": "e062bc2c3f0e4a6c7b45a6e333561ac4d5be95dcbee282a5043f4fc358d2183f",
+    "./arcade418.js": "d69bb07d08e66fa90bde8e0d5150da579673e95a6526681dfba44109fc9f7377",
     "./battle411.js": "7b5f9c34e84b2c239e22c5f08d2f636c41b98b49f3b3e617be5a4211334abd27",
     "./online412.js": "e30aaed3c052b84671823cb946241b5d1724e4bd0cfbada2a07ad6b8f9cd7443",
     "./map-station-codec.js": "e10f306306d19e1abad90ca185085e08add4bdee186b0be01e0aa4abd62b1b64",
@@ -383,6 +384,7 @@
     "./map-shoreline-z8.js": "59ca7ec26ed13156406b393b4b8fc6909bcde0c4699e6b5b39371e50ecebbbb4",
     "./map-shoreline-z9.js": "6bbb46239215a341f5d41c591ed077eff423ef175f6db93efe2a0b702d49286b",
     "./map-ferry-overview.js": "e51b740c76b880868191330da9f5f46b91e4a4085b9b148b5722f72fc22853bf",
-    "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860"
+    "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860",
+    "./starcore-rig.js": "bd2366161cf76f44f2ad8b77974a3b8ceb269458c050c6c3df2d3c83506c8d67"
   }
 }

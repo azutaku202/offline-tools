@@ -12,6 +12,10 @@ jobs:
           node-version: '22'
       - run: node --test tests/release-integrity.cjs
       - run: node tests/puzzle-stick.test.cjs
+      - run: node tests/starcore-rig.test.cjs
+      - run: node tests/arcade-fx413.cjs
+      - run: node --test tests/arcade418-model.test.cjs
+      - run: node tests/online412.cjs
       - run: node tests/map-large-archive.cjs
       - run: node tests/map-japan-download.cjs
       - run: node tests/map-offline-compression.cjs
