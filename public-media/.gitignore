@@ -1,0 +1,5 @@
+media/*
+!media/.gitkeep
+state/*
+!state/.gitkeep
+.env

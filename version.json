@@ -193,7 +193,8 @@
     "./map-shoreline-z9.js",
     "./map-ferry-overview.js",
     "./map-cartography.js",
-    "./starcore-rig.js"
+    "./starcore-rig.js",
+    "./theater-public-media.js"
   ],
   "sha256": {
     "./index.html": "215c527dad19cda123bec6bb6fb5bbf993daed1e9eba928fb2ed842246c2572c",
@@ -319,8 +320,8 @@
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
-    "./theater-download.html": "4fbc366a823981005a9340950d73d61eb0392adc657c402d931fcd99834dd7ed",
-    "./theater-download.js": "d696a4422e9b9dbe7a0f71feab233eebe826f3eb179bbfc23940840f58659b3f",
+    "./theater-download.html": "49f4786ba22ee3329204bd98ccb9c9ab205e3416a18af29327e180263f1ed953",
+    "./theater-download.js": "1bf3830f2ee59d73ad670114ccf5a23af2582427d356d28b740b138b2b5a7a5d",
     "./theater-online.html": "a9c9d65d74a55d39c80a891186526247c363d41d7c34de3a58d930a537acbf02",
     "./theater-online.js": "14344d98328c5264ea77869da46733889c21ab696055d48422603b643112d32d",
     "./theater-worker.js": "c25dd28658e563f303d4721827848e0fe5b0fbc679eecd7b65050bdc7294d554",
@@ -385,6 +386,7 @@
     "./map-shoreline-z9.js": "6bbb46239215a341f5d41c591ed077eff423ef175f6db93efe2a0b702d49286b",
     "./map-ferry-overview.js": "e51b740c76b880868191330da9f5f46b91e4a4085b9b148b5722f72fc22853bf",
     "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860",
-    "./starcore-rig.js": "fb1b872d2fbc230f96b9a24f5d831da99a995ea138de3517f1f6979138f553f0"
+    "./starcore-rig.js": "fb1b872d2fbc230f96b9a24f5d831da99a995ea138de3517f1f6979138f553f0",
+    "./theater-public-media.js": "85116e38b71bace4067893425b63c073929a22980da724fa6e2ba394f06f9e56"
   }
 }

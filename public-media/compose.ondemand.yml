@@ -1,0 +1,44 @@
+# Optional. Enable only with documented YouTube and applicable rights-holder permission.
+# docker compose -f compose.yml -f compose.ondemand.yml up -d --build
+services:
+  media:
+    environment:
+      OFFLINE_ONDEMAND_ENABLED: "1"
+  ondemand:
+    build:
+      context: .
+      dockerfile: Dockerfile.ondemand
+      args:
+        YTDLP_VERSION: ${YTDLP_VERSION:?Set audited yt-dlp version}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${OFFLINE_ONDEMAND_MEMORY:?Set memory budget including temporary filesystem}
+    cpus: 1.0
+    pids_limit: 64
+    environment:
+      OFFLINE_ONDEMAND_AUTHORIZED: ${OFFLINE_ONDEMAND_AUTHORIZED:?Set only after obtaining permission}
+      OFFLINE_ONDEMAND_SCOPE: ${OFFLINE_ONDEMAND_SCOPE:-}
+      OFFLINE_ONDEMAND_CHANNELS: '${OFFLINE_ONDEMAND_CHANNELS:-[]}'
+      OFFLINE_ONDEMAND_TMP_BYTES: ${OFFLINE_ONDEMAND_TMP_BYTES:?Set actual free temporary-storage budget in bytes}
+    tmpfs:
+      - /work:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=${OFFLINE_ONDEMAND_TMP_BYTES:?Required}
+    networks: [private]
+    logging:
+      driver: none
+  egress:
+    image: node:22-bookworm-slim
+    command: ["node","/app/ondemand-egress.cjs"]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 24
+    volumes:
+      - ./ondemand-egress.cjs:/app/ondemand-egress.cjs:ro
+    networks: [private, edge]
+    logging:
+      driver: none

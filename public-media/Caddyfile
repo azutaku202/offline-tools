@@ -1,0 +1,14 @@
+{
+  admin off
+}
+{$OFFLINE_PUBLIC_HOST} {
+  header {
+    -Server
+    Strict-Transport-Security "max-age=31536000"
+  }
+  reverse_proxy media:8080 {
+    header_up -X-Forwarded-For
+    header_up -X-Real-IP
+    header_up -Forwarded
+  }
+}
