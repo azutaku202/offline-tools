@@ -79,7 +79,7 @@ function railWithin(a,b){return visible(railIndex,a,b)}
 function draw(ctx,v,raster){if(raster)return;const {a,b,res,screen,layers}=v;if(layers.rail&&railIndex&&res<2400){ctx.save();ctx.lineCap='round';ctx.strokeStyle='#4b7187';ctx.lineWidth=res<15?1.5:1;ctx.beginPath();for(const r of railWithin(a,b)){const p=r.xy;let last=null;for(let i=0;i<p.length;i+=2){const [x,y]=screen([p[i],p[i+1]]);if(i===0){ctx.moveTo(x,y);last=[x,y]}else if(i===p.length-2||Math.hypot(x-last[0],y-last[1])>Math.max(.8,res>150?2:0.8)){ctx.lineTo(x,y);last=[x,y]}}}ctx.stroke();ctx.restore()}}
 
 function stationLayout(v){
- if(!v.layers.rail||!v.layers.places||stationScale(v.res)<RAIL_LABEL_SCALE.major)return [];
+ if(!v.layers.rail||!v.layers.places||window.MAP_CARTOGRAPHY.isOverview(v)||stationScale(v.res)<RAIL_LABEL_SCALE.major)return [];
  const scale=stationScale(v.res),list=visible(stationIndex,v.a,v.b).filter(q=>stationVisible(q,v.res));
  list.sort((a,b)=>a.station.rank-b.station.rank||Number(b.station.shinkansen)-Number(a.station.shinkansen)||b.station.routes-a.station.routes||b.station.operators-a.station.operators||a.name.localeCompare(b.name,'ja')||a.p[0]-b.p[0]||a.p[1]-b.p[1]);
  const dots=new Set(),occupied=[],seen=new Map(),result=[],spacing=scale>=RAIL_LABEL_SCALE.minor?18:scale>=RAIL_LABEL_SCALE.local?32:scale>=RAIL_LABEL_SCALE.regional?52:82;
@@ -92,9 +92,9 @@ function stationLayout(v){
  }return result
 }
 function reserveStationCells(v,occupied){const items=stationLayout(v);for(const {box} of items){for(let x=Math.floor(box[0]/110);x<=Math.floor(box[2]/110);x++)for(let y=Math.floor(box[1]/25);y<=Math.floor(box[3]/25);y++)occupied.add(x+':'+y)}return items}
-function labels(ctx,v,raster,occupied=new Set(),prepared){if(raster||!v.layers.places)return;ctx.save();const items=prepared||reserveStationCells(v,occupied);
+function labels(ctx,v,raster,occupied=new Set(),prepared){if(raster||!v.layers.places||window.MAP_CARTOGRAPHY.isOverview(v))return;ctx.save();const items=prepared||reserveStationCells(v,occupied);
  for(const {q,x,y,r,size} of items){ctx.fillStyle='#245879';ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.font=(q.station.rank===0?'bold ':'')+size+'px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#fffffff2';ctx.strokeText(q.name,x+r+4,y-5);ctx.fillText(q.name,x+r+4,y-5)}
- for(const q of visible(cityIndex,v.a,v.b)){const [x,y]=v.screen(q.xy),k=Math.floor(x/110)+':'+Math.floor(y/25);if(occupied.has(k))continue;occupied.add(k);ctx.fillStyle='#536457';ctx.beginPath();ctx.arc(x,y,2.5,0,2*Math.PI);ctx.fill();ctx.font='bold 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#fffffff2';ctx.strokeText(q.name,x+5,y-5);ctx.fillText(q.name,x+5,y-5)}ctx.restore()
+ for(const q of visible(cityIndex,v.a,v.b).filter(q=>window.MAP_CARTOGRAPHY.cityAllowed(q.name,v.res))){const [x,y]=v.screen(q.xy),k=Math.floor(x/110)+':'+Math.floor(y/25);if(occupied.has(k))continue;occupied.add(k);ctx.fillStyle='#536457';ctx.beginPath();ctx.arc(x,y,2.5,0,2*Math.PI);ctx.fill();ctx.font='bold 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#fffffff2';ctx.strokeText(q.name,x+5,y-5);ctx.fillText(q.name,x+5,y-5)}ctx.restore()
 }
 const $=id=>document.getElementById(id);function say(s){if($('nationalStatus396'))$('nationalStatus396').textContent=s}
 function controls(){
