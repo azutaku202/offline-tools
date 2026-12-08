@@ -344,7 +344,7 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
  const status=m.done?'結果：'+title+'　スコア '+m.score:m.paused?'一時停止':kind==='bomber'&&!m.players[0].alive?'撃破されました。残りの対戦を観戦中。':m.ready?'発射待ち':kind==='bomber'?'爆風を避けて最後まで生き残ろう！':'プレイ中';
  if(status!==shown){shown=status;say(status)}
  }
- function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){if(m.done)endAge+=dt;fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!resultSaved){save();resultSaved=true}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
+ function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){if(m.done)endAge+=dt;fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!resultSaved){save();resultSaved=true;const cleared=kind==='bomber'?m.result==='win':m.stock>0;api.submitGameScore?.(token,m.score,cleared)}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
  clean.push(()=>{cancelAnimationFrame(raf);release();fitObserver?.disconnect();if(root?.dataset?.arcade420===kind)delete root.dataset.arcade420;save()});
  consume();draw();resizeBoard();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(resizeBoard);fitObserver.observe(board)}
  listen(window,'resize',resizeBoard);raf=requestAnimationFrame(frame);return m
