@@ -8,13 +8,19 @@ permissions:
 jobs:
   import:
     if: github.repository == 'azutaku202/offline-tools'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Ensure audio verification tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
       - name: Obtain pinned attributed CC BY copy and validate
         run: python3 scripts/one_time_burning_import.py
       - name: Test release
