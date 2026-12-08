@@ -1,6 +1,6 @@
 {
-  "version": "4.1.55",
-  "cache": "offline-v4.1.55",
+  "version": "4.1.56",
+  "cache": "offline-v4.1.56",
   "files": [
     "./",
     "./index.html",
@@ -203,16 +203,17 @@
     "./sc-audio53-harmonic-00.js",
     "./sc-audio53-harmonic-01.js",
     "./sc-audio53-harmonic-02.js",
-    "./sc-audio53-harmonic-03.js"
+    "./sc-audio53-harmonic-03.js",
+    "./local-scorebook.js"
   ],
   "sha256": {
-    "./index.html": "53559cb5be08524e7a7e3922c4dcb44c7536bb046def4323e508365db33f8eea",
+    "./index.html": "f360a801a8c4160ce0a793b4f09f2b5593e3c0e64d818c1e0241f4782e8b286a",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "b3f8e3dd48b7fb6cc6b241852144ff92cdfd5b492e46560bf03fe167c616fa3e",
-    "./games.html": "3eb5d0b6906f710b175b4da7c4c1ff93c0c417b0cf995384eeed74fbb774d57e",
+    "./games.html": "ddcddf9fd242955eff0f79c3aa1475485069d9c0dc047782aa7514cce0e28769",
     "./tools.html": "5bf0e94914ef4c7a4e3cf02c7609bcf7ace55c221c57b4c3819b2a035952aa69",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./music-00.mp3": "c5263306c42946225ee6d0a7437a0a8daaf560c1a774a75c699ef0f6f4a10dc1",
@@ -254,7 +255,7 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "08682450f22a859e4413e05a482efe3296ca9ed0d4c49d579159a3031b025666",
+    "./update.js": "4fe05b169b668df0bfa5a90eebab939b99fe0eeb71203a268538d8a3f99d21e1",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "c5db9d05e66b21c9f3046fe11422c4b701bcc0825fd379a060efdc6fb32a6b22",
     "./privacy.html": "939db57bcacfa73d91402e72bf81ed4e01c6e342cd22f6298b2d8658f152c8ae",
@@ -296,7 +297,7 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "7262b174524a7a65cf5990a56adc1eaafe3d605254a7b012511a7acff6c12526",
+    "./install.html": "b98ea7cad38a2051606f3716a684bba96e5d019873f0b9041ef7ae50db8baf26",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -319,8 +320,8 @@
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
     "./ui41.js": "c2fff004006f0bca685ffc219c2be3235407bd8df69fc3d04a98970370ad3501",
-    "./ui41.css": "c38f6b2a30361dea8a69600620cfe8717e704e77ed830a8220e54bedc541450b",
-    "./arcade418.js": "5070f5493de5463782b82ffc418c0c398947a73c260d3beac970a5690f8fd868",
+    "./ui41.css": "dc4678c05194f59a1533fb3b22d066df5d89dbccd17fa030acb4ff79a0367db0",
+    "./arcade418.js": "5f9371057f2e6ac14c9149fe7cf61497b740fe11f0eabf65cabb4d13ed64e30c",
     "./battle411.js": "7b5f9c34e84b2c239e22c5f08d2f636c41b98b49f3b3e617be5a4211334abd27",
     "./online412.js": "d71125a864d67ee18b9d326315a713853bf7655188b437b72007b47b7e8e9f7c",
     "./map-station-codec.js": "e10f306306d19e1abad90ca185085e08add4bdee186b0be01e0aa4abd62b1b64",
@@ -405,6 +406,7 @@
     "./sc-audio53-harmonic-00.js": "00da907184d78d625451385dea4959a3a0551a5ee36b53041a341a2e70de4c51",
     "./sc-audio53-harmonic-01.js": "5f5daedb9b49be58e4e50032891dee41335aa50de31cf326c583ee324b5cc128",
     "./sc-audio53-harmonic-02.js": "ecc7ef21401392b9ca78c7155732d66fe9cf8cb34f4d6fbe17e5b9d802f07784",
-    "./sc-audio53-harmonic-03.js": "2ed0f321598db46986aaa97d223c7dafd73dd843f6c548a62b5b9191c0638718"
+    "./sc-audio53-harmonic-03.js": "2ed0f321598db46986aaa97d223c7dafd73dd843f6c548a62b5b9191c0638718",
+    "./local-scorebook.js": "90a1083b813cc802fac7ed669c8f658f52e09572c3f624a76a3c2777627cd470"
   }
 }
