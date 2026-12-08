@@ -7,7 +7,7 @@ function endpoint(value){
  if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash||!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(u.hostname)||/^\d+(?:\.\d+)+$/.test(u.hostname)||/\.(?:local|localhost|internal|lan|test|invalid)$/.test(u.hostname))throw Error('公開サービスの設定が不正です');
  return u.origin;
 }
-async function lookup(base,id,signal,fetcher=globalThis.fetch){
+async function lookup(base,id,signal,fetcher=globalThis.fetch,publishers=[]){
  base=endpoint(base);
  if(!base)throw Error('公開保存サービスは準備中です');
  if(typeof id!=='string'||!ID.test(id))throw Error('YouTube動画のリンクを入力してください');
@@ -22,6 +22,10 @@ async function lookup(base,id,signal,fetcher=globalThis.fetch){
  const data=new Uint8Array(n);let offset=0;for(const p of parts){data.set(p,offset);offset+=p.length}
  const j=JSON.parse(new TextDecoder().decode(data));
  if(j?.id!==id||typeof j.title!=='string'||!j.title.trim()||j.title.length>200||!Number.isSafeInteger(j.size)||j.size<1||j.size>64*1048576)throw Error('配布ファイルの情報が不正です');
+ if(j.publisher!==undefined){
+  if(typeof j.publisher!=='string'||!Array.isArray(publishers)||publishers.length>16||!publishers.includes(j.publisher)||endpoint(j.publisher)!==j.publisher)throw Error('未承認の配布元です。');
+  return {url:j.publisher+'/offline-media/'+id+'.mp4',title:j.title.trim(),size:j.size,publisher:j.publisher};
+ }
  return {url:base+'/v1/video/'+id+'.mp4',title:j.title.trim(),size:j.size};
 }
 return {endpoint,lookup};

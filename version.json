@@ -320,8 +320,8 @@
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
-    "./theater-download.html": "92e70f268d88d7aac8763f95b3ec4bd1649b619644694a99b78b13838068824c",
-    "./theater-download.js": "9afaf514440f1f2faec79685ca6994227a7071e956f88b90284065503c0e5d4b",
+    "./theater-download.html": "22a75390d8bb91d381b51bf9f44d114181bf57040b7a3ef870b9ff30fc3fdc3b",
+    "./theater-download.js": "e538b4e44bc3dfc792b105924fd5c47a33dfc66747e321ff79734d26a7dc4080",
     "./theater-online.html": "a9c9d65d74a55d39c80a891186526247c363d41d7c34de3a58d930a537acbf02",
     "./theater-online.js": "14344d98328c5264ea77869da46733889c21ab696055d48422603b643112d32d",
     "./theater-worker.js": "c25dd28658e563f303d4721827848e0fe5b0fbc679eecd7b65050bdc7294d554",
@@ -387,6 +387,6 @@
     "./map-ferry-overview.js": "e51b740c76b880868191330da9f5f46b91e4a4085b9b148b5722f72fc22853bf",
     "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860",
     "./starcore-rig.js": "fb1b872d2fbc230f96b9a24f5d831da99a995ea138de3517f1f6979138f553f0",
-    "./theater-public-media.js": "940a6112870e93010b10f593e4702c1a134b8dcebb40f6cdee33bb88dcfd322c"
+    "./theater-public-media.js": "06c7b09320a0d6e19803702da075295ea52a57d15f131ef8390ee7eeb7ac5c8b"
   }
 }

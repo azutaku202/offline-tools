@@ -38,3 +38,22 @@ test('public API has no arbitrary URL, upload, or user history endpoint',async t
  const r=await get('/v1/video/'+ID+'.mp4');assert.equal(r.status,200);assert.equal(r.headers.get('access-control-allow-origin'),ORIGIN);assert.deepEqual(Buffer.from(await r.arrayBuffer()),f.bytes);
  assert.equal((await get('/v1/video/'+ID+'.mp4')).status,429);
 });
+
+test('publisher originals do not require a hosted file and origins must be approved',t=>{
+ const f=fixture(t),origin='https://creator.example.com',p=path.join(f.media,'catalog.json');
+ const item={id:ID,title:'Publisher original',approved:true,rightsRecord:'Verified source permission',publisher:origin,size:32};
+ fs.writeFileSync(p,JSON.stringify([item]));
+ assert.throws(()=>loadCatalog(f.media));
+ const got=loadCatalog(f.media,{publishers:[origin]}).get(ID);
+ assert.equal(got.publisher,origin);assert.equal(got.file,undefined);
+ assert.throws(()=>loadCatalog(f.media,{publishers:['https://www.youtube.com']}));
+ assert.throws(()=>loadCatalog(f.media,{publishers:['http://creator.example.com']}));
+});
+test('daily budget persists and does not consume entire monthly budget in one day',t=>{
+ const f=fixture(t);let now=Date.UTC(2026,11,8);
+ fs.writeFileSync(path.join(f.state,'budget.json'),JSON.stringify({month:month(now),bytes:0}));
+ let b=makeBudget(f.state,{now:()=>now,limit:100,dailyLimit:20});
+ assert.equal(b.reserve(20),true);assert.equal(b.reserve(1),false);b.close();
+ b=makeBudget(f.state,{now:()=>now,limit:100,dailyLimit:20});
+ assert.equal(b.reserve(1),false);now+=86400000;assert.equal(b.reserve(20),true);assert.equal(b.reserve(1),false);b.close();
+});

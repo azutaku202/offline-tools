@@ -10,3 +10,9 @@ test('catalog never controls the download destination',async()=>{
  await assert.rejects(C.lookup(base,id,undefined,async()=>new Response('x'.repeat(5000))));
  await assert.rejects(C.lookup(base,id,undefined,async()=>new Response(null,{status:404})));
 });
+
+test('publisher direct downloads require a separately configured trusted origin',async()=>{
+ const publisher='https://creator.example.com',f=async()=>Response.json({id,title:'Original',size:32,publisher,url:'https://untrusted.example/file'});
+ await assert.rejects(C.lookup(base,id,undefined,f,[]));
+ assert.deepEqual(await C.lookup(base,id,undefined,f,[publisher]),{url:publisher+'/offline-media/'+id+'.mp4',title:'Original',size:32,publisher});
+});

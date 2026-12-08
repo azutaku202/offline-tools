@@ -5,15 +5,32 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
 const {pipeline}=require('node:stream/promises');
 const ID=/^[A-Za-z0-9_-]{11}$/, HASH=/^[a-f0-9]{64}$/;
 const ORIGIN='https://azutaku202.github.io', MIB=1048576;
-function loadCatalog(root){
+function approvedOrigins(raw){
+ if(!Array.isArray(raw)||raw.length>16)throw Error('Invalid publisher list');
+ const origins=new Set();
+ for(const entry of raw){
+  if(typeof entry!=='string'||entry.length>200)throw Error('Invalid publisher');
+  const u=new URL(entry);
+  if(u.protocol!=='https:'||u.origin!==entry||u.username||u.password||u.port||!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(u.hostname)||/^\d+(?:\.\d+)+$/.test(u.hostname)||/\.(?:local|localhost|internal|lan|test|invalid)$/.test(u.hostname)||/(?:^|\.)(?:youtube\.com|youtu\.be|googlevideo\.com|google\.com)$/.test(u.hostname))throw Error('Invalid publisher');
+  origins.add(entry);
+ }
+ return origins;
+}
+function loadCatalog(root,{publishers=[]}={}){
+ const approved=approvedOrigins(publishers);
  const manifest=path.join(root,'catalog.json');
  const st=fs.lstatSync(manifest);
- if(!st.isFile()||st.isSymbolicLink()||st.size>128*1024)throw Error('Invalid catalog');
+ if(!st.isFile()||st.isSymbolicLink()||st.size>2*MIB)throw Error('Invalid catalog');
  const rows=JSON.parse(fs.readFileSync(manifest,'utf8'));
- if(!Array.isArray(rows)||rows.length>100)throw Error('Invalid catalog');
- const catalog=new Map();let total=0;
+ if(!Array.isArray(rows)||rows.length>5000)throw Error('Invalid catalog');
+ const catalog=new Map();let total=0,localCount=0;
  for(const r of rows){
-  if(!r||typeof r.id!=='string'||!ID.test(r.id)||catalog.has(r.id)||typeof r.title!=='string'||!r.title.trim()||r.title.length>200||typeof r.sha256!=='string'||!HASH.test(r.sha256)||r.approved!==true||typeof r.rightsRecord!=='string'||!r.rightsRecord.trim()||r.rightsRecord.length>500)throw Error('Invalid approved item');
+  if(!r||typeof r.id!=='string'||!ID.test(r.id)||catalog.has(r.id)||typeof r.title!=='string'||!r.title.trim()||r.title.length>200||r.approved!==true||typeof r.rightsRecord!=='string'||!r.rightsRecord.trim()||r.rightsRecord.length>500)throw Error('Invalid approved item');
+  if(r.publisher!==undefined){
+   if(!approved.has(r.publisher)||!Number.isSafeInteger(r.size)||r.size<12||r.size>64*MIB)throw Error('Invalid approved publisher item');
+   catalog.set(r.id,Object.freeze({id:r.id,title:r.title.trim(),publisher:r.publisher,size:r.size}));continue;
+  }
+  if(typeof r.sha256!=='string'||!HASH.test(r.sha256)||++localCount>100)throw Error('Invalid hosted media');
   const file=path.join(root,r.id+'.mp4'),fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
   try{
    const s=fs.fstatSync(fd);
@@ -27,8 +44,8 @@ function loadCatalog(root){
  return catalog;
 }
 const month=now=>new Date(now).toISOString().slice(0,7);
-function makeBudget(dir,{now=Date.now,limit=10*1024*MIB}={}){
- if(!Number.isSafeInteger(limit)||limit<1||limit>100*1024*MIB)throw Error('Invalid budget');
+function makeBudget(dir,{now=Date.now,limit=10*1024*MIB,dailyLimit=Math.min(limit,4*1024*MIB)}={}){
+ if(!Number.isSafeInteger(limit)||limit<1||limit>500*1024*MIB||!Number.isSafeInteger(dailyLimit)||dailyLimit<1||dailyLimit>limit)throw Error('Invalid budget');
  const file=path.join(dir,'budget.json'),lock=path.join(dir,'service.lock');
  const fd=fs.openSync(lock,'wx',0o600);
  let closed=false;
@@ -37,14 +54,16 @@ function makeBudget(dir,{now=Date.now,limit=10*1024*MIB}={}){
   const s=fs.lstatSync(file);
   if(!s.isFile()||s.isSymbolicLink()||s.size>1024)throw Error('Invalid budget state');
   let state=JSON.parse(fs.readFileSync(file,'utf8'));
-  if(!/^\d{4}-\d{2}$/.test(state.month)||!Number.isSafeInteger(state.bytes)||state.bytes<0)throw Error('Invalid budget state');
+  if(!/^\d{4}-\d{2}$/.test(state.month)||!Number.isSafeInteger(state.bytes)||state.bytes<0||(state.day!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(state.day)||!state.day.startsWith(state.month+'-')||!Number.isSafeInteger(state.dayBytes)||state.dayBytes<0||state.dayBytes>state.bytes))||(state.day===undefined&&state.dayBytes!==undefined))throw Error('Invalid budget state');
   function reserve(bytes){
    if(closed||!Number.isSafeInteger(bytes)||bytes<1)throw Error('Invalid reservation');
-   const m=month(now());
-   if(m<state.month)throw Error('Clock rollback');
+   const time=now(),m=month(time),day=new Date(time).toISOString().slice(0,10);
+   if(m<state.month||(state.day&&day<state.day))throw Error('Clock rollback');
    const used=m===state.month?state.bytes:0;
-   if(used+bytes>limit)return false;
-   const next={month:m,bytes:used+bytes},tmp=path.join(dir,'budget-'+crypto.randomBytes(12).toString('hex')+'.tmp');
+   // Legacy ledgers lack a day field. Charge the entire current month to today until rollover.
+   const usedToday=state.day===day?state.dayBytes:!state.day?used:0;
+   if(used+bytes>limit||usedToday+bytes>dailyLimit)return false;
+   const next={month:m,bytes:used+bytes,day,dayBytes:usedToday+bytes},tmp=path.join(dir,'budget-'+crypto.randomBytes(12).toString('hex')+'.tmp');
    let f;
    try{
     f=fs.openSync(tmp,'wx',0o600);fs.writeFileSync(f,JSON.stringify(next));fs.fsyncSync(f);fs.closeSync(f);f=undefined;
@@ -73,7 +92,8 @@ function createService({catalog,budget,enabled=true,now=Date.now}){
    const match=/^\/v1\/(catalog|video)\/([A-Za-z0-9_-]{11})(\.mp4)?$/.exec(req.url||'');
    if(!match||((match[1]==='video')!==!!match[3]))return json(404,{error:'Not found'});
    const item=catalog.get(match[2]);if(!item)return json(404,{error:'Not found'});
-   if(match[1]==='catalog')return json(200,{id:item.id,title:item.title,size:item.size});
+   if(match[1]==='catalog')return json(200,{id:item.id,title:item.title,size:item.size,...(item.publisher?{publisher:item.publisher}:{})});
+   if(item.publisher)return json(404,{error:'Publisher hosted'});
    if(req.headers.range)return json(416,{error:'Full download only'});
    if(active>=2)return json(429,{error:'Busy'});
    const fd=fs.openSync(item.file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
@@ -97,7 +117,10 @@ function createService({catalog,budget,enabled=true,now=Date.now}){
 }
 function start(){
  if(process.env.OFFLINE_PUBLIC_ENABLED!=='1')throw Error('Public service is disabled');
- const catalog=loadCatalog('/media'),budget=makeBudget('/state');
+ const publishers=JSON.parse(process.env.OFFLINE_PUBLISHER_ORIGINS||'[]');
+ const integer=(name,fallback)=>{const raw=process.env[name];if(raw===undefined)return fallback;if(!/^[1-9][0-9]{0,2}$/.test(raw))throw Error('Invalid quota');return Number(raw)};
+ const monthly=integer('OFFLINE_MONTHLY_GIB',10),daily=integer('OFFLINE_DAILY_GIB',Math.min(monthly,4));
+ const catalog=loadCatalog('/media',{publishers}),budget=makeBudget('/state',{limit:monthly*1024*MIB,dailyLimit:daily*1024*MIB});
  const server=createService({catalog,budget});
  server.on('error',()=>{try{budget.close()}finally{process.exitCode=1}});
  server.listen(8080,'0.0.0.0');

@@ -1,6 +1,7 @@
 'use strict';
 (()=>{const D=TheaterDownloadCore,C=TheaterCore,P=OfflinePCClient,L=TheaterListCore,$=id=>document.getElementById(id),key='offline-theater-download-queue-v1',pendingKey='offline-theater-download-pending-v1',lockKey='offline-theater-import-v1';
-const PUBLIC_MEDIA_ORIGIN=''; // Set only to a verified external HTTPS deployment; blank disables cloud saving.
+const PUBLIC_MEDIA_ORIGIN='';
+const PUBLIC_PUBLISHERS=Object.freeze([]); // Explicit, operator-verified original-file origins only. // Set only to a verified external HTTPS deployment; blank disables cloud saving.
 let db=null,queueDB=null,dir=null,queue=[],busy=false,mutating=false,ac=null,ready=false,storageOK=true,page=0;const pageSize=30,selected=new Set();let pcChecked=false,pcTesting=false,currentCard=null,peerPC=null,linkSession=null,linkChannel=null,linkCreating=false,linkTimer=null,peerBusy=false,pcJobs=[],pcJobsPage=0,pcPending=0;const pcJobSelection=new Set(),pairedKey='offline-pc-trusted-v1',devicesKey='offline-pc-devices-v2';
 const randomDeviceID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 let devices=[],activeDevice=null,pairing=null,deviceSessions=new Map();
@@ -20,7 +21,7 @@ function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('offline-t
 function tx(stores,fn){return new Promise((ok,no)=>{const t=db.transaction(stores,'readwrite');t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||Error('保存エラー'));try{fn(t)}catch(e){t.abort();no(e)}})}
 const all=()=>req(db.transaction('items').objectStore('items').getAll());
 async function getDir(){try{return await(await navigator.storage.getDirectory()).getDirectoryHandle('offline-theater-v1',{create:true})}catch{return null}}
-function normalizeRow(r){try{const via=r.via==='pc'?'pc':'direct',p=via==='pc'?P.source(r.url):D.direct(r.url);return {id:String(r.id||uid()),via,url:p.url,host:p.host,title:D.normalizeTitle(r.title,p.name),pcDevice:via==='pc'&&/^[a-f0-9]{32}$/.test(r.pcDevice||'')?r.pcDevice:'',customTitle:typeof r.customTitle==='boolean'?r.customTitle:!L.oldAutoTitle(r,p.name),status:r.status==='done'?'done':r.status==='error'?'error':'queued',detail:String(r.detail||'').slice(0,500),added:Number(r.added)||Date.now(),selected:r.selected===undefined?r.status!=='done':r.selected===true}}catch{return null}}
+function normalizeRow(r){try{const via=r.via==='pc'?'pc':'direct',p=via==='pc'?P.source(r.url):D.direct(r.url);return {id:String(r.id||uid()),via,url:p.url,host:p.host,title:D.normalizeTitle(r.title,p.name),cloudSize:via==='direct'&&Number.isSafeInteger(r.cloudSize)&&r.cloudSize>0&&r.cloudSize<=64*1048576?r.cloudSize:null,pcDevice:via==='pc'&&/^[a-f0-9]{32}$/.test(r.pcDevice||'')?r.pcDevice:'',customTitle:typeof r.customTitle==='boolean'?r.customTitle:!L.oldAutoTitle(r,p.name),status:r.status==='done'?'done':r.status==='error'?'error':'queued',detail:String(r.detail||'').slice(0,500),added:Number(r.added)||Date.now(),selected:r.selected===undefined?r.status!=='done':r.selected===true}}catch{return null}}
 function openQueue(){return new Promise((ok,no)=>{const r=indexedDB.open('offline-theater-queue-v2',1);r.onupgradeneeded=()=>{r.result.createObjectStore('queue',{keyPath:'id'});r.result.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('別画面で保存リストを使用中です'))})}
 function queueTx(stores,fn){return new Promise((ok,no)=>{const t=queueDB.transaction(stores,'readwrite');t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||Error('リストの保存に失敗しました'));try{fn(t)}catch(e){t.abort();no(e)}})}
 async function load(){queueDB=await openQueue();const done=await req(queueDB.transaction('meta').objectStore('meta').get('legacyImported'));if(!done){let legacy=[];const raw=localStorage.getItem(key);if(raw){const a=JSON.parse(raw);if(!Array.isArray(a))throw Error('旧保存リストの形式が不正です');legacy=a.map(normalizeRow).filter(Boolean)}await queueTx(['queue','meta'],t=>{const s=t.objectStore('queue');for(const r of legacy)s.put(r);t.objectStore('meta').put(true,'legacyImported')});try{localStorage.removeItem(key)}catch{}}queue=(await req(queueDB.transaction('queue').objectStore('queue').getAll())).map(normalizeRow).filter(Boolean).sort((a,b)=>a.added-b.added);selected.clear();for(const r of queue)if(r.selected)selected.add(r.id);storageOK=true}
@@ -120,7 +121,8 @@ async function run(options={}){
       else r.detail+='・PCにも残しています';
       pcJobSelection.delete(j.id);
      }else{
-      const result=await downloadOne(r,signal,wait,i,tasks.length);
+      const transfer=r.cloudSize?{name:D.direct(r.url).name,type:'video/mp4',size:r.cloudSize,fetch:s=>fetch(r.url,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:s})}:null;
+      const result=await downloadOne(r,signal,wait,i,tasks.length,transfer);
       r.detail=(result.duplicate?'保存済み：':'保存完了：')+result.title+' ・ '+C.fmtSize(result.storedSize??result.size)+(result.storedSize<result.size?'（可逆圧縮）':'');
      }
      r.status='done';complete++;r.selected=false;if(tracked)selected.delete(r.id);
@@ -155,11 +157,12 @@ $('cloudSave').onclick=async()=>{
  window.addEventListener('offline',stop);document.addEventListener('visibilitychange',stop);
  try{
   status.textContent='配布ファイルを確認中…';
-  const data=await OfflinePublicMedia.lookup(PUBLIC_MEDIA_ORIGIN,video.id,lookupAbort.signal);
+  const data=await OfflinePublicMedia.lookup(PUBLIC_MEDIA_ORIGIN,video.id,lookupAbort.signal,globalThis.fetch,PUBLIC_PUBLISHERS);
+  if(data.publisher&&!confirm('正式配布元 '+data.publisher+' から直接取得します。配布元にIPアドレス等が伝わる場合があります。続行しますか？'))throw Error('保存を中止しました。');
   if(lookupAbort.signal.aborted||document.hidden||!D.allowed(navigator))throw Error('通信を中止しました。');
   const p=D.direct(data.url),existing=queue.find(x=>x.via==='direct'&&x.url===p.url);
   if(existing?.status==='done'){status.textContent='保存リストでは完了済みです。ライブラリをご確認ください。';return}
-  row=existing?{...existing,status:'queued',detail:'',selected:true}:{id:uid(),via:'direct',url:p.url,host:p.host,title:data.title,customTitle:true,status:'queued',detail:'',added:Date.now(),selected:true};
+  row=existing?{...existing,status:'queued',detail:'',selected:true,cloudSize:data.size}:{id:uid(),via:'direct',url:p.url,host:p.host,title:data.title,cloudSize:data.size,customTitle:true,status:'queued',detail:'',added:Date.now(),selected:true};
   if(!await save([row]))throw Error('保存リストに登録できません。');
   if(existing)queue=queue.map(x=>x.id===row.id?row:x);else queue.push(row);
   selected.add(row.id);status.textContent='保存中。画面を閉じないでください。';
