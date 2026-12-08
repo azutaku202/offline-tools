@@ -10,8 +10,9 @@ services:
     pids_limit: 32
     environment:
       OFFLINE_PUBLIC_ENABLED: "1"
-      OFFLINE_MONTHLY_GIB: ${OFFLINE_MONTHLY_GIB:-10}
-      OFFLINE_DAILY_GIB: ${OFFLINE_DAILY_GIB:-4}
+      OFFLINE_MONTHLY_GIB: ${OFFLINE_MONTHLY_GIB:?Set verified free payload quota}
+      OFFLINE_DAILY_GIB: ${OFFLINE_DAILY_GIB:-}
+      OFFLINE_STORAGE_GIB: ${OFFLINE_STORAGE_GIB:?Set verified free media storage quota}
       OFFLINE_PUBLISHER_ORIGINS: ${OFFLINE_PUBLISHER_ORIGINS:-[]}
     volumes:
       - ./media:/media:ro

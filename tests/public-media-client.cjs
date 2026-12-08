@@ -6,7 +6,7 @@ test('catalog never controls the download destination',async()=>{
  const j={id,title:'Test',size:12,url:'https://attacker.example/file'};
  const f=async(url,options)=>{assert.equal(url,base+'/v1/catalog/'+id);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');return Response.json(j)};
  assert.deepEqual(await C.lookup(base,id,undefined,f),{url:base+'/v1/video/'+id+'.mp4',title:'Test',size:12});
- await assert.rejects(C.lookup(base,id,undefined,async()=>Response.json({...j,size:999999999})));
+ await assert.rejects(C.lookup(base,id,undefined,async()=>Response.json({...j,size:Number.MAX_SAFE_INTEGER+1})));
  await assert.rejects(C.lookup(base,id,undefined,async()=>new Response('x'.repeat(5000))));
  await assert.rejects(C.lookup(base,id,undefined,async()=>new Response(null,{status:404})));
 });
@@ -15,4 +15,10 @@ test('publisher direct downloads require a separately configured trusted origin'
  const publisher='https://creator.example.com',f=async()=>Response.json({id,title:'Original',size:32,publisher,url:'https://untrusted.example/file'});
  await assert.rejects(C.lookup(base,id,undefined,f,[]));
  assert.deepEqual(await C.lookup(base,id,undefined,f,[publisher]),{url:publisher+'/offline-media/'+id+'.mp4',title:'Original',size:32,publisher});
+});
+
+test('large approved originals are accepted; storage limits are enforced by the downloader',async()=>{
+ const publisher='https://creator.example.com',size=1024**3;
+ const data=await C.lookup(base,id,undefined,async()=>Response.json({id,title:'Large original',size,publisher}),[publisher]);
+ assert.equal(data.size,size);
 });

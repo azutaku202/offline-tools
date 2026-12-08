@@ -16,25 +16,27 @@ function approvedOrigins(raw){
  }
  return origins;
 }
-function loadCatalog(root,{publishers=[]}={}){
+function loadCatalog(root,{publishers=[],storageBytes=1024*MIB}={}){
+ if(!Number.isSafeInteger(storageBytes)||storageBytes<1)throw Error('Invalid storage budget');
  const approved=approvedOrigins(publishers);
  const manifest=path.join(root,'catalog.json');
  const st=fs.lstatSync(manifest);
  if(!st.isFile()||st.isSymbolicLink()||st.size>2*MIB)throw Error('Invalid catalog');
  const rows=JSON.parse(fs.readFileSync(manifest,'utf8'));
- if(!Array.isArray(rows)||rows.length>5000)throw Error('Invalid catalog');
- const catalog=new Map();let total=0,localCount=0;
+ if(!Array.isArray(rows))throw Error('Invalid catalog');
+ const catalog=new Map();let total=0;
  for(const r of rows){
   if(!r||typeof r.id!=='string'||!ID.test(r.id)||catalog.has(r.id)||typeof r.title!=='string'||!r.title.trim()||r.title.length>200||r.approved!==true||typeof r.rightsRecord!=='string'||!r.rightsRecord.trim()||r.rightsRecord.length>500)throw Error('Invalid approved item');
   if(r.publisher!==undefined){
-   if(!approved.has(r.publisher)||!Number.isSafeInteger(r.size)||r.size<12||r.size>64*MIB)throw Error('Invalid approved publisher item');
+   if(!approved.has(r.publisher)||!Number.isSafeInteger(r.size)||r.size<12)throw Error('Invalid approved publisher item');
    catalog.set(r.id,Object.freeze({id:r.id,title:r.title.trim(),publisher:r.publisher,size:r.size}));continue;
   }
-  if(typeof r.sha256!=='string'||!HASH.test(r.sha256)||++localCount>100)throw Error('Invalid hosted media');
+  if(typeof r.sha256!=='string'||!HASH.test(r.sha256))throw Error('Invalid hosted media');
   const file=path.join(root,r.id+'.mp4'),fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
   try{
    const s=fs.fstatSync(fd);
-   if(!s.isFile()||s.size<12||s.size>64*MIB||(total+=s.size)>1024*MIB)throw Error('Invalid media size');
+   if(!s.isFile()||!Number.isSafeInteger(s.size)||s.size<12||s.size>storageBytes-total)throw Error('Invalid media size');
+   total+=s.size;
    const h=crypto.createHash('sha256'),buf=Buffer.alloc(65536);let n;
    while((n=fs.readSync(fd,buf,0,buf.length,null))>0)h.update(buf.subarray(0,n));
    if(h.digest('hex')!==r.sha256)throw Error('Invalid media digest');
@@ -44,8 +46,8 @@ function loadCatalog(root,{publishers=[]}={}){
  return catalog;
 }
 const month=now=>new Date(now).toISOString().slice(0,7);
-function makeBudget(dir,{now=Date.now,limit=10*1024*MIB,dailyLimit=Math.min(limit,4*1024*MIB)}={}){
- if(!Number.isSafeInteger(limit)||limit<1||limit>500*1024*MIB||!Number.isSafeInteger(dailyLimit)||dailyLimit<1||dailyLimit>limit)throw Error('Invalid budget');
+function makeBudget(dir,{now=Date.now,limit=10*1024*MIB,dailyLimit=limit}={}){
+ if(!Number.isSafeInteger(limit)||limit<1||!Number.isSafeInteger(dailyLimit)||dailyLimit<1||dailyLimit>limit)throw Error('Invalid budget');
  const file=path.join(dir,'budget.json'),lock=path.join(dir,'service.lock');
  const fd=fs.openSync(lock,'wx',0o600);
  let closed=false;
@@ -62,7 +64,7 @@ function makeBudget(dir,{now=Date.now,limit=10*1024*MIB,dailyLimit=Math.min(limi
    const used=m===state.month?state.bytes:0;
    // Legacy ledgers lack a day field. Charge the entire current month to today until rollover.
    const usedToday=state.day===day?state.dayBytes:!state.day?used:0;
-   if(used+bytes>limit||usedToday+bytes>dailyLimit)return false;
+   if(bytes>limit-used||bytes>dailyLimit-usedToday)return false;
    const next={month:m,bytes:used+bytes,day,dayBytes:usedToday+bytes},tmp=path.join(dir,'budget-'+crypto.randomBytes(12).toString('hex')+'.tmp');
    let f;
    try{
@@ -104,23 +106,37 @@ function createService({catalog,budget,enabled=true,now=Date.now}){
     if(!budget.reserve(item.size))return json(429,{error:'Transfer quota reached'});
     active++;
     const stream=fs.createReadStream(item.file,{fd,autoClose:true});owns=false;
-    const timer=setTimeout(()=>{stream.destroy();res.destroy()},180000);timer.unref();
+    const abortTransfer=()=>{stream.destroy();res.destroy()};
+    res.setTimeout(30000,abortTransfer);
+    const timer=setTimeout(abortTransfer,30*60*1000);timer.unref();
     try{
      res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':String(item.size),'Content-Disposition':'attachment; filename="'+item.id+'.mp4"','Accept-Ranges':'none'});
      await pipeline(stream,res);
-    }finally{clearTimeout(timer);active--}
+    }finally{clearTimeout(timer);res.setTimeout(0);active--}
    }finally{if(owns)fs.closeSync(fd)}
   }catch{if(res.headersSent)res.destroy();else json(503,{error:'Service unavailable'})}
  });
  server.maxConnections=24;server.keepAliveTimeout=5000;server.maxRequestsPerSocket=20;
  return server;
 }
+function quotaConfig(env){
+ const read=(name,fallback)=>{
+  const raw=env[name];
+  if(raw===undefined||raw===''){if(fallback!==undefined)return fallback;throw Error('Verified free quota required: '+name)}
+  if(typeof raw!=='string'||!/^[1-9][0-9]*$/.test(raw))throw Error('Invalid quota: '+name);
+  const bytes=Number(raw)*1024*MIB;
+  if(!Number.isSafeInteger(bytes)||bytes<1)throw Error('Invalid quota: '+name);
+  return bytes;
+ };
+ const monthly=read('OFFLINE_MONTHLY_GIB'),daily=read('OFFLINE_DAILY_GIB',monthly),storageBytes=read('OFFLINE_STORAGE_GIB');
+ if(daily>monthly)throw Error('Daily quota exceeds monthly quota');
+ return {limit:monthly,dailyLimit:daily,storageBytes};
+}
 function start(){
  if(process.env.OFFLINE_PUBLIC_ENABLED!=='1')throw Error('Public service is disabled');
  const publishers=JSON.parse(process.env.OFFLINE_PUBLISHER_ORIGINS||'[]');
- const integer=(name,fallback)=>{const raw=process.env[name];if(raw===undefined)return fallback;if(!/^[1-9][0-9]{0,2}$/.test(raw))throw Error('Invalid quota');return Number(raw)};
- const monthly=integer('OFFLINE_MONTHLY_GIB',10),daily=integer('OFFLINE_DAILY_GIB',Math.min(monthly,4));
- const catalog=loadCatalog('/media',{publishers}),budget=makeBudget('/state',{limit:monthly*1024*MIB,dailyLimit:daily*1024*MIB});
+ const quota=quotaConfig(process.env);
+ const catalog=loadCatalog('/media',{publishers,storageBytes:quota.storageBytes}),budget=makeBudget('/state',quota);
  const server=createService({catalog,budget});
  server.on('error',()=>{try{budget.close()}finally{process.exitCode=1}});
  server.listen(8080,'0.0.0.0');
@@ -128,4 +144,4 @@ function start(){
  process.once('SIGTERM',shutdown);process.once('SIGINT',shutdown);
 }
 if(require.main===module)start();
-module.exports={loadCatalog,makeBudget,createService,month};
+module.exports={loadCatalog,makeBudget,createService,month,quotaConfig};

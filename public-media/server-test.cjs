@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
-const {loadCatalog,makeBudget,createService,month}=require('./server.cjs');
+const {loadCatalog,makeBudget,createService,month,quotaConfig}=require('./server.cjs');
 const ID='abcdefghijk',ORIGIN='https://azutaku202.github.io';
 function fixture(t,cleanup=true){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'offline-approved-'));
@@ -56,4 +56,23 @@ test('daily budget persists and does not consume entire monthly budget in one da
  assert.equal(b.reserve(20),true);assert.equal(b.reserve(1),false);b.close();
  b=makeBudget(f.state,{now:()=>now,limit:100,dailyLimit:20});
  assert.equal(b.reserve(1),false);now+=86400000;assert.equal(b.reserve(20),true);assert.equal(b.reserve(1),false);b.close();
+});
+
+test('verified deployment quotas replace fixed 500 GiB ceiling and daily cap',t=>{
+ const GiB=1024**3;
+ assert.throws(()=>quotaConfig({}));
+ assert.throws(()=>quotaConfig({OFFLINE_MONTHLY_GIB:'0',OFFLINE_STORAGE_GIB:'1'}));
+ assert.throws(()=>quotaConfig({OFFLINE_MONTHLY_GIB:'9007199254740991',OFFLINE_STORAGE_GIB:'1'}));
+ const q=quotaConfig({OFFLINE_MONTHLY_GIB:'1000',OFFLINE_STORAGE_GIB:'20'});
+ assert.deepEqual(q,{limit:1000*GiB,dailyLimit:1000*GiB,storageBytes:20*GiB});
+ const f=fixture(t),b=makeBudget(f.state,q);
+ assert.equal(b.reserve(501*GiB),true);
+ assert.equal(b.reserve(500*GiB),false);
+ b.close();
+});
+test('publisher file size follows metadata and hosted file size follows configured storage',t=>{
+ const f=fixture(t),p=path.join(f.media,'catalog.json'),publisher='https://creator.example.com';
+ assert.throws(()=>loadCatalog(f.media,{storageBytes:12}));
+ fs.writeFileSync(p,JSON.stringify([{id:ID,title:'Large original',approved:true,rightsRecord:'Verified',publisher,size:1024**3}]));
+ assert.equal(loadCatalog(f.media,{publishers:[publisher]}).get(ID).size,1024**3);
 });

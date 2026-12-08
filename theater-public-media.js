@@ -21,7 +21,7 @@ async function lookup(base,id,signal,fetcher=globalThis.fetch,publishers=[]){
  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>4096)throw Error('応答が大きすぎます');parts.push(value)}}finally{try{await reader.cancel()}catch{}reader.releaseLock()}
  const data=new Uint8Array(n);let offset=0;for(const p of parts){data.set(p,offset);offset+=p.length}
  const j=JSON.parse(new TextDecoder().decode(data));
- if(j?.id!==id||typeof j.title!=='string'||!j.title.trim()||j.title.length>200||!Number.isSafeInteger(j.size)||j.size<1||j.size>64*1048576)throw Error('配布ファイルの情報が不正です');
+ if(j?.id!==id||typeof j.title!=='string'||!j.title.trim()||j.title.length>200||!Number.isSafeInteger(j.size)||j.size<1)throw Error('配布ファイルの情報が不正です');
  if(j.publisher!==undefined){
   if(typeof j.publisher!=='string'||!Array.isArray(publishers)||publishers.length>16||!publishers.includes(j.publisher)||endpoint(j.publisher)!==j.publisher)throw Error('未承認の配布元です。');
   return {url:j.publisher+'/offline-media/'+id+'.mp4',title:j.title.trim(),size:j.size,publisher:j.publisher};
