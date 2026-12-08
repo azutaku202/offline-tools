@@ -1,2 +1,16 @@
 # Optional game BGM pack
-No third-party audio is included. Before publishing any approvedPack entry, document official source, composer conditions, legitimate acquisition date, and permission to distribute in OFFLINE, a multipurpose PWA. Consult the provider where required. Never scrape or hotlink source sites. Each entry must specify id, file bgm-pack-<id>.bin, exact size, SHA-256, and authorization record. Renaming or encoding is not permission. Keep optional assets out of version.json; only fetch after explicit consent. Maintain credits, terms, compliance response and removal. Update pack version and consent key for changed terms. Verify on iOS before release.
+As of 4.1.56, no third-party audio is shipped. The source catalogue is not a grant of permission. Game-integrated background music is conditionally allowed by OpenTracks and 魔王魂:
+- https://opentracks.com/help/articles/license/
+- https://opentracks.com/help/articles/game_trpg/
+- https://opentracks.com/help/articles/terms/
+- https://maou.audio/rule/
+
+Acquire each file through its official permitted download process, once on the developer side. Do not automate collection, hotlink or distribute source MP3s. Confirm the intended distribution and any additional source conditions before release. The built package contains a game-specific header, not encryption or DRM, and the three game-use safeguards must be maintained: extraction/outside-use prohibition, user acceptance and appropriate response to violations. Do not offer the music as a material library or allow export into created content. For complaints, disable the relevant entry and remove its distribution file. Review use on this multipurpose PWA.
+
+The private source directory should contain one correctly identified MP3 per catalogue ID: garden, trick, pursuit, clap, factory, japan, wild, walk, light, thief, traveler, burning. Use the exact official source for each. The private review JSON must contain per-ID records with source (matching catalogue URL), acquired (ISO date), authorization (documented actual licence basis), reviewer, and game_distribution_reviewed (true only after review). Do not commit private files or personal reviewer data.
+
+Run from the repository on the developer machine:
+```sh
+python3 scripts/prepare_bgm_pack.py --source /private/source --review /private/review.json --output /private/staged-bgm
+```
+The script validates all 12 sources, MP3 duration, full decode, duplicate files, byte limits and SHA-256; it never downloads, commits or publishes. Review the staged packages and authorization text, then integrate only approved game data into the release, regenerate the release manifest/hash and version (including packVersion), run the existing release integrity and BGM tests, and verify Safari/iPhone online consent, cancellation, failed downloads and offline playback. Keep optional package files out of the normal app update manifest. A changed approved package list automatically triggers fresh consent. Until the real files are available, the app provides an explicit original BGM option and never claims extra music is available.
