@@ -204,7 +204,13 @@
     "./sc-audio53-harmonic-01.js",
     "./sc-audio53-harmonic-02.js",
     "./sc-audio53-harmonic-03.js",
-    "./local-scorebook.js"
+    "./local-scorebook.js",
+    "./offline-trophies.js",
+    "./profile.html",
+    "./trophies.html",
+    "./trophy-collection.css",
+    "./trophy-collection.js",
+    "./trophy-page.js"
   ],
   "sha256": {
     "./index.html": "be88755936880111d6f6329525a83063e813eec397a7c28b0638ab5440e68991",
@@ -213,7 +219,7 @@
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "b3f8e3dd48b7fb6cc6b241852144ff92cdfd5b492e46560bf03fe167c616fa3e",
-    "./games.html": "53ce8c95dc0161fe7bcf30fe059c56595c81dbaf62600644957dda188c2583ee",
+    "./games.html": "3ec8e5196c9e6324fbc3206e02bb213289281c7f6796aff59012496668fa10fb",
     "./tools.html": "5bf0e94914ef4c7a4e3cf02c7609bcf7ace55c221c57b4c3819b2a035952aa69",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./music-00.mp3": "c5263306c42946225ee6d0a7437a0a8daaf560c1a774a75c699ef0f6f4a10dc1",
@@ -258,7 +264,7 @@
     "./update.js": "31ef7a371f6ec6ef7697f6a64e72e6e5d12e46ea2c3c865d8db4e2c27fb54868",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "369939cdd3c244a36a53cd6ca9e67804c14a296f2c3b06b21984fe6f8c45870f",
-    "./privacy.html": "939db57bcacfa73d91402e72bf81ed4e01c6e342cd22f6298b2d8658f152c8ae",
+    "./privacy.html": "ebf3939b2cf968e094c16957c72d736422823d9668c894bcc7ef907cc9ac7093",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "b70149f0b42cc2a4e023aacf9e7ca221884cff51a133e70005c6008f45d971b6",
     "./se-burst.mp3": "9ff6d8aae379e1159c6087b2c34d8a3bf56b7f9639ad47817bca1246e36459c1",
@@ -320,7 +326,7 @@
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
     "./ui41.js": "c2fff004006f0bca685ffc219c2be3235407bd8df69fc3d04a98970370ad3501",
-    "./ui41.css": "c38f6b2a30361dea8a69600620cfe8717e704e77ed830a8220e54bedc541450b",
+    "./ui41.css": "b6d137c3c95445a843ee3c0c182e902073e9b5468c1ae1e97aa74e11fd1a2c8c",
     "./arcade418.js": "5f9371057f2e6ac14c9149fe7cf61497b740fe11f0eabf65cabb4d13ed64e30c",
     "./battle411.js": "7b5f9c34e84b2c239e22c5f08d2f636c41b98b49f3b3e617be5a4211334abd27",
     "./online412.js": "d71125a864d67ee18b9d326315a713853bf7655188b437b72007b47b7e8e9f7c",
@@ -407,6 +413,12 @@
     "./sc-audio53-harmonic-01.js": "5f5daedb9b49be58e4e50032891dee41335aa50de31cf326c583ee324b5cc128",
     "./sc-audio53-harmonic-02.js": "ecc7ef21401392b9ca78c7155732d66fe9cf8cb34f4d6fbe17e5b9d802f07784",
     "./sc-audio53-harmonic-03.js": "2ed0f321598db46986aaa97d223c7dafd73dd843f6c548a62b5b9191c0638718",
-    "./local-scorebook.js": "90a1083b813cc802fac7ed669c8f658f52e09572c3f624a76a3c2777627cd470"
+    "./local-scorebook.js": "90a1083b813cc802fac7ed669c8f658f52e09572c3f624a76a3c2777627cd470",
+    "./offline-trophies.js": "1bef13e2644a524a2112d6b87481946c20a55a81ae8bd4f983bcb31a1ac47b95",
+    "./profile.html": "3818b6051d0e685c73de7a14a886c3f5b6cdff1dfe63a737f693ef75ba41c9d0",
+    "./trophies.html": "0bd5c46e8d26d6b2efa452f15b30c3c8ff6d31ed29f85508c2ed2a0a77e90451",
+    "./trophy-collection.css": "a7c14d171d7afe417794e7daf946804907ee65a63468b0dab6dd50a9ff3039df",
+    "./trophy-collection.js": "d057394cacb1f94b9b3e4c095db106f688c59955a4cde6f7aa8f6b1b79e49295",
+    "./trophy-page.js": "d4431fd86d8bec8e2814bd59bef78031903bc96216901acdf3164bd189ea6f20"
   }
 }
