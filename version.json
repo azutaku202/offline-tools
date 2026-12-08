@@ -1,6 +1,6 @@
 {
-  "version": "4.1.73",
-  "cache": "offline-v4.1.73",
+  "version": "4.1.74",
+  "cache": "offline-v4.1.74",
   "files": [
     "./",
     "./index.html",
@@ -175,22 +175,23 @@
     "./award-effects72.js",
     "./rank73.js",
     "./rank73.css",
-    "./ranking.html"
+    "./ranking.html",
+    "./controls74.js"
   ],
   "sha256": {
-    "./index.html": "b6183375818afba2cc458485552e6d25ac0f491c33d973cabf04960f20d7b909",
+    "./index.html": "92b340adaa292bcfb59ee3b11cac2ebe74c3bef1188364d282b2809e8cb90836",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./game.html": "69bc49a7f29b91de848c40c0613d8113834ceb18b57942f0817d29859ef36012",
-    "./games.html": "c1d268a4a150f28b027b84beafdddc4c773a6ba7fc91d6a03ec1588ca36d0f8d",
+    "./game.html": "adcd2780c3e5556b43f60ca3576116ebdcaf5d07e0dda502e542bdf106873bd9",
+    "./games.html": "2687249ffa106ea039d23e07323e6d57a34406442efbd82aef57d9d7461deee0",
     "./tools.html": "5bf0e94914ef4c7a4e3cf02c7609bcf7ace55c221c57b4c3819b2a035952aa69",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
     "./update.js": "94c4cb63f2e0f47cfba7d542d7ad7c93c7dae2392a574742261f6bfdfc366340",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
-    "./versus.html": "e9a596b49e9e1a0474cc8e9e47f8e103a931f6edb97a7910f74e542dcaa97aeb",
+    "./versus.html": "c938e222c55e6301b6b56c9d5eaaf1996c73a3d485f2486644a10e5aa821851d",
     "./privacy.html": "d9b7015f6c3f8aa27349ecf88ab556889565de928aa03bbc834bb2d9d4fcdc26",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "af1821a12b29d35f02d4397eb4f4802f6260818162d2691b7145bc77d0152c48",
@@ -229,7 +230,7 @@
     "./friend34.js": "f1d3a21f38b74015032592d8e3143521235b1bd1ba937f6cf5c59dad18056056",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "8a7cd2bdfd59090bd7fefacfed3df926ccf0c1a1570be68ab45d052df7fabecd",
+    "./install.html": "c0801cab4abd19f445e971a30553ef5c20bedffaa05002a081418de2aa848601",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -253,9 +254,9 @@
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
     "./ui41.js": "c2fff004006f0bca685ffc219c2be3235407bd8df69fc3d04a98970370ad3501",
     "./ui41.css": "b6d137c3c95445a843ee3c0c182e902073e9b5468c1ae1e97aa74e11fd1a2c8c",
-    "./arcade418.js": "ffff0535b0c353e34ffa1ed2c0897f8c6f3e50d7de10624624eae3a2525801fa",
+    "./arcade418.js": "723ccd313e2571ca93aeb9284a8cb0d70dd8f307693fec584baf54a8b4ac9db2",
     "./battle411.js": "38a5a47223a029031a69f9511f550630f8d1d0a11a41cbfe5479bffb92f226ed",
-    "./online412.js": "07ca9fd3fa422990d173db622ee84c0f852f051b1464ae825019d0a3cf63b222",
+    "./online412.js": "ec953505eec6ea563fc0ecc392b6d28c3cec24c7bcf575a5aeabdd1b5986f8cf",
     "./map-station-codec.js": "e10f306306d19e1abad90ca185085e08add4bdee186b0be01e0aa4abd62b1b64",
     "./map-stations-data.js": "b83c7a3cd208b3bacfa6be40dd262372ebdaf3250c983f73cb4dc4ada684a58a",
     "./wait-desk.js": "18612ea55acaf3e82edc888fd62385683ec1a3be5e44d30500a7f0256751a9e6",
@@ -349,6 +350,7 @@
     "./award-effects72.js": "85e3838b208e8f37b61387d5352f06f69c02a67ebd26e58aacf28dc7415394cd",
     "./rank73.js": "9f47e8fc2548b11ea978b5a9e8f252e55130a48c3c6e1bc081f97dbaeb45b9b2",
     "./rank73.css": "8c9d431d715a97fb6b0fe6b1efffd5f5b77aa9198d5647b8fb70e4ea936e2733",
-    "./ranking.html": "89efdb823b6c67fc130e1e1a157cc5b720f875d2d6c3259813401aea164fcced"
+    "./ranking.html": "89efdb823b6c67fc130e1e1a157cc5b720f875d2d6c3259813401aea164fcced",
+    "./controls74.js": "5e793695359bd2a11f83100feee359724582c9e798ed476af7e68d3c56c8a569"
   }
 }
