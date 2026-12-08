@@ -39,8 +39,7 @@ async function retryRow(r){if(busy||mutating||!ready)return;mutating=true;try{co
 function quickControls(){
  const locked=!ready||deviceActionsLocked();
  $('quickSavePaste').disabled=locked;$('quickSaveUrl').disabled=locked;
- let p=null;try{p=TheaterQuickSave.target($('quickSaveUrl').value)}catch{}
- $('quickSaveSubmit').disabled=locked||!p;
+ $('quickSaveSubmit').disabled=locked||!$('quickSaveUrl').value.trim();
  $('quickSaveSubmit').textContent=quickActive?'保存中…':'保存する';
  document.body.classList.toggle('advanced-open',$('advancedSave').open);
  document.body.classList.toggle('download-active',busy);
@@ -151,21 +150,21 @@ async function run(options={}){
 }
 
 $('advancedSave').ontoggle=quickControls;
-$('quickSaveUrl').oninput=()=>{if(!quickActive)$('quickSaveStatus').textContent='';quickControls()};
+$('quickSaveUrl').oninput=()=>{if(!quickActive){$('quickSaveStatus').textContent='';$('quickSaveUrl').removeAttribute('aria-invalid')}quickControls()};
 $('quickSavePaste').onclick=async()=>{
- try{const text=await navigator.clipboard.readText();if(!text.trim())throw Error('empty');$('quickSaveUrl').value=text.trim();$('quickSaveStatus').textContent='リンクを確認して保存ボタンを押してください。';quickControls()}
+ try{const text=await navigator.clipboard.readText();if(!text.trim())throw Error('empty');$('quickSaveUrl').value=text.trim();$('quickSaveUrl').removeAttribute('aria-invalid');$('quickSaveStatus').textContent='';quickControls()}
  catch{$('quickSaveStatus').textContent='入力欄を長押しして貼り付けてください。';$('quickSaveUrl').focus()}
 };
 $('quickSaveForm').onsubmit=async e=>{
  e.preventDefault();if(!ready||deviceActionsLocked())return;
  const status=$('quickSaveStatus');
- let p;try{p=TheaterQuickSave.target($('quickSaveUrl').value)}catch(e){status.textContent=e.message;return}
+ let p;try{p=TheaterQuickSave.target($('quickSaveUrl').value);$('quickSaveUrl').removeAttribute('aria-invalid')}catch(e){$('quickSaveUrl').setAttribute('aria-invalid','true');status.textContent=e.message;return}
  if(p.kind==='youtube'){
-  if(p.kindOfVideo!=='video'){status.textContent='一括保存は詳細メニューをご利用ください。';$('advancedSave').open=true;return}
+  if(p.kindOfVideo!=='video'){status.textContent='動画を1本選んで、そのURLを入力してください。再生リストは公式保存で管理できます。';$('quickSaveHelp').open=true;return}
   if(!D.allowed(navigator)){status.textContent='Wi-Fiに接続してください。';return}
   if(!confirm('Palladiumで動画を取得します。保存が認められた動画であること、Wi-Fi接続・モバイルデータOFFを確認しましたか？'))return;
-  status.textContent='Palladiumで保存してください。開けない場合は下の「初めて使う方」から導入してください。OFFLINEに保存するにはファイル追加が必要です。';
-  try{location.assign(TheaterQuickSave.nativeLink(p))}catch{status.textContent='Palladiumを開けません。初めて使う方から導入してください。'}
+  status.textContent='Palladiumで保存 → 下のボタンからファイル追加。開かない場合は「初回設定・使い方」を確認してください。';
+  try{location.assign(TheaterQuickSave.nativeLink(p))}catch{status.textContent='Palladiumを開けません。「初回設定・使い方」から導入してください。';$('quickSaveHelp').open=true}
   return;
  }
  const row=TheaterQuickSave.task(p,uid());

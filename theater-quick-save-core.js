@@ -5,7 +5,7 @@
   if(!value||value.length>8192||/\s/.test(value))throw Error('動画のHTTPSリンクを1件入力してください');
   const official=Y.parse(value);
   if(official)return {kind:'youtube',url:official.url,kindOfVideo:official.kind};
-  const u=new URL(value),host=u.hostname.toLowerCase().replace(/\.$/,'');
+  let u;try{u=new URL(value)}catch{throw Error('有効な動画のURLを入力してください')}const host=u.hostname.toLowerCase().replace(/\.$/,'');
   if(['youtube.com','youtu.be','googlevideo.com','youtube-nocookie.com','ytimg.com'].some(d=>host===d||host.endsWith('.'+d)))throw Error('YouTubeの動画ページまたは再生リストの公式リンクを入力してください');
   const p=D.direct(value);return {kind:'direct',...p};
  }
