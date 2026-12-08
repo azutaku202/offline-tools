@@ -13,10 +13,10 @@ function shEntered43(st,s){return st.a.some((p,i)=>p?.s===s&&p.k==='K'&&shZone(s
 function shDeclare43(st){const s=st.s,points=shPoints43(st,s,true),count=st.a.filter((p,i)=>p?.s===s&&p.k!=='K'&&shZone(s,i)).length,valid=shEntered43(st,s)&&!shCheck(st.a,s)&&count>=10&&points>=24;return {points,count,result:!valid?'lose':points>=31?'win':'replay'}}
 function shRepeat43(history,st){const matches=history.map((h,i)=>h.key===shKey(st)?i:-1).filter(i=>i>=0);if(matches.length<4)return null;const seq=history.slice(matches.at(-4)+1),perp=[1,-1].find(x=>seq.some(h=>h.s===x)&&seq.filter(h=>h.s===x).every(h=>h.check));return {perp:perp||0}}
 function sh50043(history,st){return history.length-1>=500&&!shCheck(st.a,st.s)}
-function magStrength44(d,field,power,repel){if(d>=field)return 0;const t=Math.max(0,1-d/field);return repel?power*t*t*(1+7*t*t*t):power*t*t/(1+d/120)}
+function magStrength44(d,field,power,repel){if(d>=field)return 0;const t=Math.max(0,1-d/field);return power*t*t*(1+7*t*t*t)}
 function magForce44(p,m,dt,field,power,now){let dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);if(d>=field)return 0;let nx,ny;const rvx=p.vx-(m.vx||0),rvy=p.vy-(m.vy||0);if(d<1e-5){const v=Math.hypot(rvx,rvy);nx=v?-rvx/v:0;ny=v?-rvy/v:(m.y<225?1:-1)}else{nx=dx/d;ny=dy/d}
- const repel=m.pol===1,close=Math.max(0,1-d/Math.min(46,field*.36)),inward=Math.max(0,-(rvx*nx+rvy*ny)),force=magStrength44(d,field,power,repel),boost=repel?1+Math.min(1.6,inward/430)*close:1;
- p.vx+=nx*force*boost*m.pol*dt;p.vy+=ny*force*boost*m.pol*dt;
+ const repel=true,close=Math.max(0,1-d/Math.min(46,field*.36)),inward=Math.max(0,-(rvx*nx+rvy*ny)),force=magStrength44(d,field,power,repel),boost=repel?1+Math.min(1.6,inward/430)*close:1;
+ p.vx+=nx*force*boost*dt;p.vy+=ny*force*boost*dt;
  if(!repel||close<=0||inward<30)return 0;
  const last=p.magHits44||(p.magHits44={}),id=m.id||0;if(now-(last[id]??-Infinity)<.16)return 0;
  const radial=p.vx*nx+p.vy*ny,target=Math.min(1120,(210+power*.28+Math.min(600,inward)*.8)*(.42+.58*close)),kick=Math.max(0,target-radial);
@@ -34,7 +34,7 @@ function rescue(p,pads,dt,W,H,r,padR,magnetic,goal){
  p.x=clamp(p.x,r,W-r);p.y=clamp(p.y,r,H-r);
  const edge=Math.min(p.x-r,W-r-p.x,p.y-r,H-r-p.y)<10;
  const near=pads.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(magnetic?90:r+padR+22));
- const pulled=magnetic&&pads.some(q=>q.pol===-1&&Math.hypot(q.x-p.x,q.y-p.y)<30);
+ const pulled=false;
  if(p.escape411>0||!((edge&&near)||pulled)){p.trap411=null;return 0}
  let t=p.trap411;
  if(!t||Math.hypot(p.x-t.x,p.y-t.y)>23){p.trap411={x:p.x,y:p.y,age:0};return 0}
@@ -69,7 +69,7 @@ function hockeyNew(magnetic=false,n=1){const W=360,H=magnetic?450:530;return {W,
 function hockeyInput(g,i,input){
  if(g.done||i<0||i>1||!input||typeof input!=='object')return false;
  const q=g.pads[i];if(input.x!==null&&input.y!==null&&(!Number.isFinite(input.x)||!Number.isFinite(input.y)))return false;
- if(input.pol===1||input.pol===-1)q.pol=input.pol;
+ q.pol=1;
  if(input.x===null||input.y===null){q.target=null;return true}
  q.target={x:clamp(input.x,g.padR,g.W-g.padR),y:clamp(input.y,i?g.H/2+g.padR:g.padR,i?g.H-g.padR:g.H/2-g.padR)};return true
 }
@@ -131,7 +131,7 @@ function mount(ctx,game,root,msg,status,beep){
  }else{
   const c=el('canvas');c.width=360;c.height=magnetic?450:530;c.style.cssText='width:min(100%, 43vh);height:auto;touch-action:none;display:block;margin:auto;background:#192d35;border-radius:12px';root.append(c);const ctx2=c.getContext('2d'),ctl=el('div');root.append(ctl);ctl.append(el('p','下側があなたの陣地。7点先取。'));let polButton;
   function apply(){if(host&&g)hockeyInput(g,0,input)}
-  if(magnetic){polButton=el('button','＋ 斥力');polButton.onclick=()=>{input.pol=-input.pol;polButton.textContent=input.pol===1?'＋ 斥力':'− 引力';beep();apply();if(!host)send({input})};ctl.append(polButton)}
+  if(magnetic)ctl.append(el('span','斥力専用・近づけて弾く'));
   let pointer=null;function pos(e){const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;return host?{x:c.width-x,y:c.height-y}:{x,y}}
   function aim(e){const q=pos(e);input.x=q.x;input.y=q.y;apply()}
   on(c,'pointerdown',e=>{if(stopped||!g||g.done||pointer!==null)return;const r=c.getBoundingClientRect();if(e.clientY<r.top+r.height/2)return;e.preventDefault();pointer=e.pointerId;try{c.setPointerCapture(pointer)}catch{}aim(e)});
@@ -141,7 +141,7 @@ function mount(ctx,game,root,msg,status,beep){
   on(window,'blur',release);on(document,'visibilitychange',()=>{release();last=0;acc=0});
   function circle(x,y,r,col,stroke){ctx2.beginPath();ctx2.arc(x,y,r,0,Math.PI*2);ctx2.fillStyle=col;ctx2.fill();if(stroke){ctx2.strokeStyle=stroke;ctx2.lineWidth=2;ctx2.stroke()}}
   function draw(){if(!g){msg.textContent='開始データを待っています…';return}const {W,H,goal,padR}=g,xy=p=>host?[W-p.x,H-p.y]:[p.x,p.y];ctx2.fillStyle=host?'#254763':'#4a2f36';ctx2.fillRect(0,0,W,H/2);ctx2.fillStyle=host?'#4a2f36':'#254763';ctx2.fillRect(0,H/2,W,H/2);ctx2.strokeStyle='#d5e2dc77';ctx2.lineWidth=2;ctx2.strokeRect(3,3,W-6,H-6);ctx2.beginPath();ctx2.moveTo(0,H/2);ctx2.lineTo(W,H/2);ctx2.stroke();ctx2.beginPath();ctx2.arc(W/2,H/2,45,0,Math.PI*2);ctx2.stroke();ctx2.fillStyle=host?'#82bded':'#ec8a8a';ctx2.fillRect((W-goal)/2,0,goal,8);ctx2.fillStyle=host?'#ec8a8a':'#82bded';ctx2.fillRect((W-goal)/2,H-8,goal,8);
-   for(let i=0;i<2;i++){const p=g.pads[i],[x,y]=xy(p),col=i?'#8ac8ff':'#ffaca0';if(magnetic)circle(x,y,145,p.pol===1?'#ffc46b13':'#85e6c613',col+'44');circle(x,y,padR,col,'#ffffff');if(magnetic){ctx2.fillStyle='#172f39';ctx2.font='bold 23px system-ui';ctx2.textAlign='center';ctx2.fillText(p.pol===1?'+':'−',x,y+8)}}
+   for(let i=0;i<2;i++){const p=g.pads[i],[x,y]=xy(p),col=i?'#8ac8ff':'#ffaca0';if(magnetic)circle(x,y,145,'#ffc46b13',col+'44');circle(x,y,padR,col,'#ffffff');if(magnetic){ctx2.fillStyle='#172f39';ctx2.font='bold 23px system-ui';ctx2.textAlign='center';ctx2.fillText('+',x,y+8)}}
    for(const p of g.pucks){const [x,y]=xy(p);circle(x,y,g.r,'#ffedc3','#41545c')}
    if(input.x!==null&&!g.done){const [x,y]=xy(input);ctx2.strokeStyle='#ffffff99';ctx2.lineWidth=1;ctx2.beginPath();ctx2.arc(x,y,padR+6,0,Math.PI*2);ctx2.stroke()}
    const t='あなた '+g.scores[ctx.slot]+' 対 '+g.scores[1-ctx.slot]+' 相手'+(g.done?'　FINISH':'')+(g.note?'　'+g.note:'');if(msg.textContent!==t){msg.textContent=t;if(g.done)window.dispatchEvent(new CustomEvent('offline-online-bgm-scene',{detail:'result'}))}if(polButton)polButton.disabled=g.done

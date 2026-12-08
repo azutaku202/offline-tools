@@ -21,7 +21,7 @@ function create(storage,namespace,defs,clock=Date.now){
  function evaluate(metrics,{derived=false,quiet=false}={}){
   const fresh=[];let failed=false;
   for(const d of defs){if(!!d.derived!==derived||!integer(metrics[d.metric])||metrics[d.metric]<d.target)continue;const a=saveDate(d.id);if(!a.ok){failed=true;continue}if(a.fresh&&!quiet)fresh.push({...d,at:a.at})}
-  return {fresh,failed};
+  if(fresh.length)root.OfflineAward72?.enqueue(fresh);return {fresh,failed};
  }
  function toggle(id,metrics={}){
   if(!rows(metrics).some(d=>d.id===id&&d.earned))return {ok:false,reason:'未獲得の記念品は飾れません。'};
@@ -48,7 +48,7 @@ const shapes={
  seal:'M50 9L63 21L80 19L83 36L94 50L83 64L80 81L63 79L50 91L37 79L20 81L17 64L6 50L17 36L20 19L37 21Z M26 50H74 M50 27V73',
  cup:'M27 16H73V38Q73 58 55 65V75H72V84H28V75H45V65Q27 58 27 38Z M27 24H13V38Q13 49 30 50 M73 24H87V38Q87 49 70 50'
 };
-function art(d,doc){const el=doc.createElement('span');el.className='tc-art';el.dataset.tier=d.tier;const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');const p=doc.createElementNS(ns,'path');p.setAttribute('d',shapes[d.shape]||shapes.cup);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');svg.append(p);el.append(svg);return el}
+function art(d,doc){const el=doc.createElement('span');el.className='tc-art';el.dataset.tier=d.tier;el.dataset.kind=d.kind||'trophy';const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');const p=doc.createElementNS(ns,'path');p.setAttribute('d',shapes[d.shape]||shapes.cup);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');svg.append(p);el.append(svg);return el}
 function mount(parent,book,options={}){
  const doc=parent.ownerDocument,make=(tag,txt,cls)=>{const e=doc.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e},button=(txt,fn,cls)=>{const e=make('button',txt,cls);e.type='button';e.onclick=fn;return e};
  const section=make('section',null,'tc-shelf'),heading=make('h2',options.title||'トロフィー展示室'),caption=make('p',options.caption||'この端末のプレイ実績です。全国ランキング・公式大会実績ではありません。','tc-muted'),total=make('strong',null,'tc-count'),controls=make('div',null,'tc-filters'),grid=make('div',null,'tc-grid'),notice=make('p','','tc-note');notice.setAttribute('role','status');
@@ -66,7 +66,7 @@ function mount(parent,book,options={}){
  if(d.earned)detail.append(button(d.featured?'展示から外す':'プロフィール・棚に飾る',()=>{const r=book.toggle(id,data());notice.textContent=r.ok?'展示を更新しました。':r.reason;render(false);show(id,false)}));
  if(focus){detail.scrollIntoView?.({block:'nearest',behavior:'auto'});back.focus()}
  }
- function tile(d){const tile=button('',()=>show(d.id),'tc-tile');tile.dataset.id=d.id;tile.dataset.locked=String(!d.earned);tile.append(art(d,doc),make('strong',d.hidden&&!d.earned?'？？？':d.name),make('small',d.earned?tierName[d.tier]+'・獲得済み':d.hidden?'条件非公開':d.value+' / '+d.target));return tile}
+ function tile(d){const tile=button('',()=>show(d.id),'tc-tile');tile.dataset.id=d.id;tile.dataset.locked=String(!d.earned);tile.append(art(d,doc),make('strong',d.hidden&&!d.earned?'？？？':d.name),make('small',d.earned?(d.kind==='stamp'?'スタンプ':tierName[d.tier])+'・獲得済み':d.hidden?'条件非公開':d.value+' / '+d.target));return tile}
  function render(restore=true){
  const rows=book.rows(data()),earned=rows.filter(d=>d.earned);total.textContent=earned.length+' / '+rows.length+' 種類';display.replaceChildren(make('h3','展示中（最大3個）'));const featured=earned.filter(d=>d.featured);if(featured.length){const row=make('div',null,'tc-feature-row');for(const d of featured)row.append(tile(d));display.append(row)}else display.append(make('p','獲得済みの記念品を選んで飾れます。','tc-muted'));for(const b of controls.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.filter===current));
  const shown=rows.filter(d=>(category==='all'||category===d.category)&&(current==='all'||(current==='earned')===d.earned));grid.replaceChildren(...shown.map(tile));if(!shown.length)grid.append(make('p','該当する記念品はありません。','tc-muted'));if(restore&&chosen)show(chosen,false)
@@ -74,5 +74,5 @@ function mount(parent,book,options={}){
  render();return {render,section,notice,show};
 }
 function announce(target,result,motion=true){if(!target||!result)return;target.hidden=!result.fresh.length&&!result.failed;target.textContent=result.fresh.length?'新しい記念品：'+result.fresh.map(d=>d.name).join('・')+(result.failed?'（一部保存失敗）':''):result.failed?'記念品を保存できません。':'';target.classList.toggle('tc-unlock',!!motion&&result.fresh.length>0)}
-root.TrophyCollection=Object.freeze({create,local,mount,announce});
+root.TrophyCollection=Object.freeze({create,local,mount,announce,art});
 })(typeof window==='undefined'?globalThis:window);

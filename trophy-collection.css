@@ -17,3 +17,5 @@
 @media(max-width:360px){.tc-grid,.tc-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-art{width:62px}}
 @media(prefers-reduced-motion:reduce){.tc-unlock{animation:none!important}}
 @media(prefers-contrast:more){.tc-shelf{--tc-line:#333;--tc-ink:#111}.tc-art{box-shadow:none}.tc-tile[data-locked=true] .tc-art{opacity:.6}}
+
+.tc-art[data-kind=stamp]{border:2px dashed #ac4b42;border-radius:8px;background:#fff4e3;color:#ac4b42;box-shadow:none}

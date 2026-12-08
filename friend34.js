@@ -4,7 +4,7 @@
 (()=>{'use strict';
 const legacy=window.OfflineLobby,profileAPI=window.OfflineBattleProfile;if(!legacy||!profileAPI)return;
 const LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const PROTO='offline412-match-1',KEY='offline-battle-nickname',PREFIX='offline-tools-v412-';
+const PROTO='offline472-match-1',KEY='offline-battle-nickname',PREFIX='offline-tools-v472-';
 const GAME_IDS=new Map([['starcore','starcore'],['三目並べ','ttt'],['オセロ','reversi'],['神経衰弱','memory'],['数字当て','guess'],['サイコロ','dice'],['コイン','coin'],['将棋','shogi411'],['エアホッケー','air411'],['マグネットホッケー','magnet411'],['マグネットホッケー（3球）','magnet3411'],['爆発王','bomber412'],['ピンボール','pinball412'],['ブロック崩し','breakout412']]);
 const RANDOM='0000', WAIT_MS=120000, CONNECT_MS=20000, FILL_MS=5000, MAX_COLLISIONS=12;
 let loading=null;
