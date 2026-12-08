@@ -1,0 +1,987 @@
+{
+  "tracks": [
+    {
+      "id": "garden",
+      "title": "garden",
+      "author": "稿屋 隆",
+      "url": "https://opentracks.com/bgm/detail/146",
+      "group": "menu"
+    },
+    {
+      "id": "trick",
+      "title": "Trick style",
+      "author": "まんぼう二等兵",
+      "url": "https://opentracks.com/bgm/detail/10367",
+      "group": "play"
+    },
+    {
+      "id": "pursuit",
+      "title": "追跡者",
+      "author": "まんぼう二等兵",
+      "url": "https://opentracks.com/bgm/detail/5160",
+      "group": "boss"
+    },
+    {
+      "id": "clap",
+      "title": "CLAP!",
+      "author": "稿屋 隆",
+      "url": "https://opentracks.com/bgm/detail/182",
+      "group": "menu"
+    },
+    {
+      "id": "factory",
+      "title": "秘密の兵器工場",
+      "author": "ハヤシユウ",
+      "url": "https://opentracks.com/bgm/detail/1302",
+      "group": "boss"
+    },
+    {
+      "id": "japan",
+      "title": "和テイスト",
+      "author": "G-MIYA",
+      "url": "https://opentracks.com/bgm/detail/1840",
+      "group": "play"
+    },
+    {
+      "id": "walk",
+      "title": "TALK and WALK",
+      "author": "かずち",
+      "url": "https://opentracks.com/bgm/detail/2196",
+      "group": "menu"
+    },
+    {
+      "id": "light",
+      "title": "Into the light",
+      "author": "GT-K",
+      "url": "https://opentracks.com/bgm/detail/2476",
+      "group": "play"
+    },
+    {
+      "id": "thief",
+      "title": "良心が強すぎる泥棒的なBGM",
+      "author": "鷹尾まさき",
+      "url": "https://opentracks.com/bgm/detail/3292",
+      "group": "play"
+    },
+    {
+      "id": "traveler",
+      "title": "Traveler",
+      "author": "MagaMaga",
+      "url": "https://opentracks.com/bgm/detail/18352",
+      "group": "play"
+    },
+    {
+      "id": "morning",
+      "title": "Morning",
+      "author": "しゃろう",
+      "url": "https://opentracks.com/bgm/detail/2445",
+      "group": "menu"
+    },
+    {
+      "id": "summer",
+      "title": "SUMMER TRIANGLE",
+      "author": "しゃろう",
+      "url": "https://opentracks.com/bgm/detail/12983",
+      "group": "play"
+    },
+    {
+      "id": "pastel",
+      "title": "パステルハウス",
+      "author": "かずち",
+      "url": "https://opentracks.com/bgm/detail/1021",
+      "group": "menu"
+    },
+    {
+      "id": "tenseness",
+      "title": "Tenseness",
+      "author": "山口 壮",
+      "url": "https://opentracks.com/bgm/detail/2064",
+      "group": "boss"
+    },
+    {
+      "id": "irish",
+      "title": "爽やかなアイリッシュ的なBGM",
+      "author": "鷹尾まさき",
+      "url": "https://opentracks.com/bgm/detail/1836",
+      "group": "play"
+    },
+    {
+      "id": "afternoon",
+      "title": "昼下がりのお遊戯的なBGM",
+      "author": "鷹尾まさき",
+      "url": "https://opentracks.com/bgm/detail/3442",
+      "group": "menu"
+    },
+    {
+      "id": "nighttrain",
+      "title": "夜行列車を待つ",
+      "author": "かずち",
+      "url": "https://opentracks.com/bgm/detail/3545",
+      "group": "menu"
+    },
+    {
+      "id": "south",
+      "title": "South Wind",
+      "author": "FLASH☆BEAT",
+      "url": "https://opentracks.com/bgm/detail/9297",
+      "group": "play"
+    }
+  ],
+  "packs": [
+    {
+      "id": "garden",
+      "file": "bgm-pack-garden.bin",
+      "size": 1347234,
+      "audioSize": 1348996,
+      "sha256": "942091855e7eee53633df70bfb4f59fc8ecd62ab6450ecb30c47661fcd080545",
+      "sourceSha256": "ab26060c5dda09c0ad5263d3995e646666d797a6714f7868db380ac43c854875",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "trick",
+      "file": "bgm-pack-trick.bin",
+      "size": 10205681,
+      "audioSize": 10388312,
+      "sha256": "79a95d4997a7a136aedaa3ee6316328d1a3c403a093120c78ba8873e9d36505b",
+      "sourceSha256": "caf6631e8994950ede09440802831c59cab2ead838f2b4b8a170b992668c998f",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "pursuit",
+      "file": "bgm-pack-pursuit.bin",
+      "size": 7057322,
+      "audioSize": 7421072,
+      "sha256": "8ee3025fac435b2616d413fe2b9c4f2e8e68bb03b12f60e71141adbf5773890e",
+      "sourceSha256": "669c87c955c70b648913d1de9700ef1184b8bb37e6fffc44ede385422249df07",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "clap",
+      "file": "bgm-pack-clap.bin",
+      "size": 5056958,
+      "audioSize": 5083056,
+      "sha256": "0cbf150c870733f1faf925b813d580eecb8718ecb414f120a278a1ce7168130a",
+      "sourceSha256": "0d76cb6cecd0652a38e347ecf2a4a915837a31a04267766ba773b3fc980390ef",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "factory",
+      "file": "bgm-pack-factory.bin",
+      "size": 4761034,
+      "audioSize": 4924299,
+      "sha256": "01bb91330de35afe5992a4f9345df64f1c081f9f2a6fadcc6dc0dda2339ca382",
+      "sourceSha256": "a5efe4edc2977450142bf22dc89f17bfc73f93645f2847a87d8be59556dc207d",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "japan",
+      "file": "bgm-pack-japan.bin",
+      "size": 3874804,
+      "audioSize": 3902332,
+      "sha256": "ca62092d4179ad26f4e5d43a3267457a8b1bd8f90747a8020db2e9c39ac93f0c",
+      "sourceSha256": "2b49c34db1b08c5d10d714ce40428df92e601d88d76cca5016996ab6c36ed9db",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "walk",
+      "file": "bgm-pack-walk.bin",
+      "size": 3330239,
+      "audioSize": 3629056,
+      "sha256": "a1ae191cb8ef3571f31019315832787bc16321ba8b000edfe65a5c2986c718a3",
+      "sourceSha256": "795b29166a69159bbe271deea62044c92fa4d25b9faef73fb5a44ac0df8b26e9",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "light",
+      "file": "bgm-pack-light.bin",
+      "size": 3986490,
+      "audioSize": 4129020,
+      "sha256": "a4c03ad6323a627556746225de9b25fda63ae2fe0cd3a06fa02c4d71f5ed352b",
+      "sourceSha256": "1b5fcee12d74841e2ffdba1096758dcb66e41c601d259d69296d52dad530ce5e",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "thief",
+      "file": "bgm-pack-thief.bin",
+      "size": 3125003,
+      "audioSize": 3409785,
+      "sha256": "c3004164b15321e979162d5ac606bcd63cd1c24fa5ff3fc6eb793cf71edd51db",
+      "sourceSha256": "e06cdec50b3fe7e7a0c99fe2446283fbbda50258c9e8e62c85e7cdb88ffc2205",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "traveler",
+      "file": "bgm-pack-traveler.bin",
+      "size": 3721378,
+      "audioSize": 3743816,
+      "sha256": "e4160708814fede2315c101a3a40a71181520509803edb9e3f5480509e2278c3",
+      "sourceSha256": "1c2ec539642a7162988f4e959e4451fd4f89a7375ce4fed76610e8d503cd9dd9",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "morning",
+      "file": "bgm-pack-morning.bin",
+      "size": 5838878,
+      "audioSize": 6611648,
+      "sha256": "099f56ed17c2abb53405fd073215060a200091f1989a552579a44861700ee80b",
+      "sourceSha256": "bd0b4b68c754f85a2091c352bd7273d4a108d7a65f144135d92d9aaa1e84b437",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "summer",
+      "file": "bgm-pack-summer.bin",
+      "size": 4117341,
+      "audioSize": 5131258,
+      "sha256": "8d8dd0aaca2a1511afc52b581865435d5305694ca47c3162d867dec4c8a2a9b3",
+      "sourceSha256": "2b821aa301e4867856bcbc994af83a52652b38dd59e4fc5b0704e0e81f4459fe",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "pastel",
+      "file": "bgm-pack-pastel.bin",
+      "size": 5089486,
+      "audioSize": 5125888,
+      "sha256": "a7c91a49fc79796067da82e32d88a2bd424cf01f5a8ec5195ddbc5a7f8818d54",
+      "sourceSha256": "4ea51334aae039354e4d288a0a2b3123c28747b65fee1914b8c0fd560ebe71ea",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "tenseness",
+      "file": "bgm-pack-tenseness.bin",
+      "size": 3735664,
+      "audioSize": 4528421,
+      "sha256": "d1e419c4219db89171d61af1291aafdf45d6c7c2dba1ed4e735f239751d9179d",
+      "sourceSha256": "fcc17c61a9b6fe132015e151d31e2ddcc293a5b10b1f4812fb78965c779ffa50",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "irish",
+      "file": "bgm-pack-irish.bin",
+      "size": 3199502,
+      "audioSize": 3458897,
+      "sha256": "cdc2eca20af5369ec8da046b9d5279b72b380d8513fde3b5075c28684ce78d1a",
+      "sourceSha256": "32ea63d5681cf0f5e2d70c7e27ade6d4bfb5fc5d4e3b4b21ded71f639c850023",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "afternoon",
+      "file": "bgm-pack-afternoon.bin",
+      "size": 3504840,
+      "audioSize": 3824607,
+      "sha256": "aa9afff8ef9d5bd81bbb7288794ec88242194cf677392f1341d213fcd3170784",
+      "sourceSha256": "dd0d50df5ed054c92e83ef9c7c33cfd70a4b94c8b515e926843563432f8e00ed",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "nighttrain",
+      "file": "bgm-pack-nighttrain.bin",
+      "size": 2213748,
+      "audioSize": 2406016,
+      "sha256": "adaca39a071cf121a2ac8665af6cfa47fa89fe5a6a5c1644eba57dc379744782",
+      "sourceSha256": "f98a5d1ac925d09046480e8d336ea941dd062718520156bc1656c92775d03735",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    },
+    {
+      "id": "south",
+      "file": "bgm-pack-south.bin",
+      "size": 3595736,
+      "audioSize": 3604064,
+      "sha256": "6ff8f2738199d1813c8bb08f317f61fd4dc2265c51d574af940df03791ca93fa",
+      "sourceSha256": "95b2dd3bc00eae771badfdff79b65c812c1346d43b719a0df62c99424ce1ead8",
+      "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+      "compression": "gzip"
+    }
+  ],
+  "verification": [
+    {
+      "catalog": {
+        "id": "garden",
+        "title": "garden",
+        "author": "稿屋 隆",
+        "url": "https://opentracks.com/bgm/detail/146",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "garden",
+        "file": "bgm-pack-garden.bin",
+        "size": 1347234,
+        "audioSize": 1348996,
+        "sha256": "942091855e7eee53633df70bfb4f59fc8ecd62ab6450ecb30c47661fcd080545",
+        "sourceSha256": "ab26060c5dda09c0ad5263d3995e646666d797a6714f7868db380ac43c854875",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "67.448150",
+          "tags": {}
+        }
+      },
+      "rawSize": 1349010
+    },
+    {
+      "catalog": {
+        "id": "trick",
+        "title": "Trick style",
+        "author": "まんぼう二等兵",
+        "url": "https://opentracks.com/bgm/detail/10367",
+        "group": "play"
+      },
+      "pack": {
+        "id": "trick",
+        "file": "bgm-pack-trick.bin",
+        "size": 10205681,
+        "audioSize": 10388312,
+        "sha256": "79a95d4997a7a136aedaa3ee6316328d1a3c403a093120c78ba8873e9d36505b",
+        "sourceSha256": "caf6631e8994950ede09440802831c59cab2ead838f2b4b8a170b992668c998f",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "432.675667",
+          "tags": {
+            "title": "Trick style",
+            "artist": "まんぼう二等兵"
+          }
+        }
+      },
+      "rawSize": 10388325
+    },
+    {
+      "catalog": {
+        "id": "pursuit",
+        "title": "追跡者",
+        "author": "まんぼう二等兵",
+        "url": "https://opentracks.com/bgm/detail/5160",
+        "group": "boss"
+      },
+      "pack": {
+        "id": "pursuit",
+        "file": "bgm-pack-pursuit.bin",
+        "size": 7057322,
+        "audioSize": 7421072,
+        "sha256": "8ee3025fac435b2616d413fe2b9c4f2e8e68bb03b12f60e71141adbf5773890e",
+        "sourceSha256": "669c87c955c70b648913d1de9700ef1184b8bb37e6fffc44ede385422249df07",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "309.040667",
+          "tags": {
+            "title": "追跡者",
+            "artist": "まんぼう二等兵"
+          }
+        }
+      },
+      "rawSize": 7421087
+    },
+    {
+      "catalog": {
+        "id": "clap",
+        "title": "CLAP!",
+        "author": "稿屋 隆",
+        "url": "https://opentracks.com/bgm/detail/182",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "clap",
+        "file": "bgm-pack-clap.bin",
+        "size": 5056958,
+        "audioSize": 5083056,
+        "sha256": "0cbf150c870733f1faf925b813d580eecb8718ecb414f120a278a1ce7168130a",
+        "sourceSha256": "0d76cb6cecd0652a38e347ecf2a4a915837a31a04267766ba773b3fc980390ef",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "211.704000",
+          "tags": {
+            "title": "CLAP!",
+            "artist": "DOVA-SYNDROME"
+          }
+        }
+      },
+      "rawSize": 5083068
+    },
+    {
+      "catalog": {
+        "id": "factory",
+        "title": "秘密の兵器工場",
+        "author": "ハヤシユウ",
+        "url": "https://opentracks.com/bgm/detail/1302",
+        "group": "boss"
+      },
+      "pack": {
+        "id": "factory",
+        "file": "bgm-pack-factory.bin",
+        "size": 4761034,
+        "audioSize": 4924299,
+        "sha256": "01bb91330de35afe5992a4f9345df64f1c081f9f2a6fadcc6dc0dda2339ca382",
+        "sourceSha256": "a5efe4edc2977450142bf22dc89f17bfc73f93645f2847a87d8be59556dc207d",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "205.087375",
+          "tags": {
+            "title": "秘密の兵器工場",
+            "artist": "様々なアーティスト"
+          }
+        }
+      },
+      "rawSize": 4924314
+    },
+    {
+      "catalog": {
+        "id": "japan",
+        "title": "和テイスト",
+        "author": "G-MIYA",
+        "url": "https://opentracks.com/bgm/detail/1840",
+        "group": "play"
+      },
+      "pack": {
+        "id": "japan",
+        "file": "bgm-pack-japan.bin",
+        "size": 3874804,
+        "audioSize": 3902332,
+        "sha256": "ca62092d4179ad26f4e5d43a3267457a8b1bd8f90747a8020db2e9c39ac93f0c",
+        "sourceSha256": "2b49c34db1b08c5d10d714ce40428df92e601d88d76cca5016996ab6c36ed9db",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "243.756563",
+          "tags": {
+            "artist": "G-MIYA",
+            "title": "Sotsusei"
+          }
+        }
+      },
+      "rawSize": 3902345
+    },
+    {
+      "catalog": {
+        "id": "walk",
+        "title": "TALK and WALK",
+        "author": "かずち",
+        "url": "https://opentracks.com/bgm/detail/2196",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "walk",
+        "file": "bgm-pack-walk.bin",
+        "size": 3330239,
+        "audioSize": 3629056,
+        "sha256": "a1ae191cb8ef3571f31019315832787bc16321ba8b000edfe65a5c2986c718a3",
+        "sourceSha256": "795b29166a69159bbe271deea62044c92fa4d25b9faef73fb5a44ac0df8b26e9",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "90.624000",
+          "tags": {}
+        }
+      },
+      "rawSize": 3629068
+    },
+    {
+      "catalog": {
+        "id": "light",
+        "title": "Into the light",
+        "author": "GT-K",
+        "url": "https://opentracks.com/bgm/detail/2476",
+        "group": "play"
+      },
+      "pack": {
+        "id": "light",
+        "file": "bgm-pack-light.bin",
+        "size": 3986490,
+        "audioSize": 4129020,
+        "sha256": "a4c03ad6323a627556746225de9b25fda63ae2fe0cd3a06fa02c4d71f5ed352b",
+        "sourceSha256": "1b5fcee12d74841e2ffdba1096758dcb66e41c601d259d69296d52dad530ce5e",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "206.451000"
+        }
+      },
+      "rawSize": 4129033
+    },
+    {
+      "catalog": {
+        "id": "thief",
+        "title": "良心が強すぎる泥棒的なBGM",
+        "author": "鷹尾まさき",
+        "url": "https://opentracks.com/bgm/detail/3292",
+        "group": "play"
+      },
+      "pack": {
+        "id": "thief",
+        "file": "bgm-pack-thief.bin",
+        "size": 3125003,
+        "audioSize": 3409785,
+        "sha256": "c3004164b15321e979162d5ac606bcd63cd1c24fa5ff3fc6eb793cf71edd51db",
+        "sourceSha256": "e06cdec50b3fe7e7a0c99fe2446283fbbda50258c9e8e62c85e7cdb88ffc2205",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          },
+          {
+            "codec_name": "mjpeg"
+          }
+        ],
+        "format": {
+          "duration": "84.692200",
+          "tags": {
+            "title": "良心が強すぎる泥棒的なBGM",
+            "artist": "タカオマサキ"
+          }
+        }
+      },
+      "rawSize": 3409798
+    },
+    {
+      "catalog": {
+        "id": "traveler",
+        "title": "Traveler",
+        "author": "MagaMaga",
+        "url": "https://opentracks.com/bgm/detail/18352",
+        "group": "play"
+      },
+      "pack": {
+        "id": "traveler",
+        "file": "bgm-pack-traveler.bin",
+        "size": 3721378,
+        "audioSize": 3743816,
+        "sha256": "e4160708814fede2315c101a3a40a71181520509803edb9e3f5480509e2278c3",
+        "sourceSha256": "1c2ec539642a7162988f4e959e4451fd4f89a7375ce4fed76610e8d503cd9dd9",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "155.904000",
+          "tags": {
+            "title": "Traveler"
+          }
+        }
+      },
+      "rawSize": 3743832
+    },
+    {
+      "catalog": {
+        "id": "morning",
+        "title": "Morning",
+        "author": "しゃろう",
+        "url": "https://opentracks.com/bgm/detail/2445",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "morning",
+        "file": "bgm-pack-morning.bin",
+        "size": 5838878,
+        "audioSize": 6611648,
+        "sha256": "099f56ed17c2abb53405fd073215060a200091f1989a552579a44861700ee80b",
+        "sourceSha256": "bd0b4b68c754f85a2091c352bd7273d4a108d7a65f144135d92d9aaa1e84b437",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "165.186900",
+          "tags": {
+            "title": "Morning",
+            "artist": "しゃろう"
+          }
+        }
+      },
+      "rawSize": 6611663
+    },
+    {
+      "catalog": {
+        "id": "summer",
+        "title": "SUMMER TRIANGLE",
+        "author": "しゃろう",
+        "url": "https://opentracks.com/bgm/detail/12983",
+        "group": "play"
+      },
+      "pack": {
+        "id": "summer",
+        "file": "bgm-pack-summer.bin",
+        "size": 4117341,
+        "audioSize": 5131258,
+        "sha256": "8d8dd0aaca2a1511afc52b581865435d5305694ca47c3162d867dec4c8a2a9b3",
+        "sourceSha256": "2b821aa301e4867856bcbc994af83a52652b38dd59e4fc5b0704e0e81f4459fe",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "128.177100",
+          "tags": {
+            "title": "SUMMER TRIANGLE",
+            "artist": "しゃろう"
+          }
+        }
+      },
+      "rawSize": 5131272
+    },
+    {
+      "catalog": {
+        "id": "pastel",
+        "title": "パステルハウス",
+        "author": "かずち",
+        "url": "https://opentracks.com/bgm/detail/1021",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "pastel",
+        "file": "bgm-pack-pastel.bin",
+        "size": 5089486,
+        "audioSize": 5125888,
+        "sha256": "a7c91a49fc79796067da82e32d88a2bd424cf01f5a8ec5195ddbc5a7f8818d54",
+        "sourceSha256": "4ea51334aae039354e4d288a0a2b3123c28747b65fee1914b8c0fd560ebe71ea",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "160.056000",
+          "tags": {}
+        }
+      },
+      "rawSize": 5125902
+    },
+    {
+      "catalog": {
+        "id": "tenseness",
+        "title": "Tenseness",
+        "author": "山口 壮",
+        "url": "https://opentracks.com/bgm/detail/2064",
+        "group": "boss"
+      },
+      "pack": {
+        "id": "tenseness",
+        "file": "bgm-pack-tenseness.bin",
+        "size": 3735664,
+        "audioSize": 4528421,
+        "sha256": "d1e419c4219db89171d61af1291aafdf45d6c7c2dba1ed4e735f239751d9179d",
+        "sourceSha256": "fcc17c61a9b6fe132015e151d31e2ddcc293a5b10b1f4812fb78965c779ffa50",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "113.184000",
+          "tags": {}
+        }
+      },
+      "rawSize": 4528438
+    },
+    {
+      "catalog": {
+        "id": "irish",
+        "title": "爽やかなアイリッシュ的なBGM",
+        "author": "鷹尾まさき",
+        "url": "https://opentracks.com/bgm/detail/1836",
+        "group": "play"
+      },
+      "pack": {
+        "id": "irish",
+        "file": "bgm-pack-irish.bin",
+        "size": 3199502,
+        "audioSize": 3458897,
+        "sha256": "cdc2eca20af5369ec8da046b9d5279b72b380d8513fde3b5075c28684ce78d1a",
+        "sourceSha256": "32ea63d5681cf0f5e2d70c7e27ade6d4bfb5fc5d4e3b4b21ded71f639c850023",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          },
+          {
+            "codec_name": "mjpeg"
+          }
+        ],
+        "format": {
+          "duration": "85.919956",
+          "tags": {
+            "title": "爽やかなアイリッシュ的なBGM",
+            "artist": "タカオマサキ"
+          }
+        }
+      },
+      "rawSize": 3458910
+    },
+    {
+      "catalog": {
+        "id": "afternoon",
+        "title": "昼下がりのお遊戯的なBGM",
+        "author": "鷹尾まさき",
+        "url": "https://opentracks.com/bgm/detail/3442",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "afternoon",
+        "file": "bgm-pack-afternoon.bin",
+        "size": 3504840,
+        "audioSize": 3824607,
+        "sha256": "aa9afff8ef9d5bd81bbb7288794ec88242194cf677392f1341d213fcd3170784",
+        "sourceSha256": "dd0d50df5ed054c92e83ef9c7c33cfd70a4b94c8b515e926843563432f8e00ed",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2
+          },
+          {
+            "codec_name": "mjpeg"
+          }
+        ],
+        "format": {
+          "duration": "95.062800",
+          "tags": {
+            "title": "昼下がりのお遊戯的なBGM",
+            "artist": "タカオマサキ"
+          }
+        }
+      },
+      "rawSize": 3824624
+    },
+    {
+      "catalog": {
+        "id": "nighttrain",
+        "title": "夜行列車を待つ",
+        "author": "かずち",
+        "url": "https://opentracks.com/bgm/detail/3545",
+        "group": "menu"
+      },
+      "pack": {
+        "id": "nighttrain",
+        "file": "bgm-pack-nighttrain.bin",
+        "size": 2213748,
+        "audioSize": 2406016,
+        "sha256": "adaca39a071cf121a2ac8665af6cfa47fa89fe5a6a5c1644eba57dc379744782",
+        "sourceSha256": "f98a5d1ac925d09046480e8d336ea941dd062718520156bc1656c92775d03735",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "60.048000",
+          "tags": {}
+        }
+      },
+      "rawSize": 2406034
+    },
+    {
+      "catalog": {
+        "id": "south",
+        "title": "South Wind",
+        "author": "FLASH☆BEAT",
+        "url": "https://opentracks.com/bgm/detail/9297",
+        "group": "play"
+      },
+      "pack": {
+        "id": "south",
+        "file": "bgm-pack-south.bin",
+        "size": 3595736,
+        "audioSize": 3604064,
+        "sha256": "6ff8f2738199d1813c8bb08f317f61fd4dc2265c51d574af940df03791ca93fa",
+        "sourceSha256": "95b2dd3bc00eae771badfdff79b65c812c1346d43b719a0df62c99424ce1ead8",
+        "authorization": "User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.",
+        "compression": "gzip"
+      },
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 2,
+            "side_data_list": [
+              {}
+            ]
+          }
+        ],
+        "format": {
+          "duration": "150.099592"
+        }
+      },
+      "rawSize": 3604077
+    }
+  ],
+  "status": "private-developer-staging; verify official acquisition and individual terms before publication"
+}
