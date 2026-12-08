@@ -36,7 +36,15 @@ function syncPC(){const b=$('pcBadge'),connected=!!(peerPC||pcChecked),n=connect
 function progressCard(r,message,value=null){if(r.status!=='working')return;const card=currentCard;if(!card||card.id!==r.id)return;card.detail.textContent=message;if(Number.isFinite(value)){card.progress.value=Math.max(0,Math.min(1,value))}else card.progress.removeAttribute('value')}
 async function editName(r){if(busy||mutating||!ready)return;const name=prompt('動画名を変更',L.displayTitle(r));if(name===null||!name.trim())return;mutating=true;try{const next={...r,title:name.trim().slice(0,200),customTitle:true};if(await save([next]))queue=queue.map(x=>x.id===r.id?next:x)}finally{mutating=false;render()}}
 async function retryRow(r){if(busy||mutating||!ready)return;mutating=true;try{const next={...r,status:'queued',detail:'',selected:true};if(await save([next])){queue=queue.map(x=>x.id===r.id?next:x);selected.add(r.id);qNotice('保存対象に戻しました')}}finally{mutating=false;render()}}
+function quickControls(){
+ const locked=!ready||deviceActionsLocked();
+ $('quickSavePaste').disabled=locked;$('quickSaveUrl').disabled=locked;
+ let p=null;try{p=TheaterQuickSave.target($('quickSaveUrl').value)}catch{}
+ $('quickSaveSubmit').disabled=locked||!p;
+ $('quickSaveSubmit').textContent=p?.kind==='youtube'?'YouTubeの公式取得方法へ':'動画ファイルを保存';
+}
 function render(){
+quickControls();
 const root=$('queueList'),stats=L.stats(queue),chosen=queue.filter(x=>x.status!=='done'&&selected.has(x.id)),shown=visibleRows(),locked=!ready||busy||mutating||peerBusy||pcTesting,hasPC=chosen.some(x=>x.via==='pc');currentCard=null;
 $('queueCount').textContent=stats.done+' / '+stats.all+'件完了';
 for(const [id,key] of [['statAll','all'],['statQueued','queued'],['statWorking','working'],['statDone','done'],['statError','error']])$(id).textContent=stats[key];
@@ -80,14 +88,14 @@ async function probe(blob,signal){
 }
 async function downloadOne(r,signal,wait,index,total,transfer=null){const p=transfer?{name:transfer.name,type:transfer.type,ext:transfer.name.split('.').pop().toLowerCase()}:D.direct(r.url),id='dl-'+uid();let writer=null,reader=null,response=null,committed=false,downloaded=0,streamDone=false;const rows=await all();let lastUpdate=0;try{assertRunning(signal);wait?.update({network:false,message:'保存領域を準備中：'+r.title,loaded:undefined,total:undefined,count:(index+1)+' / '+total+' 件'});writer=await makeWriter(id);assertRunning(signal);const cap=await available(writer.backend,rows);if(cap<1)throw Error('空き容量が不足しています');wait?.update({network:true,message:'配布元へ接続中：'+r.title,bytes:0});notice((index+1)+' / '+total+' 件：'+r.title+' を取得中');const res=response=transfer?await transfer.fetch(signal):await fetch(p.url,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal});assertRunning(signal);if(!res.ok||res.status!==200||res.redirected)throw Error('配布元 HTTP '+res.status+'（転送・部分応答は非対応）');if(!transfer)D.direct(res.url||p.url);const type=D.responseType(res.headers.get('content-type'),p.type),length=D.declaredLength(res.headers.get('content-length'));if(transfer&&length!==transfer.size)throw Error('PCと転送ファイルのサイズが一致しません');if(length&&length>cap)throw Error('保存可能な容量を超えています（'+C.fmtSize(length)+'）');if(!res.body?.getReader)throw Error('分割ダウンロードに対応していません');reader=res.body.getReader();while(true){assertRunning(signal);const {done,value}=await reader.read();if(done){streamDone=true;break}if(!value?.byteLength)continue;downloaded+=value.byteLength;if(downloaded>cap)throw Error('容量上限を超えたため中止しました');await writer.write(value);if(Date.now()-lastUpdate>120){lastUpdate=Date.now();wait?.update({bytes:downloaded,message:'動画を取得・保存中：'+r.title,meta:'取得済み '+C.fmtSize(downloaded)+(length?' ／配布元表示 '+C.fmtSize(length):'・総容量不明')});notice((index+1)+' / '+total+' 件：'+C.fmtSize(downloaded)+' 取得済み');progressCard(r,'転送 '+C.fmtSize(downloaded)+(length?' / '+C.fmtSize(length):''),length?downloaded/length:null)}}assertRunning(signal);if(!downloaded)throw Error('空の動画ファイルです');if(transfer&&downloaded!==transfer.size)throw Error('PCからの転送が途中で切断されました');const encoding=res.headers.get('content-encoding');if(length&&(!encoding||encoding==='identity')&&downloaded!==length)throw Error('ファイルが途中で切断されました');wait?.update({network:false,bytes:downloaded,message:'動画の形式と保存状態を確認中',meta:'通信終了・端末内処理'});const blob=await writer.finish(type);if(blob.size!==downloaded)throw Error('保存したサイズが一致しません');C.cancelCheck(signal);const meta=await probe(blob,signal);for(const existing of rows.filter(x=>x.size===blob.size)){C.cancelCheck(signal);let old;try{old=await readVideo(existing)}catch{continue}if(await C.equal(blob,old,signal)){if(writer.backend==='opfs')await removeBin(id);markPending(id,false);return {duplicate:true,title:existing.title,size:downloaded}}}C.cancelCheck(signal);wait?.update({message:'可逆圧縮による保存容量の最適化',network:false});const packed=await C.pack(blob,signal);C.cancelCheck(signal);const record={id,title:r.title,name:transfer?transfer.name:D.fileName(p,type),type,size:downloaded,added:Date.now(),last:0,position:0,seen:false,favorite:false,tags:'',collection:'',marks:[],rate:1,...meta,encoding:packed.encoding,storedSize:packed.storedSize,backend:writer.backend==='opfs'&&packed.encoding==='raw'?'opfs':'idb'};wait?.update({message:'ライブラリに登録中'});if(record.backend==='opfs')await tx(['items'],t=>t.objectStore('items').put(record));else{try{await tx(['items','blobs'],t=>{t.objectStore('items').put(record);t.objectStore('blobs').put(packed.blob,id)})}catch(e){C.cancelCheck(signal);if(writer.backend!=='opfs'||packed.encoding!=='gzip')throw e;record.backend='opfs';record.encoding='raw';record.storedSize=downloaded;await tx(['items'],t=>t.objectStore('items').put(record))}}committed=true;if(writer.backend==='opfs'&&record.backend==='idb'){try{await removeBin(id);markPending(id,false)}catch{}}else markPending(id,false);return {duplicate:false,title:record.title,size:downloaded,storedSize:record.storedSize}}catch(e){if(signal.aborted)throw new DOMException('中止しました','AbortError');if(e instanceof TypeError)throw Error('配布元へ接続できません。CORS・URL・転送制限を確認し、必要なら配布元の公式取得機能を利用してください');throw e}finally{if(reader){if(!streamDone)try{await reader.cancel()}catch{}try{reader.releaseLock()}catch{}}else if(response?.body){try{await response.body.cancel()}catch{}}if(!committed){try{await writer?.abort()}catch{}if(dir&&writer?.backend!=='memory'){try{await removeBin(id);markPending(id,false)}catch{}}}}}
 async function run(options={}){
- const sync=options.sync===true,remoteIds=options.remoteIds||null,remoteMode=sync||!!remoteIds;
+ const quick=options.quickDirect||null,sync=!quick&&options.sync===true,remoteIds=quick?null:options.remoteIds||null,remoteMode=sync||!!remoteIds;
  if(busy||mutating||peerBusy||pcTesting||linkCreating||!ready)return;
- const deviceID=selectedPCID(),allChosen=remoteIds?[]:queue.filter(x=>x.status!=='done'&&selected.has(x.id)),chosen=P.selectedForPC(allChosen,deviceID);
+ const deviceID=selectedPCID(),allChosen=quick?[quick]:remoteIds?[]:queue.filter(x=>x.status!=='done'&&selected.has(x.id)),chosen=P.selectedForPC(allChosen,deviceID);
  if(!remoteMode&&!chosen.length){if(allChosen.length)notice('選択した動画は別のPCに割り当て済みです。PCを切り替えてください。');return}
- if(!D.allowed(navigator))return notice('Wi-Fiに接続してください。通信は開始していません。');
+ if(!D.allowed(navigator)){if(quick)quick.detail='Wi-Fiに接続してください。通信は開始していません。';return notice('Wi-Fiに接続してください。通信は開始していません。')}
  let pc=null;try{if(remoteMode||chosen.some(x=>x.via==='pc'))pc=activePC()}catch(e){$('pcConnection').scrollIntoView({block:'start',behavior:'auto'});notice('先にPCと接続してください。');if(devices.length&&!manualActive())scanDevices();return}
  const cleanupPC=$('pcCleanup').checked;
- const scope=(pc&&deviceID?deviceNameFor(deviceID)+'：':'')+(sync?'このPCの待機・取得中の動画と、iPhoneで選択した動画をまとめて保存します。':remoteIds?'選択したPC動画を保存します。':'選択した動画を保存します。')+(allChosen.length>chosen.length?'\n別のPCに割り当てた '+(allChosen.length-chosen.length)+'件はそのPCで同期してください。':'');
+ const scope=(quick?'配布元 '+quick.host+' に直接接続します。\n':'')+(pc&&deviceID?deviceNameFor(deviceID)+'：':'')+(sync?'このPCの待機・取得中の動画と、iPhoneで選択した動画をまとめて保存します。':remoteIds?'選択したPC動画を保存します。':'選択した動画を保存します。')+(allChosen.length>chosen.length?'\n別のPCに割り当てた '+(allChosen.length-chosen.length)+'件はそのPCで同期してください。':'');
  if(!confirm(scope+'\n'+(pc&&cleanupPC?'iPhoneへの保存成功後にPCの一時ファイルを削除します。\n':'')+'Wi-Fi接続・モバイルデータOFF・保存許可と配布元の利用条件を確認しましたか？'))return;
  busy=true;ac=new AbortController();const controller=ac,signal=ac.signal,c=navigator.connection||navigator.webkitConnection||navigator.mozConnection,stop=()=>{if(!D.allowed(navigator)||document.hidden)controller.abort()};
  window.addEventListener('offline',stop);document.addEventListener('visibilitychange',stop);c?.addEventListener?.('change',stop);
@@ -98,7 +106,7 @@ async function run(options={}){
   if(pc)await pc.health(signal);
   let remote=[];
   if(remoteMode){const allJobs=await pc.listAll(signal);remote=remoteIds?allJobs.filter(j=>remoteIds.includes(j.id)&&j.status==='done'):allJobs;pcJobs=allJobs.filter(j=>j.status==='done');pcPending=allJobs.filter(j=>['queued','running'].includes(j.status)).length}
-  const tasks=P.syncForPC(chosen,remote,queue,deviceID);
+  const tasks=quick?[{row:quick,remote:null,tracked:false}]:P.syncForPC(chosen,remote,queue,deviceID);
   const work=async()=>{
    await clearPending();
    for(let i=0;i<tasks.length;i++){
@@ -124,9 +132,9 @@ async function run(options={}){
      r.status='done';complete++;r.selected=false;if(tracked)selected.delete(r.id);
     }catch(e){
      if(r.via==='pc'&&!job&&signal.aborted&&D.allowed(navigator)&&!document.hidden){try{await pc.cancel(r.id,shortSignal(3000))}catch{}}
-     r.status=signal.aborted?'queued':'error';r.detail=signal.aborted?'中止・PCの一時ファイルは保持されます':String(e.message||e);
+     r.status=signal.aborted?'queued':'error';r.detail=signal.aborted?(r.via==='pc'?'中止・PCの一時ファイルは保持されます':'保存を中止しました'):String(e.message||e);
      if(!signal.aborted)failed++;
-     if(!tracked)$('linkStatus').textContent='保存失敗：'+r.title+' ／ '+r.detail;
+     if(!tracked&&!quick)$('linkStatus').textContent='保存失敗：'+r.title+' ／ '+r.detail;
     }finally{
      clearTimeout(timeout);if(tracked&&!await save([r]))controller.abort();render();renderPCJobs();$('overall').value=(i+1)/tasks.length;await capacity();
     }
@@ -136,8 +144,28 @@ async function run(options={}){
   if(pc&&!signal.aborted){try{const jobs=await pc.listAll(shortSignal(15000));pcJobs=jobs.filter(j=>j.status==='done');pcPending=jobs.filter(j=>['queued','running'].includes(j.status)).length;if(deviceID&&deviceSessions.has(deviceID)){const d=deviceSessions.get(deviceID);d.jobs=pcJobs;d.pending=pcPending}for(const id of [...pcJobSelection])if(!pcJobs.some(j=>j.id===id))pcJobSelection.delete(id)}catch{}}
   const summary=tasks.length?'保存 '+complete+'件・失敗 '+failed+'件'+(cleanupFailed?'・PCの削除保留 '+cleanupFailed+'件':'')+(signal.aborted?'・中止しました':''):'保存・同期する動画はありません';
   notice(summary);if(pc)$('linkStatus').textContent=summary;wait?.finish(signal.aborted||failed||cleanupFailed?'error':'success',summary);
- }catch(e){notice(e.message);if(pc)$('linkStatus').textContent=e.message;wait?.finish('error',e.message)}finally{busy=false;ac=null;window.removeEventListener('offline',stop);document.removeEventListener('visibilitychange',stop);c?.removeEventListener?.('change',stop);$('overall').hidden=true;render();renderPCJobs();await capacity()}
+ }catch(e){if(quick){quick.status='error';quick.detail=String(e.message||e)}notice(e.message);if(pc)$('linkStatus').textContent=e.message;wait?.finish('error',e.message)}finally{busy=false;ac=null;window.removeEventListener('offline',stop);document.removeEventListener('visibilitychange',stop);c?.removeEventListener?.('change',stop);$('overall').hidden=true;render();renderPCJobs();await capacity()}
 }
+
+$('quickSaveUrl').oninput=quickControls;
+$('quickSavePaste').onclick=async()=>{
+ try{const text=await navigator.clipboard.readText();if(!text.trim())throw Error('empty');$('quickSaveUrl').value=text.trim();$('quickSaveStatus').textContent='リンクを確認して保存ボタンを押してください。';quickControls()}
+ catch{$('quickSaveStatus').textContent='入力欄を長押しして貼り付けてください。';$('quickSaveUrl').focus()}
+};
+$('quickSaveForm').onsubmit=async e=>{
+ e.preventDefault();if(!ready||deviceActionsLocked())return;
+ const status=$('quickSaveStatus');
+ let p;try{p=TheaterQuickSave.target($('quickSaveUrl').value)}catch(e){status.textContent=e.message;return}
+ if(p.kind==='youtube'){location.assign(TheaterQuickSave.prepLink(p));return}
+ const row=TheaterQuickSave.task(p,uid());
+ status.textContent='配布元の確認後に直接保存します。';
+ await run({quickDirect:row});
+ if(row.status==='done'){status.textContent=row.detail+'。保存済み画面から再生できます。';$('quickSaveUrl').value=''}
+ else if(row.status==='error')status.textContent='保存できませんでした：'+row.detail;
+ else status.textContent=row.detail||'保存は開始されませんでした。';
+ quickControls();
+};
+
 $('queueForm').onsubmit=async e=>{e.preventDefault();if(busy||mutating||!ready||peerBusy||!$('rights').checked)return;mutating=true;render();const lines=$('urls').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),known=new Set(queue.map(x=>(x.via||'direct')+'|'+(x.via==='pc'?(L.yt(x.url)?.url||x.url):x.url))),added=[];let duplicate=0,errors=[];try{for(const raw of lines){try{if(raw.length>8192)throw Error('個別URLが長すぎます');const via=L.mode(raw,$('sourceMode').value),y=via==='pc'?L.yt(raw):null,p=via==='pc'?P.source(y?.url||raw):D.direct(raw),k=via+'|'+p.url;if(known.has(k)){duplicate++;continue}known.add(k);added.push({id:uid(),via,url:p.url,host:p.host,title:(lines.length===1?$('customTitle').value.trim().slice(0,200):'')||L.defaultTitle(p.url,p.name),customTitle:lines.length===1&&!!$('customTitle').value.trim(),status:'queued',detail:'',added:Date.now(),selected:true})}catch(e){if(errors.length<4)errors.push(e.message)}}if(added.length&&!await save(added))return;for(const r of added)queue.push(r);for(const r of added)selected.add(r.id);page=0;if(added.length){$('queueFilter').value='all';$('queueSearch').value='';$('queueVia').value='all';$('queueSort').value='newest'}render();qNotice('追加 '+added.length+' 件・重複 '+duplicate+' 件'+(errors.length?'・追加できないURL：'+errors.join(' ／ '):''));if(!errors.length){$('urls').value='';$('customTitle').value='';$('rights').checked=false}if(added.length&&queue.length>0)$('queueSection').scrollIntoView({block:'start',behavior:'auto'})}finally{mutating=false;render()}};
 
 function activePC(){if(peerPC&&linkChannel?.readyState==='open')return peerPC;if(!pcChecked)throw Error('先にPCに接続してください');return P.create($('pcEndpoint').value,$('pcToken').value)}

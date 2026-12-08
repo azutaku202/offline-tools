@@ -22,6 +22,7 @@ $('openDownloads').onclick=()=>external('https://www.youtube.com/feed/downloads'
 $('openHelp').onclick=()=>external('https://support.google.com/youtube/answer/11977233?co=GENIE.Platform%3DiOS&hl=ja','YouTube公式ヘルプを開きます。');
 $('openStudio').onclick=()=>external('https://studio.youtube.com/','自分の投稿動画を管理するYouTube Studioを開きます。');
 $('openExport').onclick=()=>external('https://takeout.google.com/','Google データ エクスポートを開きます。');
-$('openOwnHelp').onclick=()=>external('https://support.google.com/youtube/answer/56100?hl=ja','自分が投稿した動画の公式ダウンロード手順を開きます。');
-render();(async()=>{try{db=await openDB();rows=await load();render();notice('リストの閲覧・登録・整理は通信不要です。')}catch(e){db=null;render();notice('端末内リストを利用できません：'+e.message)}})();
+$('openOwnFree').onclick=$('openOwnHelp').onclick=()=>external('https://support.google.com/youtube/answer/56100?hl=ja','自分が投稿した動画の公式ダウンロード手順を開きます。');
+try{const incoming=TheaterQuickSave.parsePrepHash(location.hash);if(incoming){$('prepUrls').value=incoming.url;history.replaceState(null,'',location.pathname+location.search)}}catch{}
+render();(async()=>{try{db=await openDB();rows=await load();render();notice($('prepUrls').value?'YouTubeのリンクを入力しました。ここで動画本体は取得しません。':'リストの閲覧・登録・整理は通信不要です。')}catch(e){db=null;render();notice('端末内リストを利用できません：'+e.message)}})();
 })();
