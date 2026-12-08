@@ -248,7 +248,7 @@
     "./update.js": "a0bc17b62254fc665e51499aac8ea5b2317849ef7efe85b1907dba9f23b46b39",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "c5db9d05e66b21c9f3046fe11422c4b701bcc0825fd379a060efdc6fb32a6b22",
-    "./privacy.html": "939db57bcacfa73d91402e72bf81ed4e01c6e342cd22f6298b2d8658f152c8ae",
+    "./privacy.html": "55c78f6bec6fd53ad2962bcfd6fcb39e9536a51d416af59bbc5d479e2568aa8e",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "b70149f0b42cc2a4e023aacf9e7ca221884cff51a133e70005c6008f45d971b6",
     "./se-burst.mp3": "9ff6d8aae379e1159c6087b2c34d8a3bf56b7f9639ad47817bca1246e36459c1",
@@ -320,8 +320,8 @@
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
-    "./theater-download.html": "facbd8f73359641cf7b8660bcb6a23776ac40080baf4d69db602b87a30fa3454",
-    "./theater-download.js": "5ba89fbece4d2a670316e3bf6b5fd9082ec49d7f1441c519892d1f4289bb36f7",
+    "./theater-download.html": "0d9a721f443bf8e5bc209b3401cb707b72e3051ed3c5ffcd968044d3ae874bd1",
+    "./theater-download.js": "c91e2aa762ec60431dbf8328b64232d694dde493e5ae1dcd7a4ba54283e806ba",
     "./theater-online.html": "a9c9d65d74a55d39c80a891186526247c363d41d7c34de3a58d930a537acbf02",
     "./theater-online.js": "14344d98328c5264ea77869da46733889c21ab696055d48422603b643112d32d",
     "./theater-worker.js": "c25dd28658e563f303d4721827848e0fe5b0fbc679eecd7b65050bdc7294d554",
@@ -387,6 +387,6 @@
     "./map-ferry-overview.js": "e51b740c76b880868191330da9f5f46b91e4a4085b9b148b5722f72fc22853bf",
     "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860",
     "./starcore-rig.js": "fb1b872d2fbc230f96b9a24f5d831da99a995ea138de3517f1f6979138f553f0",
-    "./theater-quick-save-core.js": "08bde353b4211d6b61990ecb48260e2631d6cd7f9a7e055b4e55b1f0cc6b2c5e"
+    "./theater-quick-save-core.js": "d38e1750e822a6debd3107d53ceb1157f73108e4f5882e1c848cf4f94083cecc"
   }
 }

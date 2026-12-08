@@ -18,21 +18,37 @@ test('quick UI routes only explicit direct tasks and official link handoff',()=>
  const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  const h=read('theater-download.html'),j=read('theater-download.js'),p=read('theater-yt-prep.js'),ph=read('theater-yt-prep.html');
  assert.match(h,/id="quickSavePanel"/);assert.match(h,/id="quickSaveSubmit"[^>]*disabled/);
- assert.match(j,/await run\(\{quickDirect:row\}\)/);assert.match(j,/quick\?\[\{row:quick,remote:null,tracked:false\}\]/);
- assert.match(j,/location.assign\(TheaterQuickSave.nativeLink\(p\)\)/);assert.match(h,/id="advancedSave" class="advanced-save"/);assert.doesNotMatch(h,/<details id="advancedSave"[^>]*\bopen\b/);
+ assert.match(j,/await run\(\{quickDirect:row,trial\}\)/);assert.match(j,/quick\?\[\{row:quick,remote:null,tracked:false\}\]/);
+ assert.match(j,/!TheaterQuickSave.TRIAL_ORIGIN/);assert.doesNotMatch(j,/palladium:/i);assert.match(h,/id="advancedSave" class="advanced-save"/);assert.doesNotMatch(h,/<details id="advancedSave"[^>]*\bopen\b/);
  assert.match(p,/TheaterQuickSave.parsePrepHash\(location.hash\)/);assert.match(ph,/id="openOwnFree"/);
  for(const file of ['theater-download.js','theater-quick-save-core.js','theater-yt-prep.js'])new vm.Script(read(file));
  assert.ok(!j.includes('PUBLIC_MEDIA_ORIGIN'));
 });
 
-test('native handoff contains only canonical video ID, no arbitrary scheme or tracking query',()=>{
+test('trial is disabled by default and only canonical single video IDs are accepted',()=>{
  const p=Q.target('https://youtu.be/'+id+'?si=tracking');
- const u=new URL(Q.nativeLink(p));assert.equal(u.protocol,'palladium:');assert.equal(u.host,'download');assert.deepEqual([...u.searchParams],[['url','https://www.youtube.com/watch?v='+id]]);
- assert.throws(()=>Q.nativeLink(Q.target('https://www.youtube.com/playlist?list=PLabc')));
- assert.throws(()=>Q.nativeLink({kind:'youtube',kindOfVideo:'video',url:'https://evil.example/watch?v='+id}));
- assert.throws(()=>Q.nativeLink({...p,url:p.url+'&si=tracking'}));
+ assert.equal(Q.TRIAL_ORIGIN,'');assert.equal(Q.trialVideoID(p),id);
+ assert.equal(Q.trialTask(p,'row','https://offline.example.workers.dev').via,'direct');
+ for(const u of ['http://offline.example.workers.dev','https://evil.example','https://offline.example.workers.dev/path','https://offline.example.workers.dev@evil.test'])assert.throws(()=>Q.trialOrigin(u));
+ assert.throws(()=>Q.trialVideoID(Q.target('https://www.youtube.com/playlist?list=PLabc')));
+ assert.throws(()=>Q.trialVideoID({...p,url:p.url+'&si=tracking'}));
 });
-
+test('trial adapter prepares an ephemeral, authenticated transfer without tracking parameters',async()=>{
+ const endpoint='https://offline.example.workers.dev',access='a'.repeat(64),job='test.'+'b'.repeat(64),p=Q.target('https://youtu.be/'+id+'?si=tracking'),calls=[];
+ const mock=async(u,o)=>{calls.push({u,o});assert.equal(o.redirect,'error');assert.equal(o.credentials,'omit');assert.equal(o.referrerPolicy,'no-referrer');assert.equal(o.headers.Authorization,'Bearer '+access);const b=JSON.parse(o.body);
+ if(u.endsWith('/start')){assert.deepEqual(b,{videoId:id,permission:true});return new Response(JSON.stringify({job,status:'queued'}),{status:202})}
+ if(u.endsWith('/status')){assert.deepEqual(b,{job});return new Response(JSON.stringify({status:'ready',size:4,title:'Test video'}))}
+ assert.ok(u.endsWith('/file'));assert.deepEqual(b,{job});return new Response(new Uint8Array([1,2,3,4]),{headers:{'Content-Type':'video/mp4','Content-Length':'4'}})};
+ const f=await Q.trialPrepare(p,endpoint,access,new AbortController().signal,()=>{},mock,async()=>{});
+ assert.equal(f.size,4);assert.equal(f.name,id+'.mp4');assert.equal(f.title,'Test video');assert.deepEqual([...new Uint8Array(await (await f.fetch()).arrayBuffer())],[1,2,3,4]);assert.equal(calls.length,3);
+ assert.ok(calls.every(x=>!x.u.includes(access)&&!x.o.body.includes('tracking')));
+});
+test('trial adapter stops after quota failure, wrong key, oversize or unsafe endpoint',async()=>{
+ const endpoint='https://offline.example.workers.dev',p=Q.target('https://youtu.be/'+id),access='a'.repeat(64);let n=0;
+ await assert.rejects(Q.trialPrepare(p,endpoint,access,undefined,()=>{},async()=>{n++;return new Response(JSON.stringify({error:'TRIAL_EXHAUSTED'}),{status:429})},async()=>{}),/無料試用枠/);assert.equal(n,1);
+ await assert.rejects(Q.trialPrepare(p,endpoint,'bad'),/アクセスコード/);
+ await assert.rejects(Q.trialPrepare(p,'https://evil.test',access),/接続先/);
+});
 test('mobile UI uses equal save and library tabs and keeps explicit setup controls',()=>{
  const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  for(const p of ['theater-download.html','theater.html']){
