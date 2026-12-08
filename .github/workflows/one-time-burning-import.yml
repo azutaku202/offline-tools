@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Obtain one CC BY asset and validate
+      - name: Obtain pinned attributed CC BY copy and validate
         run: python3 scripts/one_time_burning_import.py
       - name: Test release
         run: node --test tests/release-integrity.cjs tests/shared-bgm53.cjs
