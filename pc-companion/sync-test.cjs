@@ -32,7 +32,7 @@ test('actual PC worker: sync reads exact file bytes and deletes only its managed
  assert.equal(saved.disposition,'removed');assert.equal(fs.existsSync(location),false);assert.equal((await pc.listAll()).length,0);
  }finally{await app?.close();fs.rmSync(dir,{recursive:true,force:true})}
 });
-test('mobile connection-first UI, sync buttons, default cleanup and two-column title grid',()=>{
+test('cloud save entry, existing PC connection-first workflow and two-column title grid',()=>{
  const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),h=read('theater-download.html'),css=read('ui41.css');
- assert.ok(h.indexOf('id="pcConnection"')<h.indexOf('class="download-hero"'));assert.match(h,/id="pcSyncTop"[^>]*>↓ 保存・同期/);assert.match(h,/id="pcSync"[^>]*hidden/);assert.match(h,/id="pcCleanup" type="checkbox" checked/);assert.match(css,/#deskStage \.desk-grid\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+ const cloud=h.indexOf('id="cloudSavePanel"'),pc=h.indexOf('id="pcConnection"'),local=h.indexOf('<section class="download-hero">');assert.ok(cloud>=0&&cloud<pc&&pc<local);assert.match(h,/id="cloudSave"[^>]*disabled/);assert.match(h,/src="theater-public-media\.js"/);assert.match(h,/id="pcSyncTop"[^>]*>↓ 保存・同期/);assert.match(h,/id="pcSync"[^>]*hidden/);assert.match(h,/id="pcCleanup" type="checkbox" checked/);assert.match(css,/#deskStage \.desk-grid\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
