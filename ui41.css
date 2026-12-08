@@ -237,3 +237,16 @@ html.ui41[data-ui41-motion=rich] .ui41-paper-in{animation:ui41-paper-open .24s c
 html.ui41:not([data-ui41-motion=rich]) .ui41-paper-in{animation:none!important}
 @media(prefers-reduced-motion:reduce){html.ui41 .ui41-paper-in{animation:none!important}}
 @media(prefers-contrast:more){html.ui41.desk35.desk39 #deskStage .desk-choice{background-image:none!important;box-shadow:none!important}}
+
+html.ui41[data-ui41-page=games] .scorebook-panel{padding:12px;border:1px solid #a69b85;border-radius:10px;background:#fffdf6;color:#26372e;text-align:left}
+html.ui41[data-ui41-page=games] .scorebook-panel summary{font-weight:800;cursor:pointer;padding:7px 0;min-height:36px}
+html.ui41[data-ui41-page=games] .scorebook-label,html.ui41[data-ui41-page=games] .scorebook-empty{font-size:12px;color:#46594e;margin:5px 0;line-height:1.5}
+html.ui41[data-ui41-page=games] .scorebook-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:5px}
+html.ui41[data-ui41-page=games] .scorebook-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:6px;border-radius:7px;background:#f0eee4;padding:7px;font-variant-numeric:tabular-nums}
+html.ui41[data-ui41-page=games] .scorebook-row[data-rank="1"]{background:#f7e6aa;border:1px solid #a78742;color:#403213}
+html.ui41[data-ui41-page=games] .scorebook-place{border:1px solid currentColor;border-radius:5px;text-align:center}
+html.ui41[data-ui41-page=games] .scorebook-row small{font-size:11px;text-align:right;overflow-wrap:anywhere}
+html.ui41[data-ui41-page=games] .scorebook-result{font-size:14px;font-weight:750;background:#e9f2e7;color:#204b33;border:1px solid #72927c;border-radius:9px;padding:8px;text-align:center;margin:4px 0}
+html.ui41[data-ui41-page=games] .scorebook-result[data-best=yes]{background:#fae9ad;color:#5c4112;border-color:#ac842e}
+
+html.ui41[data-ui41-page=games] .battle-profile-link{display:inline-flex;align-items:center;min-height:44px;margin-left:10px;padding:6px 10px;border:1px solid #c6bba6;border-radius:8px;background:#fffaf0;color:#254838;font-weight:750;text-decoration:none}
