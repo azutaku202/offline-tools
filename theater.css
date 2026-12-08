@@ -61,3 +61,52 @@ button.danger{background:#763e46;border-color:#b46c70;color:#fff}#bulkControls{p
 /* Compact trusted-PC list: active device is distinct from other connected devices. */
 .pc-device-section .section-title{gap:5px;margin:4px 0 8px!important}.pc-device-section h3{margin:0;font-size:15px}.pc-device-section .section-title span{font-size:11px}.pc-device-list{display:grid;gap:7px;margin:10px 0}.pc-device-row{padding:10px;border:1px solid #40536a;border-radius:10px;background:#121b26;min-width:0}.pc-device-row.is-active{border-color:#81b9a4;background:#1a302c}.pc-device-heading{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center}.pc-device-icon{display:grid;place-items:center;width:38px;height:36px;background:#293c51;color:#c4def7;font-size:11px;font-weight:750;border-radius:8px}.pc-device-info{min-width:0;display:grid;gap:3px}.pc-device-info strong{font-size:14px;overflow-wrap:anywhere;line-height:1.35}.pc-device-info small{font-size:11px;line-height:1.4}.device-online{color:#b4e9d4}.pc-device-heading button{font-size:12px;padding:7px 9px;min-height:40px;white-space:nowrap}.pc-device-detail{margin-top:5px}.pc-device-detail summary{font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0}.pc-device-detail .actions button{font-size:12px;min-height:38px;padding:7px 9px}.pc-device-section #reconnectPC{margin-top:0}.download-center #pcRegisterLimit{font-size:11px;margin:6px 0 0}.download-center #quickPhoneSetup{margin-top:10px}.download-center #quickPhoneSetup summary{font-size:14px;font-weight:650}.download-center #pcConnectedActions{margin-top:10px}
 @media(max-width:360px){.pc-device-heading{grid-template-columns:31px minmax(0,1fr) auto;gap:6px}.pc-device-icon{width:31px;height:31px}.pc-device-heading button{padding:6px 7px}}
+
+/* Simple video saving: keep legacy PC and queue controls behind an explicit disclosure. */
+.download-center main>#quickSavePanel{margin:0 0 12px;padding:18px!important;display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:none}
+#quickSavePanel h2{margin:0;font-size:18px}
+#quickSaveForm{display:grid;gap:10px;margin:0}
+.quick-url-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.quick-url-row input{width:100%;min-width:0;min-height:48px;font-size:16px}
+.quick-url-row button{min-height:48px;padding:8px 12px}
+#quickSaveSubmit{min-height:54px;font-size:17px;margin:0}
+#quickSaveStatus{font-size:13px;line-height:1.5;margin:0}
+#quickSaveStatus:empty{display:none}
+.quick-import{display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:14px}
+#quickSaveHelp{margin:0;padding-top:7px;border-top:1px solid var(--line)}
+#quickSaveHelp summary{font-size:13px;color:var(--muted)}
+#quickSaveHelp p{font-size:13px;line-height:1.65}
+.advanced-save{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:12px}
+.advanced-save>summary{cursor:pointer;font-size:14px;font-weight:600;min-height:28px}
+.advanced-save-content{display:grid;gap:12px;padding-top:10px}
+.advanced-save-content>section{min-width:0}
+.download-center:not(.advanced-open):not(.download-active) .download-dock{display:none}
+.download-center:not(.advanced-open):not(.download-active) main{padding-bottom:30px}
+.download-center.quick-active .download-dock #selectedCount,.download-center.quick-active .download-dock #pcSync,.download-center.quick-active .download-dock #downloadAll,.download-center.quick-active .download-dock #pcExport{display:none}
+@media(max-width:360px){.download-center main>#quickSavePanel{padding:12px!important}.quick-url-row{gap:5px}.quick-url-row button{padding:7px 9px}}
+
+/* Two equally sized tabs, restrained typography and readable mobile input. */
+.video-nav.simple-video-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.simple-video-nav a{min-height:46px;font-size:14px}
+.download-center header,.download-center .simple-video-nav,.download-center main{max-width:620px}
+.download-center main>#quickSavePanel{padding:20px!important;gap:14px;border-radius:18px}
+#quickSaveForm{gap:12px}
+.quick-url-row input{min-height:52px;background:#101923;padding:12px;border-radius:11px}
+.quick-url-row input[aria-invalid=true]{border-color:#f0a6a6}
+.quick-url-row button{min-height:52px;border-radius:11px}
+#quickSaveSubmit{min-height:56px;border-radius:12px}
+#quickSaveStatus{overflow-wrap:anywhere}
+#quickSaveStatus:empty{display:none}
+.quick-import.back{min-height:46px;background:transparent;justify-content:center;border-color:var(--line)}
+#quickSaveHelp>summary,.advanced-save>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+#quickSaveHelp>summary::-webkit-details-marker,.advanced-save>summary::-webkit-details-marker{display:none}
+#quickSaveHelp>summary:after,.advanced-save>summary:after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:5px;flex:none}
+#quickSaveHelp[open]>summary:after,.advanced-save[open]>summary:after{transform:rotate(225deg)}
+.advanced-save{padding:0 14px}
+.advanced-save[open]{padding-bottom:14px}
+.library-center .library-entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.library-center .library-entry>*{min-height:46px;font-size:14px}
+.library-center .library-summary{margin:7px 0 12px;padding:7px 0 12px}
+.library-center #filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 6px}
+.library-center #filters>button{flex:none;white-space:nowrap}
+@media(max-width:360px){.download-center main>#quickSavePanel{padding:14px!important;gap:11px}.quick-url-row button{padding:7px 10px}.library-center .library-entry>*{font-size:13px}}
