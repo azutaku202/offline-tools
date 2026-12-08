@@ -2,7 +2,7 @@
  * PeerJS Cloud is signaling only; no peer enumeration or application server.
  */
 (()=>{'use strict';
-const legacy=window.OfflineLobby;if(!legacy)return;
+const legacy=window.OfflineLobby,profileAPI=window.OfflineBattleProfile;if(!legacy||!profileAPI)return;
 const LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 const PROTO='offline412-match-1',KEY='offline-battle-nickname',PREFIX='offline-tools-v412-';
 const GAME_IDS=new Map([['starcore','starcore'],['三目並べ','ttt'],['オセロ','reversi'],['神経衰弱','memory'],['数字当て','guess'],['サイコロ','dice'],['コイン','coin'],['将棋','shogi411'],['エアホッケー','air411'],['マグネットホッケー','magnet411'],['マグネットホッケー（3球）','magnet3411'],['爆発王','bomber412'],['ピンボール','pinball412'],['ブロック崩し','breakout412']]);
@@ -19,7 +19,7 @@ function loadPeer(){
  }).catch(e=>{loading=null;throw e});return loading;
 }
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};
-const validNick=n=>typeof n==='string'&&[...n].length>=1&&[...n].length<=16&&!/[\x00-\x1f\x7f]/.test(n)&&n===n.trim();
+const validNick=profileAPI.validName;
 const cleanCode=v=>String(v).normalize('NFKC').trim();
 const validCode=v=>/^\d{4}$/.test(v);
 function newCode(){const v=new Uint16Array(1);let x;do{x=crypto.getRandomValues(v)[0]}while(x>=59994);return String(1+x%9999).padStart(4,'0')}
@@ -29,26 +29,26 @@ const randomId=g=>PREFIX+'random-'+GAME_IDS.get(g);
 function friendMount(container,opts){
  let active=true,epoch=0,attempt=0,peer=null,session=null,running=false,opening=false,mode='',timer=null,retryTimer=null,fillTimer=null,waitTimer=null,deadline=0,links=new Map(),people=[],ownNick='',game='',PeerCtor=null,collisions=0;
  const wrap=el('section',null,'match-lobby');container.append(wrap);
- const heading=el('h3','オンライン対戦');
- const intro=el('p','フレンド対戦は4桁の合言葉。0000は同じゲームのランダムマッチです。両端末で同じアプリ版を使ってください。');
+ const heading=el('h3','対戦メニュー');
+ const intro=el('p','オンライン対戦には通信が必要です。');
  const privacy=el('p','PeerJS Cloud・CDN・STUNを利用します。相手や外部サービスにIPアドレスなどの通信情報が伝わる場合があります。ニックネームに本名・学校名は使わないでください。4桁の合言葉は秘密情報ではなく、第三者が参加する可能性があります。回線によっては接続できません。');
- const label=el('label','ニックネーム（1〜16文字）'),nick=el('input');nick.value=legacy.read();nick.maxLength=32;nick.autocomplete='off';label.append(nick);
+ const profile=profileAPI.control(()=>ui());
  const codeLabel=el('label','合言葉（4桁の数字）'),code=el('input');code.type='text';code.inputMode='numeric';code.pattern='[0-9]{4}';code.placeholder='例：1234 / 0000';code.maxLength=4;code.autocomplete='off';code.spellcheck=false;codeLabel.append(code);
- const status=el('p','ニックネームを登録して対戦を始めてください。','match-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const status=el('p','対戦方法を選択してください。','match-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const info=el('div',null,'match-info'),players=el('div',null,'match-players');
  const say=s=>{status.textContent=s};const button=(t,f)=>{const b=el('button',t);b.type='button';b.onclick=f;return b};
- function registerNick(){const n=nick.value.trim();if(!validNick(n)){say('ニックネームを1〜16文字で入力してください。');nick.focus();return null}try{localStorage.setItem(KEY,n)}catch{}return n}
- const register=button('ニックネームを登録',()=>{if(registerNick())say('登録しました。')});
- const create=button('フレンドルーム作成',()=>enter('create'));
+ function registerNick(){const n=profile.name();if(!n){say('ニックネームを登録してください。');return null}return n}
+ 
+ const create=button('ルームを作る',()=>enter('create'));
  const join=button('合言葉で参加',()=>enter('join'));
- const random=button('ランダムマッチ（0000）',()=>{code.value=RANDOM;enter('random')});
- const row=el('div',null,'match-actions');row.append(create,join,random);
+ const random=button('相手を探す',()=>{code.value=RANDOM;enter('random')});
+ const modeBox=profileAPI.modeMenu(create,join,random,codeLabel);
  const copy=button('合言葉をコピー',async()=>{if(!session||mode==='random')return;const c=session.code;try{await navigator.clipboard.writeText(c);if(session?.code===c)say('合言葉をコピーしました。')}catch{if(session?.code===c)say('合言葉：'+c)}});
  const start=button('対戦開始',startMatch);
  const leave=button('退出・やり直す',()=>reset('退出しました。もう一度対戦を始められます。'));
  const note=el('p','0000はフレンドルームに使用できません。ランダムマッチは同じゲームで待機中の参加者と自動開始します。STAR COREは最大4人、他のゲームは2人です。');
- wrap.append(heading,intro,privacy,label,register,codeLabel,row,info,players,copy,start,leave,status,note);
- function ui(){const locked=opening||!!session;for(const b of [create,join,random,register])b.disabled=locked;nick.disabled=locked;code.disabled=locked;copy.hidden=!session?.host||mode==='random';leave.hidden=!locked;start.hidden=!session?.host||mode==='random';start.disabled=opening||running||people.length<2;players.replaceChildren(...people.map(p=>el('div','P'+(p.slot+1)+' '+p.nick+(p.slot===session?.slot?'（自分）':''))))}
+ wrap.append(heading,profile.root,modeBox,status,info,players,copy,start,leave,profileAPI.disclosure(intro.textContent+' '+privacy.textContent+' '+note.textContent));
+ function ui(){const locked=opening||!!session;profile.lock(locked);const ready=!!profile.name();for(const b of [create,join,random])b.disabled=locked||!ready;code.disabled=locked||!ready;modeBox.hidden=locked||!ready;status.hidden=!locked&&!ready;copy.hidden=!session?.host||mode==='random';leave.hidden=!locked;start.hidden=!session?.host||mode==='random';start.disabled=opening||running||people.length<2;players.replaceChildren(...people.map(p=>el('div','P'+(p.slot+1)+' '+p.nick+(p.slot===session?.slot?'（自分）':''))))}
  function clearTimers(){for(const t of [timer,retryTimer,fillTimer,waitTimer])clearTimeout(t);timer=retryTimer=fillTimer=waitTimer=null}
  function dropAttempt(){attempt++;clearTimeout(timer);clearTimeout(fillTimer);timer=fillTimer=null;const old=peer;peer=null;session=null;people=[];const prev=[...links.values()];links.clear();for(const l of prev){clearTimeout(l.timer);try{l.dc.close()}catch{}}try{old?.destroy()}catch{}info.textContent=''}
  function reset(message){epoch++;clearTimers();opening=false;running=false;mode='';dropAttempt();wrap.hidden=false;if(active){ui();say(message)}}
