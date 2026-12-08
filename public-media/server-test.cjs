@@ -76,3 +76,19 @@ test('publisher file size follows metadata and hosted file size follows configur
  fs.writeFileSync(p,JSON.stringify([{id:ID,title:'Large original',approved:true,rightsRecord:'Verified',publisher,size:1024**3}]));
  assert.equal(loadCatalog(f.media,{publishers:[publisher]}).get(ID).size,1024**3);
 });
+
+test('on-demand is opt-in, fixed route, Origin checked, transfer accounted before output',async t=>{
+ const f=fixture(t,false),b=makeBudget(f.state,{limit:32});
+ const calls=[],bytes=Buffer.from('synthetic video');
+ const s=createService({catalog:new Map(),budget:b,ondemand:true,workerFetch:async(url,options)=>{calls.push([url,options.method,options.headers['X-Max-Bytes']]);return new Response(bytes,{headers:{'Content-Type':'video/mp4','Content-Length':String(bytes.length)}})}});
+ await new Promise(ok=>s.listen(0,'127.0.0.1',ok));
+ t.after(async()=>{s.closeAllConnections();await new Promise(ok=>s.close(ok));b.close();fs.rmSync(f.dir,{recursive:true,force:true})});
+ const base='http://127.0.0.1:'+s.address().port,p='/v1/ondemand/'+ID+'.mp4';
+ assert.deepEqual(await (await fetch(base+'/v1/catalog/'+ID)).json(),{id:ID,title:'YouTube '+ID,onDemand:true,size:null});
+ assert.equal((await fetch(base+p)).status,405);
+ assert.equal((await fetch(base+p,{method:'POST'})).status,403);
+ assert.equal((await fetch(base+p+'?url=https://localhost',{method:'POST',headers:{Origin:ORIGIN}})).status,405);
+ const r=await fetch(base+p,{method:'POST',headers:{Origin:ORIGIN}});assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes);
+ assert.deepEqual(calls,[['http://ondemand:8081/v1/file/'+ID+'.mp4','POST','32']]);
+ assert.equal(b.remaining(),32-bytes.length);
+});

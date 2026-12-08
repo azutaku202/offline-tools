@@ -22,3 +22,11 @@ test('large approved originals are accepted; storage limits are enforced by the 
  const data=await C.lookup(base,id,undefined,async()=>Response.json({id,title:'Large original',size,publisher}),[publisher]);
  assert.equal(data.size,size);
 });
+
+test('unregistered video can use only the configured on-demand route',async()=>{
+ const result=await C.lookup(base,id,undefined,async()=>Response.json({id,title:'YouTube '+id,size:null,onDemand:true,url:'https://evil.example'}));
+ assert.equal(result.url,base+'/v1/ondemand/'+id+'.mp4');assert.equal(result.onDemand,true);assert.equal(result.size,null);
+ assert.equal(C.isOnDemand(base,result.url),true);
+ for(const u of ['https://evil.example/v1/ondemand/'+id+'.mp4',result.url+'?url=x',result.url+'/x'])assert.equal(C.isOnDemand(base,u),false);
+ await assert.rejects(C.lookup(base,id,undefined,async()=>Response.json({id,title:'Test',size:10,onDemand:true})));
+});

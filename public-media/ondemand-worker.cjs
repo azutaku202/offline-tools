@@ -11,7 +11,7 @@ function eligible(m,id,approved){
 }
 function argv(id,folder,max,channel=null){
  if(typeof id!=='string'||!ID.test(id)||!Number.isSafeInteger(max)||max<1)throw Error('Invalid request');
- const base=['--ignore-config','--no-plugin-dirs','--no-cache-dir','--no-playlist','--no-cookies','--no-cookies-from-browser','--proxy','http://egress:3128','--socket-timeout','20','--retries','1','--fragment-retries','1','--no-progress','--no-warnings','--max-downloads','1'];
+ const base=['--ignore-config','--no-plugin-dirs','--no-cache-dir','--no-playlist','--no-cookies','--no-cookies-from-browser','--proxy','http://egress:3128','--socket-timeout','20','--retries','1','--fragment-retries','1','--no-progress','--no-warnings'];
  const url='https://www.youtube.com/watch?v='+id;
  if(!channel)return [...base,'--skip-download','--dump-single-json','--',url];
  if(!CHANNEL.test(channel))throw Error('Invalid channel');
@@ -51,7 +51,9 @@ function createWorker({approved,root,maxBytes,fetchVideo=acquire}){
   busy=true;let folder;const ac=new AbortController(),cancel=()=>{if(!res.writableFinished)ac.abort()};
   res.once('close',cancel);const timer=setTimeout(()=>ac.abort(),28*60*1000);timer.unref();
   try{
-   const free=fs.statfsSync(root);const available=Math.min(maxBytes,Number(free.bavail)*Number(free.bsize));if(!Number.isSafeInteger(available)||available<1)throw Error('No space');
+   const requestMax=req.headers['x-max-bytes']===undefined?maxBytes:Number(req.headers['x-max-bytes']);
+   if(!Number.isSafeInteger(requestMax)||requestMax<1)throw Error('Invalid byte budget');
+   const free=fs.statfsSync(root);const available=Math.min(maxBytes,requestMax,Number(free.bavail)*Number(free.bsize));if(!Number.isSafeInteger(available)||available<1)throw Error('No space');
    folder=fs.mkdtempSync(path.join(root,'job-'));
    const item=await fetchVideo(id,folder,available,approved,ac.signal);
    if(ac.signal.aborted)throw Error('Cancelled');
@@ -64,7 +66,7 @@ function createWorker({approved,root,maxBytes,fetchVideo=acquire}){
     await pipeline(stream,res,{signal:ac.signal});
    }finally{if(owns)fs.closeSync(fd)}
   }catch{if(!res.headersSent&&!res.destroyed)fail(422);else res.destroy()}
-  finally{clearTimeout(timer);res.removeListener('close',cancel);try{if(folder)fs.rmSync(folder,{recursive:true,force:true})}finally{busy=false}}
+  finally{clearTimeout(timer);res.removeListener('close',cancel);try{if(folder)fs.rmSync(folder,{recursive:true,force:true});busy=false}catch{server.close();}}
  });
  server.maxConnections=4;server.keepAliveTimeout=1000;return server;
 }

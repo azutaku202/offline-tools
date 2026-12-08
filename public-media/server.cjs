@@ -1,6 +1,6 @@
 'use strict';
-// Public delivery of operator-approved original files. No remote URL fetching,
-// account cookies, subprocess execution, or user-upload endpoint.
+// Public delivery of approved originals, optionally through an isolated worker.
+// The gateway accepts fixed video IDs, never arbitrary upstream URLs.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {pipeline}=require('node:stream/promises');
 const ID=/^[A-Za-z0-9_-]{11}$/, HASH=/^[a-f0-9]{64}$/;
@@ -57,13 +57,19 @@ function makeBudget(dir,{now=Date.now,limit=10*1024*MIB,dailyLimit=limit}={}){
   if(!s.isFile()||s.isSymbolicLink()||s.size>1024)throw Error('Invalid budget state');
   let state=JSON.parse(fs.readFileSync(file,'utf8'));
   if(!/^\d{4}-\d{2}$/.test(state.month)||!Number.isSafeInteger(state.bytes)||state.bytes<0||(state.day!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(state.day)||!state.day.startsWith(state.month+'-')||!Number.isSafeInteger(state.dayBytes)||state.dayBytes<0||state.dayBytes>state.bytes))||(state.day===undefined&&state.dayBytes!==undefined))throw Error('Invalid budget state');
-  function reserve(bytes){
-   if(closed||!Number.isSafeInteger(bytes)||bytes<1)throw Error('Invalid reservation');
+  function usage(){
+   if(closed)throw Error('Budget unavailable');
    const time=now(),m=month(time),day=new Date(time).toISOString().slice(0,10);
    if(m<state.month||(state.day&&day<state.day))throw Error('Clock rollback');
    const used=m===state.month?state.bytes:0;
    // Legacy ledgers lack a day field. Charge the entire current month to today until rollover.
    const usedToday=state.day===day?state.dayBytes:!state.day?used:0;
+   return {m,day,used,usedToday};
+  }
+  function remaining(){const {used,usedToday}=usage();return Math.max(0,Math.min(limit-used,dailyLimit-usedToday))}
+  function reserve(bytes){
+   if(!Number.isSafeInteger(bytes)||bytes<1)throw Error('Invalid reservation');
+   const {m,day,used,usedToday}=usage();
    if(bytes>limit-used||bytes>dailyLimit-usedToday)return false;
    const next={month:m,bytes:used+bytes,day,dayBytes:usedToday+bytes},tmp=path.join(dir,'budget-'+crypto.randomBytes(12).toString('hex')+'.tmp');
    let f;
@@ -74,10 +80,10 @@ function makeBudget(dir,{now=Date.now,limit=10*1024*MIB,dailyLimit=limit}={}){
    }catch(e){closed=true;throw e} // Fail closed; preserve lock for operator inspection.
    finally{if(f!==undefined)fs.closeSync(f);try{fs.unlinkSync(tmp)}catch{}}
   }
-  return {reserve,close};
+  return {reserve,remaining,close};
  }catch(e){close();throw e}
 }
-function createService({catalog,budget,enabled=true,now=Date.now}){
+function createService({catalog,budget,enabled=true,now=Date.now,ondemand=false,workerFetch=globalThis.fetch}){
  let active=0,windowStart=0,requests=0;
  const server=http.createServer({requestTimeout:10000,headersTimeout:5000,maxHeaderSize:8192},async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
@@ -87,13 +93,43 @@ function createService({catalog,budget,enabled=true,now=Date.now}){
    if(req.headers.origin&&req.headers.origin!==ORIGIN)return json(403,{error:'Forbidden'});
    if(req.headers.origin===ORIGIN)res.setHeader('Access-Control-Allow-Origin',ORIGIN);
    if(!enabled)return json(503,{error:'Service unavailable'});
-   if(req.method!=='GET'||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0)return json(405,{error:'GET only'});
+   const dynamic=/^\/v1\/ondemand\/([A-Za-z0-9_-]{11})\.mp4$/.exec(req.url||'');
+   if((req.method!=='GET'&&!(req.method==='POST'&&dynamic))||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0)return json(405,{error:'Method not allowed'});
    const t=now();if(t-windowStart>=60000||t<windowStart){windowStart=t;requests=0}
    if(++requests>90){res.setHeader('Retry-After','60');return json(429,{error:'Busy'})}
-   if(req.url==='/v1/health')return json(200,{protocol:1});
+   if(req.url==='/v1/health')return json(200,{protocol:1,...(ondemand?{ondemand:true}:{})});
+   if(dynamic){
+    if(!ondemand)return json(404,{error:'Not found'});
+    if(req.method!=='POST')return json(405,{error:'POST required'});
+    if(req.headers.origin!==ORIGIN)return json(403,{error:'Forbidden'});
+    if(req.headers.range)return json(416,{error:'Full download only'});
+    if(active>=2)return json(429,{error:'Busy'});
+    const remaining=budget.remaining();if(remaining<1)return json(429,{error:'Transfer quota reached'});
+    active++;
+    const ac=new AbortController(),stop=()=>{if(!res.writableFinished)ac.abort()};
+    res.once('close',stop);const timer=setTimeout(()=>ac.abort(),30*60*1000);timer.unref();
+    let upstream;
+    try{
+     upstream=await workerFetch('http://ondemand:8081/v1/file/'+dynamic[1]+'.mp4',{method:'POST',redirect:'error',headers:{'X-Max-Bytes':String(remaining)},signal:ac.signal});
+     if(upstream.status===429)return json(429,{error:'Busy'});
+     if(upstream.status===422)return json(422,{error:'Video unavailable or not authorized'});
+     const length=Number(upstream.headers.get('content-length')||0);
+     if(!upstream.ok||upstream.status!==200||upstream.headers.get('content-type')!=='video/mp4'||!Number.isSafeInteger(length)||length<1||!upstream.body)return json(503,{error:'Worker unavailable'});
+     if(!budget.reserve(length))return json(429,{error:'Transfer quota reached'});
+     res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':String(length),'Content-Disposition':'attachment; filename="'+dynamic[1]+'.mp4"','Accept-Ranges':'none'});
+     const {Transform}=require('node:stream');let transferred=0;
+     const bound=new Transform({transform(chunk,encoding,cb){transferred+=chunk.length;cb(transferred>length?Error('Invalid worker size'):null,chunk)},flush(cb){cb(transferred===length?null:Error('Truncated worker response'))}});
+     await pipeline(upstream.body,bound,res,{signal:ac.signal});
+    }finally{
+     clearTimeout(timer);res.removeListener('close',stop);ac.abort();try{await upstream?.body?.cancel()}catch{}active--;
+    }
+    return;
+   }
    const match=/^\/v1\/(catalog|video)\/([A-Za-z0-9_-]{11})(\.mp4)?$/.exec(req.url||'');
    if(!match||((match[1]==='video')!==!!match[3]))return json(404,{error:'Not found'});
-   const item=catalog.get(match[2]);if(!item)return json(404,{error:'Not found'});
+   const item=catalog.get(match[2]);
+   if(!item&&ondemand&&match[1]==='catalog')return json(200,{id:match[2],title:'YouTube '+match[2],onDemand:true,size:null});
+   if(!item)return json(404,{error:'Not found'});
    if(match[1]==='catalog')return json(200,{id:item.id,title:item.title,size:item.size,...(item.publisher?{publisher:item.publisher}:{})});
    if(item.publisher)return json(404,{error:'Publisher hosted'});
    if(req.headers.range)return json(416,{error:'Full download only'});
@@ -137,7 +173,7 @@ function start(){
  const publishers=JSON.parse(process.env.OFFLINE_PUBLISHER_ORIGINS||'[]');
  const quota=quotaConfig(process.env);
  const catalog=loadCatalog('/media',{publishers,storageBytes:quota.storageBytes}),budget=makeBudget('/state',quota);
- const server=createService({catalog,budget});
+ const server=createService({catalog,budget,ondemand:process.env.OFFLINE_ONDEMAND_ENABLED==='1'});
  server.on('error',()=>{try{budget.close()}finally{process.exitCode=1}});
  server.listen(8080,'0.0.0.0');
  const shutdown=()=>{server.close(()=>{try{budget.close()}finally{process.exitCode=0}});server.closeAllConnections?.()};
