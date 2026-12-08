@@ -1,0 +1,1 @@
+(()=>{'use strict';const t=window.OfflineTrophies;t.refreshStory();const view=window.TrophyCollection.mount(document.getElementById('trophy-shelf'),t.get(),{metrics:t.metrics,title:'トロフィー展示室'});window.addEventListener('pageshow',()=>{t.refreshStory();view.render()});window.addEventListener('storage',()=>{t.refreshStory();view.render()})})();
