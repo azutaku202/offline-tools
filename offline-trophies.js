@@ -9,7 +9,7 @@ for(const g of ['fall','germs','pinball','breakout','bomber']){
 }
 for(const g of ['reversi','shogi','tic','air','magnet','cards']){
  d(g+'-win',g,'初勝利',g+'-win',1,'bronze','CPUとの対戦で勝利');
- d(g+'-hard',g,g==='tic'?'互角の戦い':'難敵撃破',g+'-hard',1,'gold',g==='tic'?'最高難易度のCPUに勝利または引き分け':'最高難易度のCPUに勝利');
+ d(g+'-hard',g,g==='tic'?'互角の戦い':'難敵撃破',g+'-hard',1,'gold',g==='tic'?'むずかしい以上のCPUに勝利または引き分け':'むずかしい以上のCPUに勝利');
 }
 d('reversi-perfect','reversi','完全制圧','reversi-perfect',1,'legend','CPUに勝利し全64マスを自分の石で埋める',true);
 for(const g of ['air','magnet'])d(g+'-shutout',g,'完封勝利',g+'-shutout',1,'crystal','CPUとの対戦で無失点勝利');
@@ -29,7 +29,7 @@ function submit(values){const allowed=new Set(defs.filter(d=>!d.derived).map(d=>
  return get().evaluate(clean);
 }
 function recordScore(id,score,clear,mode){if(!['fall','germs','pinball','breakout','bomber'].includes(id)||mode==='practice'||!Number.isSafeInteger(score)||score<0)return {fresh:[],failed:false};return submit({[id+'-complete']:1,[id+'-score']:score,[id+'-clear']:clear===true?1:0})}
-function recordWin(id,difficulty,extra={}){if(!['reversi','shogi','tic','air','magnet','cards'].includes(id))return {fresh:[],failed:false};return submit({[id+'-win']:1,[id+'-hard']:difficulty==='hard'?1:0,...extra})}
+function recordWin(id,difficulty,extra={}){if(!['reversi','shogi','tic','air','magnet','cards'].includes(id))return {fresh:[],failed:false};return submit({[id+'-win']:1,[id+'-hard']:['hard','very-hard','world'].includes(difficulty)?1:0,...extra})}
 function renderFeatured(host){const doc=host.ownerDocument;host.replaceChildren();const earned=get().rows(metrics()).filter(d=>d.featured);const p=doc.createElement('p');p.textContent=earned.length?earned.map(d=>d.category+'・'+d.name).join(' ／ '):'お気に入りのトロフィーを最大3個展示できます。';host.append(p)}
 function refreshStory(){return get().evaluate(starMetrics(),{derived:true,quiet:true})}
 root.OfflineTrophies=Object.freeze({get,defs,metrics,submit,recordScore,recordWin,renderFeatured,refreshStory});
