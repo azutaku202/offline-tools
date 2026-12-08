@@ -2567,13 +2567,13 @@ const MUSIC_ASSETS={"1:field":{"url":"music-00.mp3"},"1:boss":{"url":"music-01.m
 // SYMPHONY: pre-arranged performances, one continuous field cue and boss cue per stage.
 // MUSIC_INDEX and MUSIC_ASSETS are inserted by build_symphony.py.
 const musicDefs=new Map(MUSIC_INDEX.map(sc=>[sc.id,sc]));
-let musicEnabled=true,musicVolume=.60,musicMaster=null,musicComp=null,musicTrack=null;
+let musicEnabled=!!window.OfflineGameBgm52?.allowed(),musicVolume=.60,musicMaster=null,musicComp=null,musicTrack=null;
 let musicLastCheck=-1,musicPreview=null,musicDuck=0,musicResume=null,musicFault=null;
 let musicGeneration=0,musicPending=null,musicLoadChain=Promise.resolve(),musicDecoder=null;
 const musicDecoded=new Map(),musicOffsets=new Map();
 const MUSIC_CACHE_BYTES=32*1024*1024;
 try{
- musicEnabled=localStorage.getItem('starcore-bgm-muted')!=='1';
+ musicEnabled=!!window.OfflineGameBgm52?.allowed()&&localStorage.getItem('starcore-bgm-muted')!=='1';
  let v=localStorage.getItem('starcore-bgm-volume');if(v!==null&&Number.isFinite(+v))musicVolume=clamp(+v,0,1);
 }catch(e){}
 function composeMusic(id){return musicDefs.get(id)||null;}
@@ -2765,6 +2765,7 @@ function musicLab(){
  root.querySelector('[data-music="stage"]').value=String(musicLabStage);musicDetails();
 }
 function musicPreviewCue(position=0){
+ if(!window.OfflineGameBgm52?.allowed()){window.OfflineGameBgm52?.openConsent(true);return}
  const cue=root.querySelector('[data-music="cue"]')?.value;if(!musicDefs.has(cue))return;
  musicEnabled=true;if(musicVolume===0)musicVolume=.6;
  root.querySelectorAll('[data-music="volume"]').forEach(x=>x.value=String(Math.round(musicVolume*100)));
@@ -2777,7 +2778,7 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-music]');if(!b)return;const action=b.dataset.music;
  if(action==='lab'){musicLab();return;}
  if(action==='toggle'){
-  musicEnabled=!musicEnabled;musicSetVolume();if(musicEnabled)retryMusic();else{musicGeneration++;musicPending=null;musicStop(.12,true);}return;
+  if(!window.OfflineGameBgm52?.allowed()){window.OfflineGameBgm52?.openConsent(true);return}musicEnabled=!musicEnabled;musicSetVolume();if(musicEnabled)retryMusic();else{musicGeneration++;musicPending=null;musicStop(.12,true);}return;
  }
  if(action==='retry'){retryMusic();musicUpdateInfo();return;}
  if(action==='preview'){musicPreviewCue(0);return;}
@@ -7760,7 +7761,7 @@ const valc32GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=valc32
  const originalMusicTick53=musicTick,originalMusicVolume53=musicSetVolume,originalTitle53=title;
  musicTick=function(){
    const bg=window.OfflineGameBgm52;
-   if(!bg){originalMusicTick53();return}
+   if(!bg||!bg.allowed()){musicEnabled=false;bg?.stop(true);originalMusicTick53();return}
    if(!audio||audio.state!=='running'||document.hidden||!musicEnabled||musicVolume<=0){bg.stop(true);originalMusicTick53();return}
    const desired=musicDesired(),id=bg.starRole(desired,state);
    const volume=musicVolume*.46*(state==='pause'?.6:1)*(audio.currentTime<musicDuck?.6:1);
@@ -7768,8 +7769,9 @@ const valc32GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=valc32
    if(!active){originalMusicTick53();return}
    if(musicTrack||musicPending||cueMusicScheduled||cueMusicTracks.size)musicStop(0,false);
  };
- musicSetVolume=function(){originalMusicVolume53();if(!musicEnabled||musicVolume<=0)window.OfflineGameBgm52?.stop(true)};
+ musicSetVolume=function(){if(!window.OfflineGameBgm52?.allowed())musicEnabled=false;originalMusicVolume53();if(!musicEnabled||musicVolume<=0)window.OfflineGameBgm52?.stop(true)};
  title=function(){const result=originalTitle53();const box=panel.querySelector('.sc09-center')||panel;if(!box.querySelector('[data-bgm53]')){const controls=document.createElement('div');controls.dataset.bgm53='true';controls.innerHTML=musicControls()+'<p><a href="games.html#localBgm52" style="color:#c8f7f1">共通BGM設定・クレジット</a></p>';box.append(controls)}return result};
+ window.addEventListener('offline-bgm-choice',()=>{musicEnabled=!!window.OfflineGameBgm52?.allowed();musicSetVolume();if(musicEnabled)retryMusic();else{musicGeneration++;musicPending=null;musicStop(0,false)}});
  document.addEventListener('pointerdown',()=>{if(musicEnabled)audioReady()},{capture:true,passive:true});
  document.addEventListener('touchend',()=>{if(musicEnabled)audioReady()},{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)window.OfflineGameBgm52?.stop(true)});

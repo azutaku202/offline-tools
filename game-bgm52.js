@@ -1,10 +1,97 @@
 /* Device-local, optional BGM shared by OFFLINE. No external audio distributed. */
 (function(){'use strict';
+// Research candidates only; no sound files or distribution permissions implied.
 const tracks=[
-{id:'garden',title:'garden',author:'稿屋 隆',url:'https://opentracks.com/bgm/detail/146',use:'机・タイトル'},
-{id:'trick',title:'Trick style',author:'まんぼう二等兵',url:'https://opentracks.com/bgm/detail/10367',use:'通常プレイ'},
-{id:'pursuit',title:'追跡者',author:'まんぼう二等兵',url:'https://opentracks.com/bgm/detail/5160',use:'爆発王・ボス・夜'}
+  {
+    "id": "garden",
+    "title": "garden",
+    "author": "稿屋 隆",
+    "url": "https://opentracks.com/bgm/detail/146",
+    "group": "menu"
+  },
+  {
+    "id": "trick",
+    "title": "Trick style",
+    "author": "まんぼう二等兵",
+    "url": "https://opentracks.com/bgm/detail/10367",
+    "group": "play"
+  },
+  {
+    "id": "pursuit",
+    "title": "追跡者",
+    "author": "まんぼう二等兵",
+    "url": "https://opentracks.com/bgm/detail/5160",
+    "group": "boss"
+  },
+  {
+    "id": "clap",
+    "title": "CLAP!",
+    "author": "稿屋 隆",
+    "url": "https://dova-s.jp/bgm/detail/182",
+    "group": "menu"
+  },
+  {
+    "id": "factory",
+    "title": "秘密の兵器工場",
+    "author": "ハヤシユウ",
+    "url": "https://opentracks.com/bgm/detail/1302",
+    "group": "boss"
+  },
+  {
+    "id": "japan",
+    "title": "和テイスト",
+    "author": "G-MIYA",
+    "url": "https://opentracks.com/bgm/detail/1840",
+    "group": "play"
+  },
+  {
+    "id": "wild",
+    "title": "野生の証明",
+    "author": "OK-Sounds",
+    "url": "https://opentracks.com/bgm/detail/3611",
+    "group": "boss"
+  },
+  {
+    "id": "walk",
+    "title": "TALK and WALK",
+    "author": "かずち",
+    "url": "https://opentracks.com/bgm/detail/2196",
+    "group": "menu"
+  },
+  {
+    "id": "light",
+    "title": "Into the light",
+    "author": "GT-K",
+    "url": "https://opentracks.com/bgm/detail/2476",
+    "group": "play"
+  },
+  {
+    "id": "thief",
+    "title": "良心が強すぎる泥棒的なBGM",
+    "author": "鷹尾まさき",
+    "url": "https://opentracks.com/bgm/detail/3292",
+    "group": "play"
+  },
+  {
+    "id": "traveler",
+    "title": "Traveler",
+    "author": "MagaMaga",
+    "url": "https://opentracks.com/bgm/detail/18352",
+    "group": "play"
+  },
+  {
+    "id": "burning",
+    "title": "Burning Heart",
+    "author": "森田交一 / KEI",
+    "url": "https://maou.audio/08_burning_heart/",
+    "group": "boss"
+  }
 ];
+const approvedPack=Object.freeze([]); // Developer must document authorization and acquire each asset legitimately.
+const packVersion='4.1.55',choiceKey='offline-bgm-consent-2026-12-v1';
+const musicAllowed=x=>x==='accepted'||x==='original';
+function validPack(pack){if(!Array.isArray(pack)||pack.length>tracks.length)return false;const ids=new Set();let total=0;for(const p of pack){if(!p||!tracks.some(t=>t.id===p.id)||ids.has(p.id)||p.file!=='bgm-pack-'+p.id+'.bin'||!Number.isSafeInteger(p.size)||p.size<1||p.size>32*1024*1024||!/^[a-f0-9]{64}$/.test(p.sha256)||typeof p.authorization!=='string'||!p.authorization.trim())return false;ids.add(p.id);total+=p.size}return total<=96*1024*1024}
+function pickTrack(base,entries,seed=0){const t=tracks.find(x=>x.id===base);if(!t)return null;const pool=tracks.filter(x=>x.group===t.group&&entries.has(x.id));return pool.length?pool[Math.abs(seed|0)%pool.length].id:null}
 function roleFor(game,scene){if(['title','list','menu'].includes(scene))return 'garden';if(scene==='boss'||scene==='night'||(scene==='play'&&game==='bomber'))return 'pursuit';return ['play','day','vote','field','practice'].includes(scene)?'trick':null}
 function starRole(cue,state){if(['musiclab','soundlab'].includes(state)||!cue||['13:field','16:boss','win','lose','clear'].includes(cue))return null;if(cue==='menu')return 'garden';if(cue==='practice'||/^\d+:field$/.test(cue))return 'trick';return /^\d+:boss$/.test(cue)?'pursuit':null}
 function eligible(f){return !!f&&f.size>0&&f.size<=32*1024*1024&&(/\.mp3$/i.test(f.name||'')||f.type==='audio/mpeg')}
@@ -45,10 +132,11 @@ function createPlayer(loader=decode,changed=()=>{},hidden=()=>false){
  function duck(){if(!current||current.ctx.state!=='running')return;const x=current,g=x.gain.gain,t=x.ctx.currentTime,v=x.level;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v*.6,t+.04);g.linearRampToValueAtTime(v,t+.4)}
  return {select,stop,duck,active:()=>current&&!current.dead&&current.ctx.state==='running'?current.entry.id:null,failed:()=>!!(request&&request.failed)}
 }
-if(typeof module==='object'&&module.exports)module.exports={roleFor,starRole,eligible,createPlayer};
+if(typeof module==='object'&&module.exports)module.exports={roleFor,starRole,eligible,createPlayer,validPack,musicAllowed,pickTrack,tracks,approvedPack};
 if(typeof window==='undefined'||typeof document==='undefined')return;
-let dbPromise,items=new Map(),panel,agreement,status,loaded=false,storageError=false,panelVisible=true,operation='',queued=false;
-const rows=new Map(),listeners=new Set();
+let dbPromise,items=new Map(),panel,status,loaded=false,storageError=false,panelVisible=true,queued=false,choice='pending',dialog,check,accept,original,info,job;
+try{const x=localStorage.getItem(choiceKey);if(['accepted','declined','original'].includes(x))choice=x}catch{}
+const listeners=new Set();
 function notify(){if(queued)return;queued=true;Promise.resolve().then(()=>{queued=false;syncUI();for(const fn of listeners){try{fn()}catch(e){console.warn('BGM observer',e)}}})}
 const player=createPlayer(decode,notify,()=>document.hidden);
 function db(){
@@ -58,33 +146,71 @@ function db(){
 async function tx(mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('tracks',mode);let r;try{r=fn(t.objectStore('tracks'))}catch(e){t.abort();no(e);return}t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||Error('保存中断'))})}
 async function refresh(){
  try{const list=await tx('readonly',s=>s.getAll()),next=new Map();
- for(const x of list){if(!tracks.some(t=>t.id===x.id)||!x.blob||typeof x.blob.arrayBuffer!=='function'||!eligible(x.blob))continue;const before=items.get(x.id);next.set(x.id,before&&before.savedAt===x.savedAt&&before.blob.size===x.blob.size&&before.blob.name===x.blob.name?before:x)}
+ for(const x of list){const p=approvedPack.find(t=>t.id===x.id&&t.sha256===x.packHash);if(!p||!x.blob||typeof x.blob.arrayBuffer!=='function'||!eligible(x.blob)||x.blob.size!==p.size)continue;const before=items.get(x.id);next.set(x.id,before&&before.packHash===x.packHash?before:x)}
  items=next;storageError=false
  }catch{storageError=true}finally{loaded=true;notify()}
 }
-function syncUI(){
- for(const [id,row] of rows){const x=items.get(id);row.info.textContent=x?'端末に保存済み・'+(x.blob.size/1048576).toFixed(1)+' MB':loaded?'未登録（既存BGMを使用）':'確認中';row.file.disabled=!agreement.checked;row.remove.disabled=!x}
- if(status){const active=tracks.find(t=>t.id===player.active());const state=storageError?'保存領域を開けません。既存BGMを使用します。':active?'再生中：'+active.title+' / '+active.author:player.failed()?'登録音源の再生に失敗。既存BGMに戻しました。':loaded?'登録済み '+items.size+' / '+tracks.length+' 曲。未登録の場面は既存BGMです。':'端末内音源を確認中。';status.textContent=[operation,state].filter(Boolean).join(' ')}
-}
+function allowed(){return musicAllowed(choice)}
+function syncUI(){if(status){const active=tracks.find(t=>t.id===player.active());status.textContent=!allowed()?'BGM OFF（効果音は別設定）':choice==='original'?'オリジナルBGMを使用中':storageError?'保存領域を開けません。':active?'再生中：'+active.title+' / '+active.author:'追加曲 '+items.size+' / '+approvedPack.length+' 曲保存済み'}}
 function node(tag,txt){const e=document.createElement(tag);if(txt)e.textContent=txt;return e}
-async function validate(file){if(!eligible(file))throw Error('MP3（32MB以下）を選んでください。');const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext,AC=window.AudioContext||window.webkitAudioContext;let ctx;try{ctx=Offline?new Offline(1,1,24000):AC?new AC():null;if(!ctx)throw Error('音声形式を確認できません');const b=await decode(ctx,{blob:file});if(!valid(b))throw Error('1秒〜10分の音声を選んでください。')}finally{if(ctx&&ctx.close)await ctx.close().catch(()=>{})}}
-function mount(){
- if(panel)return;const anchor=document.getElementById('intro37');if(!anchor)return;
- panel=node('details');panel.id='localBgm52';panel.hidden=!panelVisible;panel.style.cssText='margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:12px;line-height:1.55';panel.open=location.hash==='#localBgm52';panel.append(node('summary','BGMの設定・クレジット'));
- panel.append(node('p','公式配布元から取得した指定MP3を一度だけ登録すると、机・ミニゲーム・STAR COREで共通利用できます。音源は端末内にだけ保存し、ネットへの送信や素材の再配布は行いません。未登録でも既存のオリジナルBGMが鳴ります。'));
- const terms=node('p','利用規約：ゲーム・アプリ内のBGMとしてだけ使用してください。音源の抽出、別用途への転用、再配布・販売は禁止します。違反時は利用停止・対象音源の削除などの対応を行います。');
- const license=node('a','OpenTracks のゲーム利用条件（公式）');license.href='https://opentracks.com/help/articles/game_trpg/';license.target='_blank';license.rel='noopener noreferrer';terms.append(' ',license);panel.append(terms);
- const label=node('label');agreement=node('input');agreement.type='checkbox';label.append(agreement,' 利用条件に同意し、公式配布元から取得した指定曲のみ登録する');panel.append(label);agreement.onchange=syncUI;
- for(const t of tracks){
-  const row=node('section');row.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid currentColor';
-  const a=node('a',t.title+' / '+t.author+' — 公式ダウンロード');a.href=t.url+'/download';a.target='_blank';a.rel='noopener noreferrer';row.append(a,node('p','使用場面：'+t.use));
-  const info=node('p'),file=node('input'),remove=node('button','端末から削除');file.type='file';file.accept='.mp3,audio/mpeg';file.setAttribute('aria-label',t.title+' のMP3を登録');remove.type='button';row.append(info,file,remove);rows.set(t.id,{info,file,remove});panel.append(row);
-  file.onchange=async()=>{const f=file.files&&file.files[0];file.value='';if(!agreement.checked||!f)return;operation='音源を検証しています。';syncUI();try{await validate(f);if(!agreement.checked)throw Error('登録には同意が必要です');await tx('readwrite',s=>s.put({id:t.id,blob:f,savedAt:Date.now()}));operation=t.title+' を保存しました。';await refresh()}catch(e){operation='登録できません：'+String(e.message||e);syncUI()}};
-  remove.onclick=async()=>{try{await tx('readwrite',s=>s.delete(t.id));operation=t.title+' を削除しました。';await refresh()}catch{operation='削除できませんでした。';syncUI()}};
- }
- status=node('p');status.setAttribute('role','status');panel.append(status);anchor.after(panel);syncUI();if(panel.open&&panel.scrollIntoView)panel.scrollIntoView({block:'nearest'})
+function link(text,href){const a=node('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+function button(text,fn){const x=node('button',text);x.type='button';x.onclick=fn;return x}
+function setChoice(x){choice=x;try{localStorage.setItem(choiceKey,x);localStorage.setItem('offline-desk-bgm31',allowed()?'on':'off');localStorage.setItem('offline-game-music392',allowed()?'yes':'no');localStorage.setItem('starcore-bgm-muted',allowed()?'0':'1')}catch{}if(choice!=='accepted')player.stop(true);notify();window.dispatchEvent(new Event('offline-bgm-choice'))}
+function close(){if(dialog?.open)dialog.close()}
+function decline(){if(job){job.abort();job=null}setChoice('declined');close()}
+function update(){if(accept)accept.disabled=!!job||!check?.checked||!approvedPack.length||!validPack(approvedPack)}
+async function download(){
+ if(job||!check?.checked||!approvedPack.length||!validPack(approvedPack))return;
+ const controller=new AbortController();job=controller;update();original.disabled=true;
+ const guard=()=>{if(controller.signal.aborted||job!==controller)throw Error('中止')};
+ try{
+  if(!navigator.onLine)throw Error('Wi-Fiに接続してください');
+  if(!globalThis.crypto?.subtle)throw Error('ハッシュ検証に対応していません');
+  const entries=[];
+  for(const p of approvedPack){
+   guard();info.textContent='保存中 '+entries.length+' / '+approvedPack.length+' 曲';
+   const u=new URL(p.file,location.href);u.searchParams.set('offline-install',packVersion);
+   const res=await fetch(u,{cache:'no-store',redirect:'error',signal:controller.signal});if(!res.ok)throw Error('配布ファイルを取得できません');
+   const data=await res.arrayBuffer();guard();if(data.byteLength!==p.size)throw Error('配布データ容量が一致しません');
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==p.sha256)throw Error('ハッシュが一致しません');
+   const file=new File([data],p.id+'.mp3',{type:'audio/mpeg'}),AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+   if(!AC||!valid(await decode(new AC(1,1,24000),{blob:file})))throw Error('音源を再生できません');
+   guard();entries.push({id:p.id,blob:file,packHash:p.sha256,savedAt:Date.now()})
+  }
+  guard();await tx('readwrite',s=>{let q;for(const e of entries)q=s.put(e);return q});guard();await refresh();guard();if(entries.some(e=>!items.has(e.id)))throw Error('保存を確認できません');
+  setChoice('accepted');close()
+ }catch(e){if(!controller.signal.aborted)info.textContent='保存できません：'+String(e.message||e)+'。BGMの設定は変更していません。'}finally{if(job===controller)job=null;original.disabled=false;update()}
 }
-window.OfflineGameBgm52={select:(ctx,dest,id,volume)=>player.select(ctx,dest,items.get(id),volume),stop:player.stop,duck:player.duck,playing:()=>!!player.active(),roleFor,starRole,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)},setPanelVisible:v=>{panelVisible=!!v;if(panel)panel.hidden=!panelVisible},refresh};
+function openConsent(settings=false){
+ if(!dialog){
+  dialog=node('dialog');dialog.id='bgmConsent55';dialog.setAttribute('aria-labelledby','bgmConsentTitle55');dialog.style.cssText='box-sizing:border-box;width:min(92vw,460px);max-height:85dvh;overflow:auto;background:#fff9ed;color:#282f2a;border:1px solid #8b7254;border-radius:18px;padding:20px;font:16px/1.55 system-ui,sans-serif;z-index:10001;';
+  const x=button('×',decline);x.setAttribute('aria-label','BGMなしで閉じる');x.style.cssText='float:right;font:22px system-ui;min-width:44px;min-height:44px;border:1px solid #8b7254;background:#f1e9db;color:#222;border-radius:9px;';
+  const h=node('h2','追加BGMの利用規約');h.id='bgmConsentTitle55';
+  dialog.append(x,h,node('p','以下の規約を読み、同意してから追加してください。'));
+  const rules=node('ol');for(const s of ['音源はOFFLINEのゲーム内BGMとしてのみ使用できます。','音源を抽出してアプリ外で使用・複製・再配布・販売することは禁止します。','楽曲の権利は各権利者に帰属します。各作曲者・配布元の利用条件を守ってください。','違反が確認された場合は該当音源の提供停止など適切な対応を行います。','同意後に限り、配布条件を確認済みのゲーム用データを端末へ保存します。保存後はオフラインで再生できます。'])rules.append(node('li',s));dialog.append(rules);
+  const l=node('p');l.append(link('OpenTracks 利用ライセンス','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'));dialog.append(l);
+  const details=node('details');details.append(node('summary','追加候補 '+tracks.length+' 曲・作曲者'));for(const t of tracks){const row=node('p');row.append(link(t.title+' / '+t.author,t.url),node('small',approvedPack.some(p=>p.id===t.id)?' — 配布対象':' — 未配布'));details.append(row)}dialog.append(details);
+  const label=node('label');label.style.cssText='display:block;margin:12px 0;';check=node('input');check.type='checkbox';check.onchange=update;label.append(check,' 利用規約を読み、同意します');dialog.append(label);
+  info=node('p');info.setAttribute('role','status');info.setAttribute('aria-live','polite');dialog.append(info);
+  accept=button('同意してダウンロード',()=>void download());accept.style.cssText='display:block;width:100%;min-height:46px;margin:10px 0;background:#315a43;color:white;border:0;border-radius:10px;font:700 16px system-ui;';dialog.append(accept);
+  const skip=button('BGMなしで続ける',decline);skip.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:16px system-ui;';dialog.append(skip);
+  original=button('既存のオリジナルBGMを使用',()=>{if(!job){setChoice('original');close()}});original.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:15px system-ui;';dialog.append(original);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();decline()});document.body.append(dialog)
+ }
+ if(dialog.open)return;check.checked=false;original.hidden=!settings;original.style.display=settings?'block':'none';
+ info.textContent=approvedPack.length?'初回のみ通信が必要です。配布対象 '+approvedPack.length+' 曲・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB。':'追加曲は配信準備中です（配布対象0曲）。現時点ではダウンロードできません。';
+ update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')
+}
+function mount(){
+ const anchor=document.getElementById('intro37');
+ if(anchor&&!panel){panel=node('details');panel.id='localBgm52';panel.hidden=!panelVisible;panel.style.cssText='margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:12px;line-height:1.55';panel.open=location.hash==='#localBgm52';panel.append(node('summary','BGMの設定・楽曲クレジット'));status=node('p');status.setAttribute('role','status');panel.append(status,button('BGM利用規約・追加設定',()=>openConsent(true)),button('BGMを停止',()=>setChoice('declined')));anchor.after(panel);syncUI()}
+ const a=document.querySelector('[data-bgm-settings55]');if(a)a.onclick=e=>{e.preventDefault();openConsent(true)};
+ if(choice==='pending')openConsent(false);else if(location.hash==='#localBgm52'&&anchor)openConsent(true)
+}
+function select(ctx,dest,id,volume){if(choice!=='accepted'){player.stop(true);return false}return player.select(ctx,dest,items.get(id),volume)}
+function chooseRole(game,scene){const base=roleFor(game,scene);if(game==='bomber'&&scene==='play'&&items.has('factory'))return 'factory';if(/shogi|将棋/.test(game)&&scene==='play'&&items.has('japan'))return 'japan';return pickTrack(base,items,Array.from(String(game)).reduce((n,c)=>n+c.charCodeAt(0),0))||base}
+function chooseStarRole(cue,state){const base=starRole(cue,state);return pickTrack(base,items,Number(String(cue).split(':')[0])||0)||base}
+window.OfflineGameBgm52={select,stop:player.stop,duck:player.duck,playing:()=>!!player.active(),roleFor:chooseRole,starRole:chooseStarRole,allowed,openConsent,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)},setPanelVisible:v=>{panelVisible=!!v;if(panel)panel.hidden=!panelVisible},refresh};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)player.stop(true);else void refresh()});
 window.addEventListener('pagehide',()=>player.stop(true));window.addEventListener('pageshow',e=>{if(e.persisted)void refresh()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
