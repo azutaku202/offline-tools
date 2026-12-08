@@ -120,3 +120,6 @@ https://www.nngroup.com/articles/principles-visual-design/
 TEST SUMMARY
 Card solid-fill foreground/background contrast: at least 6.19:1. Not a full WCAG conformance audit.
 58 MP3 files decoded; 38 game loop ranges verified; 95 old internal sound entries changed and 16 additional entries. 45 game regression checks and 22 machine effects checks passed in Chromium; 21 JavaScript syntax checks; all 87 cache targets present. Home at 320x568, 393x852, 852x393, 1024x768, keyboard navigation, search, motion skip, text size, contrast, emergency shortcut tested. No iPhone hardware, public online gameplay, actual service worker activation or full screen-reader audit performed.
+
+OPTIONAL LOCAL GAME BGM (4.1.52)
+No external audio is included. The game supports user-imported official MP3s in device-local IndexedDB only. Credit and license: garden / 稿屋 隆 https://opentracks.com/bgm/detail/146; Trick style / まんぼう二等兵 https://opentracks.com/bgm/detail/10367; 追跡者 / まんぼう二等兵 https://opentracks.com/bgm/detail/5160. https://opentracks.com/help/articles/license/ . Extraction for other purposes and redistribution are prohibited. Existing original music remains the default. No Oteca source or music copied.
