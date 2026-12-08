@@ -3,7 +3,7 @@
 <body><main class="battle-profile-page"><h1 style="font-size:25px;margin:0">プロフィール</h1><p class="battle-profile-lead">ゲーム共通のニックネーム。登録だけでは通信しません。</p><div id="profile"></div><div id="deleteProfile"><button id="removeName" type="button">ニックネームを削除</button></div><p id="profileStatus" role="status"></p><nav class="battle-profile-nav"><a href="games.html">ゲーム一覧へ</a><a href="versus.html">対戦広場へ</a><a href="privacy.html">プライバシー</a></nav></main>
 <script src="lobby.js"></script><script>
 (()=>{'use strict';const api=window.OfflineBattleProfile,host=document.getElementById('profile'),remove=document.getElementById('deleteProfile'),status=document.getElementById('profileStatus');
-function render(){host.replaceChildren();const p=api.control(()=>{remove.hidden=!api.read();status.textContent=api.read()?'この端末に保存しました。':''});host.append(p.root);remove.hidden=!api.read();}
+function render(){host.replaceChildren();const p=api.control(reason=>{remove.hidden=!api.read();status.textContent=reason==='saved'?'この端末に保存しました。':''});host.append(p.root);remove.hidden=!api.read();}
 document.getElementById('removeName').onclick=()=>{if(!confirm('この端末のニックネームを削除しますか？ 対戦記録は削除しません。'))return;try{localStorage.removeItem('offline-battle-nickname');if(api.read())throw Error('delete');render();status.textContent='ニックネームを削除しました。'}catch{status.textContent='削除できませんでした。'}};render();
 })();
 </script><script src="ui41.js"></script></body></html>
