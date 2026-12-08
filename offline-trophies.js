@@ -9,7 +9,7 @@ for(const g of ['fall','germs','pinball','breakout','bomber']){
 }
 for(const g of ['reversi','shogi','tic','air','magnet','cards']){
  d(g+'-win',g,'初勝利',g+'-win',1,'bronze','CPUとの対戦で勝利');
- d(g+'-hard',g,'難敵撃破',g+'-hard',1,'gold','最高難易度のCPUに勝利');
+ d(g+'-hard',g,g==='tic'?'互角の戦い':'難敵撃破',g+'-hard',1,'gold',g==='tic'?'最高難易度のCPUに勝利または引き分け':'最高難易度のCPUに勝利');
 }
 d('reversi-perfect','reversi','完全制圧','reversi-perfect',1,'legend','CPUに勝利し全64マスを自分の石で埋める',true);
 for(const g of ['air','magnet'])d(g+'-shutout',g,'完封勝利',g+'-shutout',1,'crystal','CPUとの対戦で無失点勝利');
