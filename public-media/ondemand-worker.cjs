@@ -1,13 +1,19 @@
 'use strict';
-// Isolated, authorization-scoped, on-demand public video worker. No public port.
+// Isolated on-demand public video worker. Optional operator channel scope; no public port.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process'),{pipeline}=require('node:stream/promises');
 const ID=/^[A-Za-z0-9_-]{11}$/,CHANNEL=/^UC[A-Za-z0-9_-]{22}$/;
 function channels(raw){
- const arr=JSON.parse(raw||'[]');if(!Array.isArray(arr)||!arr.length||arr.length>10000||arr.some(x=>typeof x!=='string'||!CHANNEL.test(x)))throw Error('Verified channel permissions required');
+ const arr=JSON.parse(raw??'[]');if(!Array.isArray(arr)||arr.length>10000||arr.some(x=>typeof x!=='string'||!CHANNEL.test(x)))throw Error('Invalid optional channel scope');
  return new Set(arr);
 }
+function scope(env){
+ if(env.OFFLINE_ONDEMAND_AUTHORIZED!=='1')throw Error('On-demand service disabled');
+ const approved=channels(env.OFFLINE_ONDEMAND_CHANNELS);
+ if(!approved.size&&env.OFFLINE_ONDEMAND_SCOPE!=='public')throw Error('Explicit public scope or channel scope required');
+ return approved;
+}
 function eligible(m,id,approved){
- return !!m&&m.id===id&&m.extractor_key==='Youtube'&&m.availability==='public'&&approved.has(m.channel_id)&&['not_live','was_live'].includes(m.live_status)&&!m.is_live&&!m.is_upcoming&&m.has_drm!==true&&Number.isFinite(m.duration)&&m.duration>0&&Number(m.age_limit||0)<18;
+ return !!m&&m.id===id&&m.extractor_key==='Youtube'&&m.availability==='public'&&CHANNEL.test(m.channel_id||'')&&(!approved.size||approved.has(m.channel_id))&&['not_live','was_live'].includes(m.live_status)&&!m.is_live&&!m.is_upcoming&&m.has_drm!==true&&Number.isFinite(m.duration)&&m.duration>0&&Number(m.age_limit||0)<18;
 }
 function argv(id,folder,max,channel=null){
  if(typeof id!=='string'||!ID.test(id)||!Number.isSafeInteger(max)||max<1)throw Error('Invalid request');
@@ -40,7 +46,7 @@ async function acquire(id,folder,max,approved,signal){
  return {file:f,size:s.size};
 }
 function createWorker({approved,root,maxBytes,fetchVideo=acquire}){
- if(!(approved instanceof Set)||!approved.size||!Number.isSafeInteger(maxBytes)||maxBytes<1)throw Error('Invalid worker configuration');
+ if(!(approved instanceof Set)||!Number.isSafeInteger(maxBytes)||maxBytes<1)throw Error('Invalid worker configuration');
  let busy=false;
  const server=http.createServer({headersTimeout:5000,requestTimeout:10000,maxHeaderSize:8192},async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -71,8 +77,7 @@ function createWorker({approved,root,maxBytes,fetchVideo=acquire}){
  server.maxConnections=4;server.keepAliveTimeout=1000;return server;
 }
 if(require.main===module){
- if(process.env.OFFLINE_ONDEMAND_AUTHORIZED!=='1')throw Error('On-demand service disabled');
- const approved=channels(process.env.OFFLINE_ONDEMAND_CHANNELS),maxBytes=Number(process.env.OFFLINE_ONDEMAND_TMP_BYTES);
+ const approved=scope(process.env),maxBytes=Number(process.env.OFFLINE_ONDEMAND_TMP_BYTES);
  createWorker({approved,root:'/work',maxBytes}).listen(8081,'0.0.0.0');
 }
-module.exports={channels,eligible,argv,createWorker};
+module.exports={channels,scope,eligible,argv,createWorker};

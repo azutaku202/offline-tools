@@ -1,13 +1,14 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {channels,eligible,argv,createWorker}=require('./ondemand-worker.cjs'),{allowed,publicIPv4}=require('./ondemand-egress.cjs');
+const {channels,scope,eligible,argv,createWorker}=require('./ondemand-worker.cjs'),{allowed,publicIPv4}=require('./ondemand-egress.cjs');
 const id='abcdefghijk',channel='UC'+'A'.repeat(22),approved=channels(JSON.stringify([channel]));
 test('no arbitrary URLs, cookies, private, age-restricted, DRM or unapproved channels',()=>{
  assert.throws(()=>argv('https://localhost','/tmp',100));
  const m={id,extractor_key:'Youtube',availability:'public',channel_id:channel,live_status:'not_live',duration:10};
  assert.equal(eligible(m,id,approved),true);
  for(const patch of [{availability:'private'},{availability:'unlisted'},{has_drm:true},{channel_id:'UC'+'B'.repeat(22)},{age_limit:18},{is_live:true},{live_status:'is_upcoming'},{extractor_key:'Generic'}])assert.equal(eligible({...m,...patch},id,approved),false);
- assert.throws(()=>channels('[]'));
+ assert.equal(channels('[]').size,0);
+ assert.throws(()=>channels('["invalid"]'));
  const args=argv(id,'/tmp/job',100,channel);assert.ok(args.includes('--no-cookies'));assert.equal(args.at(-1),'https://www.youtube.com/watch?v='+id);
  assert.throws(()=>argv(id,'/tmp',100,';evil'));
 });
@@ -28,4 +29,16 @@ test('worker sends file only through fixed route and removes temporary job',asyn
  const r=await fetch(base+'/v1/file/'+id+'.mp4',{method:'POST'});assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes);
  for(let i=0;i<20&&fs.readdirSync(root).length;i++)await new Promise(ok=>setTimeout(ok,10));
  assert.deepEqual(fs.readdirSync(root),[]);
+});
+
+test('explicit public scope needs no per-channel registration but keeps access restrictions',()=>{
+ assert.throws(()=>scope({}));
+ assert.throws(()=>scope({OFFLINE_ONDEMAND_AUTHORIZED:'1'}));
+ const publicScope=scope({OFFLINE_ONDEMAND_AUTHORIZED:'1',OFFLINE_ONDEMAND_SCOPE:'public'});
+ assert.equal(publicScope.size,0);
+ const m={id,extractor_key:'Youtube',availability:'public',channel_id:'UC'+'B'.repeat(22),live_status:'not_live',duration:10};
+ assert.equal(eligible(m,id,publicScope),true);
+ for(const patch of [{availability:'private'},{availability:'unlisted'},{availability:'subscriber_only'},{channel_id:''},{has_drm:true},{age_limit:18},{is_live:true},{live_status:'is_upcoming'}])assert.equal(eligible({...m,...patch},id,publicScope),false);
+ assert.equal(eligible(m,id,approved),false);
+ assert.throws(()=>scope({OFFLINE_ONDEMAND_AUTHORIZED:'1',OFFLINE_ONDEMAND_SCOPE:'public',OFFLINE_ONDEMAND_CHANNELS:'invalid'}));
 });

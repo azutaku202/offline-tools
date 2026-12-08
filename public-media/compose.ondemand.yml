@@ -19,7 +19,8 @@ services:
     pids_limit: 64
     environment:
       OFFLINE_ONDEMAND_AUTHORIZED: ${OFFLINE_ONDEMAND_AUTHORIZED:?Set only after obtaining permission}
-      OFFLINE_ONDEMAND_CHANNELS: ${OFFLINE_ONDEMAND_CHANNELS:?JSON array of authorized channel IDs}
+      OFFLINE_ONDEMAND_SCOPE: ${OFFLINE_ONDEMAND_SCOPE:-}
+      OFFLINE_ONDEMAND_CHANNELS: '${OFFLINE_ONDEMAND_CHANNELS:-[]}'
       OFFLINE_ONDEMAND_TMP_BYTES: ${OFFLINE_ONDEMAND_TMP_BYTES:?Set actual free temporary-storage budget in bytes}
     tmpfs:
       - /work:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=${OFFLINE_ONDEMAND_TMP_BYTES:?Required}
