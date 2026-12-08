@@ -1,0 +1,12 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),C=require('../theater-public-media.js');
+const base='https://media.example.com',id='abcdefghijk';
+test('strict HTTPS endpoint and disabled default',()=>{assert.equal(C.endpoint(''),null);for(const v of ['http://example.com','https://127.0.0.1','https://x.local','https://user@domain.com','https://domain.com/a'])assert.throws(()=>C.endpoint(v));});
+test('catalog never controls the download destination',async()=>{
+ const j={id,title:'Test',size:12,url:'https://attacker.example/file'};
+ const f=async(url,options)=>{assert.equal(url,base+'/v1/catalog/'+id);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');return Response.json(j)};
+ assert.deepEqual(await C.lookup(base,id,undefined,f),{url:base+'/v1/video/'+id+'.mp4',title:'Test',size:12});
+ await assert.rejects(C.lookup(base,id,undefined,async()=>Response.json({...j,size:999999999})));
+ await assert.rejects(C.lookup(base,id,undefined,async()=>new Response('x'.repeat(5000))));
+ await assert.rejects(C.lookup(base,id,undefined,async()=>new Response(null,{status:404})));
+});
