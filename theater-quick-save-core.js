@@ -14,6 +14,12 @@
   return {id,via:'direct',url:p.url,host:p.host,title:D.normalizeTitle('',p.name),status:'queued',detail:'',selected:false};
  }
  function prepLink(p){if(p?.kind!=='youtube')throw Error('YouTubeのリンクではありません');return 'theater-yt-prep.html#add='+encodeURIComponent(p.url)}
+ function nativeLink(p){
+  if(p?.kind!=='youtube'||p.kindOfVideo!=='video')throw Error('YouTubeの動画リンクを入力してください');
+  const y=Y.parse(p.url);
+  if(!y||y.kind!=='video'||y.url!==p.url)throw Error('動画URLが不正です');
+  return 'palladium://download?url='+encodeURIComponent(y.url);
+ }
  function parsePrepHash(hash){try{if(!hash.startsWith('#add=')||hash.length>24576)return null;return Y.parse(decodeURIComponent(hash.slice(5)))}catch{return null}}
- return {target,task,prepLink,parsePrepHash};
+ return {target,task,prepLink,nativeLink,parsePrepHash};
 });

@@ -34,5 +34,5 @@ test('actual PC worker: sync reads exact file bytes and deletes only its managed
 });
 test('mobile connection-first UI, sync buttons, default cleanup and two-column title grid',()=>{
  const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),h=read('theater-download.html'),css=read('ui41.css');
- assert.ok(h.indexOf('id="pcConnection"')<h.indexOf('class="download-hero"'));assert.match(h,/id="pcSyncTop"[^>]*>↓ 保存・同期/);assert.match(h,/id="pcSync"[^>]*hidden/);assert.match(h,/id="pcCleanup" type="checkbox" checked/);assert.match(css,/#deskStage \.desk-grid\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+ assert.ok(h.indexOf('id="quickSavePanel"')<h.indexOf('id="advancedSave"'));assert.ok(h.indexOf('id="advancedSave"')<h.indexOf('id="pcConnection"'));assert.ok(h.indexOf('id="pcConnection"')<h.indexOf('class="download-hero"'));assert.match(h,/id="pcSyncTop"[^>]*>↓ 保存・同期/);assert.match(h,/id="pcSync"[^>]*hidden/);assert.match(h,/id="pcCleanup" type="checkbox" checked/);assert.match(css,/#deskStage \.desk-grid\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });

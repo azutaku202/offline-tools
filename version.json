@@ -1,6 +1,6 @@
 {
-  "version": "4.1.50",
-  "cache": "offline-v4.1.50",
+  "version": "4.1.51",
+  "cache": "offline-v4.1.51",
   "files": [
     "./",
     "./index.html",
@@ -197,7 +197,7 @@
     "./theater-quick-save-core.js"
   ],
   "sha256": {
-    "./index.html": "53dd06d8f8c2df2588ce6f720f0be0e98df7fe305475d36faa507bacff3255f2",
+    "./index.html": "bd0b73bc44f0c9a8606413120333f6fd595a3c437090e8db8924e5bd90a00505",
     "./app.js": "4293167bdb8737fa3df181d328464fa6c09cb9a154c24413bc15d00cb489b56c",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -245,10 +245,10 @@
     "./music-36.mp3": "9cac8eb572b9bfd11aa1a6b2479dc241fb1ec8ceb487975425712ed1d7430db9",
     "./music-37.mp3": "35845d35696140f79f5aad49de254ca665e70419fb8bd11de3347c1cc83b8c31",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "602535a45ac83f12bcae253ebab183943dedbf656cc4904f9340a2e683700655",
+    "./update.js": "a0bc17b62254fc665e51499aac8ea5b2317849ef7efe85b1907dba9f23b46b39",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "c5db9d05e66b21c9f3046fe11422c4b701bcc0825fd379a060efdc6fb32a6b22",
-    "./privacy.html": "6c8c7d4c12211214109fc372a1b16053184986e162b29be2594e569a25639463",
+    "./privacy.html": "939db57bcacfa73d91402e72bf81ed4e01c6e342cd22f6298b2d8658f152c8ae",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "b70149f0b42cc2a4e023aacf9e7ca221884cff51a133e70005c6008f45d971b6",
     "./se-burst.mp3": "9ff6d8aae379e1159c6087b2c34d8a3bf56b7f9639ad47817bca1246e36459c1",
@@ -287,7 +287,7 @@
     "./friend34.js": "c4799bc77c4b810fff86539b9b692ada5d4d45c4ff5208ca5fa349d73b22f97d",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "8a0a0a2b1c63dfa0f14c9e22adc01e6bad099f0304042d2ad860ab226a3d844c",
+    "./install.html": "cfe8e131d0af19f225005bad0ca9771b054414e980bf1c864949dd81dddaa504",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "60fd47993766264800a9d213ce032c90438e739cf0e24b2700b32bf3a9c1f353",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -320,12 +320,12 @@
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
-    "./theater-download.html": "07451998dbc90162c0dc1fe440a361e45de98598e0718ae721cfc33ee0143db7",
-    "./theater-download.js": "deebc2f15b4e686acd17a6fd799d00ae243df89ebd77d377a3f96d788ed6b5c5",
+    "./theater-download.html": "8ea461bfab173bff094a51e41ef80e03143e18359944cc996c3e01623df46f34",
+    "./theater-download.js": "ba107867a1410c09525a90f7496f89815d4e7e44c226a1205ea13958d5d6c73e",
     "./theater-online.html": "a9c9d65d74a55d39c80a891186526247c363d41d7c34de3a58d930a537acbf02",
     "./theater-online.js": "14344d98328c5264ea77869da46733889c21ab696055d48422603b643112d32d",
     "./theater-worker.js": "c25dd28658e563f303d4721827848e0fe5b0fbc679eecd7b65050bdc7294d554",
-    "./theater.css": "97fee0c69a6b2d8831cd65a28e930eb1082b70ded40451ac3ca5c5de0d6e78d3",
+    "./theater.css": "0d012fa2cea923de1db1eead7be0947bb8442881d7cc6a0433450ba94644fa58",
     "./theater.html": "95fb7d6ba7f47bc514a600e3b7e7e5f4c65dc4e307c8ca4dd497da6b5c4fc69b",
     "./theater.js": "45eb8a41edc36c2c55ca085c32cf39dedc179481c56aa758224ab0e72b62fa1a",
     "./theater-yt-prep-core.js": "d0ff543b891d7635cf348a360c67904fe247ac0091237488185653906ac23cde",
@@ -387,6 +387,6 @@
     "./map-ferry-overview.js": "e51b740c76b880868191330da9f5f46b91e4a4085b9b148b5722f72fc22853bf",
     "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860",
     "./starcore-rig.js": "fb1b872d2fbc230f96b9a24f5d831da99a995ea138de3517f1f6979138f553f0",
-    "./theater-quick-save-core.js": "077bfd02de240eeb3ac68792c5ef0a6a7ac6de5fe87378e0fc5954e70c1a64d5"
+    "./theater-quick-save-core.js": "4dfd5d8865dec371df0c855bee07072003438f4fdcb916add9d8ad2fd55ad0c1"
   }
 }

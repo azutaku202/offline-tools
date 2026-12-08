@@ -19,8 +19,16 @@ test('quick UI routes only explicit direct tasks and official link handoff',()=>
  const h=read('theater-download.html'),j=read('theater-download.js'),p=read('theater-yt-prep.js'),ph=read('theater-yt-prep.html');
  assert.match(h,/id="quickSavePanel"/);assert.match(h,/id="quickSaveSubmit"[^>]*disabled/);
  assert.match(j,/await run\(\{quickDirect:row\}\)/);assert.match(j,/quick\?\[\{row:quick,remote:null,tracked:false\}\]/);
- assert.match(j,/if\(p.kind==='youtube'\)\{location.assign\(TheaterQuickSave.prepLink\(p\)\);return\}/);
+ assert.match(j,/location.assign\(TheaterQuickSave.nativeLink\(p\)\)/);assert.match(h,/id="advancedSave" class="advanced-save"/);assert.doesNotMatch(h,/<details id="advancedSave"[^>]*\bopen\b/);
  assert.match(p,/TheaterQuickSave.parsePrepHash\(location.hash\)/);assert.match(ph,/id="openOwnFree"/);
  for(const file of ['theater-download.js','theater-quick-save-core.js','theater-yt-prep.js'])new vm.Script(read(file));
  assert.ok(!j.includes('PUBLIC_MEDIA_ORIGIN'));
+});
+
+test('native handoff contains only canonical video ID, no arbitrary scheme or tracking query',()=>{
+ const p=Q.target('https://youtu.be/'+id+'?si=tracking');
+ const u=new URL(Q.nativeLink(p));assert.equal(u.protocol,'palladium:');assert.equal(u.host,'download');assert.deepEqual([...u.searchParams],[['url','https://www.youtube.com/watch?v='+id]]);
+ assert.throws(()=>Q.nativeLink(Q.target('https://www.youtube.com/playlist?list=PLabc')));
+ assert.throws(()=>Q.nativeLink({kind:'youtube',kindOfVideo:'video',url:'https://evil.example/watch?v='+id}));
+ assert.throws(()=>Q.nativeLink({...p,url:p.url+'&si=tracking'}));
 });
