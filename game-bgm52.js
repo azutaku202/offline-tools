@@ -1,4 +1,4 @@
-/* Device-local, optional BGM shared by OFFLINE. No external audio distributed. */
+/* Device-local, optional BGM shared by OFFLINE. Optional attributed CC BY 4.0 recording; other candidates not distributed. */
 (function(){'use strict';
 // Research candidates only; no sound files or distribution permissions implied.
 const tracks=[
@@ -87,8 +87,8 @@ const tracks=[
     "group": "boss"
   }
 ];
-const approvedPack=Object.freeze([]); // Developer must document authorization and acquire each asset legitimately.
-const packVersion='4.1.56';
+const approvedPack=Object.freeze([{"id":"burning","file":"bgm-pack-burning.bin","size":6249399,"audioSize":6249384,"sha256":"3beec64f987397f33c5abca0bde9740927171cdc5f6fc8798f87029a18f05001","authorization":"CC BY 4.0 per official https://maou.audio/rule/ ; source https://maou.audio/08_burning_heart/ ; attributed copy https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3 ; no audio modifications by OFFLINE, game package header only."}]);
+const packVersion='4.1.57';
 const choiceKey='offline-bgm-consent-2026-12-v2-'+(approvedPack.length?approvedPack.map(p=>p.id+'-'+p.sha256.slice(0,12)).join('_'):'empty');
 const musicAllowed=x=>x==='accepted'||x==='original';
 function packHeader(id){return Uint8Array.from(('OFBGM1\0'+id+'\0').split(''),c=>c.charCodeAt(0))}
@@ -199,8 +199,9 @@ function openConsent(settings=false){
   const x=button('×',decline);x.setAttribute('aria-label','BGMなしで閉じる');x.style.cssText='float:right;font:22px system-ui;min-width:44px;min-height:44px;border:1px solid #8b7254;background:#f1e9db;color:#222;border-radius:9px;';
   const h=node('h2','追加BGMの利用規約');h.id='bgmConsentTitle55';
   dialog.append(x,h,node('p','以下の規約を読み、同意してから追加してください。'));
-  const rules=node('ol');for(const s of ['音源はOFFLINEのゲーム内BGMとしてのみ使用できます。','音源を抽出してアプリ外で使用・複製・再配布・販売することは禁止します。','楽曲の権利は各権利者に帰属します。各作曲者・配布元の利用条件を守ってください。','違反が確認された場合は該当音源の提供停止など適切な対応を行います。','同意後に限り、配布条件を確認済みのゲーム用データを端末へ保存します。保存後はオフラインで再生できます。'])rules.append(node('li',s));dialog.append(rules);
-  const l=node('p');l.append(link('OpenTracks 利用ライセンス','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'));l.append(' ／ ',link('魔王魂の利用ルール','https://maou.audio/rule/'));dialog.append(l);
+  const rules=node('ol');for(const s of ['OpenTracksの音源についてはゲーム内での使用に限り、抽出・ゲーム外への転用・再配布・販売は禁止します。','魔王魂のBurning HeartはCC BY 4.0です。CC BY 4.0に基づく利用者の権利は、このアプリの規約によって制限されません。','楽曲の権利は各権利者に帰属します。各作曲者・配布元の利用条件を守ってください。','違反が確認された場合は該当音源の提供停止など適切な対応を行います。','同意後に限り、配布条件を確認済みのゲーム用データを端末へ保存します。保存後はオフラインで再生できます。'])rules.append(node('li',s));dialog.append(rules);
+  const l=node('p');l.append(link('OpenTracks 利用ライセンス','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'));l.append(' ／ ',link('魔王魂の利用ルール','https://maou.audio/rule/'));l.append(' ／ ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));dialog.append(l);
+  const credit=node('p','音楽：魔王魂「Burning Heart」／ 作詞作曲：森田交一、歌：KEI。OFFLINEによる音源の改変なし。');credit.append(' ',link('公式配布元','https://maou.audio/08_burning_heart/'),' ／ ',link('取得元','https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3'));dialog.append(credit);
   const details=node('details');details.append(node('summary','追加候補 '+tracks.length+' 曲・作曲者（配信状況）'));for(const t of tracks){const row=node('p');row.append(link(t.title+' / '+t.author,t.url),node('small',approvedPack.some(p=>p.id===t.id)?' — 配布対象':' — 未配布'));details.append(row)}dialog.append(details);
   const label=node('label');label.style.cssText='display:block;margin:12px 0;';check=node('input');check.type='checkbox';check.onchange=update;label.append(check,' 利用規約を読み、同意します');dialog.append(label);
   info=node('p');info.setAttribute('role','status');info.setAttribute('aria-live','polite');dialog.append(info);
@@ -210,7 +211,7 @@ function openConsent(settings=false){
   dialog.addEventListener('cancel',e=>{e.preventDefault();decline()});document.body.append(dialog)
  }
  if(dialog.open)return;check.checked=false;original.hidden=false;original.style.display='block';
- info.textContent=approvedPack.length?'初回のみ通信が必要です。配布対象 '+approvedPack.length+' 曲・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB。':'追加曲は未配信です（0 / '+tracks.length+' 曲）。西園寺の曲はまだ取得できません。今すぐ使う場合は「既存のオリジナルBGMを使用」を選んでください。';
+ info.textContent=approvedPack.length?'初回のみ通信が必要です。配布対象 '+approvedPack.length+' / '+tracks.length+' 曲（残りは未配信）・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB。':'追加曲は未配信です（0 / '+tracks.length+' 曲）。西園寺の曲はまだ取得できません。今すぐ使う場合は「既存のオリジナルBGMを使用」を選んでください。';
  update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')
 }
 function mount(){
