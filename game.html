@@ -7773,13 +7773,12 @@ const valc32GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=valc32
  musicSetVolume=function(){originalMusicVolume53();if(!window.OfflineGameBgm52?.allowed()||!musicEnabled||musicVolume<=0)window.OfflineGameBgm52?.stop(true)};
  title=function(){const result=originalTitle53();const box=panel.querySelector('.sc09-center')||panel;if(!box.querySelector('[data-bgm53]')){const controls=document.createElement('div');controls.dataset.bgm53='true';controls.innerHTML=musicControls()+'<p><a href="games.html#localBgm52" style="color:#c8f7f1">共通BGM設定・クレジット</a></p>';box.append(controls)}return result};
  window.addEventListener('offline-bgm-choice',()=>{musicEnabled=window.OfflineGameBgm52?.preferred('starcore-bgm-muted','1')??true;musicSetVolume();if(musicEnabled)retryMusic();else{musicGeneration++;musicPending=null;musicStop(0,false)}});
- document.addEventListener('pointerdown',()=>{if(sound||musicEnabled)audioReady()},{capture:true,passive:true});
- document.addEventListener('touchend',()=>{if(sound||musicEnabled)audioReady()},{capture:true,passive:true});
- document.addEventListener('keydown',()=>{if(sound||musicEnabled)audioReady()},{capture:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)window.OfflineGameBgm52?.stop(true)});
+ for(const ev of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(ev,e=>{if(e.isTrusted!==false&&(sound||musicEnabled))audioReady()},{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)window.OfflineGameBgm52?.stop(true);else if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady()});
  window.addEventListener('pagehide',()=>window.OfflineGameBgm52?.stop(true));
+ window.addEventListener('pageshow',()=>{if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady()});
 
- title();syncTouchUi();window.__starCoreBooted=true;requestAnimationFrame(frame);
+ title();syncTouchUi();window.__starCoreBooted=true;requestAnimationFrame(frame);if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady();
  if(new URLSearchParams(location.search).get('online')==='1')ftNetMenu();
 
 })();

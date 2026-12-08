@@ -2,13 +2,13 @@
 const $=x=>document.getElementById(x);let pc,dc,role=0,s=null,online=false,ac,guestPending=false;const rnd=n=>Math.floor(Math.random()*n);try{$('se').checked=localStorage.getItem('offline-game-se')!=='no'}catch{}$('se').onchange=()=>{try{localStorage.setItem('offline-game-se',$('se').checked?'yes':'no')}catch{}};function beep(){if($('se').checked)offlineSE.unlock().then(()=>offlineSE.play('tap'))}
 const onlineGameIds={'三目並べ':'tic','オセロ':'reversi','神経衰弱':'memory','数字当て':'guess','将棋':'shogi','エアホッケー':'air','マグネットホッケー':'magnet','マグネットホッケー（3球）':'magnet','爆発王':'bomber','ピンボール':'pinball','ブロック崩し':'breakout','サイコロ':'dice','コイン':'coin'};
 let onlineMusicScene='lobby',musicGesture=false;
-function onlineMusic(scene=onlineMusicScene){onlineMusicScene=scene;const a=window.Arcade392;const enabled=!!window.OfflineGameBgm52?.allowed()&&$('battleBgm').checked&&musicGesture;a?.set(onlineGameIds[$('game').value]||'cards',scene,enabled,false);if(enabled)a?.unlock()}
+function onlineMusic(scene=onlineMusicScene){onlineMusicScene=scene;const a=window.Arcade392;const enabled=!!window.OfflineGameBgm52?.allowed()&&$('battleBgm').checked;a?.set(onlineGameIds[$('game').value]||'cards',scene,enabled,false);if(enabled)a?.unlock()}
 $('battleBgm').checked=window.OfflineGameBgm52?.preferred('offline-game-music392','no')??true;
 $('battleBgm').onchange=()=>{if($('battleBgm').checked&&!window.OfflineGameBgm52?.allowed()){window.OfflineGameBgm52?.openConsent(true);return}try{localStorage.setItem('offline-game-music392',$('battleBgm').checked?'yes':'no')}catch{}onlineMusic()};
 function musicUnlock(){if(!musicGesture){musicGesture=true;onlineMusic()}else if($('battleBgm').checked&&window.OfflineGameBgm52?.allowed())window.Arcade392?.unlock()}
 document.addEventListener('pointerdown',musicUnlock,{capture:true,passive:true});
 document.addEventListener('keydown',musicUnlock,{capture:true});
-document.addEventListener('touchend',musicUnlock,{capture:true,passive:true});
+document.addEventListener('touchend',musicUnlock,{capture:true,passive:true});document.addEventListener('pointerup',musicUnlock,{capture:true,passive:true});document.addEventListener('click',musicUnlock,{capture:true,passive:true});onlineMusic();
 $('game').addEventListener('change',()=>{if(!online)onlineMusic('lobby')});
 window.addEventListener('offline-bgm-choice',()=>{$('battleBgm').checked=window.OfflineGameBgm52?.preferred('offline-game-music392','no')??true;onlineMusic()});
 window.addEventListener('offline-online-bgm-scene',e=>{if(online&&typeof e.detail==='string'&&onlineMusicScene!==e.detail)onlineMusic(e.detail)});
