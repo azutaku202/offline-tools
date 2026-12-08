@@ -10,8 +10,16 @@ root.classList.add('ui41');root.dataset.ui41Page=route;
 function motionMode(motion,low,reduced,choice,hidden,emergency){return motion==='off'||reduced||hidden||emergency?'off':low||choice==='calm'?'calm':'rich'}
 function emergency(){return route==='home'&&(body.classList.contains('emergency33')||document.querySelector('#deskStage[data-zone="6"]')||typeof page==='string'&&typeof emergency19!=='undefined'&&emergency19.has(page))}
 function sync(){const opt=read('offline19-options',{}),pref=read('offline-settings-v18',{}),motion=root.dataset.motion19||opt.motion,low=stored('offline19-power')==='low'||opt.power==='low';root.dataset.ui41Motion=motionMode(motion,low,reduce.matches,style,document.hidden,!!emergency());const colors={mint:'#12695d',blue:'#245d9b',purple:'#6b439e',orange:'#a24b22'};root.style.setProperty('--ui-action',colors[opt.accent]||'#235840');root.dataset.ui41Theme=pref.theme==='dark'||pref.theme==='light'?pref.theme:'auto';const control=$('ui41Style');if(control)control.value=style}
-const timers=new WeakMap(),classes=['ui41-tap','ui41-in','ui41-result','ui41-button-tap'];
-function animate(el,cls,ms=520){if(!el?.isConnected||root.dataset.ui41Motion!=='rich'||emergency())return;const t=timers.get(el);if(t)clearTimeout(t);const repeated=classes.some(c=>el.classList.contains(c));for(const c of classes)el.classList.remove(c);if(repeated)void el.offsetWidth;el.classList.add(cls);timers.set(el,setTimeout(()=>{el.classList.remove(cls);timers.delete(el)},ms))}
+const timers=new WeakMap(),activeEffects=new Set(),classes=['ui41-tap','ui41-in','ui41-result','ui41-button-tap','ui41-paper-in'];
+function clearEffect(el){const state=timers.get(el);if(state){clearTimeout(state.timer);cancelAnimationFrame(state.frame);timers.delete(el)}activeEffects.delete(el);for(const c of classes)el.classList.remove(c)}
+function animate(el,cls,ms=520){
+ if(!el?.isConnected||root.dataset.ui41Motion!=='rich'||emergency()||document.hidden)return;
+ const repeated=timers.has(el);clearEffect(el);
+ const state={timer:0,frame:0};timers.set(el,state);activeEffects.add(el);
+ const play=()=>{if(timers.get(el)!==state)return;if(!el.isConnected||document.hidden||root.dataset.ui41Motion!=='rich'||emergency()){clearEffect(el);return}el.classList.add(cls);state.timer=setTimeout(()=>clearEffect(el),ms)};
+ if(repeated)state.frame=requestAnimationFrame(()=>{state.frame=requestAnimationFrame(play)});else play();
+}
+function clearInactiveEffects(){if(document.hidden||root.dataset.ui41Motion!=='rich'||emergency())for(const el of [...activeEffects])clearEffect(el)}
 function create(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function settings(){const d=$('deskAccess32');if(!d||$('ui41Style'))return;const label=create('label');label.className='ui41-mode';label.append(create('span','遊び心の演出'));const select=create('select');select.id='ui41Style';for(const [value,text] of [['rich','豊か（カード・スタンプ・紙の演出）'],['calm','控えめ（短い演出）']]){const o=create('option',text);o.value=value;select.append(o)}select.value=style;select.addEventListener('change',()=>{style=select.value==='calm'?'calm':'rich';try{localStorage.setItem(key,style)}catch{}sync()});label.append(select);d.append(label)}
 const messages=['机の住人：今日もおつかれさま。','机の住人：圏外でも、道具はここに。','机の住人：書類は引き出しへ。','机の住人：小さな探検に出かけよう。','机の住人：ひとやすみも大切。','机の住人：準備万端！'];
@@ -19,7 +27,7 @@ function resident(){const stage=$('deskStage');if(!stage||stage.hasAttribute('da
 function syncTabs(){if(route!=='tools')return;for(const b of document.querySelectorAll('nav button[data-tab]')){const section=$(b.dataset.tab);if(section)b.setAttribute('aria-pressed',String(!section.hidden))}}
 function homeRefresh(){sync();settings();resident()}
 function observe(id,fn,options={childList:true}){const e=$(id);if(e)new MutationObserver(fn).observe(e,options)}
-function appear(e){if(e&&!e.hidden)animate(e,'ui41-in',320)}
+function appear(e){if(e&&!e.hidden)animate(e,route==='tools'||route==='vault'?'ui41-paper-in':'ui41-in',320)}
 // Observe only selected containers; no global animation of GPS readings or gameplay boards.
 if(route==='home'){
  let scheduled=false;
@@ -43,6 +51,6 @@ const statusIds=route==='tools'?['qrStatus','imageStatus','videoStatus','winner'
 for(const id of statusIds)observe(id,()=>{const e=$(id),t=e?.textContent.trim()||'';if(id==='winner'&&t||/^(資料を端末内に保存しました|資料を削除しました|書き出しを開始しました|コピーしました|生成しました|変換完了|保存しました|完了|作成しました)/.test(t))animate(e,'ui41-result')},{childList:true,characterData:true,subtree:true});
 document.addEventListener('click',e=>{const t=e.target instanceof Element?e.target.closest('button,a,input[type=checkbox]'):null;if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||emergency()||t.closest('.desk-urgent,.desk-urgent-shortcut,.desk41-resident,#deskSkipMotion,.desk-page-skip'))return;if(t.matches('.desk-choice,.tile,.game-link,input[type=checkbox]')&&(route==='home'||route==='vault'||route==='tools'))animate(t,'ui41-tap');else if(route==='tools'&&t.matches('nav button,section button')||route==='vault'&&t.matches('button')||route==='games'&&t.closest('#nav37,#gamehome38')||route==='map'&&t.closest('#searchbox,#mapLaunch395,#manager')||route==='versus'&&t.closest('#lobby'))animate(t,'ui41-button-tap',260)},{capture:true,passive:true});
 document.addEventListener('change',()=>sync(),{passive:true});
-document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',()=>{sync();if(route==='home')homeRefresh();syncTabs()});window.addEventListener('storage',e=>{if(e.key===key)style=stored(key)==='calm'?'calm':'rich';sync()});reduce.addEventListener?.('change',sync);sync();
+document.addEventListener('visibilitychange',()=>{sync();clearInactiveEffects()});window.addEventListener('pageshow',()=>{sync();if(route==='home')homeRefresh();syncTabs()});window.addEventListener('storage',e=>{if(e.key===key)style=stored(key)==='calm'?'calm':'rich';sync()});reduce.addEventListener?.('change',()=>{sync();clearInactiveEffects()});window.addEventListener('pagehide',()=>{for(const el of [...activeEffects])clearEffect(el)});sync();
 if(window.__OFFLINE_UI41_TEST__)window.__offlineUI41={motionMode};
 })();
