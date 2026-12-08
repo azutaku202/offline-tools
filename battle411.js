@@ -120,7 +120,7 @@ function mount(ctx,game,root,msg,status,beep){
  function act(a){if(stopped||!g||g.done||g.st.s!==side||pending)return;beep();if(host){shAction(g,a,side);selection=null;render();publish()}else{pending={id:++nextID,rev:g.rev,action:a,started:performance.now()};send(pending);render()}}
  if(sh){
   render=()=>{root.replaceChildren();if(!g){msg.textContent='開始データを待っています…';return}const st=g.st,can=!stopped&&!g.done&&!pending&&st.s===side;
-   msg.textContent=g.done?g.note:shSide(st.s)+'の番　'+(st.s===side?'あなた':'相手')+'　'+g.note+(pending?'　応答待ち':'');
+   if(g.done)window.dispatchEvent(new CustomEvent('offline-online-bgm-scene',{detail:'result'}));msg.textContent=g.done?g.note:shSide(st.s)+'の番　'+(st.s===side?'あなた':'相手')+'　'+g.note+(pending?'　応答待ち':'');
    const board=el('div');board.style.cssText='display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px';const order=Array.from({length:81},(_,i)=>side===1?i:80-i),moves=can&&selection?[...shMoves(st,selection)]:[],dest=new Set(moves.map(m=>m.to));
    function button(t,f,parent,disabled=false){const b=el('button',t);b.type='button';b.style.cssText='margin:1px;padding:4px;min-width:0';b.disabled=disabled;b.onclick=f;parent.append(b);return b}
    function hand(s){const a=el('div',shSide(s)+'の持駒：');for(const k of handKinds)if(st.h[s][k]>0){const b=button(pieceNames[k]+'×'+st.h[s][k],()=>{selection={drop:k};render()},a,!can||s!==side);if(selection?.drop===k&&s===side)b.style.outline='2px solid #f8cb72'}return a}
@@ -144,7 +144,7 @@ function mount(ctx,game,root,msg,status,beep){
    for(let i=0;i<2;i++){const p=g.pads[i],[x,y]=xy(p),col=i?'#8ac8ff':'#ffaca0';if(magnetic)circle(x,y,145,p.pol===1?'#ffc46b13':'#85e6c613',col+'44');circle(x,y,padR,col,'#ffffff');if(magnetic){ctx2.fillStyle='#172f39';ctx2.font='bold 23px system-ui';ctx2.textAlign='center';ctx2.fillText(p.pol===1?'+':'−',x,y+8)}}
    for(const p of g.pucks){const [x,y]=xy(p);circle(x,y,g.r,'#ffedc3','#41545c')}
    if(input.x!==null&&!g.done){const [x,y]=xy(input);ctx2.strokeStyle='#ffffff99';ctx2.lineWidth=1;ctx2.beginPath();ctx2.arc(x,y,padR+6,0,Math.PI*2);ctx2.stroke()}
-   const t='あなた '+g.scores[ctx.slot]+' 対 '+g.scores[1-ctx.slot]+' 相手'+(g.done?'　FINISH':'')+(g.note?'　'+g.note:'');if(msg.textContent!==t)msg.textContent=t;if(polButton)polButton.disabled=g.done
+   const t='あなた '+g.scores[ctx.slot]+' 対 '+g.scores[1-ctx.slot]+' 相手'+(g.done?'　FINISH':'')+(g.note?'　'+g.note:'');if(msg.textContent!==t){msg.textContent=t;if(g.done)window.dispatchEvent(new CustomEvent('offline-online-bgm-scene',{detail:'result'}))}if(polButton)polButton.disabled=g.done
   }
   function frame(t){if(stopped)return;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(host&&g&&!document.hidden){if(t-lastInput>900)g.pads[1].target=null;acc=Math.min(.1,acc+dt);while(acc>=1/120){hockeyStep(g,1/120);acc-=1/120}}draw();raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame)

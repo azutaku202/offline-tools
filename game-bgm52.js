@@ -45,13 +45,6 @@ const tracks=[
     "group": "play"
   },
   {
-    "id": "wild",
-    "title": "野生の証明",
-    "author": "OK-Sounds",
-    "url": "https://opentracks.com/bgm/detail/3611",
-    "group": "boss"
-  },
-  {
     "id": "walk",
     "title": "TALK and WALK",
     "author": "かずち",
@@ -144,9 +137,9 @@ const tracks=[
   }
 ];
 const approvedPack=Object.freeze([{"id":"burning","file":"bgm-pack-burning.bin","size":6249399,"audioSize":6249384,"sha256":"3beec64f987397f33c5abca0bde9740927171cdc5f6fc8798f87029a18f05001","authorization":"CC BY 4.0 as stated at https://maou.audio/rule/ ; license https://creativecommons.org/licenses/by/4.0/ ; source https://maou.audio/08_burning_heart/ ; attributed copy https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3 ; no audio modifications by OFFLINE, game package header only."},{"id":"garden","file":"bgm-pack-garden.bin","size":1347234,"audioSize":1348996,"sha256":"942091855e7eee53633df70bfb4f59fc8ecd62ab6450ecb30c47661fcd080545","sourceSha256":"ab26060c5dda09c0ad5263d3995e646666d797a6714f7868db380ac43c854875","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"trick","file":"bgm-pack-trick.bin","size":10205681,"audioSize":10388312,"sha256":"79a95d4997a7a136aedaa3ee6316328d1a3c403a093120c78ba8873e9d36505b","sourceSha256":"caf6631e8994950ede09440802831c59cab2ead838f2b4b8a170b992668c998f","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"pursuit","file":"bgm-pack-pursuit.bin","size":7057322,"audioSize":7421072,"sha256":"8ee3025fac435b2616d413fe2b9c4f2e8e68bb03b12f60e71141adbf5773890e","sourceSha256":"669c87c955c70b648913d1de9700ef1184b8bb37e6fffc44ede385422249df07","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"clap","file":"bgm-pack-clap.bin","size":5056958,"audioSize":5083056,"sha256":"0cbf150c870733f1faf925b813d580eecb8718ecb414f120a278a1ce7168130a","sourceSha256":"0d76cb6cecd0652a38e347ecf2a4a915837a31a04267766ba773b3fc980390ef","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"factory","file":"bgm-pack-factory.bin","size":4761034,"audioSize":4924299,"sha256":"01bb91330de35afe5992a4f9345df64f1c081f9f2a6fadcc6dc0dda2339ca382","sourceSha256":"a5efe4edc2977450142bf22dc89f17bfc73f93645f2847a87d8be59556dc207d","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"japan","file":"bgm-pack-japan.bin","size":3874804,"audioSize":3902332,"sha256":"ca62092d4179ad26f4e5d43a3267457a8b1bd8f90747a8020db2e9c39ac93f0c","sourceSha256":"2b49c34db1b08c5d10d714ce40428df92e601d88d76cca5016996ab6c36ed9db","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"walk","file":"bgm-pack-walk.bin","size":3330239,"audioSize":3629056,"sha256":"a1ae191cb8ef3571f31019315832787bc16321ba8b000edfe65a5c2986c718a3","sourceSha256":"795b29166a69159bbe271deea62044c92fa4d25b9faef73fb5a44ac0df8b26e9","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"light","file":"bgm-pack-light.bin","size":3986490,"audioSize":4129020,"sha256":"a4c03ad6323a627556746225de9b25fda63ae2fe0cd3a06fa02c4d71f5ed352b","sourceSha256":"1b5fcee12d74841e2ffdba1096758dcb66e41c601d259d69296d52dad530ce5e","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"thief","file":"bgm-pack-thief.bin","size":3125003,"audioSize":3409785,"sha256":"c3004164b15321e979162d5ac606bcd63cd1c24fa5ff3fc6eb793cf71edd51db","sourceSha256":"e06cdec50b3fe7e7a0c99fe2446283fbbda50258c9e8e62c85e7cdb88ffc2205","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"traveler","file":"bgm-pack-traveler.bin","size":3721378,"audioSize":3743816,"sha256":"e4160708814fede2315c101a3a40a71181520509803edb9e3f5480509e2278c3","sourceSha256":"1c2ec539642a7162988f4e959e4451fd4f89a7375ce4fed76610e8d503cd9dd9","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"morning","file":"bgm-pack-morning.bin","size":5838878,"audioSize":6611648,"sha256":"099f56ed17c2abb53405fd073215060a200091f1989a552579a44861700ee80b","sourceSha256":"bd0b4b68c754f85a2091c352bd7273d4a108d7a65f144135d92d9aaa1e84b437","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"summer","file":"bgm-pack-summer.bin","size":4117341,"audioSize":5131258,"sha256":"8d8dd0aaca2a1511afc52b581865435d5305694ca47c3162d867dec4c8a2a9b3","sourceSha256":"2b821aa301e4867856bcbc994af83a52652b38dd59e4fc5b0704e0e81f4459fe","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"pastel","file":"bgm-pack-pastel.bin","size":5089486,"audioSize":5125888,"sha256":"a7c91a49fc79796067da82e32d88a2bd424cf01f5a8ec5195ddbc5a7f8818d54","sourceSha256":"4ea51334aae039354e4d288a0a2b3123c28747b65fee1914b8c0fd560ebe71ea","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"tenseness","file":"bgm-pack-tenseness.bin","size":3735664,"audioSize":4528421,"sha256":"d1e419c4219db89171d61af1291aafdf45d6c7c2dba1ed4e735f239751d9179d","sourceSha256":"fcc17c61a9b6fe132015e151d31e2ddcc293a5b10b1f4812fb78965c779ffa50","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"irish","file":"bgm-pack-irish.bin","size":3199502,"audioSize":3458897,"sha256":"cdc2eca20af5369ec8da046b9d5279b72b380d8513fde3b5075c28684ce78d1a","sourceSha256":"32ea63d5681cf0f5e2d70c7e27ade6d4bfb5fc5d4e3b4b21ded71f639c850023","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"afternoon","file":"bgm-pack-afternoon.bin","size":3504840,"audioSize":3824607,"sha256":"aa9afff8ef9d5bd81bbb7288794ec88242194cf677392f1341d213fcd3170784","sourceSha256":"dd0d50df5ed054c92e83ef9c7c33cfd70a4b94c8b515e926843563432f8e00ed","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"nighttrain","file":"bgm-pack-nighttrain.bin","size":2213748,"audioSize":2406016,"sha256":"adaca39a071cf121a2ac8665af6cfa47fa89fe5a6a5c1644eba57dc379744782","sourceSha256":"f98a5d1ac925d09046480e8d336ea941dd062718520156bc1656c92775d03735","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"},{"id":"south","file":"bgm-pack-south.bin","size":3595736,"audioSize":3604064,"sha256":"6ff8f2738199d1813c8bb08f317f61fd4dc2265c51d574af940df03791ca93fa","sourceSha256":"95b2dd3bc00eae771badfdff79b65c812c1346d43b719a0df62c99424ce1ead8","authorization":"User-supplied copy; game integration only under OpenTracks terms. Official byte-for-byte match not independently confirmed.","compression":"gzip"}]);
-const packVersion='4.1.60';
+const packVersion='4.1.61';
 const choiceKey='offline-bgm-consent-2026-12-v2-'+(approvedPack.length?approvedPack.map(p=>p.id+'-'+p.sha256.slice(0,12)).join('_'):'empty');
-const musicAllowed=x=>x==='accepted'||x==='original';
+const musicAllowed=x=>x==='accepted';
 function packHeader(id){return Uint8Array.from(('OFBGM1\0'+id+'\0').split(''),c=>c.charCodeAt(0))}
 function validPack(pack){
  if(!Array.isArray(pack)||pack.length>tracks.length)return false;
@@ -171,10 +164,15 @@ function unpackAudio(data,p){
  if(header.some((x,i)=>bytes[i]!==x)||bytes.length-header.length!==p.audioSize)throw Error('ゲーム用音源データが不正です');
  return bytes.slice(header.length)
 }
-function pickTrack(base,entries,seed=0){const t=tracks.find(x=>x.id===base);if(!t)return null;const pool=tracks.filter(x=>x.group===t.group&&entries.has(x.id));return pool.length?pool[Math.abs(seed|0)%pool.length].id:null}
-function roleFor(game,scene){if(['title','list','menu'].includes(scene))return 'garden';if(scene==='boss'||scene==='night'||(scene==='play'&&game==='bomber'))return 'pursuit';return ['play','day','vote','field','practice'].includes(scene)?'trick':null}
-function starRole(cue,state){if(['musiclab','soundlab'].includes(state)||!cue||['13:field','16:boss','win','lose','clear'].includes(cue))return null;if(cue==='menu')return 'garden';if(cue==='practice'||/^\d+:field$/.test(cue))return 'trick';return /^\d+:boss$/.test(cue)?'pursuit':null}
-function createRouter(){let previous=null,chosen=null;const counts=new Map();return (key,base,entries)=>{const t=tracks.find(x=>x.id===base);if(!t){previous=null;chosen=null;return null}const k=key+'|'+base;if(k===previous&&entries.has(chosen))return chosen;const count=counts.get(t.group)||0;chosen=pickTrack(base,entries,count);previous=k;if(chosen)counts.set(t.group,count+1);return chosen||base}}
+const gameTracks=Object.freeze({"pinball":"trick","breakout":"traveler","bomber":"factory","cards":"afternoon","reversi":"nighttrain","shogi":"nighttrain","air":"summer","magnet":"south","fall":"pastel","germs":"pastel","merge":"pastel","tic":"nighttrain","memory":"afternoon","wolf":"tenseness","guess":"pastel","dice":"morning","coin":"garden"});
+const titleTracks=Object.freeze({pinball:'clap',breakout:'light',bomber:'pursuit',cards:'afternoon',reversi:'nighttrain',shogi:'nighttrain',air:'summer',magnet:'south',fall:'pastel',germs:'pastel',merge:'pastel',tic:'nighttrain',memory:'afternoon',wolf:'tenseness',guess:'pastel',dice:'morning',coin:'garden'});
+const calmGames=new Set(["cards","reversi","shogi","fall","germs","merge","tic","memory","guess","dice","coin"]);
+const starFields=['light','trick','south','irish','japan','traveler','summer','light','trick','south','summer','traveler','burning','japan','light','pursuit'];
+const starBosses=['pursuit','factory','tenseness','pursuit','factory','trick','pursuit','light','tenseness','factory','pursuit','trick','factory','tenseness','pursuit','burning'];
+function pickTrack(base,entries){return entries.has(base)?base:null}
+function roleFor(game,scene){if(scene==='home')return 'pastel';if(scene==='list')return 'garden';if(scene==='lobby')return 'morning';if(scene==='title'||scene==='menu')return titleTracks[game]||'garden';if(['win','lose','result'].includes(scene))return calmGames.has(game)?gameTracks[game]:scene==='win'?'clap':scene==='lose'?'nighttrain':'pastel';if(scene==='boss')return calmGames.has(game)?gameTracks[game]:'pursuit';if(scene==='night')return 'tenseness';if(scene==='day')return game==='wolf'?'thief':gameTracks[game]||'pastel';if(scene==='vote')return 'tenseness';return ['play','field','practice'].includes(scene)?gameTracks[game]||'pastel':null}
+function starRole(cue,state){if(!cue||['musiclab','soundlab'].includes(state))return null;if(cue==='menu')return 'garden';if(cue==='practice')return 'walk';if(cue==='win')return 'clap';if(cue==='lose')return 'nighttrain';if(cue==='clear')return 'morning';if(cue==='suite')return null;const m=/^(\d+):(field|boss)$/.exec(cue);if(!m)return null;return (m[2]==='boss'?starBosses:starFields)[Math.max(0,Number(m[1])-1)%16]}
+function createRouter(){return (_key,base,entries)=>pickTrack(base,entries)}
 function eligible(f){return !!f&&f.size>0&&f.size<=32*1024*1024&&(/\.mp3$/i.test(f.name||'')||f.type==='audio/mpeg')}
 function decode(ctx,entry){return entry.blob.arrayBuffer().then(data=>{if(entry.compression==='gzip'){const p=approvedPack.find(x=>x.id===entry.id&&x.sha256===entry.packHash);if(!p)throw Error('音源情報が一致しません');return unpackAudio(data,p).buffer}return data}).then(data=>new Promise((ok,no)=>{try{const p=ctx.decodeAudioData(data,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}}))}
 function valid(b){return b&&Number.isFinite(b.duration)&&b.duration>=1&&b.duration<=600}
@@ -216,7 +214,7 @@ function createPlayer(loader=decode,changed=()=>{},hidden=()=>false){
 if(typeof module==='object'&&module.exports)module.exports={roleFor,starRole,eligible,createPlayer,validPack,musicAllowed,pickTrack,tracks,approvedPack,packHeader,unpackAudio,createRouter};
 if(typeof window==='undefined'||typeof document==='undefined')return;
 let dbPromise,items=new Map(),panel,status,loaded=false,storageError=false,panelVisible=true,queued=false,choice='pending',dialog,accept,original,info,job,off,closeBtn,removeBtn,settingsMode=false,actionBusy=false;
-try{const x=localStorage.getItem(choiceKey);if(['accepted','declined','original'].includes(x))choice=x}catch{}
+try{const x=localStorage.getItem(choiceKey);if(['accepted','declined'].includes(x))choice=x}catch{}
 const listeners=new Set();
 function notify(){if(queued)return;queued=true;Promise.resolve().then(()=>{queued=false;syncUI();for(const fn of listeners){try{fn()}catch(e){console.warn('BGM observer',e)}}})}
 const player=createPlayer(decode,notify,()=>document.hidden);
@@ -233,7 +231,7 @@ async function refresh(){
 }
 function allowed(){return musicAllowed(choice)}
 function allSaved(){return loaded&&!storageError&&approvedPack.length>0&&approvedPack.every(p=>items.has(p.id))}
-function syncUI(){if(status){const active=tracks.find(t=>t.id===player.active());status.textContent=!allowed()?'BGM：オフ':choice==='original'?'BGM：オリジナル':storageError?'BGM：保存領域を開けません':active?'再生中：'+active.title:allSaved()?'追加BGM：保存済み':'追加BGM：未保存'}if(dialog?.open)update()}
+function syncUI(){if(status){const active=tracks.find(t=>t.id===player.active());status.textContent=!allowed()?'BGM：オフ':storageError?'BGM：保存領域を開けません':active?'再生中：'+active.title:allSaved()?'追加BGM：保存済み':'追加BGM：未保存'}if(dialog?.open)update()}
 function node(tag,txt){const e=document.createElement(tag);if(txt)e.textContent=txt;return e}
 function link(text,href){const a=node('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
 function button(text,fn){const x=node('button',text);x.type='button';x.onclick=fn;return x}
@@ -242,7 +240,7 @@ function close(){if(dialog?.open){if(typeof dialog.close==='function')dialog.clo
 function cancelJob(){if(job){job.abort();job=null}}
 function decline(){cancelJob();setChoice('declined');close();update()}
 function dismiss(){cancelJob();if(choice==='pending')setChoice('declined');close();update()}
-function update(){if(!accept)return;const busy=!!job||actionBusy;accept.disabled=busy||!approvedPack.length||!validPack(approvedPack);accept.textContent=job?'保存中…':allSaved()?'追加BGMを使用':'同意してダウンロード';original.disabled=busy;off.hidden=!settingsMode||!allowed();off.disabled=busy;removeBtn.hidden=!settingsMode||!items.size;removeBtn.disabled=busy;closeBtn.setAttribute('aria-label',choice==='pending'?'BGMなしで閉じる':'設定を閉じる')}
+function update(){if(!accept)return;const busy=!!job||actionBusy;accept.disabled=busy||!approvedPack.length||!validPack(approvedPack);accept.textContent=job?'保存中…':allSaved()?'追加BGMを使用':'同意してダウンロード';off.hidden=!settingsMode||!allowed();off.disabled=busy;removeBtn.hidden=!settingsMode||!items.size;removeBtn.disabled=busy;closeBtn.setAttribute('aria-label',choice==='pending'?'BGMなしで閉じる':'設定を閉じる')}
 async function download(){
  if(job||actionBusy||!approvedPack.length||!validPack(approvedPack))return;
  const controller=new AbortController();job=controller;update();
@@ -270,7 +268,7 @@ async function download(){
 async function removeSaved(){
  if(job||actionBusy||!items.size||!window.confirm('追加BGMの端末内データを削除しますか？'))return;
  actionBusy=true;update();
- try{await tx('readwrite',s=>s.clear());await refresh();if(storageError||items.size)throw Error('削除を確認できません');if(choice==='accepted')setChoice('original');info.textContent='追加BGMを削除しました。'}
+ try{await tx('readwrite',s=>s.clear());await refresh();if(storageError||items.size)throw Error('削除を確認できません');if(choice==='accepted')setChoice('declined');info.textContent='追加BGMを削除しました。'}
  catch{info.textContent='削除できませんでした。'}finally{actionBusy=false;update()}
 }
 function openConsent(settings=false){
@@ -278,14 +276,14 @@ function openConsent(settings=false){
   dialog=node('dialog');dialog.id='bgmConsent55';dialog.setAttribute('aria-labelledby','bgmConsentTitle55');dialog.style.cssText='box-sizing:border-box;width:min(92vw,420px);max-height:85vh;max-height:85dvh;overflow:auto;background:var(--panel,#fff9ed);color:var(--ink,#282f2a);border:1px solid var(--line,#8b7254);border-radius:18px;padding:20px;font:16px/1.5 system-ui,sans-serif;z-index:10001;';
   closeBtn=button('×',dismiss);closeBtn.style.cssText='float:right;font:24px system-ui;min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;'; 
   const h=node('h2','ゲームBGM');h.id='bgmConsentTitle55';h.style.cssText='margin:6px 0 14px;font-size:22px;';
-  dialog.append(closeBtn,h,node('p','追加BGMは一度保存すれば、通信なしで再生できます。'));
+  dialog.append(closeBtn,h,node('p','BGMは初期設定でONです。同意して一度保存すれば、メニューやゲームに合わせて通信なしで自動再生します。'));
   const available=node('div');available.style.cssText='padding:12px;border:1px solid var(--line,#b9b1a4);border-radius:12px;margin:12px 0;';
-  available.append(node('strong','追加ゲームBGM '+approvedPack.length+' 曲'),node('div','ゲーム内で自動選曲します。'))
+  available.append(node('strong','追加ゲームBGM '+approvedPack.length+' 曲'),node('div','メニュー・ゲーム・オンライン対戦の場面別に自動選曲します。'))
   dialog.append(available);
-  const rules=node('p','OpenTracksの収録音源を抽出してゲーム外に転用すること、素材として再配布・販売すること、AI学習に使うことを禁止します。規約を守ってご利用ください。違反確認時は提供停止・削除要請等の適切な対応を行います。魔王魂のCC BY 4.0に基づく権利は制限しません。');rules.style.fontSize='14px';rules.append(' ',link('OpenTracks利用規約','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'),' ／ ',link('魔王魂','https://maou.audio/rule/'),' ／ ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));dialog.append(rules);
+  const rules=node('p','OpenTracksの収録音源を抽出して本アプリ外に転用すること、素材として再配布・販売すること、AI学習に使うことを禁止します。規約を守ってご利用ください。違反確認時は提供停止・削除要請等の適切な対応を行います。魔王魂のCC BY 4.0に基づく権利は制限しません。');rules.style.fontSize='14px';rules.append(' ',link('OpenTracks利用規約','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'),' ／ ',link('魔王魂','https://maou.audio/rule/'),' ／ ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));dialog.append(rules);
   info=node('p');info.setAttribute('role','status');info.setAttribute('aria-live','polite');info.style.cssText='font-size:14px;margin:12px 0;';dialog.append(info);
   accept=button('同意してダウンロード',()=>void download());accept.style.cssText='display:block;width:100%;min-height:48px;margin:8px 0;background:#315a43;color:white;border:0;border-radius:10px;font:700 16px system-ui;';dialog.append(accept);
-  original=button('オリジナルBGMで続ける',()=>{if(!job&&!actionBusy){setChoice('original');close()}});original.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:16px system-ui;';dialog.append(original);
+  const silent=button('BGMなしで続ける',decline);silent.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:16px system-ui;';dialog.append(silent);
   off=button('BGMをオフにする',decline);off.style.cssText='width:100%;min-height:44px;margin:4px 0;font:15px system-ui;';dialog.append(off);
   removeBtn=button('追加BGMの保存データを削除',()=>void removeSaved());removeBtn.style.cssText='width:100%;min-height:44px;margin:4px 0;font:14px system-ui;';dialog.append(removeBtn);
   const details=node('details');details.style.cssText='font-size:13px;margin-top:12px';details.append(node('summary','楽曲クレジット・出典'));for(const p of approvedPack){const t=tracks.find(t=>t.id===p.id);if(!t)continue;const row=node('p');row.append(link(t.title+' / '+t.author,t.url));details.append(row)}details.append(node('p','音楽：魔王魂／Burning Heart／作詞作曲：森田交一、歌：KEI。CC BY 4.0。既存音源は公開ゲームから取得、公式ファイルとの完全一致は未確認。'),link('取得元','https://github.com/toukanno/rhythm-game-001/blob/450a5d5b377e76a1bed4488b6775acc07bdb243a/public/songs/maou_08_burning_heart.mp3'));dialog.append(details);
@@ -296,16 +294,18 @@ function openConsent(settings=false){
 function mount(){
  const anchor=document.getElementById('intro37');
  if(anchor&&!panel){panel=node('details');panel.id='localBgm52';panel.hidden=!panelVisible;panel.style.cssText='margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:12px;line-height:1.55';panel.open=location.hash==='#localBgm52';panel.append(node('summary','BGM設定'));status=node('p');status.setAttribute('role','status');panel.append(status,button('BGM設定',()=>openConsent(true)));anchor.after(panel);syncUI()}
- const a=document.querySelector('[data-bgm-settings55]');if(a)a.onclick=e=>{e.preventDefault();openConsent(true)};
+ for(const a of document.querySelectorAll('[data-bgm-settings55]'))a.onclick=e=>{e.preventDefault();openConsent(true)};
  if(choice==='pending')openConsent(false);else if(location.hash==='#localBgm52'&&anchor)openConsent(true)
 }
-function select(ctx,dest,id,volume){if(!/\/(?:game|games)\.html$/.test(location.pathname)||choice!=='accepted'){player.stop(true);return false}return player.select(ctx,dest,items.get(id),volume)}
+function select(ctx,dest,id,volume){if(!/(?:\/(?:index|game|games|versus)\.html|\/)$/.test(location.pathname)||choice!=='accepted'){player.stop(true);return false}return player.select(ctx,dest,items.get(id),volume)}
 const arcadeRouter=createRouter(),starRouter=createRouter();
 function chooseRole(game,scene){return arcadeRouter(game+':'+scene,roleFor(game,scene),items)}
 function chooseStarRole(cue,state){return starRouter(String(cue),starRole(cue,state),items)}
-window.OfflineGameBgm52={select,stop:player.stop,duck:player.duck,playing:()=>!!player.active(),roleFor:chooseRole,starRole:chooseStarRole,allowed,openConsent,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)},setPanelVisible:v=>{panelVisible=!!v;if(panel)panel.hidden=!panelVisible},refresh};
+window.OfflineGameBgm52={select,menuTrack:()=>roleFor('','home'),stop:player.stop,duck:player.duck,playing:()=>!!player.active(),roleFor:chooseRole,starRole:chooseStarRole,allowed,openConsent,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)},setPanelVisible:v=>{panelVisible=!!v;if(panel)panel.hidden=!panelVisible},refresh};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)player.stop(true);else void refresh()});
 window.addEventListener('pagehide',()=>player.stop(true));window.addEventListener('pageshow',e=>{if(e.persisted)void refresh()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-void refresh()
+void refresh();
+async function pruneLegacyMusic(){try{if(!('caches' in window))return;const keys=await caches.keys();if(!keys.includes('offline-release-control-v1'))return;const meta=await caches.open('offline-release-control-v1'),r=await meta.match(new URL('__offline_active__',location.href).href),a=await r?.json();if(!a||a.version!=='4.1.61')return;for(const k of keys){if(k===a.cache||!/^offline-(?:release-)?v\d+\.\d+(?:\.\d+)?(?:-[a-f0-9]+)?$/.test(k))continue;const c=await caches.open(k);for(const q of await c.keys()){const name=new URL(q.url).pathname.split('/').pop();if(/^(?:music-\d{2}\.mp3|desk-title-piano\.mp3)$/.test(name))await c.delete(q)}}}catch(e){console.warn('Retired BGM cache cleanup',e)}}
+void pruneLegacyMusic()
 })();

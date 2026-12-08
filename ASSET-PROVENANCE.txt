@@ -157,3 +157,5 @@ Tenseness / 山口 壮 — https://opentracks.com/bgm/detail/2064
 昼下がりのお遊戯的なBGM / 鷹尾まさき — https://opentracks.com/bgm/detail/3442
 夜行列車を待つ / かずち — https://opentracks.com/bgm/detail/3545
 South Wind / FLASH☆BEAT — https://opentracks.com/bgm/detail/9297
+
+4.1.61: replaced old background music with 19 already-distributed tracks. Removed 39 original BGM files (27282961 bytes) from current tree and offline manifest; original sound effects retained. Home and game menu audio is background-only, not a music material library. Source verification caveats from 4.1.60 remain.

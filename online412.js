@@ -85,9 +85,9 @@ function mount(ctx,name,board,msg,status,beep){
  on(root,'blur',clear);on(document,'visibilitychange',clear);
  function receive(e){if(!live)return;try{const d=JSON.parse(e.data);if(host){input(g,1,d,performance.now()/1000)}else{if(d.rev<rev)return;const v=decode(d,kind);if(v){remote=v;received=performance.now();rev=v.rev}}}catch{}}
  function stop(){if(!live)return;live=false;clearInterval(packetTimer);clearInterval(tick);cancelAnimationFrame(raf);for(const f of clean.splice(0))f();if(dc.onmessage===receive)dc.onmessage=null;if(dc.onclose===lost)dc.onclose=null;for(const b of controls.querySelectorAll('button'))b.disabled=true;board.classList.remove('arc412-board')}
- function lost(){stop();msg.textContent='通信が切断されました。対戦を終了して再接続してください。';status('対戦相手との通信が切断されました')}
+ function lost(){stop();window.dispatchEvent(new CustomEvent('offline-online-bgm-scene',{detail:'lobby'}));msg.textContent='通信が切断されました。対戦を終了して再接続してください。';status('対戦相手との通信が切断されました')}
  dc.onmessage=receive;dc.onclose=lost;
- function phase(p){if(p!==latestPhase){latestPhase=p;if(p!=='playing')clear();for(const b of controls.querySelectorAll('button'))b.disabled=p!=='playing'}}
+ function phase(p){if(p!==latestPhase){latestPhase=p;window.dispatchEvent(new CustomEvent('offline-online-bgm-scene',{detail:p==='done'?'result':p==='playing'?'play':p==='paused'?'pause':'title'}));if(p!=='playing')clear();for(const b of controls.querySelectorAll('button'))b.disabled=p!=='playing'}}
  for(const b of controls.querySelectorAll('button'))b.disabled=true;
  function present(d,now){
   const m=d.state;if(!m)return;phase(d.phase);if(d.phase==='done'){if(doneAt===null)doneAt=now;}else doneAt=null;time.textContent=d.phase==='done'?(d.winner===-1?'引き分け':d.winner===slot?'あなたの勝ち！':'相手の勝ち'):d.phase==='countdown'?'開始まで '+Math.ceil(d.countdown):d.phase==='waiting'?'対戦相手の準備を待っています':d.phase==='paused'?'通信・画面復帰を待っています':'残り '+Math.ceil(d.remaining)+' 秒';
