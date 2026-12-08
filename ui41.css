@@ -188,3 +188,52 @@ html.ui41.desk35.desk39 #deskStage .desk-grid>.desk-urgent-card{grid-column:1/-1
 html.ui41.desk35.desk39 #deskStage .desk-grid .desk-copy{overflow-wrap:anywhere;min-width:0}
 html.ui41.desk35.desk39 #deskStage .desk-grid .desk-choice small{line-height:1.4!important}
 @media(max-width:500px){html.ui41.desk35.desk39[data-zoom19=large] #deskStage .desk-grid .desk-choice strong{font-size:clamp(16px,4.5vw,20px)!important}html.ui41.desk35.desk39[data-zoom19=large] #deskStage .desk-grid .desk-choice small{font-size:clamp(12px,3.4vw,15px)!important}}
+
+/* 4.1.54: independent stationery-inspired visual language.
+   All patterns are CSS; no images, fonts, network, or added UI controls. */
+html.ui41:not([data-contrast32=high]){--note-paper:#fffdf6;--note-rule:#647e8f18;--note-edge:#d6c9ad;--note-ink:#26352f;--note-shadow:0 2px 0 #31261944,0 4px 8px #31261920}
+html.ui41.desk35.desk39:not([data-contrast32=high]) #deskStage .desk-grid>.desk-choice{
+ border-radius:9px!important;border-top-width:3px!important;border-bottom-width:1px!important;
+ background-color:var(--ui-card)!important;
+ background-image:linear-gradient(0deg,var(--note-rule) 1px,transparent 1px),linear-gradient(90deg,var(--note-rule) 1px,transparent 1px)!important;
+ background-size:18px 18px!important;
+ box-shadow:var(--note-shadow)!important;
+}
+html.ui41.desk35.desk39:not([data-contrast32=high]) #deskStage .desk-choice .desk-icon-medal{
+ background:var(--note-paper)!important;color:var(--ui-tab)!important;
+ border:1px solid var(--ui-tab)!important;border-radius:8px!important;
+}
+html.ui41.desk35.desk39:not([data-contrast32=high]) #deskStage .desk-choice .desk-copy strong{
+ display:inline;background:linear-gradient(transparent 69%,#fffdf6bc 69% 93%,transparent 93%);
+}
+html.ui41.desk35.desk39:not([data-contrast32=high]) #deskStage .desk-choice[data-desk-category="8"]{--ui-card:#e7eef9;--ui-tab:#365a90}
+html.ui41.desk35.desk39 #deskStage .desk-choice small{font-weight:550!important}
+html.ui41.desk35:not([data-contrast32=high]) #home .desk-search-box{
+ background-color:var(--note-paper)!important;border-radius:9px!important;
+ border:1px solid var(--note-edge)!important;
+ box-shadow:var(--note-shadow)!important;
+}
+html.ui41.desk35:not([data-contrast32=high]) :is(.desk-category-results,.desk-results) .tile:not(.emergency),
+html.ui41.desk35:not([data-contrast32=high]) :is(.desk-category-results,.desk-results) .game-link{
+ border-radius:9px!important;box-shadow:0 2px 0 #a1967e66!important;
+}
+html.ui41.desk35:not([data-contrast32=high]) body:not(.emergency33) #detail #content h2{
+ text-decoration:underline;text-decoration-color:#b3a17c;text-decoration-thickness:2px;text-underline-offset:6px;
+}
+html.ui41[data-ui41-page=tools]:not([data-contrast32=high]) body.desk-tool-page>nav button{
+ border-radius:8px!important;box-shadow:0 2px 0 #65543e70;
+}
+html.ui41[data-ui41-page=tools]:not([data-contrast32=high]) body.desk-tool-page>section{
+ border-radius:9px!important;
+}
+html.ui41[data-ui41-page=tools]:not([data-contrast32=high]) section h2{
+ border-bottom:2px solid currentColor;padding-bottom:8px;
+}
+html.ui41[data-ui41-page=vault]:not([data-contrast32=high]) #results .entry{
+ border-radius:9px;box-shadow:0 2px 0 #90846b55;
+}
+html.ui41[data-ui41-motion=rich] .ui41-paper-in{animation:ui41-paper-open .24s cubic-bezier(.2,.75,.25,1) both;transform-origin:100% 100%}
+@keyframes ui41-paper-open{from{opacity:.72;translate:0 5px;scale:.985 .995}to{opacity:1;translate:0 0;scale:1}}
+html.ui41:not([data-ui41-motion=rich]) .ui41-paper-in{animation:none!important}
+@media(prefers-reduced-motion:reduce){html.ui41 .ui41-paper-in{animation:none!important}}
+@media(prefers-contrast:more){html.ui41.desk35.desk39 #deskStage .desk-choice{background-image:none!important;box-shadow:none!important}}
