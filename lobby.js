@@ -22,7 +22,7 @@ function disclosure(text){const d=el('details',null,'match-privacy'),s=el('summa
 function modeMenu(create,join,random,codeLabel){
  const box=el('div',null,'battle-mode-menu'),top=el('div',null,'battle-mode-top');random.classList.add('battle-primary');top.append(random,el('small','同じゲームの相手と対戦・レート変動なし'));
  const friends=el('details',null,'battle-friends');friends.append(el('summary','フレンド対戦'),create,codeLabel,join);
- box.append(top,friends);return box;
+ box.append(top,friends,el('small','対戦時に相手や接続先へ名前・通信情報が伝わる場合があります。','battle-privacy-line'));return box;
 }
 window.OfflineBattleProfile=Object.freeze({validName,storedName,writeName,read,save,control:profileControl,disclosure,modeMenu});
 
