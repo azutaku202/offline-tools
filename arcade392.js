@@ -1,8 +1,8 @@
 /* Assigned saved music only; original sound effects remain synthesized. */
 (()=>{'use strict';
  const profiles={
-  pinball:[144,57,'triangle',[0,7,12,9,4,7,14,12]],breakout:[136,62,'square',[0,4,7,11,12,7,9,4]],bomber:[152,48,'triangle',[0,3,7,12,7,10,3,5]],
-  cards:[108,60,'triangle',[0,4,7,2,9,7,4,2]],reversi:[84,55,'sine',[0,7,9,4,2,7,5,4]],shogi:[76,57,'triangle',[0,3,5,7,10,7,5,3]],air:[148,48,'square',[0,7,12,7,3,10,5,7]],magnet:[132,50,'sawtooth',[0,7,3,10,12,5,3,7]],fall:[122,60,'triangle',[0,7,4,9,5,12,7,2]],germs:[116,62,'sine',[0,5,9,7,4,11,7,2]],merge:[92,53,'sine',[0,4,9,7,2,5,7,4]],tic:[104,65,'triangle',[0,2,7,4,5,9,7,2]],memory:[88,60,'sine',[0,4,7,12,9,5,2,7]],wolf:[66,45,'triangle',[0,3,7,6,3,10,5,2]],guess:[100,58,'triangle',[0,2,5,9,7,3,5,2]],dice:[124,62,'triangle',[0,4,9,7,2,5,11,7]],coin:[96,67,'sine',[0,7,4,2,5,9,7,4]]};
+  pinball:[144,57,'triangle'],breakout:[136,62,'square'],bomber:[152,48,'triangle'],
+  cards:[108,60,'triangle'],reversi:[84,55,'sine'],shogi:[76,57,'triangle'],air:[148,48,'square'],magnet:[132,50,'sawtooth'],fall:[122,60,'triangle'],germs:[116,62,'sine'],merge:[92,53,'sine'],tic:[104,65,'triangle'],memory:[88,60,'sine'],wolf:[66,45,'triangle'],guess:[100,58,'triangle'],dice:[124,62,'triangle'],coin:[96,67,'sine']};
  let ac=null,master=null,bus=null,clock=null,game='cards',scene='list',music=true,fx=true,step=0,next=0,voices=new Set(),seq=0,stamp={};
  const hz=n=>440*2**((n-69)/12),p=()=>profiles[game]||profiles.cards;
  function ensure(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!ac){ac=new AC();master=ac.createGain();master.gain.value=.75;master.connect(ac.destination);bus=ac.createGain();bus.gain.value=.55;bus.connect(master)}if(ac.state!=='running')ac.resume().catch(()=>{});return true}catch{return false}}
