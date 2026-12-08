@@ -12,10 +12,10 @@ function profileControl(onChange){
  const row=el('div',null,'battle-profile-actions'),submit=el('button','登録して進む'),cancel=el('button','戻る');submit.type='submit';cancel.type='button';row.append(submit,cancel);form.append(title,label,help,row,status);root.append(card,form);
  let editing=!read(),locked=false,selected=read();
  function draw(){card.hidden=editing;form.hidden=!editing;display.textContent=selected?'プレイヤー：'+selected:'未登録';edit.disabled=locked;input.disabled=locked;submit.disabled=locked;cancel.disabled=locked;cancel.hidden=!selected}
- function finish(){editing=false;status.textContent='';draw();onChange?.()}
- edit.onclick=()=>{if(locked)return;editing=true;input.value=selected;status.textContent='';draw();onChange?.();input.focus()};
- cancel.onclick=()=>{if(!locked&&selected)finish()};
- form.onsubmit=e=>{e.preventDefault();if(locked)return;const n=input.value.trim();if(!validName(n)){status.textContent='1〜16文字のニックネームを入力してください。';input.focus();return}if(!save(n)){status.textContent='この端末に保存できません。ブラウザの保存設定を確認してください。';return}selected=n;finish()};
+ function finish(reason){editing=false;status.textContent='';draw();onChange?.(reason)}
+ edit.onclick=()=>{if(locked)return;editing=true;input.value=selected;status.textContent='';draw();onChange?.('edit');input.focus()};
+ cancel.onclick=()=>{if(!locked&&selected)finish('cancel')};
+ form.onsubmit=e=>{e.preventDefault();if(locked)return;const n=input.value.trim();if(!validName(n)){status.textContent='1〜16文字のニックネームを入力してください。';input.focus();return}if(!save(n)){status.textContent='この端末に保存できません。ブラウザの保存設定を確認してください。';return}selected=n;finish('saved')};
  draw();return {root,name:()=>editing?'':selected,editing:()=>editing,lock(v){locked=!!v;draw()}};
 }
 function disclosure(text){const d=el('details',null,'match-privacy'),s=el('summary','接続先・プライバシー');d.append(s,el('p',text));return d}
