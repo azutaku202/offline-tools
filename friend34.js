@@ -9,6 +9,7 @@ const GAME_IDS=new Map([['starcore','starcore'],['三目並べ','ttt'],['オセ�
 const RANDOM='0000', WAIT_MS=120000, CONNECT_MS=20000, FILL_MS=5000, MAX_COLLISIONS=12;
 let loading=null;
 function loadPeer(){
+ if(window.OfflinePeerTransport75)return window.OfflinePeerTransport75.load();
  if(typeof window.Peer==='function')return Promise.resolve(window.Peer);
  if(loading)return loading;
  loading=new Promise((resolve,reject)=>{
@@ -113,7 +114,7 @@ function friendMount(container,opts){
  function openAttempt(host,room){
   if(!active||running)return;dropAttempt();opening=true;ui();const e=epoch,a=attempt;
   const id=mode==='random'?randomId(game):friendId(room);
-  const options={secure:true,debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}],sdpSemantics:'unified-plan'}};
+  const options=window.OfflinePeerTransport75?.options()||{secure:true,debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}],sdpSemantics:'unified-plan'}};
   try{peer=host?new PeerCtor(id,options):new PeerCtor(options)}catch(err){failure('接続を開始できません：'+err.message);return}
   const p=peer;
   timer=setTimeout(()=>{if(!current(e,a))return;if(mode==='random')retryRandom('接続応答がないため再検索中…');else failure('接続がタイムアウトしました。合言葉・通信環境を確認してください。')},CONNECT_MS);
