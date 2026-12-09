@@ -193,3 +193,11 @@ html[data-design50="games"] .d50-result-actions{display:grid;gap:8px;margin-top:
 html[data-design50="games"] .d50-result-actions button{min-height:48px!important;width:100%;box-shadow:none!important;font-size:16px}
 @media(prefers-reduced-motion:no-preference){html[data-design50="games"] .d50-result-sheet[open]{animation:d50-hero-in .2s ease-out both}}
 html[data-design50="games"][data-motion19=off] .d50-result-sheet[open]{animation:none!important}
+
+/* iOS dynamic toolbar / standalone viewport fallback. Keep zoom enabled for reading. */
+html[data-design50="games"][data-full69]:not([data-arcade420]) #play37:not([hidden]){height:100vh!important;height:100dvh!important;height:var(--fit50-viewport-height,100dvh)!important}
+html[data-design50="games"][data-arcade420] #play37:not([hidden]){height:100vh!important;height:100dvh!important;height:var(--fit50-viewport-height,100dvh)!important}
+html[data-design50="games"] .d50-result-sheet{max-height:calc(100vh - 32px);max-height:calc(var(--fit50-viewport-height,100dvh) - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+html[data-design50="games"] #gameMenu76[open] .game-menu-panel76{max-height:calc(100vh - 90px);max-height:calc(var(--fit50-viewport-height,100dvh) - 90px)}
+html[data-design50="games"] :is(.stick39,.face74,.hockey37,.arc418-canvas){touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html[data-design50] input:not([type=range]):not([type=checkbox]):not([type=radio]),html[data-design50] textarea,html[data-design50] select{font-size:max(16px,1em)}
