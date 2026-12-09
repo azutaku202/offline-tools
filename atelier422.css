@@ -417,3 +417,76 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet :is(in
 }
 html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet input::placeholder{color:#4e6052!important;opacity:1}
 html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-danger{background:#fbe9e2!important;color:#792c25!important;border-color:#ae7063!important}
+
+/* Grounded window-sill objects and automatic regional climate. */
+.at-root.at-studio .at-sill{height:15px}
+.at-root.at-studio .at-lamp{left:0;bottom:11px;align-items:center;justify-content:flex-end;transform-origin:50% 100%;gap:0}
+.at-root.at-studio .at-lamp svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(1px 1px 1px #52473338);transform:none;transform-origin:50% 100%}
+.at-root.at-studio .at-lamp:hover svg,.at-root.at-studio .at-lamp[data-pressed=true] svg{transform:none}
+.at-root.at-studio .at-lamp[data-pressed=true]{transform:scale(.98)}
+.at-root.at-studio .at-clock{right:0;bottom:11px;gap:0;padding:0!important;transform-origin:50% 100%}
+.at-root.at-studio .at-clock-value{box-shadow:0 2px 2px #493b303f;border-bottom-width:3px}
+.at-root.at-studio .at-clock[data-pressed=true]{transform:scale(.98)}
+.at-root.at-studio .at-plant{bottom:4px}
+.at-root.at-studio .at-lamp:focus-visible,.at-root.at-studio .at-clock:focus-visible{outline-offset:2px}
+.at-studio :is(.at-weather-cloud,.at-weather-rain,.at-weather-fog,.at-climate-palms){display:none}
+.at-studio:is([data-climate=tropical],[data-climate=subtropical]) .at-climate-palms{display:inline}
+.at-studio:is([data-climate=tropical],[data-climate=subtropical]) .at-tree{fill:#4d8466}
+.at-studio[data-climate=dry] .at-far-layer{filter:sepia(.9) saturate(.65)}
+.at-studio[data-climate=dry] .at-town-layer{filter:sepia(.85) saturate(.62)}
+.at-studio[data-climate=dry] .at-tree{fill:#9a976a}
+.at-studio[data-climate=dry] .at-near-layer{filter:sepia(.85) saturate(.65)}
+.at-studio[data-climate=polar] .at-far-layer{filter:saturate(.25) brightness(1.12)}
+.at-studio[data-season=winter] .at-season-winter{display:none}
+.at-studio[data-ground-snow=yes] .at-season-winter{display:inline}
+.at-studio .at-snowflakes{display:none}
+.at-studio[data-weather=snow] .at-snowflakes{display:inline}
+.at-studio[data-weather=snow] .at-season-spring{display:none}
+.at-studio:is([data-weather=cloudy],[data-weather=rain],[data-weather=storm],[data-weather=snow]) .at-weather-cloud{display:inline}
+.at-studio:is([data-weather=rain],[data-weather=storm]) .at-weather-rain{display:inline}
+.at-studio[data-weather=fog] .at-weather-fog{display:inline}
+.at-studio:is([data-weather=cloudy],[data-weather=rain],[data-weather=storm],[data-weather=snow],[data-weather=fog]) .at-celestial{opacity:.2}
+.at-studio:is([data-weather=rain],[data-weather=storm],[data-weather=snow],[data-weather=fog]) .at-birds{display:none}
+.at-studio:is([data-weather=rain],[data-weather=storm]) .at-landscape :is(.at-far-layer,.at-town-layer,.at-near-layer){filter:saturate(.6) brightness(.8)}
+.at-studio[data-weather=storm] .at-weather-cloud{fill:#798b95}
+.at-studio[data-scene=night] .at-weather-cloud{fill:#536372;opacity:.75}
+.at-studio[data-scene=night] .at-weather-fog{fill:#8c9ba6;opacity:.6}
+.at-studio[data-motion=on] .at-weather-rain{animation:atRain .8s linear infinite}
+@keyframes atRain{from{transform:translate(7px,-13px)}to{transform:translate(-7px,13px)}}
+.at-studio[data-motion=off] .at-weather-rain{animation:none!important}
+.at-studio[data-paused=true] .at-weather-rain{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.at-studio .at-weather-rain{animation:none!important}}
+
+.at-studio[data-ground-snow=no] .at-season-winter{display:none!important}
+.at-studio[data-ground-snow=yes] .at-season-winter{display:inline!important}
+
+/* Travel layers move inside the fixed window; gravity offsets are independent of GPS. */
+.at-studio .at-far-layer{transform:translate(calc(var(--at-pan-x,0px)*.25 + var(--at-gravity-x,0px)*.22),calc(var(--at-pan-y,0px)*.25 + var(--at-gravity-y,0px)*.22))}
+.at-studio .at-town-layer{transform:translate(calc(var(--at-pan-x,0px)*.65 + var(--at-gravity-x,0px)*.6),calc(var(--at-pan-y,0px)*.65 + var(--at-gravity-y,0px)*.6))}
+.at-studio .at-near-layer{transform:translate(calc(var(--at-pan-x,0px) + var(--at-gravity-x,0px)),calc(var(--at-pan-y,0px) + var(--at-gravity-y,0px)))}
+.at-studio .at-sky-layer{transform:translate(calc(var(--at-pan-x,0px)*.12 + var(--at-gravity-x,0px)*.1),calc(var(--at-pan-y,0px)*.12 + var(--at-gravity-y,0px)*.1))}
+.at-studio[data-travel=moving] .at-landscape{transform:scale(1.045)}
+.at-studio .at-landscape{transform:scale(1.045)}
+.at-studio .at-plant-foliage{transform-origin:42px 71px}
+.at-studio[data-motion=off] :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer){transform:none!important}
+@media(prefers-reduced-motion:reduce){.at-studio :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer){transform:none!important}}
+
+.at-studio .at-landscape,.at-studio[data-travel=moving] .at-landscape{transform:scale(calc(1.055 + var(--at-gravity-depth,0)))}
+.at-studio[data-motion=off] .at-landscape{transform:scale(1.055)!important}
+@media(prefers-reduced-motion:reduce){.at-studio .at-landscape{transform:scale(1.055)!important}}
+
+/* Underground scenery: a fixed window frame, continuous tunnel tiles, no changes to the desk. */
+.at-studio .at-underground{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s linear .45s}
+.at-studio[data-environment=underground] .at-underground{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+.at-studio .at-underground :is(.at-under-rail,.at-under-road,.at-under-walk,.at-under-station){display:none}
+.at-studio[data-tunnel-kind=rail] .at-underground .at-under-rail,.at-studio[data-tunnel-kind=road] .at-underground .at-under-road,.at-studio[data-tunnel-kind=walk] .at-underground .at-under-walk{display:inline}
+.at-studio[data-underground-station=yes] .at-underground .at-under-rail{display:none}
+.at-studio[data-underground-station=yes] .at-underground .at-under-station{display:inline}
+.at-studio[data-environment=underground] .at-window-glass{opacity:.2}
+.at-studio[data-environment=underground] :is(.at-birds,.at-river-glints,.at-snowflakes,.at-weather-rain,.at-clouds){animation-play-state:paused!important}
+.at-studio[data-motion=off] .at-underground{transition:none!important}
+@media(prefers-reduced-motion:reduce){.at-studio .at-underground{transition:none!important}}
+
+/* Underground interiors, including stationary places rather than only transportation. */
+.at-studio .at-underground :is(.at-under-room,.at-under-mall,.at-under-parking){display:none}
+.at-studio[data-tunnel-kind=room] .at-underground .at-under-room,.at-studio[data-tunnel-kind=mall] .at-underground .at-under-mall,.at-studio[data-tunnel-kind=parking] .at-underground .at-under-parking{display:inline}
