@@ -10,9 +10,9 @@ function run(source){
   return {c,nodes,params,dest:{}}
  }
  const names=[];function test(name,fn){fn();names.push(name)}
- test('128 distinct names',()=>assert(S.keys.length===128&&new Set(S.keys).size===128,'count'));
+ test('138 distinct names',()=>assert(S.keys.length===138&&new Set(S.keys).size===138,'count'));
  test('all recipes valid',()=>{for(const k of S.keys){const a=S.recipe(k);assert(a.length>0&&a.length<=10,k);for(const [w,f0,f1,d,len,v] of a)assert(['sine','triangle','square','sawtooth','noise'].includes(w)&&f0>0&&f1>0&&d>=0&&len>0&&v>0&&v<=.25,k)}});
- test('all 128 sounds schedule',()=>{for(const k of S.keys){const {c,dest,nodes}=fake();assert(S.render(c,dest,k),k);assert(nodes.some(n=>n.started),k);S.stop(c);assert(nodes.filter(n=>n.started).every(n=>n.stopped),k)}});
+ test('all 138 sounds schedule',()=>{for(const k of S.keys){const {c,dest,nodes}=fake();assert(S.render(c,dest,k),k);assert(nodes.some(n=>n.started),k);S.stop(c);assert(nodes.filter(n=>n.started).every(n=>n.stopped),k)}});
  test('unknown sound rejected',()=>{const {c,dest}=fake();assert(!S.render(c,dest,'not-defined'),'unknown')});
  test('muted and zero volume rejected',()=>{const {c,dest}=fake();assert(!S.render(c,dest,'tap',{enabled:false})&&!S.render(c,dest,'tap',{volume:0}),'mute')});
  test('background blocks sound',()=>{const {c,dest}=fake();env.document.hidden=true;assert(!S.render(c,dest,'tap'),'hidden');env.document.hidden=false});
