@@ -38,17 +38,21 @@ function mount(host,api){
  const button=(cls,label,fn)=>{const n=el('button',cls);n.type='button';n.setAttribute('aria-label',label);n.addEventListener('click',fn);return n};
  let lamp=api.lamp!==false,scene=sceneModes.includes(api.scene)?api.scene:'auto';
  const wrap=el('div','at-root');wrap.dataset.lamp=lamp?'on':'off';wrap.dataset.scene=sceneFor(new Date().getHours(),scene);
- const top=el('header','at-brand'),brand=el('div','at-wordmark');brand.append(el('strong','','OFFLINE'),el('span','at-brand-sub','窓辺の道具箱'));top.append(brand);const search=button('at-search','機能を検索',()=>api.search());search.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>検索</span>';top.append(search);wrap.append(top);
+ const top=el('header','at-brand'),brand=el('div','at-wordmark');brand.append(el('strong','','OFFLINE'));top.append(brand);const search=button('at-search','機能を検索',()=>api.search());search.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>検索</span>';top.append(search);wrap.append(top);
  const alcove=el('div','at-alcove');const win=el('div','at-window');win.innerHTML=windowArt()+'<span class="at-window-cross"></span><span class="at-window-glass"></span>';const sceneButton=button('at-scene-switch','窓の風景を変更',()=>{scene=nextScene(scene);api.setScene?.(scene);api.sound?.('select');tick()});win.append(sceneButton);alcove.append(win);const curtains=el('div','at-curtains');curtains.setAttribute('aria-hidden','true');curtains.innerHTML='<span></span><span></span>';alcove.append(curtains);
  const sill=el('div','at-sill');const light=button('at-lamp','机の照明を切り替える',()=>{lamp=!lamp;wrap.dataset.lamp=lamp?'on':'off';light.setAttribute('aria-pressed',String(lamp));api.setLamp(lamp);api.sound?.('select')});light.setAttribute('aria-pressed',String(lamp));light.innerHTML=lampArt()+'<span>照明</span>';
  const clock=button('at-clock','時計・日数計算',()=>api.launch('date',clock));const clockValue=el('span','at-clock-value',clockText(new Date()));clock.append(clockValue,el('span','at-clock-label','時計'));const plant=el('span','at-plant');plant.setAttribute('aria-hidden','true');plant.innerHTML=plantArt();sill.append(light,plant,clock);alcove.append(sill);wrap.append(alcove);
  const desk=el('div','at-desk'),mat=el('div','at-desk-mat');const grid=el('nav','at-grid'),utility=el('nav','at-utility');grid.setAttribute('aria-label','道具');utility.setAttribute('aria-label','防災と設定');
  for(const [id,label,desc,artId] of home){
   const b=button('at-tile',label,()=>api.launch(id,b));b.dataset.olId=id;b.dataset.olWhere='compact';b.dataset.atTile=id;if(id==='disaster')b.dataset.deskCategory='6';
-  const obj=el('span','at-object');obj.innerHTML=art(artId);const name=el('span','at-tile-name',label);const sub=el('span','at-tile-sub',desc);b.append(obj,name,sub);(id==='disaster'||id==='settings'?utility:grid).append(b);
+  const obj=el('span','at-object');obj.innerHTML=art(artId);const name=el('span','at-tile-name',label);b.append(obj,name);(id==='disaster'||id==='settings'?utility:grid).append(b);
  }
  mat.append(grid);desk.append(mat,utility);wrap.append(desk);
- const tick=()=>{const now=new Date();clockValue.textContent=clockText(now);wrap.dataset.scene=sceneFor(now.getHours(),scene);wrap.dataset.motion=api.reduced?.()?'off':'on';sceneButton.textContent='景色：'+sceneLabels[scene];sceneButton.setAttribute('aria-label','窓の風景：'+sceneLabels[scene]+'。タップで切り替え');};
+ // Fine-pointer parallax only while interacting. No continuous rendering loop or delayed navigation.
+ const resetTilt=()=>{wrap.style.removeProperty('--at-pan-x');wrap.style.removeProperty('--at-pan-y')};
+ wrap.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||api.reduced?.()||e.buttons)return;const box=wrap.getBoundingClientRect();if(!box.width||!box.height)return;const x=(e.clientX-box.left)/box.width-.5,y=(e.clientY-box.top)/box.height-.5;wrap.style.setProperty('--at-pan-x',Math.max(-5,Math.min(5,x*10)).toFixed(1)+'px');wrap.style.setProperty('--at-pan-y',Math.max(-3,Math.min(3,y*6)).toFixed(1)+'px')});
+ wrap.addEventListener('pointerleave',resetTilt);
+ const tick=()=>{const now=new Date();clockValue.textContent=clockText(now);wrap.dataset.scene=sceneFor(now.getHours(),scene);wrap.dataset.motion=api.reduced?.()?'off':'on';sceneButton.textContent=sceneLabels[scene];sceneButton.setAttribute('aria-label','窓の風景：'+sceneLabels[scene]+'。タップで切り替え');};
  tick();host.append(wrap);
  return {root:wrap,refresh:tick,cleanup:()=>wrap.remove()};
 }
