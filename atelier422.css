@@ -459,3 +459,14 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-da
 
 .at-studio[data-ground-snow=no] .at-season-winter{display:none!important}
 .at-studio[data-ground-snow=yes] .at-season-winter{display:inline!important}
+
+/* Travel layers move inside the fixed window; gravity offsets are independent of GPS. */
+.at-studio .at-far-layer{transform:translate(calc(var(--at-pan-x,0px)*.25 + var(--at-gravity-x,0px)*.22),calc(var(--at-pan-y,0px)*.25 + var(--at-gravity-y,0px)*.22))}
+.at-studio .at-town-layer{transform:translate(calc(var(--at-pan-x,0px)*.65 + var(--at-gravity-x,0px)*.6),calc(var(--at-pan-y,0px)*.65 + var(--at-gravity-y,0px)*.6))}
+.at-studio .at-near-layer{transform:translate(calc(var(--at-pan-x,0px) + var(--at-gravity-x,0px)),calc(var(--at-pan-y,0px) + var(--at-gravity-y,0px)))}
+.at-studio .at-sky-layer{transform:translate(calc(var(--at-pan-x,0px)*.12 + var(--at-gravity-x,0px)*.1),calc(var(--at-pan-y,0px)*.12 + var(--at-gravity-y,0px)*.1))}
+.at-studio[data-travel=moving] .at-landscape{transform:scale(1.045)}
+.at-studio .at-landscape{transform:scale(1.045)}
+.at-studio .at-plant-foliage{transform-origin:42px 71px}
+.at-studio[data-motion=off] :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer){transform:none!important}
+@media(prefers-reduced-motion:reduce){.at-studio :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer){transform:none!important}}
