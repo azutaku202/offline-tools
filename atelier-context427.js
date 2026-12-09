@@ -137,27 +137,41 @@ async function library(){
  })();
  const ok=await libs;if(!ok)libs=null;return ok;
 }
-const tileCache=new Map();
+const tileCache=new Map();let cachedNational=null,noNationalUntil=0;
+function wantedTiles(h,p){
+ if(!h||h.max<13)return [];
+ const b=h.bounds;if(p.lon<b[0]||p.lon>b[2]||p.lat<b[1]||p.lat>b[3])return [];
+ return root.OFFLINE_DETAIL393.tilesFor394(h,[p.lon,p.lat],Math.min(60,p.accuracy+20),Math.min(16,h.max)).slice(0,9);
+}
+function cachedTile(id,z,x,y){const item=tileCache.get(id+'/'+z+'/'+x+'/'+y);return item&&Date.now()-item.at<=60000?item:null}
 async function readArchive(rec,p,result){
- const a=rec?.archive;if(!a||a.h.max<13)return;
- const b=a.h.bounds;if(p.lon<b[0]||p.lon>b[2]||p.lat<b[1]||p.lat>b[3])return;
- const tiles=root.OFFLINE_DETAIL393.tilesFor394(a.h,[p.lon,p.lat],Math.min(60,p.accuracy+20),Math.min(16,a.h.max));
- for(const [z,x,y] of tiles.slice(0,9)){
+ const a=rec?.archive;if(!a)return;
+ for(const [z,x,y] of wantedTiles(a.h,p)){
   const k=rec.id+'/'+z+'/'+x+'/'+y;
-  let item=tileCache.get(k);if(!item||Date.now()-item.at>60000){const features=await a.tile(z,x,y);if(!features)continue;item={features,at:Date.now()};tileCache.set(k,item);while(tileCache.size>6)tileCache.delete(tileCache.keys().next().value)}
+  let item=cachedTile(rec.id,z,x,y);if(!item){const features=await a.tile(z,x,y);item={features:features||[],at:Date.now()};tileCache.set(k,item);while(tileCache.size>12)tileCache.delete(tileCache.keys().next().value)}
   scanFeatures(p,item.features,z,x,y,result);
  }
 }
+function readCachedNational(p,result){
+ const info=cachedNational;if(!info||Date.now()-info.at>60000)return false;
+ const tiles=wantedTiles(info.h,p),items=tiles.map(([z,x,y])=>cachedTile(info.id,z,x,y));if(items.some(x=>!x))return false;
+ for(let i=0;i<tiles.length;i++)scanFeatures(p,items[i].features,...tiles[i],result);
+ return true;
+}
+function releaseLocal(){tileCache.clear();cachedNational=null;noNationalUntil=0}
 async function savedMap(p){
  const result={tunnel:null,surface:null,station:null};
  if(!valid(p)||!root.indexedDB||!await library())return result;
  const {Archive}=root.OFFLINE_DETAIL393,packApi=root.OFFLINE_MAP_PACKS;
- let adapter=null,rec=null;
- try{
-  adapter=root.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter('offline-national-archive-v1'),packApi);
-  rec=await root.OFFLINE_LARGE_ARCHIVE.open({adapter,packApi,Archive});
-  if(rec)await readArchive(rec,p,result);
- }catch{}finally{try{rec?.blob?.release?.();adapter?.close?.()}catch{}}
+ if(!readCachedNational(p,result)&&Date.now()>=noNationalUntil){
+  let adapter=null,rec=null;
+  try{
+   adapter=root.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter('offline-national-archive-v1'),packApi);
+   rec=await root.OFFLINE_LARGE_ARCHIVE.open({adapter,packApi,Archive});
+   if(rec){await readArchive(rec,p,result);cachedNational={id:rec.id,h:rec.archive.h,at:Date.now()}}
+   else noNationalUntil=Date.now()+30000;
+  }catch{noNationalUntil=Date.now()+15000}finally{try{rec?.blob?.release?.();adapter?.close?.()}catch{}}
+ }
  // The two existing bundled samples are also usable without a full map download.
  for(const [file,box] of [['map-pilot-tokyo.js',[139.789,35.705,139.797,35.711]],['map-pilot-kyoto.js',[135.758,35.001,135.766,35.007]]]){
   if(p.lon<box[0]||p.lon>box[2]||p.lat<box[1]||p.lat>box[3])continue;
@@ -177,6 +191,6 @@ async function lookup(p){
  })().catch(()=>null)]);
  return {map,hint};
 }
-const api={segment,tags,scanFeatures,decodePolyline,corridor,createTracker,lookup,savedMap};
+const api={segment,tags,scanFeatures,decodePolyline,corridor,createTracker,lookup,savedMap,releaseLocal};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineAtelierContext=api;
 })(typeof window!=='undefined'?window:globalThis);
