@@ -21,8 +21,14 @@ function create(storage,prefix){
   const k=base(group)+id;
   try{
    const before=scan(group);
-   if(storage.getItem(k)!==null)return {ok:true,duplicate:true,rank:null,best:false};
+   const existing=storage.getItem(k);
+   if(existing!==null){
+    let saved;try{saved=JSON.parse(existing)}catch{}
+    if(saved&&saved.id===id&&saved.score===score&&saved.clear===clear&&Number.isSafeInteger(saved.at)&&saved.at>=0&&saved.at<=8640000000000000)return {ok:true,duplicate:true,rank:null,best:false};
+    return {ok:false,conflict:true};
+   }
    const r={id,score,clear,at:Date.now()};storage.setItem(k,JSON.stringify(r));
+   if(storage.getItem(k)!==JSON.stringify(r))return {ok:false};
    const rows=scan(group),rank=rows.findIndex(x=>x.id===id)+1;
    // Each completed game is its own key. Concurrent tabs never overwrite another result.
    // Entries outside the top ten cannot outrank the retained ten.
