@@ -17,4 +17,4 @@ for(const tier of ['bronze','silver','gold','crystal','legend','stamp'])button('
 for(const kind of F.kinds)button('particles',kind,()=>F.burst($('award'),kind));
 $('rankup').onclick=()=>{const c=$('rank'),b=F.capture(c,key);c.prepend(c.children[1]);[...c.children].forEach((e,i)=>e.textContent=(i+1)+'位　'+({one:'リオ',two:'プレイヤー',three:'CPU'}[e.dataset.id]));F.rearrange(c,b,key);say('順位の表示を変更しました')};say(M.presets.length+' 種類の基本演出');
 })();
-</script></body></html>
+</script><script src="motion-sound.js"></script></body></html>
