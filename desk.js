@@ -170,7 +170,7 @@
     if(next!==null&&next!==6){if(zone!==6)window.OfflineMenu420?.depart(s.querySelector('[data-desk-category="'+next+'"]'));if(window.OfflineSound)window.OfflineSound.play('drawerOpen');else window.deskSelect392?.()}stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
-      window.OfflineMotionScenes?.desk(n);if(!noMotion&&!skipped){window.OfflineMenu420?.arrive(n.querySelector('.desk-zone-head')||n.querySelector('.desk-grid'));window.OfflineMenu420?.home(n)}
+      window.OfflineMotionScenes?.desk(n);if(!noMotion&&!skipped){if(next!==null)window.OfflineMenu420?.arrive(n.querySelector('.desk-zone-head'));window.OfflineMenu420?.home(n)}
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
       if(!noMotion&&!skipped){if(!window.OfflineMenu420)window.OfflineMotionScenes?.drawer(n,next!==null);n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},760)}else n.classList.add('desk-no-arrival');
       window.scrollTo(0,0);const focus=next!==null?$('deskReturn'):n.querySelector(`.desk-choice[data-desk-category="${categories.indexOf(c)}"]`);focus?.focus({preventScroll:true});
