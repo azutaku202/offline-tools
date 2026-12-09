@@ -149,6 +149,7 @@
     return s;
   }
   function drawHome(){
+    if(window.OfflineLauncher){document.body.classList.add('desk-at-home');return;}
     const frag=document.createDocumentFragment();const stage=makeStage();
     const label=node('label','desk-search-label','機能を探す');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：地図、方角、画像圧縮';inp.value=query;inp.autocomplete='off';inp.addEventListener('input',()=>{query=inp.value;renderResults()});
     const searchBox=node('div','desk-search-box'),toolbar=node('div','desk417-toolbar');
@@ -188,7 +189,7 @@
     previousOpen(p);document.body.classList.toggle('desk-at-home',p==='home');if(p!=='home'){urgentObserver?.disconnect();urgentShortcut.hidden=true}
     if(isTool&&opts19.homeOrder.includes(p)&&!opts19.hidden.includes(p)&&$('content')){const controls=node('div','desk417-detail-actions');controls.append(node('span',null,'お気に入り'),favoriteButton417(p));$('content').prepend(controls)}
     if(p==='home'){const back=$('back');if(back)back.textContent='← 戻る';window.scrollTo(0,0)}
-    else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()){window.OfflineMenu420?.tool(d);window.OfflineTheatre421?.tool(d);d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
+    else if(isTool){$('back').textContent='← ホーム';if(!reduced()&&!window.OfflineLauncher){window.OfflineMenu420?.tool(d);window.OfflineTheatre421?.tool(d);d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
   };
   document.addEventListener('pointerdown',e=>{if(e.target.closest('#deskStage button')&&!e.target.closest('.desk-urgent'))stopIntro()},true);
   if(page==='home')drawHome();
