@@ -114,7 +114,8 @@ function seasonalArt(){
 }
 function weatherArt(){
  const drops=Array.from({length:42},(_,i)=>{const x=(i*97+11)%760,y=(i*37)%205;return '<path d="M'+x+' '+y+'l-6 13" opacity="'+(.32+(i%4)*.16)+'"/>'}).join('');
- return '<g class="at-weather-fog" fill="#e5e9e7"><rect width="760" height="208" opacity=".45"/><path d="M0 107Q200 91 400 115T760 110v18Q500 143 300 126T0 128Z" opacity=".44"/></g><g class="at-weather-cloud" fill="#c2cbd0"><path d="M0 0h760v77Q655 93 572 70T382 79Q281 96 177 68T0 79Z" opacity=".82"/></g><g class="at-weather-rain" stroke="#b6d3e1" stroke-width="1.4" stroke-linecap="round">'+drops+'</g>';
+ const palms=[47,690,735].map((x,i)=>'<g transform="translate('+x+' '+(191-i*6)+') scale('+(1+i*.12)+')"><path d="M0 0Q-6-37 3-65" fill="none" stroke="#827b58" stroke-width="4"/><g transform="translate(3 -65)" fill="#57846c"><path d="M0 0Q-25-22-45 4Q-19-6 0 0ZM0 0Q-27-8-30 24Q-10 8 0 0ZM0 0Q16-29 37-10Q13-10 0 0ZM0 0Q35-9 44 20Q23 3 0 0ZM0 0Q4-32 18-33Q13-14 0 0Z"/></g></g>').join('');
+ return '<g class="at-climate-palms">'+palms+'</g><g class="at-weather-fog" fill="#e5e9e7"><rect width="760" height="208" opacity=".45"/><path d="M0 107Q200 91 400 115T760 110v18Q500 143 300 126T0 128Z" opacity=".44"/></g><g class="at-weather-cloud" fill="#c2cbd0"><path d="M0 0h760v77Q655 93 572 70T382 79Q281 96 177 68T0 79Z" opacity=".82"/></g><g class="at-weather-rain" stroke="#b6d3e1" stroke-width="1.4" stroke-linecap="round">'+drops+'</g>';
 }
 function windowArt(){
  // Deterministic, layered landscape. No fetches, randomness, raster textures or canvas loop.
