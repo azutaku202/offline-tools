@@ -100,7 +100,7 @@ html[data-design50="games"] #gameMenu76 #back37{color:#942e32!important}
 /* Shared utility pages; keep map viewport and actual emergency layout intact. */
 html[data-design50]:is([data-design50="tools"],[data-design50="vault"],[data-design50="profile"],[data-design50="ranking"],[data-design50="trophies"],[data-design50="versus"]){background:var(--d50-bg)!important}
 html[data-design50]:is([data-design50="tools"],[data-design50="vault"],[data-design50="profile"],[data-design50="ranking"],[data-design50="trophies"],[data-design50="versus"]) body{background:transparent!important;color:var(--d50-ink)!important;box-shadow:none!important;text-shadow:none!important}
-html[data-design50]:is([data-design50="tools"],[data-design50="vault"],[data-design50="profile"],[data-design50="ranking"],[data-design50="trophies"],[data-design50="versus"]) body :is(h1,h2,h3){color:var(--d50-ink)!important;text-shadow:none!important}
+html[data-design50]:is([data-design50="tools"],[data-design50="vault"],[data-design50="profile"],[data-design50="ranking"],[data-design50="trophies"],[data-design50="versus"]) body :is(h1,h2,h3):not(#board *){color:var(--d50-ink)!important;text-shadow:none!important}
 html[data-design50]:is([data-design50="tools"],[data-design50="vault"],[data-design50="profile"],[data-design50="ranking"],[data-design50="trophies"],[data-design50="versus"]) :is(.paper,.rank73-card,.battle-profile-page,.battle-selection,.tc-help,.tc-page-nav,.match-lobby){background:var(--d50-paper)!important;color:var(--d50-ink)!important;border:1px solid var(--d50-line)!important;box-shadow:none!important;border-radius:16px!important}
 html[data-design50="tools"].ui41.desk35 body.desk-tool-page>section{background:var(--d50-paper)!important;color:var(--d50-ink)!important;border:1px solid var(--d50-line)!important;border-radius:16px!important;box-shadow:none!important}
 html[data-design50="tools"].ui41.desk35 body.desk-tool-page>nav button{background:var(--d50-paper)!important;color:var(--d50-ink)!important;border:1px solid var(--d50-line)!important;border-radius:12px!important;box-shadow:none!important}
@@ -149,3 +149,32 @@ html[data-design50][data-ui41-motion=off] .hero38,html[data-design50][data-motio
 html[data-design50="home"][data-zoom19=large] #deskStage .desk-copy small{font-size:16px!important}
 html[data-design50="home"][data-zoom19=large] #deskStage .desk-copy strong{font-size:20px!important}
 html[data-design50="home"][data-contrast32=high] #deskStage .desk-choice{border:3px solid #111!important}
+
+/* Preserve explicit appearance and text preferences on the original desk. */
+html[data-design50="home"].ui41.desk35[data-theme=dark],html[data-design50="home"].ui41.desk35[data-ui41-theme=dark]{--d50-bg:#16231f;--d50-paper:#25352e;--d50-ink:#eff7f1;--d50-muted:#b9cbbf;--d50-line:#52685d;--d50-soft:#354a40;--d50-accent:#326d5c;--paper:var(--d50-paper);--paper-ink:var(--d50-ink);--paper-muted:var(--d50-muted);--paper-line:var(--d50-line);--desk-label:var(--d50-ink)}
+@media(prefers-color-scheme:dark){
+ html[data-design50="home"].ui41.desk35[data-ui41-theme=auto]:not([data-theme=light]){--d50-bg:#16231f;--d50-paper:#25352e;--d50-ink:#eff7f1;--d50-muted:#b9cbbf;--d50-line:#52685d;--d50-soft:#354a40;--d50-accent:#326d5c;--paper:var(--d50-paper);--paper-ink:var(--d50-ink);--paper-muted:var(--d50-muted);--paper-line:var(--d50-line);--desk-label:var(--d50-ink)}
+}
+html[data-design50="home"].ui41.desk35 #home .search19::placeholder{color:var(--d50-muted)!important;opacity:1}
+html[data-design50="home"].ui41.desk35 :is(#deskResults,#deskCategoryResults) :is(.tile,.game-link) :is(strong,small,span:not(.tile-icon)){color:var(--d50-ink)!important;text-shadow:none!important}
+html[data-design50="home"].ui41.desk35.desk39[data-zoom19=large]:not([data-contrast32=high]) #deskStage .desk-choice .desk-copy strong{font-size:20px!important}
+html[data-design50="home"].ui41.desk35.desk39[data-zoom19=large]:not([data-contrast32=high]) #deskStage .desk-choice .desk-copy small{font-size:16px!important}
+html[data-design50="home"].ui41.desk35 #deskStage .desk-choice:focus-visible{outline:3px solid #0870a9!important;outline-offset:3px!important}
+html[data-design50="home"].ui41.desk35[data-contrast32=high] #deskStage .desk-choice :is(strong,small){color:#111!important}
+html[data-design50="home"].ui41.desk35[data-contrast32=high] #deskStage .desk-choice{background:#fff!important}
+html[data-design50="home"] .desk-return{min-height:44px!important;background:var(--d50-paper)!important;color:var(--d50-ink)!important;border:1px solid var(--d50-line)!important;border-radius:12px!important;box-shadow:none!important}
+html[data-design50="home"] .desk-zone-head .desk-zone-icon{background:#e6eeea!important;color:#285f50!important;box-shadow:none!important}
+html[data-design50="home"] .desk41-resident :is(p,button){color:var(--d50-muted)!important;background:transparent!important;box-shadow:none!important}
+html[data-design50="games"] .d50-mode-grid button[aria-pressed=true]{background:#e3f1e9;color:#183d31;border-color:#285f50}
+html[data-design50="games"] .d50-mode-grid button:not([aria-pressed=true]){background:#fff;color:#293b33;border:1px solid #cfd7d0}
+html[data-design50="games"] .d50-mode-grid button:focus-visible{outline-color:#086ca1!important}
+html[data-design50="versus"] .battle-sound{color:var(--d50-ink)!important}
+html[data-design50="versus"] :is(#net,#msg,#rankMatchStatus){color:var(--d50-ink)!important;background:var(--d50-paper)!important}
+html[data-design50="versus"] :is(#net,#msg,#rankMatchStatus):empty{display:none!important}
+html[data-design50="vault"] main>header :is(h1,p){color:var(--d50-ink)!important;text-shadow:none!important}
+html[data-design50="vault"] main>header a{color:var(--d50-ink)!important;background:var(--d50-paper)!important;border-color:var(--d50-line)!important}
+@media(prefers-reduced-motion:no-preference){
+ html[data-design50="home"].ui41.desk35[data-ui41-motion=rich] body:not(.emergency33) #deskStage.desk-zone .desk-zone-head{animation:d50-zone-in .18s ease-out both!important}
+ @keyframes d50-zone-in{from{opacity:.8;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
+html[data-design50="home"] body.emergency33 #deskStage .desk-zone-head{animation:none!important}
