@@ -1,6 +1,6 @@
 {
-  "version": "4.1.85",
-  "cache": "offline-v4.1.85",
+  "version": "4.1.86",
+  "cache": "offline-v4.1.86",
   "files": [
     "./",
     "./index.html",
@@ -195,20 +195,21 @@
     "./game-library83.css",
     "./character78.js",
     "./desk78.js",
-    "./desk78.css"
+    "./desk78.css",
+    "./desk-clarity86.css"
   ],
   "sha256": {
-    "./index.html": "088ce72abdb179fb9838ca46e271e4b211806013aaf56ae9c312c60f5def6a4d",
+    "./index.html": "998730dc1341b82441298483ca4d2aae4881909b578f3f48956028bac3708e87",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "845b52ac6dac3d1c88901a03450bb3e6eae69fd9f2705ec07313f392c6799f82",
-    "./games.html": "10acabded291f0dd115867ba3e3c80c5e7cbb2f3ff6d6dcf624c59b75b5d33c2",
+    "./games.html": "ae97d35d81e91b8ee88ba417b4afa7f36211702b06869e2e0132da7d9b7f217d",
     "./tools.html": "b453bb60edfe367cf092d4a7b7276727cf8ad0b95d1708380514dbf152a50282",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "8f36d3daac1c4fa017257e2cf33338aa9ab1ce19bedc3fc436886836ce6a9f00",
+    "./update.js": "9854b5ebeb1c81342a1884e5f9329a845de55d67fd1e9a65bf502f9e4fef8320",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "520c872e7a05938a6b2053767fce7e2cf5c218b9e518194b4a8bd3cf8bec484b",
     "./privacy.html": "49dc4a4d25a339d76b685e8340147d89b659d2771efc4859b4c6d83afbb77f1a",
@@ -232,7 +233,7 @@
     "./se-tap.mp3": "7ba9eee10d7ac59597cebf0a88665dd93364c030832279da4e3f81e4001ede8d",
     "./se-win.mp3": "66e37b0694a1ab1d22b1445b43e32ea4bd7eba2afaaae52b0b0f6b92a4c665bd",
     "./desk.css": "db1bbdadcdbff6c3e782b713b12d3084c44c941f2ce373d02b5ff0d72a812579",
-    "./desk.js": "73d3ff81a6a99fe460546e9b65571fa1639967af95830a1382ef30f7c213a584",
+    "./desk.js": "366f977ca64da1b3f5191e87cbd530d54c3ac69303bdf8aae6607c0c739d7e43",
     "./desk-wood.webp": "f5ffbed7415b19e0629a583ea398c629a8f91608ffded0bb588981928d3e6752",
     "./desk-pages.css": "eee7326bf23280aca500a507e5af24fd9ca2224fe2b13fa7a57e4303230bb485",
     "./desk-pages.js": "6cf2d032864faf1403518200b6b1925aa032fabd09fdc76387671e9b359cce51",
@@ -248,8 +249,8 @@
     "./workshop33.css": "b4d1b9a547cc53754d75c23800d0bc293cb3ae7efe0f306829bb89b8db1e900d",
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
-    "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "8cf118fb8ddb77df672bacc30e33ef7143a97e9e60253225f503fdf7bfa0f35c",
+    "./desk35.js": "c616e735bf0cbddcc8b93f24b1d1719316611b0832c6ac8188a193749dd2e1bc",
+    "./install.html": "cc1bcc2f1a0b89a7d76fd17a0d8871566aa9ca2bd7cc8147db99b064176b973a",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -383,12 +384,13 @@
     "./menu-motion420.js": "0426b1ededd6c705a7b3c77de5e3457d16f96f5679229cd0cee5b501bf5dbc8f",
     "./menu-theatre421.css": "6d1d837bc48f1c4801eba81ba806897168750c707c86caa905a01958f21849a8",
     "./menu-theatre421.js": "b0cc822aa377fc07719673cf6d783b74b3de804d294c7fd20ba5dd1217feb375",
-    "./living-desk422.js": "d867a87bbc15aca5f8d64108fcecb1f9f94522a7f45b4aec6b246beb30354d36",
+    "./living-desk422.js": "3df30d05675d025ab12aa0196522cfc7330b838aa6db97c4bae150a309ed6dae",
     "./living-desk422.css": "7c0bd574c440959d130a21d1d5dc318e1b8a1eab7fcced510826270eb99e04ce",
     "./design50.js": "73eede96f55d228eb75595fe6b107d37b542cdfbc233d707ad7a8db5eca6efd0",
     "./game-library83.css": "5dfb6cc9071362695ac1807ba9a6c6ebc2bed825bd2664e89a813ce64271824c",
     "./character78.js": "ac2a73e7c277d874ef9e836ff164722b3948adaaed2dc0bbc47ef66c6eaaed16",
-    "./desk78.js": "67a0f383d9330e1ee57eab45091ab73befaaf336ef844803e0338eaa26bb6ac8",
-    "./desk78.css": "a6da9ad94f8dbfbe83860a64635dc4a00e9c3b3dc8fa6e8bee0a5a2ff7b384ac"
+    "./desk78.js": "c969c5f6b099be7cf606599ff41b945a32c5500776360f7797311a7edc40b9c8",
+    "./desk78.css": "a6da9ad94f8dbfbe83860a64635dc4a00e9c3b3dc8fa6e8bee0a5a2ff7b384ac",
+    "./desk-clarity86.css": "d6720e48a50d902de7da501593e26f70b3d418b9229e17373ee4adc8d7be112e"
   }
 }

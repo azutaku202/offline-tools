@@ -7,8 +7,8 @@ root.classList.add('desk35');
 const access=$('deskAccess32'),header=$('deskHeaderActions');
 if(access&&header){
  const admin=document.createElement('div');admin.className='desk35-admin';
- for(const id of ['settingsBtn','updateCheck','deskMusic31']){const el=$(id);if(el)admin.append(el)}
- access.append(admin);access.querySelector('summary').textContent='机の設定・更新・音楽・表示';
+ for(const id of ['settingsBtn','updateCheck','deskMusic31','deskMusicRetry']){const el=$(id);if(el)admin.append(el)}
+ const bgm=header.querySelector('[data-bgm-settings55]');if(bgm)admin.append(bgm);access.append(admin);access.querySelector('summary').textContent='表示・音楽・更新の設定';const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='action secondary d86-settings';shortcut.textContent='設定';shortcut.setAttribute('aria-controls','deskAccess32');shortcut.setAttribute('aria-expanded',String(access.open));shortcut.onclick=()=>{access.open=!access.open;if(access.open)access.scrollIntoView({block:'nearest',behavior:'auto'})};access.addEventListener('toggle',()=>shortcut.setAttribute('aria-expanded',String(access.open)));header.append(shortcut);
  const update=$('updateCheck');update?.addEventListener('click',()=>{const status=$('updateStatus');if(status){status.scrollIntoView({block:'nearest',behavior:'auto'})}});
  // For emergency pages other than the emergency folder, retain a normal readable tool sheet.
  const detail=$('detail');

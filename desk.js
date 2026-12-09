@@ -89,7 +89,7 @@
     const mode=$('desk417Mode'),fav=$('desk417Favorites'),clear=$('desk417Clear'),count=$('desk417Count');
     if(mode){mode.setAttribute('aria-pressed',String(listMode));mode.textContent=listMode?'机に戻す':'全機能一覧'}
     if(fav){fav.hidden=!listMode;fav.setAttribute('aria-pressed',String(favoriteOnly))}
-    if(clear)clear.disabled=!query;
+    if(clear){clear.disabled=!query;clear.hidden=!query;}
     if(count)count.textContent='';
     if(showFlat){
       const aliases={'theater.html':'動画 シアター 映画 テレビ TV Youtube ユーチューブ 動画鑑賞 再生 保存 ライブラリ ダウンロード','vault40.html':'情報庫 PDF 資料 書類 説明書 学習 授業 メモ 保管 vault','map39.html':'地図 マップ 道路 駅 店舗 ナビ ルート 旅行 map','tools.html#qr':'qr 二次元 コード','tools.html#image':'写真 画像 圧縮 変換 リサイズ','tools.html#video':'動画 GIF 音声 mp3','tools.html#roulette':'抽選 ランダム くじ ルーレット',date33:'日付 日数 何日 曜日 予定',text33:'文字数 文章 改行 テキスト',route33:'gps 履歴 経路 移動 地図 旅行',diagnostics33:'オフライン 通信 キャッシュ 保存 診断 機内モード',backup33:'バックアップ 復元 データ 保存',speed:'速さ 速度 gps スピード',compass:'方角 方位 磁石 コンパス',altitude:'標高 高さ 緯度 経度 位置 現在地',motion:'加速度 センサー 動き',track:'距離 記録 gps',sun:'日の出 日没 日の入り 太陽','game.html':'スターコア 星核 ゲーム','games.html':'ゲーム 暇つぶし オセロ リバーシ 将棋 テトリス ホッケー パズル ピンボール ブロック崩し 爆発王 爆弾 バトル','disaster':'防災 災害 地震 津波 洪水 ハザード 救急 消防 安否 連絡','shelters':'避難所 避難場所 防災 災害','guide':'防災 ガイド 災害 地震 津波','sos':'SOS 緊急 助け 文字 表示','versus.html':'対戦 オンライン 通信 フレンド'};
@@ -138,7 +138,7 @@
     if(zone===null){
       
       const grid=node('div','desk-grid desk-grid-theater');
-      [0,1,2,4,3,8,5,7].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice');b.type='button';b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j));b.setAttribute('aria-label',c.label+'：'+c.desc);b.innerHTML=`<span class="desk-symbol"><span class="desk-icon-medal">${icon(c)}</span><span class="desk-dir" aria-hidden="true">↗</span></span><span class="desk-copy"><strong>${c.label}</strong><small>${c.desc}</small></span>`;if(i===8)b.addEventListener('click',()=>{stopIntro();location.assign('theater.html')});else bindCard(b,i);grid.append(b)});
+      [0,1,2,3,4,7,8,5].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice');b.type='button';b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j));b.setAttribute('aria-label',c.label+'：'+c.desc);b.innerHTML=`<span class="desk-symbol"><span class="desk-icon-medal">${icon(c)}</span><span class="desk-dir" aria-hidden="true">↗</span></span><span class="desk-copy"><strong>${c.label}</strong><small>${c.desc}</small></span>`;if(i===8)b.addEventListener('click',()=>{stopIntro();location.assign('theater.html')});else bindCard(b,i);grid.append(b)});
       p.append(grid);
     }else{
       const c=categories[zone], b=button('← 中央の机に戻る','desk-return');b.id='deskReturn';b.addEventListener('click',()=>changeZone(null));p.append(b);
@@ -152,13 +152,13 @@
   }
   function drawHome(){
     const frag=document.createDocumentFragment();const stage=makeStage();
-    const label=node('label','desk-search-label','すべての機能を検索');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：地図、方角、画像圧縮';inp.value=query;inp.autocomplete='off';inp.addEventListener('input',()=>{query=inp.value;renderResults()});
+    const label=node('label','desk-search-label','機能を探す');label.htmlFor='homeSearch19';const inp=node('input','search19');inp.id='homeSearch19';inp.type='search';inp.placeholder='例：地図、方角、画像圧縮';inp.value=query;inp.autocomplete='off';inp.addEventListener('input',()=>{query=inp.value;renderResults()});
     const searchBox=node('div','desk-search-box'),toolbar=node('div','desk417-toolbar');
     const clear=button('クリア','desk417-control');clear.id='desk417Clear';clear.onclick=()=>{query='';inp.value='';renderResults();inp.focus()};
     const mode=button('全機能一覧','desk417-control');mode.id='desk417Mode';mode.onclick=()=>{listMode=!listMode;favoriteOnly=false;saveListMode();if(!listMode){query='';inp.value=''}stopIntro();renderResults()};
     const fav=button('★のみ','desk417-control');fav.id='desk417Favorites';fav.onclick=()=>{favoriteOnly=!favoriteOnly;renderResults()};
     const count=node('p','desk417-count');count.id='desk417Count';count.setAttribute('role','status');count.setAttribute('aria-live','polite');
-    toolbar.append(clear,mode,fav);searchBox.append(label,inp,toolbar,count);frag.append(searchBox,stage);
+    toolbar.append(mode,fav,clear);searchBox.append(label,inp,toolbar,count);frag.append(searchBox,stage);
     inp.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'&&query){e.preventDefault();clear.click()}else if(e.key==='Enter'&&query.trim()){const first=$('deskResults')?.querySelector('.tile,.game-link');if(first){e.preventDefault();first.focus({preventScroll:false})}}});
     const r=node('div','desk-results');r.id='deskResults';r.setAttribute('role','region');r.setAttribute('aria-label','検索結果');frag.append(r);
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
