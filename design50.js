@@ -2,6 +2,8 @@
    No network, new save keys, device fingerprint, or dependencies. */
 (function(root){'use strict';
 const catalog={
+ mine:['puzzle','#244761','#caeaff','M3 3h18v18H3z M3 9h18 M3 15h18 M9 3v18 M15 3v18 M11 11l2 2 M13 11l-2 2','マインスイーパー 地雷 minesweeper'],
+ hoshiken:['action','#452f48','#ffd6a4','M4 12l5-5 4 4 4-4 3 3-5 7-5 3-6-8 M12 4v3 M4 6l2 2 M20 4l-2 2','星拳 格闘 アクション リオ'],
  pinball:['action','#37284c','#ffe1a0','M5 3h14v18H5z M8 7h.01 M16 7h.01 M12 12h.01 M8 18l4-3 4 3 M18 16v3','ピンボール pinball'],
  breakout:['action','#173e41','#9ce5cd','M4 4h5v3H4z M10 4h5v3h-5z M16 4h4v3h-4z M5 9h6v3H5z M13 9h6v3h-6z M13 16h.01 M7 20h10','ブロック崩し breakout'],
  bomber:['action','#352c38','#ffc98e','M16.5 7.5a7.5 7.5 0 1 0 4 6.6 M16.5 7.5l2-2 M18 5l1.5-1.5 M20 3h.01 M18 2v1 M22 5h-1 M21 9l-2-1','爆発王 ボンバー bom'],

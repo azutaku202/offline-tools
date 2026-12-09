@@ -162,9 +162,9 @@ function unpackAudio(data,p){
  if(header.some((x,i)=>bytes[i]!==x)||bytes.length-header.length!==p.audioSize)throw Error('ゲーム用音源データが不正です');
  return bytes.slice(header.length)
 }
-const gameTracks=Object.freeze({"pinball":"trick","breakout":"traveler","bomber":"factory","cards":"afternoon","reversi":"nighttrain","shogi":"nighttrain","air":"summer","magnet":"south","fall":"nighttrain","germs":"afternoon","merge":"nighttrain","tic":"nighttrain","memory":"afternoon","wolf":"thief","guess":"nighttrain","dice":"afternoon","coin":"afternoon"});
+const gameTracks=Object.freeze({"mine":"nighttrain","hoshiken":"factory","pinball":"trick","breakout":"traveler","bomber":"factory","cards":"afternoon","reversi":"nighttrain","shogi":"nighttrain","air":"summer","magnet":"south","fall":"nighttrain","germs":"afternoon","merge":"nighttrain","tic":"nighttrain","memory":"afternoon","wolf":"thief","guess":"nighttrain","dice":"afternoon","coin":"afternoon"});
 const titleTracks=Object.freeze({...gameTracks,pinball:'clap',breakout:'light',bomber:'pursuit'});
-const calmGames=new Set(["cards","reversi","shogi","fall","germs","merge","tic","memory","guess","dice","coin","wolf"]);
+const calmGames=new Set(["mine","cards","reversi","shogi","fall","germs","merge","tic","memory","guess","dice","coin","wolf"]);
 const calmTrackIds=new Set(["nighttrain","afternoon","thief"]);
 const calmScenes=new Set(["lobby","title","menu","play","day","night","vote","win","lose","result","boss","field","practice"]);
 // Slow game scenes may only select non-urgent tracks. Missing audio stays silent.

@@ -21,6 +21,7 @@ g.save();g.translate(p.x,p.y);g.scale(scale,scale);
 ellipse(g,0,3,Math.max(12,27+q*4+land*3-(p.jumpZ||0)*.08),Math.max(3,9-(z-25)*.13-(p.jumpZ||0)*.04),'#060c1ba0');g.translate(0,-(p.jumpZ||0)/scale);if(p.jumpStrike&&p.jumpZ>0){g.translate(0,-24);g.rotate((p.airFlipDir||1)*TAU*(p.airFlip||0));g.translate(0,24);}if(p.fallT>0){g.globalAlpha*=clamp(p.fallT/.36,0,1);}
 let feet=[-1,1].map(i=>{let ph=gait+(i===1?Math.PI:0),stride=Math.cos(ph)*m*(11+run*4),lift=Math.max(0,Math.sin(ph))*m*(7+run*3),side=i*(11+q*4+land*3),fwd=stride+3;
 if(q){fwd=2;lift=0;}if(p.jumpZ>0){fwd=i*6;lift=6+Math.min(9,p.jumpZ*.08);}if(dash){fwd=-13-i*6;lift=6+(i===1?3:0);}if(spin){fwd=4+Math.cos(ph)*6;lift=3+Math.abs(Math.sin(ph))*5;}if(hit){fwd=-4+i*5;lift=5+i*2;}
+if(v.fightKick&&i===1){const k=clamp(v.fightKick,0,1);fwd+=38*k;lift+=(v.fightLow?5:27)*k;}
 let a=pt(side,fwd,lift),b=pt(side*.78,0,z-14);return {a,b,depth:far(side,fwd),lift,side};}).sort((a,b)=>a.depth-b.depth);
 for(let f of feet){let [x,y]=f.a;roundStroke(g,[f.b,[(f.b[0]+x)*.5,(f.b[1]+y)*.5],f.a],'#30476d',8);g.save();g.translate(x,y);g.rotate(Math.atan2(fy*.42,fx||.00001));ellipse(g,1,0,11,6.8,metal(g,1,0,12,skin?.light||'#d2f9ff',skin?.feet||'#79acd5',skin?.dark||'#304e83'));ellipse(g,4,-2,5.7,2.2,'#bcecf8');line(g,-6,4,7,4,'#273e6b',1.5);g.restore();}
 g.translate(ox,-z+oy);g.rotate(lean);g.scale(sx,sy);
@@ -37,6 +38,8 @@ if(spin){armAngle=p.spinAngle;handSide=4;handFwd=26;handH=3;bladeScale=1.26;char
 if(hit){armAngle=yaw+.95;handFwd=-2;handSide=22;handH=3;}
 if(p.jumpZ>0){armAngle=p.jumpStrike?Math.PI/2:yaw-.92;handSide=11;handFwd=p.jumpStrike?17:7;handH=p.jumpStrike?0:18;bladeScale=p.jumpStrike?1.18:1;charged=!!p.jumpStrike;}if(burstQ){armAngle=-Math.PI/2+(1-burstQ)*.2;handFwd=5;handSide=11;handH=17+Math.sin(Math.PI*burstQ)*8;charged=true;bladeScale=1.12;}
 const arms=[{s:-1,forward:Math.sin(gait)*m*7-2,h:3+Math.cos(gait)*m*4,weapon:false},{s:1,forward:handFwd,h:handH,side:handSide,weapon:true}];
+if(v.fightGuard){for(const a of arms){a.forward=14;a.h=v.guardLow?-11:15;a.side=a.s*12;}}
+if(v.fightAttack){const k=clamp(v.fightAttack,0,1),hand=arms[v.fightCross?0:1];hand.forward=9+37*k;hand.h=(v.fightUpper?8+27*k:7);hand.side=hand.s*(14-6*k);const other=arms[v.fightCross?1:0];other.forward=7;other.h=10;other.side=other.s*15;}
 const placing=v.place||0,fear=v.fear||0;if(placing>0){for(const a of arms){a.forward+=(9-a.forward)*placing;a.h+=(-18-a.h)*placing;a.side=(a.side??a.s*19)*(1-.44*placing);}}
 if(fear>0){for(const a of arms){a.forward+=(8-a.forward)*fear;a.h+=(15-a.h)*fear;a.side=(a.side??a.s*19)*(1-.35*fear);}}if(v.ko){for(const a of arms){a.forward*=.25;a.h=-7;a.side=a.s*22;}}
 function arm(a){let side=a.side??a.s*19,shoulder=pt(a.s*17,0,0),hand=pt(side,a.forward,a.h),elbow=[(shoulder[0]+hand[0])*.5+a.s*2,(shoulder[1]+hand[1])*.5+3];roundStroke(g,[shoulder,elbow,hand],'#304c77',9);roundStroke(g,[shoulder,elbow],'#79a6ca',4);ellipse(g,hand[0],hand[1],6.6,7,metal(g,hand[0],hand[1],7,skin?.light||'#f1ffff',skin?.mid||'#a2cfe5',skin?.dark||'#456d9f'));if(a.weapon&&sword)sword(hand[0],hand[1],armAngle,bladeScale,charged);}

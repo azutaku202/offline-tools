@@ -1,6 +1,7 @@
 /* Assigned saved music only; original sound effects remain synthesized. */
 (()=>{'use strict';
  const profiles={
+  mine:[92,56,'sine'],hoshiken:[140,48,'triangle'],
   pinball:[144,57,'triangle'],breakout:[136,62,'square'],bomber:[152,48,'triangle'],
   cards:[108,60,'triangle'],reversi:[84,55,'sine'],shogi:[76,57,'triangle'],air:[148,48,'square'],magnet:[132,50,'sawtooth'],fall:[122,60,'triangle'],germs:[116,62,'sine'],merge:[92,53,'sine'],tic:[104,65,'triangle'],memory:[88,60,'sine'],wolf:[66,45,'triangle'],guess:[100,58,'triangle'],dice:[124,62,'triangle'],coin:[96,67,'sine']};
  let ac=null,master=null,bus=null,fxBus=null,fxLimiter=null,clock=null,active=true,game='cards',scene='list',music=true,fx=true,step=0,next=0,voices=new Set(),seq=0,stamp={};
