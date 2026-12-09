@@ -474,3 +474,15 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-da
 .at-studio .at-landscape,.at-studio[data-travel=moving] .at-landscape{transform:scale(calc(1.055 + var(--at-gravity-depth,0)))}
 .at-studio[data-motion=off] .at-landscape{transform:scale(1.055)!important}
 @media(prefers-reduced-motion:reduce){.at-studio .at-landscape{transform:scale(1.055)!important}}
+
+/* Underground scenery: a fixed window frame, continuous tunnel tiles, no changes to the desk. */
+.at-studio .at-underground{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s linear .45s}
+.at-studio[data-environment=underground] .at-underground{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+.at-studio .at-underground :is(.at-under-rail,.at-under-road,.at-under-walk,.at-under-station){display:none}
+.at-studio[data-tunnel-kind=rail] .at-underground .at-under-rail,.at-studio[data-tunnel-kind=road] .at-underground .at-under-road,.at-studio[data-tunnel-kind=walk] .at-underground .at-under-walk{display:inline}
+.at-studio[data-underground-station=yes] .at-underground .at-under-rail{display:none}
+.at-studio[data-underground-station=yes] .at-underground .at-under-station{display:inline}
+.at-studio[data-environment=underground] .at-window-glass{opacity:.2}
+.at-studio[data-environment=underground] :is(.at-birds,.at-river-glints,.at-snowflakes,.at-weather-rain,.at-clouds){animation-play-state:paused!important}
+.at-studio[data-motion=off] .at-underground{transition:none!important}
+@media(prefers-reduced-motion:reduce){.at-studio .at-underground{transition:none!important}}
