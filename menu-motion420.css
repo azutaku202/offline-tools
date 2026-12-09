@@ -17,3 +17,8 @@ html.ui41[data-ui41-motion=rich] #nav37>button,html.ui41[data-ui41-motion=rich] 
 @media(hover:hover){html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent):hover{box-shadow:0 5px 0 #24180f88,0 9px 16px #24180f55!important;filter:brightness(1.04)}}
 html[data-ui41-motion=off] .menu420-ghost,html[data-ui41-motion=calm] .menu420-ghost,html[data-motion19=off] .menu420-ghost{display:none!important}
 @media(prefers-reduced-motion:reduce){.menu420-ghost{display:none!important}html.ui41 #deskStage .desk-choice::after{display:none!important}}
+
+/* Override desk39's old rotation reset only during the menu presentation. */
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent){rotate:initial!important}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent).desk-held{transform:perspective(700px) translate3d(var(--drag-x,0px),var(--drag-y,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.035)!important}
+@media(prefers-reduced-motion:reduce){html.ui41 #deskStage .desk-choice.desk-held{transform:none!important}}
