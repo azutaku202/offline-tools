@@ -12,8 +12,40 @@ function bind(base,nub,opts={}){let id=null,dir='',origin=null,frame=0,next=0,di
  on(window,'pointermove',e=>{if(e.pointerId===id){if(e.pointerType==='mouse'&&!(e.buttons&1)){stop();return}e.preventDefault();sample(e)}},{passive:false});
  for(const t of ['pointerup','pointercancel'])on(window,t,e=>{if(e.pointerId===id)stop()},true);
  on(base,'lostpointercapture',e=>{if(e.pointerId===id)stop()});on(base,'contextmenu',e=>e.preventDefault());
- on(window,'blur',stop);on(window,'pagehide',stop);on(document,'visibilitychange',stop);on(window,'orientationchange',stop);on(window,'resize',stop);
+ on(window,'blur',stop);on(window,'pagehide',stop);on(document,'visibilitychange',stop);on(window,'orientationchange',stop);on(window,'resize',stop);if(window.visualViewport)on(window.visualViewport,'resize',stop);
  return {reset:stop,destroy(){stop();disposed=true;removers.splice(0).forEach(f=>f())}}
 }
 const api={vector,direction,bind};if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineControls74=Object.freeze(api);
+})(typeof window==='undefined'?globalThis:window);
+
+/* Responsive controller geometry 78: CSS pixels, real safe area; never infer a phone model. */
+(function(root){'use strict';
+function layout(w,h,insets={}){
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));const finite=(v)=>Number.isFinite(v)?Math.max(0,v):0;
+ const width=Math.max(1,Math.floor(finite(w)-finite(insets.left)-finite(insets.right))),height=Math.max(1,Math.floor(finite(h)-finite(insets.top)-finite(insets.bottom)));
+ const landscape=width>height*1.2,short=height<650,compact=width<360;
+ const kind=landscape?'landscape':compact?'compact':short?'short':width>=520?'wide':'portrait';
+ const stick=landscape?clamp(Math.floor(Math.min(width*.17,height*.32)),76,144):clamp(Math.floor(Math.min(width*.32,height*.19)),76,144);
+ const action=clamp(Math.floor(landscape?height*.16:Math.min(width*.16,height*.10)),44,68);
+ const gap=compact||height<400?5:8;
+ const side=clamp(Math.floor(width*.225),98,192);
+ const fire=clamp(Math.floor(Math.min(stick,action*1.4)),56,94);
+ return {kind,width,height,landscape,stick,action,gap,side,fire};
+}
+if(typeof module==='object'&&module.exports){module.exports.layout=layout;return;}
+root.OfflineLayout78=Object.freeze({layout});
+const doc=root.document,html=doc.documentElement;
+let pending=0,probe=null,previous='';
+function measure(){pending=0;if(!doc.body)return;
+ if(!probe){probe=doc.createElement('div');probe.setAttribute('aria-hidden','true');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';doc.body.append(probe);}
+ const s=root.getComputedStyle(probe),v=root.visualViewport,editing=doc.activeElement?.matches('input:not([type=button]):not([type=checkbox]),textarea,[contenteditable=true]');
+ const visual=v&&Math.abs(v.scale-1)<.02&&!editing;
+ const w=visual?Math.min(html.clientWidth,v.width):html.clientWidth,h=visual?Math.min(root.innerHeight,v.height):root.innerHeight;
+ const p=layout(w,h,{top:parseFloat(s.paddingTop),right:parseFloat(s.paddingRight),bottom:parseFloat(s.paddingBottom),left:parseFloat(s.paddingLeft)});
+ const key=JSON.stringify(p);if(key===previous)return;previous=key;
+ html.dataset.fit78=p.kind;
+ for(const k of ['stick','action','gap','side','fire'])html.style.setProperty('--fit78-'+k,p[k]+'px');
+}
+function schedule(){if(!pending)pending=root.requestAnimationFrame(measure);}
+root.addEventListener('resize',schedule,{passive:true});root.addEventListener('orientationchange',schedule,{passive:true});root.addEventListener('pageshow',schedule);root.visualViewport?.addEventListener('resize',schedule,{passive:true});doc.addEventListener('focusout',schedule);if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
 })(typeof window==='undefined'?globalThis:window);
