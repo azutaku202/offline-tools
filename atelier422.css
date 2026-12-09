@@ -257,3 +257,55 @@ html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) #updateNotice3
 
 .at-studio :is(.at-map-needle,.at-cog-large,.at-cog-small){transform-box:fill-box;transform-origin:center}
 .at-studio .at-gauge-needle{transform-box:fill-box;transform-origin:25% 73%}
+
+/* Studio 4.2.5: seasonal palette, living light, and tactile input. */
+.at-studio .at-season-spring,.at-studio .at-season-winter,.at-studio .at-moon{display:none}
+.at-studio[data-season=spring] .at-season-spring,.at-studio[data-season=winter] .at-season-winter{display:inline}
+.at-studio[data-season=spring] .at-tree-1{fill:#c5a5a2}
+.at-studio[data-season=summer] .at-tree-0{fill:#528669}
+.at-studio[data-season=summer] .at-tree-1{fill:#7ba467}
+.at-studio[data-season=autumn] .at-tree-0{fill:#b08b58}
+.at-studio[data-season=autumn] .at-tree-1{fill:#c19768}
+.at-studio[data-season=autumn] .at-tree-2{fill:#a77c61}
+.at-studio[data-season=winter] .at-tree-1{fill:#91ad9e}
+.at-studio[data-season=winter] .at-tree-2{fill:#78918a}
+.at-studio[data-scene=night] .at-moon{display:inline;filter:drop-shadow(0 0 6px #f7f0ce80)}
+.at-studio[data-scene=night] .at-sun{display:none}
+.at-studio[data-scene=night] .at-birds{display:none}
+.at-studio[data-motion=on] .at-birds{animation:atBirdFlight 38s linear infinite}
+.at-studio[data-motion=on] .at-river-glints{animation:atRiverGlints 4.8s ease-in-out infinite alternate}
+.at-studio[data-motion=on] .at-snowflakes{animation:atSnowDrift 14s ease-in-out infinite alternate}
+@keyframes atBirdFlight{0%{transform:translate(-220px,-5px);opacity:0}12%{opacity:.8}85%{opacity:.65}100%{transform:translate(580px,-23px);opacity:0}}
+@keyframes atRiverGlints{0%{opacity:.3;transform:translateX(-1.8px)}100%{opacity:.85;transform:translateX(2px)}}
+@keyframes atSnowDrift{0%{transform:translate(-2px,-5px)}100%{transform:translate(8px,8px)}}
+.at-studio .at-window-glass{background:linear-gradient(127deg,transparent 0 14%,#fff3 14.3%,#fff1 22%,transparent 22.5% 68%,#fff2 68.3%,transparent 72%)}
+.at-studio .at-light-beam{z-index:0;mix-blend-mode:screen;filter:blur(12px);background:radial-gradient(ellipse at 13% -5%,#ffe6b793,transparent 72%)}
+.at-studio .at-desk-mat,.at-studio .at-utility{position:relative;z-index:1}
+.at-studio .at-desk-mat{box-shadow:0 4px 0 #675f4630,0 10px 21px #674b3032,inset 0 1px 3px #fff8, inset 0 0 32px #8d996016}
+.at-studio[data-lamp=off] .at-desk-mat{filter:none}
+.at-studio[data-scene=night][data-lamp=on] .at-desk-mat{background:repeating-linear-gradient(0deg,#a0ad8810 0,#a0ad8810 1px,transparent 1px,transparent 3px),radial-gradient(ellipse at 12% 0%,#e5dec0,#bac8ae)}
+.at-studio .at-grid .at-tile .at-object svg{filter:drop-shadow(1px 2px 1px #3e352638) drop-shadow(-.5px -.6px .2px #fff9)}
+.at-studio .at-grid .at-tile[data-pressed=true] .at-object{transform:translateZ(0) rotateX(-2deg) scale(.92);transition:transform 90ms ease-out}
+.at-studio .at-grid .at-tile[data-pressed=true] .at-contact-shadow{opacity:1;transform:translateZ(-3px) scaleX(.87)}
+.at-studio [data-at-tile=measure][data-pressed=true] .at-gauge-needle{transform:rotate(44deg)}
+.at-studio [data-at-tile=map][data-pressed=true] .at-map-needle{transform:rotate(-38deg)}
+.at-studio [data-at-tile=tools][data-pressed=true] .at-case-latch{transform:translateY(3px)}
+.at-studio [data-at-tile=games][data-pressed=true] .at-pad-buttons{transform:scale(.89);filter:brightness(1.1)}
+.at-studio [data-at-tile=settings][data-pressed=true] .at-cog-large{transform:rotate(24deg)}
+.at-studio [data-at-tile=settings][data-pressed=true] .at-cog-small{transform:rotate(-34deg)}
+.at-studio .at-utility .at-tile[data-pressed=true]{transform:translateY(2px);box-shadow:0 1px 2px #6d4a3026!important}
+.at-studio :is(.at-lamp,.at-clock,.at-search)[data-pressed=true]{transform:scale(.96)}
+.at-studio[data-motion=off] :is(.at-object,.at-tile,.at-lamp,.at-clock,.at-search){transition:none!important}
+.at-studio[data-paused=true] *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.at-studio .at-birds,.at-studio .at-river-glints,.at-studio .at-snowflakes{animation:none!important}}
+/* A quiet, category-specific sheet, no extra confirmation or navigation level. */
+.ol-dialog.ol-atelier-sheet[data-at-panel=measure]{--at-sheet-accent:#537c6c}
+.ol-dialog.ol-atelier-sheet[data-at-panel=tools]{--at-sheet-accent:#a3804d}
+.ol-dialog.ol-atelier-sheet[data-at-panel=settings]{--at-sheet-accent:#718075}
+.ol-dialog.ol-atelier-sheet[data-at-panel] .ol-sheet-head{border-bottom:1px solid #dedccd}
+.ol-dialog.ol-atelier-sheet[data-at-panel] .ol-sheet-head h2{display:flex;align-items:center;gap:10px}
+.ol-dialog.ol-atelier-sheet[data-at-panel] .ol-sheet-head h2:before{content:'';width:4px;height:22px;border-radius:3px;background:var(--at-sheet-accent,#587769)}
+.ol-dialog.ol-atelier-sheet[data-at-panel] .ol-compact-list{box-shadow:0 3px 8px #5a5b4110;border-color:#dddccc}
+.ol-dialog.ol-atelier-sheet .ol-compact-row:focus-visible{outline:2px solid var(--at-sheet-accent,#537c6c);outline-offset:-3px}
+.ol-dialog.ol-atelier-sheet .ol-compact-row .ol-icon{filter:drop-shadow(0 2px 2px #595a4030)}
+.ol-dialog.ol-atelier-sheet .ol-compact-row:active .ol-icon{transform:scale(.93)}

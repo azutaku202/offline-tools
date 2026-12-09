@@ -30,3 +30,24 @@ test('pointer parallax is bounded, ignores touch and resets',()=>{const f=fixtur
 test('reduced motion and cleanup',()=>{const f=fixture();f.reduce();assert.equal(f.view.root.dataset.motion,'off');f.view.root.fire('pointermove',{pointerType:'mouse',buttons:0,clientX:390,clientY:844});assert.equal(f.view.root.style.props['--at-pan-x'],undefined);f.view.cleanup();assert.equal(f.host.children.length,0)});
 test('existing layout preferences and search stay compatible',()=>{const s=core.normalize({atelier422:true,layout:'full',favorites:['star'],atelierScene:'evening'});assert.equal(s.layout,'full');assert.equal(s.atelierScene,'evening');assert.ok(s.favorites.includes('star'));assert.ok(core.results('ＱＲ',core.C).includes('qr'));assert.ok(core.results('テトリス',core.C).includes('fall'))});
 test('national atlas progress stays above map and original single download button retained',()=>{const html=fs.readFileSync(path.join(__dirname,'../map39.html'),'utf8');assert.ok(html.indexOf('id="nationalArchiveProgress"')<html.indexOf('id="map"'));assert.equal((html.match(/id="nationalArchiveSaveTop"/g)||[]).length,1)});
+
+test('calendar seasons and deterministic sky progression',()=>{
+ assert.deepEqual([1,3,5,6,8,9,11,12].map(at.seasonFor),['winter','spring','spring','summer','summer','autumn','autumn','winter']);
+ const early=at.skyPosition(new Date(2026,11,9,7,0)),late=at.skyPosition(new Date(2026,11,9,17,0));
+ assert.ok(!early.night&&!late.night&&early.x<late.x);
+ assert.equal(at.skyPosition(new Date(2026,11,9,2,0)).night,true);
+ for(const mode of at.sceneModes){const p=at.skyPosition(new Date(2026,11,9,12,30),mode);assert.ok(p.x>=135&&p.x<=625&&p.y>=36&&p.y<=73)}
+ assert.equal(at.skyPosition(new Date(2026,11,9,12,0),'night').night,true);
+ for(const key of ['at-celestial','at-moon','at-season-spring','at-season-winter','at-birds','at-river-glints'])assert.ok(at.windowArt().includes(key),key);
+});
+test('press feedback never activates a route before native click',()=>{
+ const f=fixture(),b=f.q('.at-grid').children[0];b.fire('pointerdown',{isPrimary:true,button:0});assert.equal(b.dataset.pressed,'true');assert.deepEqual(f.launches,[]);
+ b.fire('pointercancel');assert.equal(b.dataset.pressed,undefined);assert.deepEqual(f.launches,[]);
+ b.fire('pointerdown',{isPrimary:true,button:0});b.click();assert.equal(b.dataset.pressed,undefined);assert.deepEqual(f.launches,['map']);
+ b.fire('pointerdown',{isPrimary:true,button:2});assert.equal(b.dataset.pressed,undefined);
+});
+test('suspended studio clears pointer state and resumes with current calendar',()=>{
+ const f=fixture(),b=f.q('.at-grid').children[0];b.fire('pointerdown',{isPrimary:true,button:0});f.view.suspend();assert.equal(f.view.root.dataset.paused,'true');assert.equal(b.dataset.pressed,undefined);
+ f.view.resume();assert.equal(f.view.root.dataset.paused,'false');assert.equal(f.view.root.dataset.season,at.seasonFor(new Date().getMonth()+1));
+ f.reduce();b.fire('pointerdown',{isPrimary:true,button:0});assert.equal(b.dataset.pressed,undefined);
+});
