@@ -76,3 +76,31 @@ test('location is not requested until browser permission is granted',async()=>{
  const st=core.normalize({atelierRegion:'sydney',atelierWeather:true,atelierLocation:{lat:-33.87,lon:151.21,alt:20,at:Date.now()}});
  assert.equal(st.atelierRegion,'sydney');assert.equal(st.atelierWeather,true);assert.equal(st.atelierLocation.lat,-33.75);assert.equal(core.normalize({atelierRegion:'bad'}).atelierRegion,'auto');assert.equal(core.normalize({}).atelierWeather,false);
 });
+
+test('GPS speed and relative movement reject stale and inaccurate fixes',()=>{
+ const now=Date.now(),sample=(speed,lat=35.75,time=now,accuracy=5)=>({timestamp:time,coords:{latitude:lat,longitude:139.75,accuracy,speed}});
+ const prev=at.travelSample(sample(null,35.75,now-5000),null,now);assert.equal(prev.speed,null);
+ assert.equal(at.travelSample(sample(22),prev,now).speed,22);assert.equal(at.travelSample(sample(.4),prev,now).speed,0);
+ assert.equal(at.travelSample(sample(20,35.75,now-20000),prev,now),null);
+ assert.equal(at.travelSample(sample(20,35.75,now,200),prev,now),null);
+ assert.equal(at.travelSample(sample(null,35.75),prev,now).speed,0);
+ assert.ok(at.travelSample(sample(null,35.751),prev,now).speed>15);
+ const rates=at.travelRates(30);assert.ok(rates[0]<rates[1]&&rates[1]<rates[2]);assert.deepEqual(at.travelRates(0),[0,0,0]);assert.equal(at.travelOffset(1518,5),3);
+ for(const k of ['far','town','near'])assert.ok(at.windowArt().includes('id="at-travel-'+k+'-tile"'));
+});
+test('gravity contributes tilt and depth without permanent movement from 1 g',()=>{
+ const make=(x,y,z,ax=0,ay=0,az=0)=>({accelerationIncludingGravity:{x,y,z},acceleration:{x:ax,y:ay,z:az}});
+ const base=at.inertialSample(make(0,0,9.81));assert.equal(base.x,0);assert.equal(base.y,0);assert.equal(base.depth,0);
+ const tilt=at.inertialSample(make(5,0,8.4),base);assert.ok(tilt.x>0);assert.ok(tilt.depth<0);
+ const brake=at.inertialSample(make(-3,0,9.81,-3,0,0),base);assert.ok(brake.x<0);
+ const vertical=at.inertialSample(make(0,0,12.81,0,0,3),base);assert.ok(vertical.depth>0);
+ const flat=at.inertialSample(make(0,0,9.81),base);assert.equal(flat.x,0);assert.equal(flat.depth,0);
+ assert.ok(Math.abs(at.inertialSample(make(100,0,9.81,100,0,0),base).x)<=13);
+ assert.equal(at.inertialSample({accelerationIncludingGravity:{x:null,y:null,z:null}}),null);
+ assert.equal(core.normalize({}).atelierTravel,true);assert.equal(core.normalize({}).atelierInertial,false);
+});
+test('motion permission is requested only by explicit control',async()=>{
+ assert.equal(await at.enableInertial({}),false);
+ assert.equal(await at.enableInertial({DeviceMotionEvent:{requestPermission:async()=> 'denied'}}),false);
+ assert.equal(await at.enableInertial({DeviceMotionEvent:{requestPermission:async()=> 'granted'}}),true);
+});
