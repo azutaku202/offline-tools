@@ -146,7 +146,7 @@
       const r=node('div','desk-category-results');r.id='deskCategoryResults';p.append(r);
     }
     if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)});if(zone===null){em.classList.add('desk-urgent-card');em.innerHTML=`<span class="desk-urgent-face"><span class="desk-icon-medal">${icon(categories[6])}</span><span class="desk-copy"><strong>防災・緊急時</strong><small>避難場所・連絡・SOS</small></span><span class="desk-urgent-arrow" aria-hidden="true">↗</span></span>`;p.querySelector('.desk-grid').append(em)}else p.append(em)}
-    if(zone===null&&firstBoot&&!listMode){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,850)}}
+    if(zone===null&&firstBoot&&!listMode){firstBoot=false;if(!reduced()&&!document.documentElement.dataset.design50){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,850)}}
     return s;
   }
   function drawHome(){
@@ -167,7 +167,7 @@
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
     const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*66,dy=-c.y*dir*48;
-    if(next!==null&&next!==6)window.deskSelect392?.();stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
+    if(next!==null&&next!==6)window.deskSelect392?.();stopIntro();const noMotion=reduced()||!!document.documentElement.dataset.design50||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
@@ -188,7 +188,7 @@
     previousOpen(p);document.body.classList.toggle('desk-at-home',p==='home');if(p!=='home'){urgentObserver?.disconnect();urgentShortcut.hidden=true}
     if(isTool&&opts19.homeOrder.includes(p)&&!opts19.hidden.includes(p)&&$('content')){const controls=node('div','desk417-detail-actions');controls.append(node('span',null,'お気に入り'),favoriteButton417(p));$('content').prepend(controls)}
     if(p==='home'){const back=$('back');if(back)back.textContent='← 戻る';window.scrollTo(0,0)}
-    else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()){d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
+    else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()&&!document.documentElement.dataset.design50){d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
   };
   document.addEventListener('pointerdown',e=>{if(e.target.closest('#deskStage button')&&!e.target.closest('.desk-urgent'))stopIntro()},true);
   if(page==='home')drawHome();
