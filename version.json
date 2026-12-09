@@ -189,14 +189,14 @@
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./game.html": "23d84b16a60ab3dd09dea311ca34ee83789c722691d666dbdb69011c07fb4be0",
-    "./games.html": "c64e20538be6a4f94f201bd9baea8105e0b30ede8b153d54d5db61bf7b3a6e2d",
+    "./game.html": "506ddad06ae492641ad0216e902ed86346b697658f9b126b140de7e5336f69eb",
+    "./games.html": "2e1a58bac873225c5d1c8fb0a0c785c15be58b912038394fab57879d9e37ad6b",
     "./tools.html": "d5db8fc487490e97283e0508879ff7ee46e6d528951820822693db0ec0d89918",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
     "./update.js": "8c8b2a4e3aec0db8eb450fb17e5139afe75baeb2c762ad78bb6b0609d8194d24",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
-    "./versus.html": "9530f3f0fa14df8b1c462e73edc5e23819988b89d9beb1d1bd0363297b4f2de2",
+    "./versus.html": "8292fede8202b4d13dff7b620e115338e59610bcc4d5d30d7ee81436efb02a06",
     "./privacy.html": "49dc4a4d25a339d76b685e8340147d89b659d2771efc4859b4c6d83afbb77f1a",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
     "./se.js": "af1821a12b29d35f02d4397eb4f4802f6260818162d2691b7145bc77d0152c48",
@@ -260,8 +260,8 @@
     "./ui41.js": "c2fff004006f0bca685ffc219c2be3235407bd8df69fc3d04a98970370ad3501",
     "./ui41.css": "4849b89d3345cee8de975b5265a3fef44881e7cad7b4d03fb9f9d2ea53029884",
     "./arcade418.js": "2aed347ac1e5b95de4b2acb9d46cec484821a80635fdf509712b47cf62975814",
-    "./battle411.js": "38a5a47223a029031a69f9511f550630f8d1d0a11a41cbfe5479bffb92f226ed",
-    "./online412.js": "e748148002eb6c60d3630b902a1980aa5d8561e6c6a7e67d0241dac1bb1ba49c",
+    "./battle411.js": "dac339b041a268b6ae0c938132676dbb22386850e2b976a3700ed9419b723a26",
+    "./online412.js": "c6aaa313557f51a85860d9d6bc05cb8e52d5e1fb638061b64313a8e38f9a5b3e",
     "./map-station-codec.js": "e10f306306d19e1abad90ca185085e08add4bdee186b0be01e0aa4abd62b1b64",
     "./map-stations-data.js": "b83c7a3cd208b3bacfa6be40dd262372ebdaf3250c983f73cb4dc4ada684a58a",
     "./wait-desk.js": "18612ea55acaf3e82edc888fd62385683ec1a3be5e44d30500a7f0256751a9e6",
@@ -360,7 +360,7 @@
     "./peer-transport75.js": "e687d4a4cd6894bbacdd8674761b140231cdf2b25fc5d40e1944aa2e1f8d28f8",
     "./rank-model75.js": "c7c700fe76f266b9dcb7f201d2a80e1f3c75ccd1b0deee56897d181a3515e7b3",
     "./peer-rank75.js": "3bbbad3a3115858c0ba1bfa7be9a69283ea42669e2f73d990c513dcb5ae3fdf1",
-    "./design50.css": "7d7fed30986071427562807ad2b4e7c4f560674b739386909bf5934d983e77b3",
-    "./design50.js": "2d52bcebab8c56db518b0075cbac28822ab248172e494bb61963bc888f265459"
+    "./design50.css": "4e7d48fdf90c91910dd14b186df2c33ae36cf9abc82af9bbf49b09df2940cfa0",
+    "./design50.js": "73eede96f55d228eb75595fe6b107d37b542cdfbc233d707ad7a8db5eca6efd0"
   }
 }
