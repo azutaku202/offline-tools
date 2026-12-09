@@ -94,7 +94,7 @@ html.offline-launcher[data-ol-layout=compact] #deskAccess32{display:none!importa
 .ol-dialog.ol-atelier-sheet .ol-field select{background:#fffdf6;color:#394e42;border:1px solid #c9ccbc}
 .ol-dialog.ol-atelier-sheet .ol-field input[type=checkbox]{accent-color:#557a65}
 
-/* Atelier 4.2.3: a continuous room, not a grid of cards. */
+/* Atelier 4.2.4: a continuous room, not a grid of cards. */
 .at-root{--at-room-text:#394d40;--at-room-sub:#53634f;--at-wall:#f1e8d9;overflow:hidden}
 .at-wordmark{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}
 .at-wordmark strong{font-size:clamp(25px,6.5vw,37px);font-weight:760;letter-spacing:.10em;line-height:1.1;color:inherit}
@@ -250,3 +250,7 @@ html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) body{backgroun
 @media(orientation:landscape) and (max-height:550px){.at-studio.at-root{min-height:0}.at-studio .at-window{height:clamp(78px,24dvh,120px)}.at-studio .at-brand{min-height:44px!important;padding-block:4px!important}.at-studio .at-desk{padding:7px 12px}.at-studio .at-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}.at-studio .at-grid .at-tile{min-height:73px;padding:3px!important;gap:2px}.at-studio .at-grid .at-tile .at-object{height:51px}.at-studio .at-grid .at-tile .at-tile-name{font-size:15px}.at-studio .at-utility{margin-top:7px!important}.at-studio .at-utility .at-tile{min-height:46px}.at-studio .at-utility .at-object{height:35px}.at-studio .at-desk-edge{height:7px}}
 .at-studio[data-motion=off] :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer,.at-gauge-needle,.at-map-needle,.at-cog-large,.at-cog-small,.at-case-latch,.at-pad-buttons){transform:none!important}
 @media(prefers-reduced-motion:reduce){.at-studio *{animation:none!important;transition:none!important}.at-studio :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer,.at-gauge-needle,.at-map-needle,.at-cog-large,.at-cog-small,.at-case-latch,.at-pad-buttons){transform:none!important}}
+
+/* Routine update checks stay in settings; an available release remains visible. */
+html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) #updateNotice36:has(#updateDownload36[hidden]):has(#updateLater391[hidden]){display:none!important}
+.at-studio .at-root[data-motion=off] .at-contact-shadow{transition:none!important}
