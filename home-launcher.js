@@ -69,7 +69,7 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
  const dialog=el('dialog','ol-dialog');dialog.id='olDialog';dialog.setAttribute('aria-labelledby','olDialogTitle');
  const toast=el('div','ol-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
  const item=id=>cat[id]||[state.folders[id]?.label||'フォルダ','edit','slate','folder',id,''];
- const name=id=>state.folders[id]?.label||item(id)[0];
+ const name=id=>state.layout==='compact'&&id==='tools'?'便利ツール':state.layout==='compact'&&id==='management'?'設定':state.folders[id]?.label||item(id)[0];
  const reduced=()=>state.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches||doc.documentElement.dataset.motion19==='off';
  function sound(key){if(doc.hidden)return;try{if(typeof opts19!=='undefined'&&!opts19.sound)return;root.OfflineSound?.play(key)}catch{}}
  function say(s){toast.textContent=s;toast.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,2300)}
