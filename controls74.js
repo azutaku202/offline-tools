@@ -12,7 +12,7 @@ function bind(base,nub,opts={}){let id=null,dir='',origin=null,frame=0,next=0,di
  on(window,'pointermove',e=>{if(e.pointerId===id){if(e.pointerType==='mouse'&&!(e.buttons&1)){stop();return}e.preventDefault();sample(e)}},{passive:false});
  for(const t of ['pointerup','pointercancel'])on(window,t,e=>{if(e.pointerId===id)stop()},true);
  on(base,'lostpointercapture',e=>{if(e.pointerId===id)stop()});on(base,'contextmenu',e=>e.preventDefault());
- on(window,'blur',stop);on(window,'pagehide',stop);on(document,'visibilitychange',stop);on(window,'orientationchange',stop);on(window,'resize',stop);if(window.visualViewport)on(window.visualViewport,'resize',stop);
+ on(window,'blur',stop);on(window,'pagehide',stop);on(document,'visibilitychange',stop);on(window,'orientationchange',stop);on(window,'resize',stop);if(window.visualViewport)on(window.visualViewport,'resize',stop);on(window,'pageshow',stop);
  return {reset:stop,destroy(){stop();disposed=true;removers.splice(0).forEach(f=>f())}}
 }
 const api={vector,direction,bind};if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineControls74=Object.freeze(api);
@@ -42,10 +42,11 @@ function measure(){pending=0;if(!doc.body)return;
  const visual=v&&Math.abs(v.scale-1)<.02&&!editing;
  const w=visual?Math.min(html.clientWidth,v.width):html.clientWidth,h=visual?Math.min(root.innerHeight,v.height):root.innerHeight;
  const p=layout(w,h,{top:parseFloat(s.paddingTop),right:parseFloat(s.paddingRight),bottom:parseFloat(s.paddingBottom),left:parseFloat(s.paddingLeft)});
- const key=JSON.stringify(p);if(key===previous)return;previous=key;
+ const key=JSON.stringify([p,Math.floor(h)]);if(key===previous)return;previous=key;
+ html.style.setProperty('--fit50-viewport-height',Math.floor(h)+'px');
  html.dataset.fit78=p.kind;
  for(const k of ['stick','action','gap','side','fire'])html.style.setProperty('--fit78-'+k,p[k]+'px');
 }
 function schedule(){if(!pending)pending=root.requestAnimationFrame(measure);}
-root.addEventListener('resize',schedule,{passive:true});root.addEventListener('orientationchange',schedule,{passive:true});root.addEventListener('pageshow',schedule);root.visualViewport?.addEventListener('resize',schedule,{passive:true});doc.addEventListener('focusout',schedule);if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+root.addEventListener('resize',schedule,{passive:true});root.addEventListener('orientationchange',schedule,{passive:true});root.addEventListener('pageshow',schedule);root.visualViewport?.addEventListener('resize',schedule,{passive:true});doc.addEventListener('focusin',schedule);doc.addEventListener('focusout',schedule);doc.addEventListener('visibilitychange',()=>{if(!doc.hidden){pending=0;schedule()}});if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
 })(typeof window==='undefined'?globalThis:window);
