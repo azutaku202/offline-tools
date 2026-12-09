@@ -126,7 +126,7 @@ function inertialSample(event,previous=null,angle=0){
  const base=previous?.base||g.slice(),a=linear||total?.map((x,i)=>x-g[i])||[0,0,0];
  const rawX=(g[0]-base[0])*1.4+a[0]*.7,rawY=(g[1]-base[1])*1.05+a[1]*.55;
  const rad=(Number.isFinite(angle)?angle:0)*Math.PI/180;
- return {gravity:g,base,x:clamp(rawX*Math.cos(rad)+rawY*Math.sin(rad),-13,13),y:clamp(-rawX*Math.sin(rad)+rawY*Math.cos(rad),-9,9),force:Math.hypot(...(total||g))};
+ const dead=x=>Math.abs(x)<.18?0:x;return {gravity:g,base,x:dead(clamp(rawX*Math.cos(rad)+rawY*Math.sin(rad),-13,13)),y:dead(clamp(-rawX*Math.sin(rad)+rawY*Math.cos(rad),-9,9)),depth:clamp((g[2]-base[2])*.0025+a[2]*.0035,-.022,.022),force:Math.hypot(...(total||g))};
 }
 function wrapScenery(svg){
  for(const layer of ['far','town','near']){
@@ -219,7 +219,7 @@ function mount(host,api){
  }
  mat.append(grid);desk.append(mat,utility);wrap.append(desk);const edge=el('div','at-desk-edge');edge.setAttribute('aria-hidden','true');wrap.append(edge);
  // Coalesced pointer work; mouse only, no gyroscope permissions, no permanent RAF.
- let frame=0,point=null,travelFrame=0,watch=null,starting=false,watchEpoch=0,travelLast=null,targetSpeed=0,visualSpeed=0,lastFrame=0,lastSample=0,offsets=[0,0,0],sensor=null,sensorAt=0,sensorListening=false,tiltX=0,tiltY=0;
+ let frame=0,point=null,travelFrame=0,watch=null,starting=false,watchEpoch=0,travelLast=null,targetSpeed=0,visualSpeed=0,lastFrame=0,lastSample=0,offsets=[0,0,0],sensor=null,sensorAt=0,sensorListening=false,tiltX=0,tiltY=0,depth=0,lastRegionUpdate=0;
  const resetTilt=()=>{if(frame&&root.cancelAnimationFrame)root.cancelAnimationFrame(frame);frame=0;point=null;wrap.style.removeProperty('--at-pan-x');wrap.style.removeProperty('--at-pan-y')};
  const paintTilt=()=>{frame=0;if(!point||api.reduced?.())return;const box=wrap.getBoundingClientRect();if(!box.width||!box.height)return;const x=(point.x-box.left)/box.width-.5,y=(point.y-box.top)/box.height-.5;wrap.style.setProperty('--at-pan-x',Math.max(-7,Math.min(7,x*14)).toFixed(1)+'px');wrap.style.setProperty('--at-pan-y',Math.max(-4,Math.min(4,y*8)).toFixed(1)+'px')};
  wrap.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||api.reduced?.()||e.buttons)return;point={x:e.clientX,y:e.clientY};if(!frame){if(root.requestAnimationFrame)frame=root.requestAnimationFrame(paintTilt);else paintTilt()}},{passive:true});
@@ -229,7 +229,7 @@ function mount(host,api){
  const drawTravel=()=>{
   for(let i=0;i<tracks.length;i++)tracks[i]?.setAttribute('transform','translate('+(-offsets[i]).toFixed(2)+' 0)');
   wrap.dataset.travel=visualSpeed>=.15?'moving':'still';
-  wrap.style.setProperty('--at-gravity-x',tiltX.toFixed(2)+'px');wrap.style.setProperty('--at-gravity-y',tiltY.toFixed(2)+'px');
+  wrap.style.setProperty('--at-gravity-x',tiltX.toFixed(2)+'px');wrap.style.setProperty('--at-gravity-y',tiltY.toFixed(2)+'px');wrap.style.setProperty('--at-gravity-depth',depth.toFixed(4));
  };
  const active=()=>!closed&&!paused&&!d.hidden&&!api.reduced?.();
  const schedule=()=>{if(!travelFrame&&active()&&root.requestAnimationFrame)travelFrame=root.requestAnimationFrame(animateTravel)};
@@ -241,10 +241,10 @@ function mount(host,api){
   if(Math.abs(visualSpeed)<.035&&targetSpeed===0)visualSpeed=0;
   const rates=travelRates(visualSpeed);offsets=offsets.map((x,i)=>travelOffset(x,dt*rates[i]));
   const fresh=sensor&&Date.now()-sensorAt<800?sensor:null;
-  tiltX+=((fresh?.x||0)-tiltX)*k;tiltY+=((fresh?.y||0)-tiltY)*k;
+  tiltX+=((fresh?.x||0)-tiltX)*k;tiltY+=((fresh?.y||0)-tiltY)*k;depth+=((fresh?.depth||0)-depth)*k;if(!fresh&&Math.abs(depth)<.0001)depth=0;
   if(!fresh&&Math.abs(tiltX)<.03&&Math.abs(tiltY)<.03){tiltX=0;tiltY=0}
   drawTravel();
-  if(visualSpeed||targetSpeed||Math.abs(tiltX-(fresh?.x||0))>.03||Math.abs(tiltY-(fresh?.y||0))>.03||fresh&&(Math.abs(tiltX)>.03||Math.abs(tiltY)>.03)||tiltX||tiltY)schedule();else lastFrame=0;
+  if(visualSpeed||targetSpeed||Math.abs(tiltX-(fresh?.x||0))>.03||Math.abs(tiltY-(fresh?.y||0))>.03||fresh&&(Math.abs(tiltX)>.03||Math.abs(tiltY)>.03)||tiltX||tiltY||depth)schedule();else lastFrame=0;
  }
  const onMotion=e=>{if(!active())return;const now=Date.now();if(now-sensorAt<30)return;const next=inertialSample(e,sensor,root.screen?.orientation?.angle??root.orientation??0);if(next){sensor=next;sensorAt=now;schedule()}};
  async function startSensors(){
@@ -257,14 +257,14 @@ function mount(host,api){
    watch=root.navigator.geolocation.watchPosition(p=>{
     if(epoch!==watchEpoch||!active())return;const s=travelSample(p,travelLast);if(!s)return;
     if(travelLast&&s.time<=travelLast.time)return;
-    travelLast=s;if(s.speed!==null){targetSpeed=s.speed;lastSample=s.time;schedule()}
-   },()=>{if(epoch===watchEpoch){targetSpeed=0;schedule()}},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+    travelLast=s;if(s.speed!==null){targetSpeed=s.speed;lastSample=s.time;schedule()}if(region==='auto'&&Date.now()-lastRegionUpdate>=5*60000){lastRegionUpdate=Date.now();const coarse=coarsePoint({latitude:s.lat,longitude:s.lon,altitude:p.coords.altitude});if(coarse){if(!locationPoint||weatherKey(coarse)!==weatherKey(locationPoint)){live=null;locationPoint=coarse;api.setLocation?.({...coarse,at:Date.now()});tick();void syncRegion().catch(()=>{})}}}
+   },error=>{if(epoch===watchEpoch){targetSpeed=0;schedule();if(error?.code===1){explicitLocationSession=false;try{root.navigator.geolocation.clearWatch(watch)}catch{}watch=null}}},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
   }catch{}finally{starting=false}
  }
  function stopSensors(){
   watchEpoch++;if(watch!==null){try{root.navigator?.geolocation?.clearWatch(watch)}catch{}watch=null}
   if(sensorListening){root.removeEventListener?.('devicemotion',onMotion);sensorListening=false}
-  if(travelFrame)root.cancelAnimationFrame?.(travelFrame);travelFrame=0;lastFrame=0;targetSpeed=0;visualSpeed=0;lastSample=0;travelLast=null;sensor=null;sensorAt=0;tiltX=0;tiltY=0;drawTravel();
+  if(travelFrame)root.cancelAnimationFrame?.(travelFrame);travelFrame=0;lastFrame=0;targetSpeed=0;visualSpeed=0;lastSample=0;travelLast=null;sensor=null;sensorAt=0;tiltX=0;tiltY=0;depth=0;drawTravel();
  }
  const tick=()=>{
   const now=new Date(),climate=locationPoint?.climate||climateFor(locationPoint),fresh=useWeather&&live&&now.getTime()>=live.received&&now.getTime()-live.received<3600000?live:null;
