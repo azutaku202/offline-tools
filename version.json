@@ -202,10 +202,12 @@
     "./atelier422.css",
     "./atelier422.js",
     "./atelier-pages423.css",
-    "./atelier-pages423.js"
+    "./atelier-pages423.js",
+    "./atelier-context427.js",
+    "./atelier-rail-hints427.js"
   ],
   "sha256": {
-    "./index.html": "717e952b795298733fc23663d9b0b2636bd0ac781a984ec030a0c76952eb248b",
+    "./index.html": "ab170af28de045b044e97ea14103939384914f2a8681e7b49b200a53b35091e6",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -268,7 +270,7 @@
     "./arcade392.js": "45cfe2b2fc7bd29c6db71252fca22d06204c893c1a16b586d7f7fbe723a757a2",
     "./map-base392.js": "28dfd4fc167ace0e0f645d9563d62b235d47eb04630bddc6d370911822563e7f",
     "./map-inflate393.js": "2ca27e9a8dae569cdeac42752ed1aed1afeff7f19282d3cc12c0aaa54a08bc04",
-    "./map-detail393.js": "e5966f590a8407bf4e0e9002b09d12a0ca989585a1fab23c8c1a614bdc2392df",
+    "./map-detail393.js": "b8114df943b5dcc786989b39f6e5990253a95a265e6225b1b2a2774a284c06ab",
     "./map-quality394.js": "cb420ec87e6871795cea10f45feba25a3d6e404b94b189300f62c54c0b9ad10c",
     "./map-raster395.js": "2954d5c09986a23c8aea8c23f272fa8bbd35be72c1bc96caf518b8fe7a051512",
     "./map-seed396.js": "a2385fc7a9a5b83c62fbd7b29c29939850f41dcef4eb727077611f9dcf1c91a3",
@@ -399,10 +401,12 @@
     "./desk78.css": "b0f08602dc66ddfb89c39148f8df5341a6af98fc5950a3eca959a3dc5878c3ea",
     "./desk-clarity86.css": "1cae2cc6eb84fdd9680043302ed6bfb0e6d258560d50b209fca38b22794e4da7",
     "./home-launcher.css": "9909d5267704ad9a98b4c5b7d501e433c9819852e4a6cc19c0d4f4af985fac1f",
-    "./home-launcher.js": "13cdd60af6579ec7e6ccf0c0085ab9f62302a4b42ca521f5c379637bbc341298",
-    "./atelier422.css": "c807cff9b697012180aaa6b7d183534003d056d1d2b8b69acc07d6f022621313",
-    "./atelier422.js": "5c279feaf79143dca2b62fdb9089a8c9fb7f3658bfd5fb1065efb9cf63baee9c",
+    "./home-launcher.js": "b4e80c5818b68b303598c076c1c76322edc3af288a4a400e7d5ff58d45933018",
+    "./atelier422.css": "5f6457d064cb7c8eae73860f33d19bd78e4a5c6a02b55f32890e28677fe42c5f",
+    "./atelier422.js": "5fbd50e40938e56f376bdd572ef21811c0f64fa05e41d2b68d59f44f14402a27",
     "./atelier-pages423.css": "e7e10a080abfffbb0095da6e9c99096ddffdedcc354e35164a3f916d937e81dc",
-    "./atelier-pages423.js": "661b599871bbdb3b37d6f910585d8ba1b0038f5bf697102af6fd7feade97f46a"
+    "./atelier-pages423.js": "661b599871bbdb3b37d6f910585d8ba1b0038f5bf697102af6fd7feade97f46a",
+    "./atelier-context427.js": "02d69542a920be4ac891b8807ad7a3f1cd88cebb3816da38d147c4bc5a147dfe",
+    "./atelier-rail-hints427.js": "d5f0eb0466f0dba3476ebe4a0dadc17d7ec3c47c7f1473088dc4f4b22ae05b3d"
   }
 }
