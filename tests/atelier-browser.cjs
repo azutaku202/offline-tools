@@ -60,10 +60,10 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   await context.grantPermissions(['geolocation']);
   await context.addInitScript(()=>{
    localStorage.setItem('offline391-metadata-auto','deny');if(!localStorage.getItem('offline-launcher-v1'))localStorage.setItem('offline-launcher-v1',JSON.stringify({atelier422:true,atelierRegion:'hokkaido',atelierWeather:true,atelierTravel:true,atelierInertial:true}));
-   const geo=navigator.geolocation;let id=0;window.__watches=new Map();
-   geo.watchPosition=(ok,err)=>{const n=++id;window.__watches.set(n,ok);return n};
-   geo.clearWatch=n=>window.__watches.delete(n);
-   window.__sample=speed=>{const p={timestamp:Date.now(),coords:{latitude:43.06,longitude:141.35,accuracy:5,speed,altitude:20}};for(const cb of window.__watches.values())cb(p)};
+   const geo=navigator.geolocation;let id=0;window.__watches=new Map();window.__watchErrors=new Map();
+   geo.watchPosition=(ok,err)=>{const n=++id;window.__watches.set(n,ok);window.__watchErrors.set(n,err);return n};
+   geo.clearWatch=n=>{window.__watches.delete(n);window.__watchErrors.delete(n)};
+   window.__sample=(speed,extra={})=>{const p={timestamp:Date.now(),coords:{latitude:43.06,longitude:141.35,accuracy:5,speed,heading:90,altitude:20,...extra}};for(const cb of window.__watches.values())cb(p)};
    window.__motion=(x,y,z,ax=0,ay=0,az=0)=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x,y,z},acceleration:{x:ax,y:ay,z:az}}));
   });
   await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin===origin)return route.continue();if(u.hostname==='api.open-meteo.com'){assert.equal(u.searchParams.get('latitude'),'43.06');return route.fulfill({json:{current:{weather_code:73,temperature_2m:-4,is_day:1,time:Math.floor(Date.now()/1000)}}})}return route.abort()});
@@ -75,7 +75,20 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   const offsets=await page.evaluate(()=>['far','town','near'].map(k=>Math.abs(Number(document.querySelector('.at-travel-'+k).getAttribute('transform').match(/[-0-9.]+/)[0]))));assert.ok(offsets[0]>0&&offsets[0]<offsets[1]&&offsets[1]<offsets[2],JSON.stringify(offsets));
   await page.evaluate(()=>window.__motion(0,0,9.81));await page.waitForTimeout(70);await page.evaluate(()=>window.__motion(5,0,8.4));await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('.at-root').style.getPropertyValue('--at-gravity-x')))>0.5);
   await page.evaluate(()=>window.__sample(0));await page.waitForFunction(()=>document.querySelector('.at-root').dataset.travel==='still');
+  // Exercise actual rendering with deterministic mapped geometry evidence (no live location).
+  await page.evaluate(()=>{window.__envMatch='rail';window.OfflineAtelierContext.lookup=async()=>({map:window.__envMatch==='surface'?{surface:{distance:1,kind:'rail'}}:window.__envMatch==='station'?{tunnel:{distance:2,kind:'rail'},station:{distance:12}}:{tunnel:{distance:2,kind:window.__envMatch}},hint:null})});
+  await page.waitForTimeout(2400);await page.evaluate(()=>window.__sample(18));await page.waitForTimeout(2400);await page.evaluate(()=>window.__sample(18));
+  await page.waitForFunction(()=>document.querySelector('.at-root').dataset.environment==='underground');
+  assert.equal(await page.locator('.at-root').getAttribute('data-tunnel-kind'),'rail');
+  await page.waitForTimeout(550);assert.equal(await page.locator('.at-underground').evaluate(x=>getComputedStyle(x).visibility),'visible');
+  assert.equal(await page.locator('.at-under-rail').evaluate(x=>getComputedStyle(x).display),'inline');
+  await page.evaluate(()=>{for(const cb of window.__watchErrors.values())cb({code:2})});
+  assert.equal(await page.locator('.at-root').getAttribute('data-environment'),'underground');
+  await page.waitForTimeout(2400);await page.evaluate(()=>{window.__envMatch='station';window.__sample(0)});await page.waitForFunction(()=>document.querySelector('.at-root').dataset.undergroundStation==='yes');
+  assert.equal(await page.locator('.at-under-station').evaluate(x=>getComputedStyle(x).display),'inline');
+  await page.evaluate(()=>window.__sample(2000,{accuracy:500}));assert.equal(await page.locator('.at-root').getAttribute('data-environment'),'underground');
+  await page.waitForTimeout(2400);await page.evaluate(()=>{window.__envMatch='surface';window.__sample(10)});await page.waitForTimeout(2400);await page.evaluate(()=>window.__sample(10));await page.waitForFunction(()=>document.querySelector('.at-root').dataset.environment==='surface');
   await page.locator('[data-at-tile="measure"]').click();await page.waitForFunction(()=>window.__watches.size===0);assert.equal(await page.locator('.at-root').getAttribute('data-paused'),'true');assert.equal(errors.length,0,errors.join('\n'));
-  console.log('Travel, gravity, weather and sensor lifecycle: pass');await context.close();
+  console.log('Travel, gravity, weather, tunnel entry/station/exit, GPS loss and sensor lifecycle: pass');await context.close();
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
