@@ -486,3 +486,7 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-da
 .at-studio[data-environment=underground] :is(.at-birds,.at-river-glints,.at-snowflakes,.at-weather-rain,.at-clouds){animation-play-state:paused!important}
 .at-studio[data-motion=off] .at-underground{transition:none!important}
 @media(prefers-reduced-motion:reduce){.at-studio .at-underground{transition:none!important}}
+
+/* Underground interiors, including stationary places rather than only transportation. */
+.at-studio .at-underground :is(.at-under-room,.at-under-mall,.at-under-parking){display:none}
+.at-studio[data-tunnel-kind=room] .at-underground .at-under-room,.at-studio[data-tunnel-kind=mall] .at-underground .at-under-mall,.at-studio[data-tunnel-kind=parking] .at-underground .at-under-parking{display:inline}
