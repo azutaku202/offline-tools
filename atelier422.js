@@ -287,7 +287,7 @@ function mount(host,api){
   }catch{}finally{starting=false}
  }
  function stopSensors(){
-  watchEpoch++;contextEpoch++;contextQueued=null;lastContextQuery=0;if(watch!==null){try{root.navigator?.geolocation?.clearWatch(watch)}catch{}watch=null}
+  watchEpoch++;contextEpoch++;contextQueued=null;lastContextQuery=0;contextApi?.releaseLocal?.();if(watch!==null){try{root.navigator?.geolocation?.clearWatch(watch)}catch{}watch=null}
   if(sensorListening){root.removeEventListener?.('devicemotion',onMotion);sensorListening=false}
   if(travelFrame)root.cancelAnimationFrame?.(travelFrame);travelFrame=0;lastFrame=0;targetSpeed=0;visualSpeed=0;lastSample=0;travelLast=null;sensor=null;sensorAt=0;tiltX=0;tiltY=0;depth=0;drawTravel();
  }
