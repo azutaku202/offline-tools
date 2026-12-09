@@ -147,6 +147,7 @@
     }
     if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)});if(zone===null){em.classList.add('desk-urgent-card');em.innerHTML=`<span class="desk-urgent-face"><span class="desk-icon-medal">${icon(categories[6])}</span><span class="desk-copy"><strong>防災・緊急時</strong><small>避難場所・連絡・SOS</small></span><span class="desk-urgent-arrow" aria-hidden="true">↗</span></span>`;p.querySelector('.desk-grid').append(em)}else p.append(em)}
     if(zone===null&&firstBoot&&!listMode){firstBoot=false;if(!reduced()){s.classList.add('desk-intro');skip.hidden=false;introTimer=setTimeout(stopIntro,850)}}
+    if(zone===null)window.OfflineLivingDesk?.decorate(s);
     return s;
   }
   function drawHome(){
@@ -167,7 +168,7 @@
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
     const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*66,dy=-c.y*dir*48;
-    if(next!==null&&next!==6){if(zone!==6)window.OfflineMenu420?.depart(s.querySelector('[data-desk-category="'+next+'"]'));if(window.OfflineSound)window.OfflineSound.play('drawerOpen');else window.deskSelect392?.()}stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
+    if(next!==null&&next!==6){if(zone!==6&&!s.classList.contains('living-desk'))window.OfflineMenu420?.depart(s.querySelector('[data-desk-category="'+next+'"]'));if(!s.classList.contains('living-desk')){if(window.OfflineSound)window.OfflineSound.play('drawerOpen');else window.deskSelect392?.()}}stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();window.scrollTo(0,0);const n=$('deskStage');
       window.OfflineMotionScenes?.desk(n);if(!noMotion&&!skipped){if(next!==null){window.OfflineMenu420?.arrive(n.querySelector('.desk-zone-head'));window.OfflineTheatre421?.drawer(n,next)}window.OfflineMenu420?.home(n)}
@@ -178,7 +179,7 @@
     if(noMotion){finish();return}
     pendingFinish=finish;skip.hidden=false;s.setAttribute('aria-busy','true');s.style.setProperty('--desk-x',`${dx}px`);s.style.setProperty('--desk-y',`${dy}px`);
     if(next!==null){const card=s.querySelector(`[data-desk-category="${next}"]`),grid=s.querySelector('.desk-grid');if(card&&grid){const a=card.getBoundingClientRect(),g=grid.getBoundingClientRect();card.style.setProperty('--card-x',`${g.x+g.width/2-a.x-a.width/2}px`);card.style.setProperty('--card-y',`${g.y+g.height/2-a.y-a.height/2-20}px`);card.classList.add('is-selected')}}
-    s.classList.add('desk-moving');timer=setTimeout(finish,document.documentElement.dataset.ui41Motion==='calm'?120:next===null?200:260);
+    s.classList.add('desk-moving');timer=setTimeout(finish,document.documentElement.dataset.ui41Motion==='calm'?80:next===null?170:180);
   }
   // Keep all original handlers synchronous, especially iOS sensor permission requests.
   renderTiles19=function(){cancelTransition();drawHome()};
