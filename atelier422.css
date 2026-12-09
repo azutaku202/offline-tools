@@ -309,3 +309,56 @@ html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) #updateNotice3
 .ol-dialog.ol-atelier-sheet .ol-compact-row:focus-visible{outline:2px solid var(--at-sheet-accent,#537c6c);outline-offset:-3px}
 .ol-dialog.ol-atelier-sheet .ol-compact-row .ol-icon{filter:drop-shadow(0 2px 2px #595a4030)}
 .ol-dialog.ol-atelier-sheet .ol-compact-row:active .ol-icon{transform:scale(.93)}
+
+/* 4.2.6 — Legible Japanese type at every supported viewport. Keep the desk art. */
+.at-studio.at-root,.ol-dialog.ol-atelier-sheet{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP","Yu Gothic",Meiryo,system-ui,sans-serif;letter-spacing:0;line-break:strict}
+.at-studio.at-root{--at-room-text:#233c2f;--at-room-sub:#394f40}
+.at-studio .at-wordmark strong{font-size:clamp(26px,6.7vw,38px);font-weight:740;letter-spacing:.095em}
+.at-root.at-studio .at-grid .at-tile .at-tile-name{color:#233c2f!important;font-size:clamp(20px,5.35vw,25px)!important;font-weight:750;line-height:1.35;letter-spacing:.025em;text-shadow:none;max-width:100%;white-space:normal;overflow-wrap:break-word}
+.at-root.at-studio .at-utility .at-tile-name{font-size:clamp(18px,4.85vw,23px)!important;line-height:1.35;font-weight:750;letter-spacing:.025em;text-shadow:none}
+.at-root.at-studio .at-utility [data-at-tile=disaster] .at-tile-name{color:#732b25!important}
+.at-root.at-studio .at-utility [data-at-tile=settings] .at-tile-name{color:#293f32!important}
+.at-root.at-studio .at-search{font-size:16px!important;font-weight:700;color:#263e31!important;background:#fffaf0!important}
+.at-root.at-studio .at-scene-switch{font-size:14px!important;font-weight:700;line-height:1.4;letter-spacing:0;background:#fffdf4!important;color:#30483a!important;padding-inline:10px!important}
+.at-root.at-studio .at-clock-value{font-size:clamp(19px,5vw,24px);font-weight:750;line-height:1.2;letter-spacing:.045em;color:#263f32;background:linear-gradient(#fffdf2,#eaf0df);padding:6px 8px}
+.at-root.at-studio .at-lamp span,.at-root.at-studio .at-clock-label{font-size:13px!important;line-height:1.3;font-weight:700;letter-spacing:.02em;color:#263d30!important;text-shadow:none!important;background:#fff9ed;border-radius:5px;padding:2px 5px}
+.at-root.at-studio .at-clock{gap:3px}
+.at-root.at-studio .at-grid .at-tile{gap:3px}
+.at-root.at-studio button:focus-visible{outline:3px solid #285a47!important;outline-offset:2px}
+.at-root.at-studio .at-lamp:focus-visible,.at-root.at-studio .at-clock:focus-visible{outline-color:#fffdf0!important;box-shadow:0 0 0 5px #285a47!important}
+@media(max-width:360px){
+ .at-root.at-studio .at-grid .at-tile .at-tile-name{font-size:20px!important;letter-spacing:0}
+ .at-root.at-studio .at-utility .at-tile-name{font-size:18px!important}
+ .at-root.at-studio .at-clock-value{font-size:19px}
+ .at-root.at-studio .at-scene-switch{font-size:14px!important}
+}
+@media(max-height:740px) and (orientation:portrait){
+ .at-root.at-studio .at-grid .at-tile .at-object{height:clamp(51px,10.4dvh,74px)}
+ .at-root.at-studio .at-grid .at-tile{padding-block:2px 6px!important;gap:2px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .at-root.at-studio .at-grid .at-tile .at-tile-name{font-size:17px!important}
+ .at-root.at-studio .at-utility .at-tile-name{font-size:17px!important}
+ .at-root.at-studio .at-grid .at-tile .at-object{height:47px}
+ .at-root.at-studio .at-clock-value{font-size:19px}
+}
+.ol-dialog.ol-atelier-sheet{font-size:16px;color:#263d30!important;background:#faf7ee!important;color-scheme:light}
+.ol-dialog.ol-atelier-sheet .ol-sheet-head{background:#faf7ee!important;color:#263d30!important;position:sticky;top:0;z-index:3}
+.ol-dialog.ol-atelier-sheet .ol-sheet-head h2{font-size:clamp(23px,6.4vw,28px)!important;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+.ol-dialog.ol-atelier-sheet .ol-close{font-size:16px!important;color:#263f32!important;font-weight:700;flex:none}
+.ol-dialog.ol-atelier-sheet .ol-compact-heading{font-size:15px!important;color:#3c5445!important;line-height:1.45;letter-spacing:.025em;margin-block:17px 7px!important}
+.ol-dialog.ol-atelier-sheet .ol-compact-list{background:#fffdf7!important;border-color:#d5d7ca!important}
+.ol-dialog.ol-atelier-sheet .ol-compact-row{min-height:58px!important;color:#243d30!important;padding:9px 12px!important;border-bottom-color:#dedfd2!important;gap:12px}
+.ol-dialog.ol-atelier-sheet .ol-compact-row .ol-compact-copy{flex:1;min-width:0;gap:4px}
+.ol-dialog.ol-atelier-sheet .ol-compact-copy strong{font-size:18px!important;font-weight:700;line-height:1.45;color:#243d30!important;letter-spacing:.01em;overflow-wrap:anywhere;word-break:normal}
+.ol-dialog.ol-atelier-sheet .ol-compact-copy small{font-size:15px!important;line-height:1.5;color:#45594b!important;letter-spacing:0;overflow-wrap:anywhere}
+.ol-dialog.ol-atelier-sheet .ol-compact-chevron{color:#576e5d!important;flex:none}
+.ol-dialog.ol-atelier-sheet .ol-search-input{font-size:18px!important;min-height:48px;color:#263d30!important;background:#fffdf7!important;border-color:#a6b3a2!important}
+.ol-dialog.ol-atelier-sheet .ol-search-input::placeholder{color:#596b5c;opacity:1}
+.ol-dialog.ol-atelier-sheet :is(.ol-caption,.ol-empty,.ol-update-message){font-size:15px!important;line-height:1.65;color:#43584a!important;letter-spacing:0;overflow-wrap:anywhere}
+.ol-dialog.ol-atelier-sheet .ol-field{font-size:17px!important;line-height:1.55;color:#263d30!important;flex-wrap:wrap}
+.ol-dialog.ol-atelier-sheet .ol-field select{font-size:16px!important;max-width:100%;color:#263d30!important;min-width:0}
+.ol-dialog.ol-atelier-sheet .ol-sheet-action{font-size:17px!important;line-height:1.5;color:#2c4838!important;min-height:48px}
+.ol-dialog.ol-atelier-sheet .ol-danger{color:#822c27!important}
+.ol-dialog.ol-atelier-sheet :is(button,input,select):focus-visible{outline:2px solid #285a47!important;outline-offset:-2px}
+@media(max-width:360px){.ol-dialog.ol-atelier-sheet .ol-sheet-body{padding-inline:11px}.ol-dialog.ol-atelier-sheet .ol-compact-row{gap:8px;padding-inline:8px!important}.ol-dialog.ol-atelier-sheet .ol-compact-row .ol-icon{width:33px}}
