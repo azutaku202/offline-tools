@@ -2,8 +2,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const loadGlobal=(p,key)=>{const ctx=vm.createContext({window:{}});vm.runInContext(read(p),ctx);return ctx.window[key]};
-const loadModule=p=>{const ctx=vm.createContext({module:{exports:{}}});vm.runInContext(read(p),ctx);return ctx.module.exports};
+const ctx=vm.createContext({window:{}});
+const loadGlobal=(p,key)=>{delete ctx.module;vm.runInContext(read(p),ctx);return ctx.window[key]};
+const loadModule=p=>{ctx.module={exports:{}};vm.runInContext(read(p),ctx);const value=ctx.module.exports;delete ctx.module;return value};
 const A=loadGlobal('arcade418.js','OfflineArcade418'),O=loadModule('online412.js'),L=loadGlobal('local-scorebook.js','LocalScorebook'),C=loadModule('controls74.js');
 let count=0;
 function check(v,label){assert.ok(v,label);count++}
