@@ -5,8 +5,8 @@ const seedRng=seed=>{let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;ret
 const neutral=()=>({left:false,right:false,charge:false,x:0,y:0,target:null});
 function newMatch(kind,A,seed=Date.now()>>>0){
  if(!['bomber','breakout','pinball'].includes(kind))throw Error('Unknown game');
- const models=kind==='bomber'?[A.bomberModel({mode:'duel',online:true,time:150})]:[0,1].map(()=>kind==='pinball'?A.pinballModel({balls:3,mode:'score'}):A.breakoutModel({mode:'endless',random:seedRng(seed)}));
- return {kind,models,inputs:[neutral(),neutral()],seq:[-1,-1],act:[0,0],queued:[false,false],visible:[false,false],last:[-Infinity,-Infinity],phase:'waiting',countdown:3,remaining:kind==='bomber'?150:90,winner:null,rev:0,eventId:0,history:[[],[]],acc:0}
+ const models=kind==='bomber'?[A.bomberModel({mode:'duel',online:true,time:150,random:seedRng(seed)})]:[0,1].map(()=>kind==='pinball'?A.pinballModel({balls:3,mode:'score'}):A.breakoutModel({mode:'endless',random:seedRng(seed)}));
+ return {kind,models,inputs:[neutral(),neutral()],seq:[-1,-1],act:[0,0],queued:[false,false],visible:[false,false],last:[-Infinity,-Infinity],phase:'waiting',countdown:3,remaining:kind==='bomber'?150:90,winner:null,rev:0,eventId:0,history:[[],[]],acc:0,resumeSince:null}
 }
 function input(g,slot,d,now){
  if(slot!==0&&slot!==1||!d||d.t!=='arc-input'||!Number.isSafeInteger(d.seq)||d.seq<0||d.seq<=g.seq[slot]||!Number.isSafeInteger(d.act)||d.act<g.act[slot]||typeof d.visible!=='boolean'||!Number.isFinite(now))return false;
@@ -25,7 +25,8 @@ function collect(g){
 function end(g,winner){g.winner=winner;g.phase='done';g.queued.fill(false);g.rev++}
 function advance(g,dt,now){
  if(g.phase==='done')return;
- if(!g.visible.every(Boolean)||g.last.some(t=>now-t>TIMEOUT)){g.phase=g.countdown>0?'waiting':'paused';g.acc=0;g.queued.fill(false);g.rev++;return}
+ if(!g.visible.every(Boolean)||g.last.some(t=>now-t>TIMEOUT)){g.phase=g.countdown>0?'waiting':'paused';g.resumeSince=null;g.acc=0;g.queued.fill(false);g.inputs=[neutral(),neutral()];g.rev++;return}
+ if(g.phase==='paused'){g.queued.fill(false);g.inputs=[neutral(),neutral()];g.acc=0;if(g.last.some(t=>now-t>LEASE)){g.resumeSince=null;g.rev++;return}g.resumeSince??=now;if(now-g.resumeSince<.75){g.rev++;return}g.resumeSince=null;}
  if(g.countdown>0){g.phase='countdown';g.countdown=Math.max(0,g.countdown-dt);g.queued.fill(false);collect(g);g.rev++;return}
  g.phase='playing';g.acc+=clamp(dt,0,.12);let steps=0;
  while(g.acc>=STEP&&steps++<24&&g.phase==='playing'){
@@ -82,8 +83,8 @@ function mount(ctx,name,board,msg,status,beep){
  const keyFor=k=>({ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',' ':'charge'})[k];
  on(document,'keydown',e=>{if(!active()||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target?.tagName||''))return;const k=keyFor(e.key);if(!k)return;e.preventDefault();if(k==='charge'&&kind!=='pinball'){if(!e.repeat)action();return}keys.add(k);recompute();packet()});
  on(document,'keyup',e=>{const k=keyFor(e.key);if(!keys.delete(k))return;e.preventDefault();recompute();if(k==='charge'&&kind==='pinball')action();else packet()});
- on(root,'blur',clear);on(document,'visibilitychange',clear);
- function receive(e){if(!live)return;try{const d=JSON.parse(e.data);if(host){input(g,1,d,performance.now()/1000)}else{if(d.rev<rev)return;const v=decode(d,kind);if(v){remote=v;received=performance.now();rev=v.rev}}}catch{}}
+ on(root,'blur',clear);on(document,'visibilitychange',clear);on(root,'orientationchange',clear);on(root,'pagehide',clear);
+ function receive(e){if(!live)return;try{const d=JSON.parse(e.data);if(host){input(g,1,d,performance.now()/1000)}else{if(!Number.isSafeInteger(d.rev)||d.rev<=rev)return;const v=decode(d,kind);if(v){remote=v;received=performance.now();rev=v.rev}}}catch{}}
  function stop(){if(!live)return;live=false;clearInterval(packetTimer);clearInterval(tick);cancelAnimationFrame(raf);for(const f of clean.splice(0))f();if(dc.onmessage===receive)dc.onmessage=null;if(dc.onclose===lost)dc.onclose=null;for(const b of controls.querySelectorAll('button'))b.disabled=true;board.classList.remove('arc412-board')}
  function lost(){stop();window.dispatchEvent(new CustomEvent('offline-online-bgm-scene',{detail:'lobby'}));msg.textContent='通信が切断されました。対戦を終了して再接続してください。';status('対戦相手との通信が切断されました')}
  dc.onmessage=receive;dc.onclose=lost;
