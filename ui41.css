@@ -123,9 +123,9 @@ html.ui41.desk35[data-contrast32=high] #deskStage .desk-urgent-card{background:#
 @keyframes ui41-spark{0%{scale:.65;opacity:0}35%{scale:1.15;opacity:1}100%{scale:1;opacity:0;translate:10px -12px}}
 @keyframes ui41-ring{0%{box-shadow:0 0 0 0 #3f875f70}100%{box-shadow:0 0 0 8px #3f875f00}}
 @keyframes ui41-checkbox{0%{scale:.92}45%{scale:1.14}100%{scale:1}}
-@keyframes ui41-card-in{0%{translate:0 14px;rotate:-1.4deg;scale:.97;opacity:.84}65%{translate:0 -3px;rotate:.45deg;scale:1;opacity:1}100%{translate:0 0;rotate:0deg;scale:1;opacity:1}}
-@keyframes ui41-card-out{0%{scale:1;translate:0 0}45%{scale:1.035;translate:0 -5px}100%{scale:1;translate:0 0}}
-html.ui41[data-ui41-motion=rich] .desk-intro .desk-choice,html.ui41[data-ui41-motion=rich] .desk-arrive .desk-choice{animation:ui41-card-in .36s cubic-bezier(.2,.8,.25,1) both!important;animation-delay:calc(min(var(--tool-order,0),7)*28ms)!important}
+@keyframes ui41-card-in{0%{translate:0 -42px;rotate:-7deg;scale:.88;opacity:0}60%{translate:0 7px;rotate:1.8deg;scale:1.035;opacity:1}82%{translate:0 -3px;rotate:-.5deg;scale:.99;opacity:1}100%{translate:0 0;rotate:0deg;scale:1;opacity:1}}
+@keyframes ui41-card-out{0%{scale:1;translate:0 0}40%{scale:1.11;translate:0 -12px;rotate:-2deg}100%{scale:1.02;translate:0 0;rotate:0deg}}
+html.ui41[data-ui41-motion=rich] .desk-intro .desk-choice,html.ui41[data-ui41-motion=rich] .desk-arrive .desk-choice{animation:ui41-card-in .57s cubic-bezier(.2,.8,.25,1) both!important;animation-delay:calc(min(var(--tool-order,0),7)*23ms)!important}
 html.ui41[data-ui41-motion=rich] .desk-stage.desk-moving .desk-choice.is-selected{animation:ui41-card-out .24s ease both!important}
 html.ui41[data-ui41-motion=rich] .desk-stage.desk-moving .desk-choice:not(.is-selected){animation:none!important;opacity:1!important;filter:none!important}
 html.ui41[data-ui41-motion=rich] .desk-choice.ui41-tap .desk-icon-medal,html.ui41[data-ui41-motion=rich] .ui41-tap .tile-icon{animation:ui41-stamp .38s ease-out both!important}
@@ -138,7 +138,7 @@ html.ui41[data-ui41-motion=rich] .ui41-in{animation:ui41-float .25s ease-out bot
 html.ui41[data-ui41-motion=rich] .ui41-result{animation:ui41-ring .5s ease-out both}
 html.ui41[data-ui41-motion=rich] input[type=checkbox].ui41-tap{animation:ui41-checkbox .22s ease-out}
 html.ui41[data-ui41-motion=rich] .ui41-button-tap{animation:ui41-checkbox .20s ease-out}
-html.ui41[data-ui41-motion=rich] .desk-stage.desk-arrive .home19-grid>.tile,html.ui41[data-ui41-motion=rich] .desk-stage.desk-arrive .home19-grid>.game-link{animation:ui41-card-in .30s ease-out both!important;animation-delay:calc(min(var(--tool-order,0),6)*26ms)!important}
+html.ui41[data-ui41-motion=rich] .desk-stage.desk-arrive .home19-grid>.tile,html.ui41[data-ui41-motion=rich] .desk-stage.desk-arrive .home19-grid>.game-link{animation:ui41-card-in .52s ease-out both!important;animation-delay:calc(min(var(--tool-order,0),6)*23ms)!important}
 @media(hover:hover) and (pointer:fine){html.ui41[data-ui41-motion=rich] .desk-choice:not(.is-selected):hover,html.ui41[data-ui41-motion=rich] .desk-category-results .tile:hover,html.ui41[data-ui41-motion=rich] .shelf :is(button,a):hover{box-shadow:0 4px 0 #261a0e77,0 9px 18px #261a0e55!important}html.ui41[data-ui41-motion=rich] .desk-choice:hover .desk-icon-medal{transition:translate .16s ease;translate:0 -2px}}
 html.ui41[data-ui41-motion=calm] .desk-intro .desk-choice,html.ui41[data-ui41-motion=calm] .desk-arrive .desk-choice{animation:ui41-float .17s ease-out both!important;animation-delay:0ms!important}
 html.ui41[data-ui41-motion=calm] .desk-stage.desk-moving .desk-choice{animation:none!important;opacity:1!important}
