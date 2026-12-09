@@ -32,3 +32,16 @@ test('installer and updater agree on release and retain validation',()=>{
  const validate=new Function('hashOk',validator+';return validate')(hashOk);validate(m,m.version);
  const invalid={...m,files:[...m.files,'./invalid/f.js'],sha256:{...m.sha256,'./invalid/f.js':'a'.repeat(64)}};assert.throws(()=>validate(invalid,m.version));
 });
+
+test('bounded parallel updater drains workers before cleanup and preserves Wi-Fi abort guard',async()=>{
+ const update=read('update.js').toString('utf8'),install=read('install.html').toString('utf8');
+ const start=update.indexOf('async function runBounded('),end=update.indexOf('async function installLocked()',start);assert.ok(start>=0&&end>start);
+ const helper=update.slice(start,end);assert.ok(install.includes(helper));const run=new Function(helper+';return runBounded')();
+ let started=[],finish=[],stopped=0;
+ const pending=run([0,1,2,3,4],3,async n=>{started.push(n);await new Promise((resolve,reject)=>finish[n]={resolve,reject})},()=>stopped++);
+ assert.deepEqual(started,[0,1,2]);finish[0].reject(Error('corrupt'));
+ await Promise.resolve();await Promise.resolve();assert.equal(stopped,1);
+ let settled=false;pending.catch(()=>{settled=true});await Promise.resolve();assert.equal(settled,false);
+ finish[1].resolve();finish[2].resolve();await assert.rejects(pending,/corrupt/);assert.deepEqual(started,[0,1,2]);
+ const result=[];await run([1,2,3,4,5],3,async f=>result.push(f),()=>{throw Error('unexpected abort')});assert.deepEqual(result.sort(),[1,2,3,4,5]);
+});

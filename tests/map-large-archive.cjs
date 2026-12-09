@@ -15,6 +15,13 @@ async function run({lib,schema,packApi,reader,blob,source}){
  pass(String(new Uint8Array(await rec.blob.slice(lib.CHUNK-2,lib.CHUNK+4).arrayBuffer()))==='0,0,7,8,9,10','cross chunk exact');
  const [lon,lat]=a.h.center,z=16,x=Math.floor((lon+180)/360*2**z),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*2**z/2);
  const t=await rec.archive.tile(z,x,y),oldTile=await a.tile(z,x,y);pass(t?.length>0&&JSON.stringify(t)===JSON.stringify(oldTile),'real pilot tile roundtrip');
+ // A shared in-flight read must touch each chunk only once and preserve boundary bytes.
+ const readGate=[],gateAdapter={getBlob:k=>new Promise(resolve=>readGate.push(()=>resolve(chunks.get(k))))},fast=lib.virtualBlob(manifest,gateAdapter,packApi);
+ const cross=fast.slice(lib.CHUNK-2,lib.CHUNK+4).arrayBuffer(),overlap=fast.slice(lib.CHUNK-1,lib.CHUNK+2).arrayBuffer();
+ pass(readGate.length===2,'parallel cross-chunk reads with duplicate work eliminated');readGate.splice(0).forEach(fn=>fn());
+ pass(String(new Uint8Array(await cross))==='0,0,7,8,9,10','parallel exact bytes');pass(String(new Uint8Array(await overlap))==='0,7,8','overlap exact bytes');
+ pass((await fast.slice(0,0).arrayBuffer()).byteLength===0,'zero-length read');
+ fast.release();const after=fast.slice(0,1).arrayBuffer();pass(readGate.length===1,'release discards cached chunks');readGate.splice(0).forEach(fn=>fn());await after;
  const priorWrites=writes;await lib.installFile(padded,opts);pass(writes===priorWrites,'reuse');
  const changed=blob([source,new Uint8Array(lib.CHUNK-source.length),Uint8Array.of(7,8,9,11)]);changed.name='changed.pmtiles';
  quota=0;await reject(()=>lib.installFile(changed,opts),'quota refusal');quota=Infinity;pass(active.datasetVersion===manifest.datasetVersion,'old version intact');
