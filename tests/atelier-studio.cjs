@@ -104,3 +104,77 @@ test('motion permission is requested only by explicit control',async()=>{
  assert.equal(await at.enableInertial({DeviceMotionEvent:{requestPermission:async()=> 'denied'}}),false);
  assert.equal(await at.enableInertial({DeviceMotionEvent:{requestPermission:async()=> 'granted'}}),true);
 });
+
+const sceneContext=require('../atelier-context427.js'),railHints=require('../atelier-rail-hints427.js');
+test('derived national corridor hints retain source, geometry and scope',()=>{
+ assert.equal(railHints.routes.length,53);assert.equal(railHints.sections.length,1627);assert.match(railHints.source,/CC BY 4.0/);assert.match(railHints.source,/No tunnel/);
+ for(const s of railHints.sections){const p=sceneContext.decodePolyline(s[5]);assert.ok(p.length>=2);assert.ok(p.every(q=>q[0]>=122&&q[0]<=154&&q[1]>=20&&q[1]<=46))}
+ const q=sceneContext.decodePolyline(railHints.sections[0][5]),a=q[0],b=q[1];assert.ok(sceneContext.corridor({lat:(a[1]+b[1])/2,lon:(a[0]+b[0])/2,accuracy:8,speed:0,heading:null},railHints));
+ assert.equal(sceneContext.corridor({lat:0,lon:0,accuracy:8,speed:3},railHints),null);
+});
+test('only explicit underground transport tags qualify, not subway name or layer alone',()=>{
+ const f=props=>({layer:'streets',props});
+ assert.deepEqual(sceneContext.tags(f({kind:'subway',is_tunnel:true})),{kind:'rail',level:'tunnel'});
+ assert.deepEqual(sceneContext.tags(f({kind:'rail',layer:-1})),{kind:'rail',level:'surface'});
+ assert.deepEqual(sceneContext.tags(f({kind:'subway',is_bridge:true})),{kind:'rail',level:'surface'});
+ assert.deepEqual(sceneContext.tags(f({kind:'road',brunnel:'tunnel'})),{kind:'road',level:'tunnel'});
+ assert.deepEqual(sceneContext.tags(f({kind:'footway',location:'underground'})),{kind:'walk',level:'tunnel'});
+ assert.equal(sceneContext.tags(f({kind:'footway',tunnel:'building_passage'})),null);
+ assert.equal(sceneContext.tags(f({kind:'road',is_tunnel:true,is_bridge:true})),null);
+});
+test('local MVT line geometry matches a nearby tunnel and rejects perpendicular travel',()=>{
+ const z=16,n=2**z,x=58000,y=25800,extent=4096,cx=2100,cy=2100;
+ const ll=(a,b)=>({lon:(x+a/extent)/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*(y+b/extent)/n)))*180/Math.PI});
+ const p={...ll(cx,cy),accuracy:7,speed:12,heading:90};
+ const f={layer:'streets',type:2,extent,paths:[[[cx-500,cy],[cx+500,cy]]],props:{kind:'rail',is_tunnel:true}};
+ const m=sceneContext.scanFeatures(p,[f],z,x,y);
+ assert.ok(m.tunnel.distance<.01);assert.equal(m.tunnel.kind,'rail');
+ assert.equal(sceneContext.scanFeatures({...p,heading:0},[f],z,x,y).tunnel,null);
+ const overlap={...f,props:{kind:'road',is_tunnel:false}};
+ assert.ok(sceneContext.scanFeatures(p,[f,overlap],z,x,y).surface.distance<.01);
+});
+test('missing GPS or a nearby metro corridor alone cannot trigger underground',()=>{
+ const t=sceneContext.createTracker(),base=1700000000000;
+ const p=time=>({lat:35.7,lon:139.7,accuracy:9,heading:90,speed:18,altitude:null,altitudeAccuracy:null,time});
+ const hint={distance:2,kind:'rail'};
+ assert.equal(t.observe(p(base),{},hint,base).mode,'surface');assert.equal(t.observe(p(base+3000),{},hint,base+3000).mode,'surface');
+ t.noteMotion(1,base+6000);t.noteMotion(1,base+7000);
+ assert.equal(t.snapshot(base+18000).mode,'surface');
+ assert.equal(t.observe({...p(base+20000),accuracy:100},{tunnel:{distance:0,kind:'rail'}},null,base+20000).mode,'surface');
+});
+test('two reliable tunnel matches hold scenery through a GPS gap and return on surface evidence',()=>{
+ const t=sceneContext.createTracker(),base=1700000000000,p=(dt,extra={})=>({lat:35.7,lon:139.7,accuracy:8,heading:90,speed:15,altitude:null,altitudeAccuracy:null,time:base+dt,...extra}),tunnel={distance:2,kind:'rail'};
+ assert.equal(t.observe(p(0),{tunnel},null,base).mode,'surface');
+ assert.equal(t.observe(p(3000),{tunnel},null,base+3000).mode,'underground');
+ const hold=t.snapshot(base+19000);assert.equal(hold.mode,'underground');assert.ok(hold.held&&hold.speed>0&&hold.speed<15);
+ assert.equal(t.observe(p(22000,{speed:0,heading:null}),{tunnel,station:{distance:15}},null,base+22000).station,true);
+ assert.equal(t.observe(p(25000),{surface:{distance:1,kind:'rail'}},null,base+25000).mode,'underground');
+ assert.equal(t.observe(p(28000),{surface:{distance:1,kind:'rail'}},null,base+28000).mode,'surface');
+});
+test('conflicting surface line needs reliable relative descent, not sea level',()=>{
+ const t=sceneContext.createTracker(),base=1700000000000,p=(dt,altitude)=>({lat:35.7,lon:139.7,accuracy:6,heading:90,speed:8,altitude,altitudeAccuracy:2,time:base+dt});
+ const both={tunnel:{distance:1,kind:'road'},surface:{distance:1,kind:'road'}};
+ t.observe(p(0,60),{surface:{distance:2,kind:'road'}},null,base);
+ assert.equal(t.observe(p(3000,59),both,null,base+3000).mode,'surface');
+ assert.equal(t.observe(p(6000,58),both,null,base+6000).mode,'surface');
+ assert.equal(t.observe(p(9000,39),both,null,base+9000).mode,'surface');
+ assert.equal(t.observe(p(12000,39),both,null,base+12000).mode,'underground');
+ assert.equal(t.snapshot(base+200000).mode,'surface');
+});
+test('entry inference needs actual mapped tunnel and independent linear motion',()=>{
+ const t=sceneContext.createTracker(),base=1700000000000,p={lat:35.7,lon:139.7,accuracy:6,heading:90,speed:12,time:base};
+ t.observe(p,{tunnel:{distance:1,kind:'road'}},null,base);
+ assert.equal(t.snapshot(base+8000).mode,'surface');
+ t.noteMotion(.8,base+7500);t.noteMotion(1.2,base+8100);
+ const v=t.snapshot(base+8500);assert.ok(v.provisional);assert.equal(v.mode,'underground');
+ assert.equal(t.snapshot(base+60000).mode,'surface');
+ t.reset();assert.equal(t.snapshot(base+70000).mode,'surface');
+});
+test('all four underground art modes use unique repeating pattern identifiers',()=>{
+ const art=at.windowArt(),ids=[...art.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
+ for(const name of ['Rail','Road','Walk','Station'])assert.ok(ids.includes('atUnder'+name+'Pattern'));
+ for(const kind of ['rail','road','walk','station'])assert.ok(art.includes('at-under-'+kind));
+ assert.equal(new Set(ids).size,ids.length);
+ assert.equal(core.normalize({}).atelierEnvironment,true);
+ assert.equal(core.normalize({atelierEnvironment:false}).atelierEnvironment,false);
+});
