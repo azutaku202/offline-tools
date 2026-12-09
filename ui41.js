@@ -25,7 +25,7 @@ function settings(){const d=$('deskAccess32');if(!d||$('ui41Style'))return;const
 const messages=['机の住人：今日もおつかれさま。','机の住人：圏外でも、道具はここに。','机の住人：書類は引き出しへ。','机の住人：小さな探検に出かけよう。','机の住人：ひとやすみも大切。','机の住人：準備万端！'];
 function resident(){const stage=$('deskStage');if(!stage||stage.hasAttribute('data-zone')||stage.querySelector('.desk41-resident'))return;const plane=stage.querySelector('.desk-plane');if(!plane)return;const box=create('div');box.className='desk41-resident';const b=create('button');b.type='button';b.setAttribute('aria-label','机の住人に話しかける');const img=create('img');img.src='mascot.svg';img.alt='';img.width=32;img.height=32;b.append(img);const text=create('p','机の住人：タップしてみよう。');text.setAttribute('role','status');let n=-1;b.addEventListener('click',()=>{n=(n+1)%messages.length;text.textContent=messages[n];animate(b,'ui41-tap',520)});box.append(b,text);plane.append(box)}
 function syncTabs(){if(route!=='tools')return;for(const b of document.querySelectorAll('nav button[data-tab]')){const section=$(b.dataset.tab);if(section)b.setAttribute('aria-pressed',String(!section.hidden))}}
-function homeRefresh(){sync();settings();resident()}
+function homeRefresh(){sync();settings();resident();window.OfflineMotionScenes?.desk($('deskStage'));window.OfflineMotionScenes?.settings($('deskAccess32'))}
 function observe(id,fn,options={childList:true}){const e=$(id);if(e)new MutationObserver(fn).observe(e,options)}
 function appear(e){if(e&&!e.hidden)animate(e,route==='tools'||route==='vault'?'ui41-paper-in':'ui41-in',320)}
 // Observe only selected containers; no global animation of GPS readings or gameplay boards.
