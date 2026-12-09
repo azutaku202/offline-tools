@@ -71,8 +71,9 @@ function corridor(p,data){
 }
 function altitude(p){return finite(p?.altitude)&&finite(p?.altitudeAccuracy)&&p.altitudeAccuracy>=0&&p.altitudeAccuracy<=7&&Math.abs(p.altitude)<30000}
 function createTracker(){
- let mode='surface',kind='walk',station=false,last=0,confirmed=0,entered=0,count=0,exitCount=0,ref=null,lastCandidate=0,lastExit=0,knownSpeed=0,lastSpeed=0;
- function reset(){mode='surface';kind='walk';station=false;last=confirmed=entered=count=exitCount=lastCandidate=lastExit=knownSpeed=lastSpeed=0;ref=null}
+ let mode='surface',kind='walk',station=false,last=0,confirmed=0,entered=0,count=0,exitCount=0,ref=null,lastCandidate=0,lastExit=0,knownSpeed=0,lastSpeed=0,entry=null,motionTimes=[],provisional=false;
+ function reset(){mode='surface';kind='walk';station=false;last=confirmed=entered=count=exitCount=lastCandidate=lastExit=knownSpeed=lastSpeed=0;ref=null;entry=null;motionTimes=[];provisional=false}
+ function noteMotion(magnitude,now=Date.now()){if(!finite(magnitude)||magnitude<.18||magnitude>7||!finite(now))return;motionTimes=motionTimes.filter(t=>now-t<8000&&t<=now);if(!motionTimes.length||now-motionTimes.at(-1)>400)motionTimes.push(now);if(motionTimes.length>12)motionTimes.shift()}
  function observe(p,match={},hint=null,now=Date.now()){
   if(!valid(p)||!finite(p.time)||p.time<=last||p.time>now+1000||now-p.time>15000)return snapshot(now);
   last=p.time;
@@ -85,14 +86,14 @@ function createTracker(){
   const competing=!!(surface&&tunnel&&surface.distance<=tunnel.distance+Math.max(8,p.accuracy*.6));
   const tunnelMatch=!!(tunnel&&tunnel.distance<=Math.max(14,p.accuracy+8)&&(motion&&(!competing||descended)||descended));
   const hintMatch=!!(!tunnel&&hint&&descended&&motion&&p.speed>=3.5&&!surface);
-  const positive=tunnelMatch||hintMatch;
+  const positive=tunnelMatch||hintMatch;entry=tunnelMatch&&motion&&p.speed>=4&&(!competing||descended)?{time:now,kind:tunnel.kind}:null;
   if(positive){
    if(!lastCandidate||p.time-lastCandidate>30000)count=0;
    if(!lastCandidate||p.time-lastCandidate>=1200){count++;lastCandidate=p.time}
    exitCount=0;
    if(count>=(hintMatch?3:2)){
     if(mode!=='underground')entered=now;
-    mode='underground';kind=tunnelMatch?tunnel.kind:'rail';confirmed=now;station=kind==='rail'&&!!match.station&&match.station.distance<45&&finite(p.speed)&&p.speed<2.2;
+    mode='underground';provisional=false;kind=tunnelMatch?tunnel.kind:'rail';confirmed=now;station=kind==='rail'&&!!match.station&&match.station.distance<45&&finite(p.speed)&&p.speed<2.2;
    }
   }else if(mode==='underground'){
    const surfaceClear=!!surface&&(!tunnel||surface.distance+Math.max(12,p.accuracy)<tunnel.distance);
@@ -110,12 +111,13 @@ function createTracker(){
   return snapshot(now);
  }
  function snapshot(now=Date.now()){
-  if(mode==='underground'&&now-confirmed>180000){mode='surface';station=false;count=0;confirmed=0;entered=0;exitCount=0;ref=null}
+  if(mode==='surface'&&entry&&now-entry.time>=7000&&now-entry.time<=22000&&motionTimes.filter(t=>t>=entry.time&&now-t<8000).length>=2){mode='underground';kind=entry.kind;station=false;entered=confirmed=now;provisional=true;entry=null}
+  if(mode==='underground'&&now-confirmed>(provisional?45000:180000)){mode='surface';station=false;count=0;confirmed=0;entered=0;exitCount=0;ref=null}
   let speed=null;
   if(mode==='underground'&&lastSpeed&&now-lastSpeed>10000&&now-lastSpeed<60000&&!station)speed=knownSpeed*clamp(1-(now-lastSpeed-10000)/50000,0,1);
-  return {mode,kind,station,held:mode==='underground'&&now-last>12000,speed};
+  return {mode,kind,station,held:mode==='underground'&&now-last>12000,provisional:mode==='underground'&&provisional,speed};
  }
- return {observe,snapshot,reset};
+ return {observe,snapshot,reset,noteMotion};
 }
 const pendingScripts=new Map();
 function script(name,env=root){
