@@ -1,0 +1,9 @@
+/* A self-contained optional play space, below the useful menu. */
+html.ui41.desk35.desk39 #deskStage.living-desk .resident87{margin:10px 0 0;padding:9px 10px;background:#fffefa;color:#263d34;border:1px solid #bdc9c1;border-radius:12px;min-width:0;box-shadow:none}
+html.ui41.desk35.desk39 #deskStage.living-desk .resident87[hidden],.resident87 .r87-actions[hidden]{display:none!important}
+.r87-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:0 0 6px}.r87-name{font-size:14px;font-weight:750;flex:none}.r87-status{font-size:12px;font-variant-numeric:tabular-nums;color:#4e635b;text-align:right;margin-left:auto;min-width:0}.r87-control{color:#263d34!important;background:#f4f7f0!important;border:1px solid #aebdb3!important;min-height:44px;min-width:44px;border-radius:9px!important;padding:7px 11px!important;font-size:13px!important;font-weight:700;box-shadow:none!important;touch-action:manipulation}
+.r87-bar>.r87-control{margin-left:auto}.r87-status:not(:empty)+.r87-control{margin-left:0}
+.r87-canvas{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:1px solid #c7c0ac;border-radius:9px;box-sizing:border-box;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.resident87[data-expanded=true] .r87-canvas{touch-action:none;max-width:660px}.r87-canvas:active{cursor:grabbing}.r87-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:8px}.r87-actions .r87-control:first-child{color:#fff!important;background:#245843!important;border-color:#245843!important}
+@media(max-width:360px){.r87-bar{gap:5px}.r87-control{padding:6px 8px!important}.r87-status{font-size:11px}.r87-name{font-size:13px}}
+html[data-contrast32=high] #deskStage .resident87{border:2px solid #142a20!important}.resident87 :focus-visible{outline:3px solid #075fa9!important;outline-offset:2px}
