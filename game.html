@@ -7872,9 +7872,9 @@ const ftLevels69=[['very-easy','めっちゃやさしい'],['easy','やさしい
 const ftLevel69=v=>{const i=ftLevels69.findIndex(q=>q[0]===v);return i<0?2:i};
 const ftMenu69=ftMenu;ftMenu=function(){const r=ftMenu69();const form=panel.querySelector('.ft-form');if(form&&!form.querySelector('#ftCpu69')){const label=document.createElement('label');label.textContent='CPUの強さ（能力値補正なし）';const select=document.createElement('select');select.id='ftCpu69';for(const [v,name] of ftLevels69){const o=document.createElement('option');o.value=v;o.textContent=name;select.append(o)}let saved='normal';try{saved=localStorage.getItem('starcore-cpu69')||'normal'}catch{}select.value=ftLevels69.some(q=>q[0]===saved)?saved:'normal';select.addEventListener('change',()=>{try{localStorage.setItem('starcore-cpu69',select.value)}catch{}});label.append(select);form.append(label)}return r;};
 const ftOptions69=ftOptions;ftOptions=function(final=false){return {...ftOptions69(final),cpuDifficulty:root.querySelector('#ftCpu69')?.value||'normal'}};
-const ftThink69=ft05Think;ft05Think=function(a,z,s,dt){const tier=ftLevel69(ft?.opts?.cpuDifficulty),r=ftThink69(a,z,s,dt);if(tier===2||!ft||r.moved||a.local||a.remote||a.death||ft08Busy(a))return r;
+const ftThink69=ft05Think;ft05Think=function(a,z,s,dt){const tier=ftLevel69(ft?.opts?.cpuDifficulty);if(tier===5&&!a.local&&!a.remote)a.aiT=0;const r=ftThink69(a,z,s,dt);if(tier===2||!ft||r.moved||a.local||a.remote||a.death||ft08Busy(a))return r;
  if(tier<2){a.slow69=(a.slow69||0)+dt;const scale=tier===0?.48:.76;r.dx*=scale;r.dy*=scale;const period=tier===0?.85:.32;if(r.attackNow&&a.slow69<period)r.attackNow=false;else if(r.attackNow)a.slow69=0;if(tier===0)r.dashNow=false;return r}
- if(tier>=4){a.aiT=Math.min(a.aiT||0,tier===5?.13:.35);if(ft.phase==='field'&&a.goal&&a.goal.exit&&z.items.some(q=>!q.dead&&(q.kind==='part'||q.kind==='sword')&&dist(a,q)<230)){a.goal=null;a.aiT=0}}
+ if(tier>=4){a.aiT=Math.min(a.aiT||0,tier===5?0:.35);if(ft.phase==='field'&&a.goal&&a.goal.exit&&z.items.some(q=>!q.dead&&(q.kind==='part'||q.kind==='sword')&&dist(a,q)<230)){a.goal=null;a.aiT=0}}
  if(a.sword==='gigan'||!['field','final'].includes(ft.phase)||ft.phase==='final'&&!['death','gigan','survival','royale'].includes(ft.rule)||a.aiEvade>0)return r;
  const foes=ft.actors.filter(b=>ft05Enemy(a,b)&&!ft05Inv(b));const foe=foes.sort((b,c)=>dist(a,b)+(b.hp/b.max)*35-dist(a,c)-(c.hp/c.max)*35)[0];if(!foe)return r;const d=dist(a,foe);
  if(d>s.reach+55||a.hp/a.max<.28||!['hunt','part-hunt','dodge'].includes(a.aiMode)&&ft.phase==='field')return r;
@@ -8047,7 +8047,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft34GuestRenderBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft34GuestRenderBase(q);if(q?.ctx&&q.snap&&!q.snap.intro&&!q.snap.finishSeq&&!q.snap.defeat31){const old=g;g=q.ctx;try{ft34DrawFX(q.snap,q.snap.zone);}finally{g=old;}}return r;};
 
 
- // 4.2.16: staggered relic arrivals and autonomous wild swords.
+ // 4.2.17: staggered relic arrivals and autonomous wild swords.
  // Explicit all/two/one modes retain the selected total; random uses weighted counts.
  function ft35Plan(mode,duration,random=Math.random){
   const total=Math.max(30,Number(duration)||300),normal=['drag','hydra','leo'];
@@ -8140,7 +8140,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  };
  const ft35InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft35InspectBase();return r&&ft?{...r,legendQueue35:(ft.legendQueue35||[]).map(q=>({...q})),wild35:ft33Targets(ft).filter(e=>e.ftWild).map(e=>({kind:e.ftWild,zone:e.ftZone,hp:e.hp,phase:e.wild35?.phase}))}:r;};
 
- // FIELD TRIAL 4.2.16: varied pickups and objective races; existing entity caps stay unchanged.
+ // FIELD TRIAL 4.2.17: varied pickups and objective races; existing entity caps stay unchanged.
  const FT36_ITEMS={
   regen:{name:'生命の結晶',icon:'命',color:'#56e8aa'},
   fury:{name:'闘志の紋章',icon:'剣',color:'#ff936e'},
@@ -8262,7 +8262,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft36InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft36InspectBase();return r&&ft?{...r,mission36:ft.mission36?JSON.parse(JSON.stringify(ft.mission36)):null}:r;};
  const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションは6種類：流星群・レアコンテナ・金色の敵の追跡・野生の伝説剣・エリア踏破・陣地占領。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
 
- // FIELD TRIAL 4.2.16: one mission per distinct activity.
+ // FIELD TRIAL 4.2.17: one mission per distinct activity.
  const FT37_CATALOG=Object.freeze([
   {id:0,activity:'meteor-dodge',min:30},
   {id:2,activity:'fleeing-gold',min:34},
@@ -8395,7 +8395,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  };
  const ft38SnapBase=sc09Snapshot;sc09Snapshot=function(slot){const q=ft38SnapBase(slot);if(q){q.eventSpan38=ft.eventSpan38;q.fx38=(ft.fx38||[]).filter(v=>v.zone===q.zone).slice(-18);if(q.mission36)q.mission36.visited=ft.mission36?.visited||{};}return q;};
 
- // 4.2.16 actor-local pickups: retain the gameplay's original reservation/commit timing.
+ // 4.2.17 actor-local pickups: retain the gameplay's original reservation/commit timing.
  // A visual stack always stays inside the playfield, above or beside the recipient.
  function ft39Layout(x,y,air,icons,lines,parts){
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),bodyY=y-air,rows=Math.ceil(parts/6),
@@ -8424,7 +8424,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  }
  const ft39TickBase=ftTick;ftTick=function(dt){const f=ft,r=ft39TickBase(dt);if(f&&f===ft)for(const a of f.actors){if(a.ft07Fx?.length)a.ft07Fx=a.ft07Fx.filter(v=>v.until>f.elapsed);if(a.pickup39?.length)a.pickup39=a.pickup39.filter(v=>v.until>f.elapsed);}return r;};
 
- // 4.2.16: two unobtrusive terrain regions, real pathfinding and decision-based CPU improvements.
+ // 4.2.17: two unobtrusive terrain regions, real pathfinding and decision-based CPU improvements.
  function ft40Terrain(id){
   if(id===1)return [{kind:'wind',x:490,y:335,rx:175,ry:61,factor:1.12}];
   if(id===6)return [{kind:'shallows',x:472,y:340,rx:165,ry:64,factor:.86}];
@@ -8481,11 +8481,13 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   if(a.levels&&Object.hasOwn(a.levels,k)){const l=a.levels[k];if(l>=50)return -Infinity;return (k==='attack'?98:k==='speed'||k==='charge'?90:k==='defense'||k==='hp'?84:63)*(1-l*.009);}
   return k&&k!=='coin'&&k!=='ring'?45:-Infinity;
  }
+ function ft41DecisionInterval(tier){return [0,0,.42,.26,.14,0][tier]??.42;}
+ function ft41RouteInterval(tier){return tier===5?0:.30;}
  function ft40Direction(a,target,z){
   const distance=ft40Distance(a,target);if(distance<5)return [0,0];
   if(ft40LineClear(a,target,z.obs||[]))return norm(target.x-a.x,target.y-a.y);
   let nav=a.nav40;if(!nav||nav.zone!==z.id||ft.elapsed>=nav.until||ft40Distance(nav.target,target)>30||!nav.path.length){
-   nav=a.nav40={zone:z.id,target:{x:target.x,y:target.y},until:ft.elapsed+.30,path:ft40Path(a,target,z.obs||[])};
+   nav=a.nav40={zone:z.id,target:{x:target.x,y:target.y},until:ft.elapsed+ft41RouteInterval(ftLevel69(ft.opts?.cpuDifficulty)),path:ft40Path(a,target,z.obs||[])};
   }
   while(nav.path.length>1&&ft40Distance(a,nav.path[0])<18)nav.path.shift();
   const pnt=nav.path[0];if(pnt&&ft40LineClear(a,pnt,z.obs||[]))return norm(pnt.x-a.x,pnt.y-a.y);
@@ -8542,9 +8544,9 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   if(foe&&(!field&&f.rule==='death'||close&&hp>.30||field&&w&&ft40Distance(a,foe)<265||field&&hp>.55&&st.atk>=ftStats(foe).atk*1.17&&ft40Distance(a,foe)<190))return ft40CombatTarget(a,z,st,foe,tier,dt);
   if(!field&&f.rule==='hill'){if(z.id!==4)return ft40Exit(a,z,4)||ft40ThinkBase(a,z,st,dt);const point={x:480,y:335},[dx,dy]=ft40Direction(a,point,z);a.aiMode='hill';return {dx,dy,attackNow:false,dashNow:false};}
   if(!field&&['boss','royale','survival'].includes(f.rule)&&mobs.length){const enemy=mobs.slice().sort((b,c)=>(f.rule==='boss'?(b.type==='boss'?-500:0)-(c.type==='boss'?-500:0):0)+ft40Distance(a,b)-ft40Distance(a,c))[0];return ft40CombatTarget(a,z,st,enemy,tier,dt);}
-  const refresh=[0,0,.42,.26,.14,.08][tier],valid=q=>q&&ft05ItemAllowed(a,q)&&(z.items.includes(q)||z.boxes.includes(q))&&Number.isFinite(ft40PickupValue(a,q,field,f.rule));
+  const refresh=ft41DecisionInterval(tier),valid=q=>q&&ft05ItemAllowed(a,q)&&(z.items.includes(q)||z.boxes.includes(q))&&Number.isFinite(ft40PickupValue(a,q,field,f.rule));
   let plan=a.plan40;
-  if(!plan||plan.zone!==z.id||f.elapsed>=plan.until||!valid(plan.target)){
+  if(tier===5||!plan||plan.zone!==z.id||f.elapsed>=plan.until||!valid(plan.target)){
    const pool=z.items.concat(z.boxes).filter(q=>valid(q));
    const score=q=>ft40PickupValue(a,q,field,f.rule)-ft40Distance(a,q)*.23-(ft40LineClear(a,q,z.obs||[])?0:15);
    pool.sort((b,c)=>score(c)-score(b));const best=pool[0];plan=a.plan40={zone:z.id,until:f.elapsed+refresh,target:best&&score(best)>-5?best:null};
