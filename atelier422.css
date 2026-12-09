@@ -253,4 +253,7 @@ html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) body{backgroun
 
 /* Routine update checks stay in settings; an available release remains visible. */
 html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) #updateNotice36:has(#updateDownload36[hidden]):has(#updateLater391[hidden]){display:none!important}
-.at-studio .at-root[data-motion=off] .at-contact-shadow{transition:none!important}
+.at-studio.at-root[data-motion=off] .at-contact-shadow{transition:none!important}
+
+.at-studio :is(.at-map-needle,.at-cog-large,.at-cog-small){transform-box:fill-box;transform-origin:center}
+.at-studio .at-gauge-needle{transform-box:fill-box;transform-origin:25% 73%}
