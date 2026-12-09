@@ -46,3 +46,6 @@ const css=make('style');css.textContent='.omj-ring,.omj-edge,.omj-banner{positio
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',stop);matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{if(blocked())stop()});new MutationObserver(()=>{if(blocked())stop()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion19','data-ui41-motion','data-game-motion46']});
 window.OfflineJuice=Object.freeze({game,title,starPanel,desk,award,record,resultRows,ring,banner,edge,local,stop,events:Object.freeze(Object.keys(events)),impacts:Object.freeze(Object.keys(impacts))});
 })();
+
+/* STAR CORE only: local rule tutorial, part of the offline release. */
+(()=>{if(!document.getElementById('starGame')||window.OfflineTutorial20||document.querySelector('script[src="game-tutorial4220.js"]'))return;const s=document.createElement('script');s.src='game-tutorial4220.js';document.head.append(s)})();
