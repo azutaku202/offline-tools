@@ -88,7 +88,16 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   assert.equal(await page.locator('.at-under-station').evaluate(x=>getComputedStyle(x).display),'inline');
   await page.evaluate(()=>window.__sample(2000,{accuracy:500}));assert.equal(await page.locator('.at-root').getAttribute('data-environment'),'underground');
   await page.waitForTimeout(2400);await page.evaluate(()=>{window.__envMatch='surface';window.__sample(10)});await page.waitForTimeout(2400);await page.evaluate(()=>window.__sample(10));await page.waitForFunction(()=>document.querySelector('.at-root').dataset.environment==='surface');
+  // Stationary non-rail facilities use their own actual SVG scenes.
+  await page.evaluate(()=>{window.OfflineAtelierContext.lookup=async()=>({map:{facility:{kind:window.__envMatch,distance:2}},hint:null})});
+  for(const kind of ['room','mall','parking']){
+   await page.waitForTimeout(2300);await page.evaluate(k=>{window.__envMatch=k;window.__sample(0)},kind);
+   await page.waitForTimeout(2300);await page.evaluate(()=>window.__sample(0));
+   await page.waitForFunction(k=>document.querySelector('.at-root').dataset.environment==='underground'&&document.querySelector('.at-root').dataset.tunnelKind===k,kind);
+   assert.equal(await page.locator('.at-under-'+kind).evaluate(x=>getComputedStyle(x).display),'inline');
+   assert.equal(await page.locator('.at-under-rail').evaluate(x=>getComputedStyle(x).display),'none');
+  }
   await page.locator('[data-at-tile="measure"]').click();await page.waitForFunction(()=>window.__watches.size===0);assert.equal(await page.locator('.at-root').getAttribute('data-paused'),'true');assert.equal(errors.length,0,errors.join('\n'));
-  console.log('Travel, gravity, weather, tunnel entry/station/exit, GPS loss and sensor lifecycle: pass');await context.close();
+  console.log('Travel, gravity, weather, tunnel entry/station/exit, stationary underground facilities, GPS loss and sensor lifecycle: pass');await context.close();
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
