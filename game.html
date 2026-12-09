@@ -7808,8 +7808,9 @@ const ftThink69=ft05Think;ft05Think=function(a,z,s,dt){const tier=ftLevel69(ft?.
  const ftOptsHand71=ftOptions;ftOptions=function(final=false){return {...ftOptsHand71(final),handicap:root.querySelector('#ftHand71')?.value||'none'}};
  const ftStartHand71=ftStart;ftStart=function(opts={}){const out=ftStartHand71(opts);if(ft&&['p1','p2'].includes(opts.handicap)){for(const a of ft.actors){if(opts.handicap==='p1'?a.id===0:a.id!==0){a.levels.charge=Math.min(50,(a.levels.charge||0)+4);a.levels.turn=Math.min(50,(a.levels.turn||0)+4)}}ftApply();ftAnnounce('ハンデ：'+(opts.handicap==='p1'?'P1':'相手')+' 初期チャージ・ターン強化',2)}return out};
  window.OfflineTrophies?.refreshStory(true);const persistAward72=persistProgress;persistProgress=function(){const result=persistAward72();if(storyHandicap71==='none'&&!debugUnlock&&!practiceMode)window.OfflineTrophies?.refreshStory(false);return result};
+ const juiceSfx79=sfx;sfx=function(name,o){if(effectsLevel>=1&&state==='play'&&['heavy','guard','burst','kill','explode','bossfall'].includes(name))window.OfflineJuice?.game(cv,name,'star');return juiceSfx79(name,o)};const juiceMenu79=menu;menu=function(html,s){window.OfflineJuice?.stop();const r=juiceMenu79(html,s);if(effectsLevel>=1)window.OfflineJuice?.starPanel(panel);return r};
  title();syncTouchUi();window.__starCoreBooted=true;requestAnimationFrame(frame);if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady();
  if(new URLSearchParams(location.search).get('online')==='1')ftNetMenu();
 
 })();
-</script></body></html>
+</script><script src="motion-sound.js"></script><script src="motion-engine.js"></script><script src="motion-effects.js"></script><script src="motion-scenes.js"></script><script src="motion-juice.js"></script></body></html>
