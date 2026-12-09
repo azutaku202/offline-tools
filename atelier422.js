@@ -127,7 +127,7 @@ function inertialSample(event,previous=null,angle=0){
  const base=previous?.base||g.slice(),a=linear||total?.map((x,i)=>x-g[i])||[0,0,0];
  const rawX=(g[0]-base[0])*1.4+a[0]*.7,rawY=(g[1]-base[1])*1.05+a[1]*.55;
  const rad=(Number.isFinite(angle)?angle:0)*Math.PI/180;
- const dead=x=>Math.abs(x)<.18?0:x;return {gravity:g,base,x:dead(clamp(rawX*Math.cos(rad)+rawY*Math.sin(rad),-13,13)),y:dead(clamp(-rawX*Math.sin(rad)+rawY*Math.cos(rad),-9,9)),depth:clamp((g[2]-base[2])*.0025+a[2]*.0035,-.022,.022),force:Math.hypot(...(total||g))};
+ const dead=x=>Math.abs(x)<.18?0:x;return {gravity:g,base,x:dead(clamp(rawX*Math.cos(rad)+rawY*Math.sin(rad),-13,13)),y:dead(clamp(-rawX*Math.sin(rad)+rawY*Math.cos(rad),-9,9)),depth:clamp((g[2]-base[2])*.0025+a[2]*.0035,-.022,.022),force:Math.hypot(...(total||g)),linearMagnitude:linear?Math.hypot(...linear):null};
 }
 function wrapScenery(svg){
  for(const layer of ['far','town','near']){
@@ -236,7 +236,7 @@ function mount(host,api){
  const tunnelPatterns=['Rail','Road','Walk','Station'].map(k=>win.querySelector('#atUnder'+k+'Pattern'));
  const drawEnvironment=()=>{
   const e=contextTracker?.snapshot()||{mode:'surface',kind:'walk',station:false,held:false};
-  wrap.dataset.environment=e.mode;wrap.dataset.tunnelKind=e.kind;wrap.dataset.undergroundStation=e.station?'yes':'no';
+  if(wrap.dataset.environment!==e.mode)wrap.dataset.environment=e.mode;if(wrap.dataset.tunnelKind!==e.kind)wrap.dataset.tunnelKind=e.kind;const station=e.station?'yes':'no';if(wrap.dataset.undergroundStation!==station)wrap.dataset.undergroundStation=station;
   return e;
  };
  function requestContext(sample){
@@ -271,7 +271,7 @@ function mount(host,api){
   drawTravel();
   if(visualSpeed||targetSpeed||Math.abs(tiltX-(fresh?.x||0))>.03||Math.abs(tiltY-(fresh?.y||0))>.03||fresh&&(Math.abs(tiltX)>.03||Math.abs(tiltY)>.03)||tiltX||tiltY||depth)schedule();else lastFrame=0;
  }
- const onMotion=e=>{if(!active())return;const now=Date.now();if(now-sensorAt<30)return;const next=inertialSample(e,sensor,root.screen?.orientation?.angle??root.orientation??0);if(next){sensor=next;sensorAt=now;schedule()}};
+ const onMotion=e=>{if(!active())return;const now=Date.now();if(now-sensorAt<30)return;const next=inertialSample(e,sensor,root.screen?.orientation?.angle??root.orientation??0);if(next){sensor=next;sensorAt=now;contextTracker?.noteMotion?.(next.linearMagnitude,now);drawEnvironment();schedule()}};
  async function startSensors(){
   if(!sensingActive())return;
   if(active()&&api.inertial===true&&!sensorListening&&root.addEventListener){sensorListening=true;root.addEventListener('devicemotion',onMotion,{passive:true})}
