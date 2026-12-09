@@ -16,9 +16,14 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});await page.locator('.at-studio').waitFor({state:'visible',timeout:15000});
-   const layout=await page.evaluate(()=>{const buttons=[...document.querySelectorAll('[data-at-tile]')];return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,height:innerHeight,buttons:buttons.map(x=>{const r=x.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=document.elementFromPoint(cx,cy);return {id:x.dataset.atTile,w:r.width,h:r.height,top:r.top,bottom:r.bottom,hit:!!t&&x.contains(t)}}),reduced:document.querySelector('.at-root').dataset.motion}});
+   // Exercise the existing first-run music consent rather than bypassing it.
+   const consent=page.locator('#bgmConsent55[open]');
+   if(await consent.count())await consent.getByRole('button',{name:'BGMなしで続ける',exact:true}).click();
+   await page.locator('#bgmConsent55[open]').waitFor({state:'hidden'});
+   await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
+   if(w===320||w===390||w===1440)await page.screenshot({path:'atelier-'+w+'.png'});
+   const layout=await page.evaluate(()=>{const buttons=[...document.querySelectorAll('[data-at-tile]')];return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,height:innerHeight,buttons:buttons.map(x=>{const r=x.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=document.elementFromPoint(cx,cy);return {id:x.dataset.atTile,w:r.width,h:r.height,top:r.top,bottom:r.bottom,hit:!!t&&x.contains(t),hitTarget:t?.tagName+'#'+t?.id+'.'+String(t?.className).slice(0,80)}}),reduced:document.querySelector('.at-root').dataset.motion}});
    assert.equal(layout.buttons.length,6);assert.ok(layout.scrollWidth<=layout.width+1,JSON.stringify(layout));assert.ok(layout.buttons.every(x=>x.w>=44&&x.h>=44&&x.top>=0&&x.bottom<=h+2&&x.hit),JSON.stringify(layout));assert.equal(layout.reduced,'off');
-   if(w===390||w===1440)await page.screenshot({path:'atelier-'+w+'.png'});
    const lamp=page.locator('.at-lamp'),scene=page.locator('.at-scene-switch');
    await lamp.click();assert.equal(await lamp.getAttribute('aria-pressed'),'false');
    await scene.click();assert.equal(await page.locator('.at-root').getAttribute('data-scene'),'morning');
