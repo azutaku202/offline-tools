@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
    // Test a previously installed user's normal home, without a first-install banner.
    await context.addInitScript(()=>{localStorage.setItem('offline391-metadata-auto','deny')});
    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
-   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date(2026,11,9,8,0));
    await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});await page.locator('.at-studio').waitFor({state:'visible',timeout:15000});
    // Exercise the existing first-run music consent rather than bypassing it.
    const consent=page.locator('#bgmConsent55[open]');
@@ -39,14 +39,16 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
     },selector);
     assert.ok(rows.length>0&&rows.every(x=>x.ratio>=min&&!x.image),JSON.stringify(rows));return rows;
    };
-   const checkTypography=async()=>{const rows=await checkContrast('.at-wordmark strong,.at-grid .at-tile-name,.at-utility .at-tile-name,.at-lamp span,.at-clock-label,.at-clock-value,.at-scene-switch,.at-search span',7);assert.ok(rows.every(x=>x.fits&&x.size>=(x.main?(w>h&&h<=550?17:20):x.utility?17:13)),JSON.stringify(rows));return rows};
+   const checkTypography=async()=>{const rows=await checkContrast('.at-wordmark strong,.at-grid .at-tile-name,.at-utility .at-tile-name,.at-clock-value,.at-search span',7);assert.ok(rows.every(x=>x.fits&&x.size>=(x.main?(w>h&&h<=550?17:20):x.utility?17:13)),JSON.stringify(rows));return rows};
    await checkTypography();
-   const lamp=page.locator('.at-lamp'),scene=page.locator('.at-scene-switch');
+   const lamp=page.locator('.at-lamp'),clock=page.locator('.at-clock');
+   assert.equal(await page.locator('.at-scene-switch,.at-clock-label,.at-lamp span').count(),0);
+   const contact=await page.evaluate(()=>{const a=document.querySelector('.at-lamp-foot').getBoundingClientRect(),b=document.querySelector('.at-sill').getBoundingClientRect();return {foot:a.bottom,sill:b.top,lower:b.bottom}});assert.ok(contact.foot>=contact.sill-2&&contact.foot<=contact.lower+2,JSON.stringify(contact));
    await lamp.click();assert.equal(await lamp.getAttribute('aria-pressed'),'false');
-   await scene.click();assert.equal(await page.locator('.at-root').getAttribute('data-scene'),'morning');
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.at-studio').waitFor({state:'visible'});assert.equal(await lamp.getAttribute('aria-pressed'),'false');assert.equal(await page.locator('.at-root').getAttribute('data-scene'),'morning');
-   await checkTypography();await scene.click();assert.equal(await page.locator('.at-root').getAttribute('data-scene'),'day');await checkTypography();await scene.click();assert.equal(await page.locator('.at-root').getAttribute('data-scene'),'evening');await checkTypography();await scene.click();assert.equal(await page.locator('.at-root').getAttribute('data-scene'),'night');await checkTypography();await lamp.click();await checkTypography();
-   await scene.click();await scene.click();
+   for(const [hour,scene] of [[12,'day'],[17,'evening'],[23,'night']]){await page.clock.setFixedTime(new Date(2026,11,9,hour,0));await page.reload({waitUntil:'domcontentloaded'});await page.locator('.at-studio').waitFor({state:'visible'});assert.equal(await page.locator('.at-root').getAttribute('data-scene'),scene);await checkTypography()}
+   await lamp.click();await checkTypography();
+   await clock.click();await page.locator('#detail').waitFor({state:'visible'});await page.locator('#back').click();await page.locator('.at-studio').waitFor({state:'visible'});
    const measure=page.locator('[data-at-tile="measure"]');if(motion==='no-preference'&&!mobile){const box=await measure.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();assert.equal(await measure.getAttribute('data-pressed'),'true');await page.mouse.up()}else await measure.click();await page.locator('#olDialog[open]').waitFor();assert.equal(await page.locator('#olDialogTitle').textContent(),'計測');assert.equal(await page.locator('.at-root').getAttribute('data-paused'),'true');assert.equal(await page.locator('#olDialog').getAttribute('data-at-panel'),'measure');const rowType=await page.locator('#olDialog .ol-compact-copy strong').evaluateAll(nodes=>nodes.map(n=>({size:parseFloat(getComputedStyle(n).fontSize),height:n.clientHeight,width:n.clientWidth,scroll:n.scrollWidth})));assert.ok(rowType.every(x=>x.size>=18&&x.height>=22&&x.scroll<=x.width+2),JSON.stringify(rowType));await checkContrast('#olDialog .ol-sheet-head h2,#olDialog .ol-close,#olDialog .ol-compact-heading,#olDialog .ol-compact-copy strong,#olDialog .ol-compact-chevron',7);
    await page.locator('#olDialog .ol-close').click();await page.waitForFunction(()=>document.querySelector('.at-root').dataset.paused==='false');await page.locator('[data-at-tile="tools"]').click();await page.locator('#olDialog[open]').waitFor();await page.locator('[data-at-entry="date"]').click();await page.locator('#detail').waitFor({state:'visible'});await page.locator('#back').click();await page.locator('#olDialog[open]').waitFor();assert.equal(await page.locator('#olDialogTitle').textContent(),'便利ツール');assert.equal(await page.evaluate(()=>document.activeElement?.dataset.atEntry),'date');await page.locator('#olDialog .ol-close').click();assert.equal(await page.evaluate(()=>document.activeElement?.dataset.atTile),'tools');await page.locator('[data-at-tile="settings"]').click();await page.locator('#olDialog[open]').waitFor();assert.equal(await page.locator('#olDialogTitle').textContent(),'設定');await checkContrast('#olDialog .ol-sheet-head h2,#olDialog .ol-compact-copy strong,#olDialog .ol-close',7);await page.locator('#olDialog .ol-close').click();
    await page.locator('.at-search').click();await page.locator('#olDialog input[type=search]').fill('ＱＲ');assert.ok(await page.locator('#olDialog .ol-compact-row').count()>0);assert.ok(await page.locator('#olDialog input[type=search]').evaluate(x=>parseFloat(getComputedStyle(x).fontSize)>=18));await checkContrast('#olDialog .ol-search-input,#olDialog .ol-compact-copy strong,#olDialog .ol-compact-copy small',7);await page.locator('#olDialog .ol-close').click();
@@ -54,5 +56,26 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
    if(w===390){await page.goto(origin+'/tools.html#qr',{waitUntil:'domcontentloaded'});await page.locator('button[data-tab=qr][aria-pressed=true]').waitFor();await checkContrast('body>nav button,#qrText,#qrMake,#qrSave',4.5);await page.locator('button[data-tab=image]').click();await page.locator('button[data-tab=image][aria-pressed=true]').waitFor();await checkContrast('body>nav button,#imageWidth,#imageFormat,#imageApply,#imageSave',4.5)}
    assert.equal(errors.length,0,errors.join('\n'));console.log(JSON.stringify({viewport:w+'x'+h,motion,scheme,layout,checks:'pass'}));await context.close();
   }
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'no-preference'});
+  await context.grantPermissions(['geolocation']);
+  await context.addInitScript(()=>{
+   localStorage.setItem('offline391-metadata-auto','deny');if(!localStorage.getItem('offline-launcher-v1'))localStorage.setItem('offline-launcher-v1',JSON.stringify({atelier422:true,atelierRegion:'hokkaido',atelierWeather:true,atelierTravel:true,atelierInertial:true}));
+   const geo=navigator.geolocation;let id=0;window.__watches=new Map();
+   geo.watchPosition=(ok,err)=>{const n=++id;window.__watches.set(n,ok);return n};
+   geo.clearWatch=n=>window.__watches.delete(n);
+   window.__sample=speed=>{const p={timestamp:Date.now(),coords:{latitude:43.06,longitude:141.35,accuracy:5,speed,altitude:20}};for(const cb of window.__watches.values())cb(p)};
+   window.__motion=(x,y,z,ax=0,ay=0,az=0)=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x,y,z},acceleration:{x:ax,y:ay,z:az}}));
+  });
+  await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin===origin)return route.continue();if(u.hostname==='api.open-meteo.com'){assert.equal(u.searchParams.get('latitude'),'43.06');return route.fulfill({json:{current:{weather_code:73,temperature_2m:-4,is_day:1,time:Math.floor(Date.now()/1000)}}})}return route.abort()});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});await page.locator('.at-studio').waitFor({state:'visible'});
+  const consent=page.locator('#bgmConsent55[open]');if(await consent.count())await consent.getByRole('button',{name:'BGMなしで続ける',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.at-root').dataset.weather==='snow'&&window.__watches.size>0);
+  assert.equal(await page.locator('.at-root').getAttribute('data-climate'),'snow');
+  await page.evaluate(()=>window.__sample(30));await page.waitForFunction(()=>document.querySelector('.at-root').dataset.travel==='moving');await page.waitForTimeout(300);
+  const offsets=await page.evaluate(()=>['far','town','near'].map(k=>Math.abs(Number(document.querySelector('.at-travel-'+k).getAttribute('transform').match(/[-0-9.]+/)[0]))));assert.ok(offsets[0]>0&&offsets[0]<offsets[1]&&offsets[1]<offsets[2],JSON.stringify(offsets));
+  await page.evaluate(()=>window.__motion(0,0,9.81));await page.waitForTimeout(70);await page.evaluate(()=>window.__motion(5,0,8.4));await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('.at-root').style.getPropertyValue('--at-gravity-x')))>0.5);
+  await page.evaluate(()=>window.__sample(0));await page.waitForFunction(()=>document.querySelector('.at-root').dataset.travel==='still');
+  await page.locator('[data-at-tile="measure"]').click();await page.waitForFunction(()=>window.__watches.size===0);assert.equal(await page.locator('.at-root').getAttribute('data-paused'),'true');assert.equal(errors.length,0,errors.join('\n'));
+  console.log('Travel, gravity, weather and sensor lifecycle: pass');await context.close();
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
