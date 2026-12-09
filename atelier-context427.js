@@ -30,13 +30,43 @@ function tags(f){
  if(bridge&&tunnel||p.tunnel==='building_passage'&&p.location!=='underground')return null;
  return {kind:rail?'rail':walk?'walk':'road',level:tunnel?'tunnel':'surface'};
 }
-function scanFeatures(p,features,z,x,y,result={tunnel:null,surface:null,station:null}){
+// Floor level is different from a map stacking layer. Only explicit underground
+// facilities or entirely negative floor levels are used as local hints.
+function facilityKind(f){
+ const p=f?.props||{},k=String(p.kind||p.class||p.amenity||p.shop||p.building||'').toLowerCase(),d=String(p.kind_detail||p.subclass||p.indoor||'').toLowerCase();
+ const levels=String(p.level??'').split(';').map(s=>s.trim());
+ const below=levels.length>0&&levels.every(s=>s!==''&&Number.isFinite(Number(s))&&Number(s)<0);
+ if(!(p.location==='underground'||p.parking==='underground'||p.building==='underground'||below))return null;
+ if(p.parking==='underground'||p.amenity==='parking'||/^(parking|parking_garage|garage|garages)$/.test(k)||d==='parking')return 'parking';
+ if(/^(mall|shopping_centre|shopping_center|marketplace|retail|supermarket|shop|department_store)$/.test(k)||p.shop||/^(mall|retail|shop)$/.test(d))return 'mall';
+ if(/^(corridor|footway|pedestrian|path|steps)$/.test(k)||d==='corridor')return 'walk';
+ if(/^(rail|subway|station|railway_station|subway_station|railway)$/.test(k)||p.railway)return null;
+ return ['buildings','building','pois','indoor','landuse','landuse_polygons','landuse_labels','transportation','streets','roads','transit'].includes(f?.layer)?'room':null;
+}
+function facilityDistance(p,f,point){
+ let best=Infinity,inside=false;
+ for(const path of f.paths){
+  if(!Array.isArray(path))continue;
+  const vertices=path.filter(v=>Array.isArray(v)&&v.length>=2&&finite(v[0])&&finite(v[1])).map(v=>point(v,f.extent));
+  if(!vertices.length)continue;
+  if(f.type===1){for(const q of vertices)best=Math.min(best,distance(p,{lon:q[0],lat:q[1]}));continue}
+  for(let i=1;i<vertices.length;i++){const q=segment(p,vertices[i-1],vertices[i]);if(q)best=Math.min(best,q.distance)}
+  if(f.type===3&&vertices.length>=3){
+   const a=vertices.map(q=>xy(p,q[0],q[1]));let ring=false;
+   for(let i=0,j=a.length-1;i<a.length;j=i++){const [x1,y1]=a[i],[x2,y2]=a[j];if((y1>0)!==(y2>0)&&0<(x2-x1)*(-y1)/(y2-y1)+x1)ring=!ring}
+   if(ring)inside=!inside;const q=segment(p,vertices.at(-1),vertices[0]);if(q)best=Math.min(best,q.distance)
+  }
+ }
+ return inside?0:best;
+}
+function scanFeatures(p,features,z,x,y,result={tunnel:null,surface:null,station:null,facility:null}){
  if(!valid(p)||!Array.isArray(features)||!Number.isInteger(z)||z<13||z>24)return result;
  const n=2**z,point=(v,extent)=>[(x+v[0]/extent)/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(y+v[1]/extent)/n)))*180/Math.PI];
  const limit=Math.min(55,Math.max(14,p.accuracy+12));
  for(const f of features){
   if(!f||!finite(f.extent)||f.extent<1||!Array.isArray(f.paths))continue;
   const pr=f.props||{},type=String(pr.kind||pr.railway||'');
+  const fk=facilityKind(f);if(fk&&[1,2,3].includes(f.type)){const d=facilityDistance(p,f,point);if(d<=Math.min(28,p.accuracy+10)&&(!result.facility||d<result.facility.distance))result.facility={kind:fk,distance:d}}
   if(f.type===1&&['pois','public_transport','transit'].includes(f.layer)&&(/^(station|subway_station|railway_station)$/.test(type)||pr.railway==='station')){
    for(const path of f.paths){if(!path?.[0])continue;const q=point(path[0],f.extent),d=distance(p,{lon:q[0],lat:q[1]});if(d<65&&(!result.station||d<result.station.distance))result.station={distance:d}}
   }
@@ -71,14 +101,14 @@ function corridor(p,data){
 }
 function altitude(p){return finite(p?.altitude)&&finite(p?.altitudeAccuracy)&&p.altitudeAccuracy>=0&&p.altitudeAccuracy<=7&&Math.abs(p.altitude)<30000}
 function createTracker(){
- let mode='surface',kind='walk',station=false,last=0,confirmed=0,entered=0,count=0,exitCount=0,ref=null,lastCandidate=0,lastExit=0,knownSpeed=0,lastSpeed=0,entry=null,motionTimes=[],provisional=false;
- function reset(){mode='surface';kind='walk';station=false;last=confirmed=entered=count=exitCount=lastCandidate=lastExit=knownSpeed=lastSpeed=0;ref=null;entry=null;motionTimes=[];provisional=false}
+ let mode='surface',kind='walk',station=false,last=0,confirmed=0,entered=0,count=0,exitCount=0,ref=null,lastCandidate=0,lastExit=0,knownSpeed=0,lastSpeed=0,entry=null,motionTimes=[],provisional=false,candidateKind=null;
+ function reset(){mode='surface';kind='walk';station=false;last=confirmed=entered=count=exitCount=lastCandidate=lastExit=knownSpeed=lastSpeed=0;ref=null;entry=null;motionTimes=[];provisional=false;candidateKind=null}
  function noteMotion(magnitude,now=Date.now()){if(!finite(magnitude)||magnitude<.18||magnitude>7||!finite(now))return;motionTimes=motionTimes.filter(t=>now-t<8000&&t<=now);if(!motionTimes.length||now-motionTimes.at(-1)>400)motionTimes.push(now);if(motionTimes.length>12)motionTimes.shift()}
  function observe(p,match={},hint=null,now=Date.now()){
   if(!valid(p)||!finite(p.time)||p.time<=last||p.time>now+1000||now-p.time>15000)return snapshot(now);
   last=p.time;
   if(finite(p.speed)&&p.speed>=0&&p.speed<=350){knownSpeed=p.speed;lastSpeed=now}
-  const tunnel=match?.tunnel,surface=match?.surface,near=!!hint||!!tunnel;
+  const tunnel=match?.tunnel,surface=match?.surface,facility=match?.facility,near=!!hint||!!tunnel||!!facility;
   const relative=ref&&altitude(p)&&now-ref.time<300000&&distance(p,ref)<850?ref.altitude-p.altitude:null;
   const descended=relative!==null&&relative>Math.max(9,ref.altitudeAccuracy+p.altitudeAccuracy+4);
   const climbed=relative!==null&&Math.abs(relative)<Math.max(5,p.altitudeAccuracy+ref.altitudeAccuracy);
@@ -86,20 +116,29 @@ function createTracker(){
   const competing=!!(surface&&tunnel&&surface.distance<=tunnel.distance+Math.max(8,p.accuracy*.6));
   const tunnelMatch=!!(tunnel&&tunnel.distance<=Math.max(14,p.accuracy+8)&&(motion&&(!competing||descended)||descended));
   const hintMatch=!!(!tunnel&&hint&&descended&&motion&&p.speed>=3.5&&!surface);
-  const positive=tunnelMatch||hintMatch;entry=tunnelMatch&&motion&&p.speed>=4&&(!competing||descended)?{time:now,kind:tunnel.kind}:null;
+  // Approximate indoor scenery: precise depth is not required. Repeated low-speed
+  // fixes at a mapped underground facility, or a credible local descent, suffice.
+  const slow=finite(p.speed)&&p.speed<2.2||p.speed===null;
+  const facilityMatch=!!(facility&&p.accuracy<=25&&facility.distance<=Math.max(12,p.accuracy+4)&&slow);
+  const walkingTunnel=!!(tunnel?.kind==='walk'&&p.accuracy<=20&&tunnel.distance<=Math.max(8,p.accuracy*.8)&&slow&&(!competing||descended));
+  const indoorDescent=!!(slow&&ref&&altitude(p)&&distance(p,ref)<65&&relative!==null&&relative>Math.max(5,ref.altitudeAccuracy+p.altitudeAccuracy+2));
+  const indoorMatch=facilityMatch||walkingTunnel||indoorDescent;
+  const nextKind=tunnelMatch?tunnel.kind:hintMatch?'rail':facilityMatch?facility.kind:walkingTunnel?'walk':indoorDescent?(mode==='underground'&&['room','mall','parking','walk'].includes(kind)?kind:'room'):null;
+  const positive=tunnelMatch||hintMatch||indoorMatch;entry=tunnelMatch&&motion&&p.speed>=4&&(!competing||descended)?{time:now,kind:tunnel.kind}:null;
   if(positive){
-   if(!lastCandidate||p.time-lastCandidate>30000)count=0;
+   if(!lastCandidate||p.time-lastCandidate>30000||candidateKind!==nextKind){count=0;lastCandidate=0;candidateKind=nextKind}
    if(!lastCandidate||p.time-lastCandidate>=1200){count++;lastCandidate=p.time}
    exitCount=0;
    if(count>=(hintMatch?3:2)){
     if(mode!=='underground')entered=now;
-    mode='underground';provisional=false;kind=tunnelMatch?tunnel.kind:'rail';confirmed=now;station=kind==='rail'&&!!match.station&&match.station.distance<45&&finite(p.speed)&&p.speed<2.2;
+    mode='underground';provisional=false;kind=nextKind;confirmed=now;station=kind==='rail'&&!!match.station&&match.station.distance<45&&finite(p.speed)&&p.speed<2.2;
    }
   }else if(mode==='underground'){
    const surfaceClear=!!surface&&(!tunnel||surface.distance+Math.max(12,p.accuracy)<tunnel.distance);
+   const indoor=['room','mall','parking','walk'].includes(kind),returned=indoor&&climbed&&!facilityMatch&&!walkingTunnel;
    // A slow or stationary fix in an underground station must not abruptly exit.
    if(tunnel&&kind==='rail'&&match.station&&match.station.distance<45&&p.speed!==null&&p.speed<2.2){station=true;confirmed=now;exitCount=0}
-   else if(surfaceClear&&motion&&(climbed||!near)){
+   else if(returned||surfaceClear&&(motion&&(climbed||!near)||indoor&&!facility&&!tunnel)){
     if(!lastExit||p.time-lastExit>=1200){exitCount++;lastExit=p.time}
     if(exitCount>=2){mode='surface';station=false;count=0;confirmed=0;entered=0;exitCount=0;ref=altitude(p)?{...p,time:now}:null}
    }else exitCount=0;
@@ -112,7 +151,7 @@ function createTracker(){
  }
  function snapshot(now=Date.now()){
   if(mode==='surface'&&entry&&now-entry.time>=7000&&now-entry.time<=22000&&motionTimes.filter(t=>t>=entry.time&&now-t<8000).length>=2){mode='underground';kind=entry.kind;station=false;entered=confirmed=now;provisional=true;entry=null}
-  if(mode==='underground'&&now-confirmed>(provisional?45000:180000)){mode='surface';station=false;count=0;confirmed=0;entered=0;exitCount=0;ref=null}
+  if(mode==='underground'&&now-confirmed>(provisional?45000:['room','mall','parking','walk'].includes(kind)?900000:180000)){mode='surface';station=false;count=0;confirmed=0;entered=0;exitCount=0;ref=null}
   let speed=null;
   if(mode==='underground'&&lastSpeed&&now-lastSpeed>10000&&now-lastSpeed<60000&&!station)speed=knownSpeed*clamp(1-(now-lastSpeed-10000)/50000,0,1);
   return {mode,kind,station,held:mode==='underground'&&now-last>12000,provisional:mode==='underground'&&provisional,speed};
@@ -160,7 +199,7 @@ function readCachedNational(p,result){
 }
 function releaseLocal(){tileCache.clear();cachedNational=null;noNationalUntil=0}
 async function savedMap(p){
- const result={tunnel:null,surface:null,station:null};
+ const result={tunnel:null,surface:null,station:null,facility:null};
  if(!valid(p)||!root.indexedDB||!await library())return result;
  const {Archive}=root.OFFLINE_DETAIL393,packApi=root.OFFLINE_MAP_PACKS;
  if(!readCachedNational(p,result)&&Date.now()>=noNationalUntil){
@@ -191,6 +230,6 @@ async function lookup(p){
  })().catch(()=>null)]);
  return {map,hint};
 }
-const api={segment,tags,scanFeatures,decodePolyline,corridor,createTracker,lookup,savedMap,releaseLocal};
+const api={segment,tags,facilityKind,scanFeatures,decodePolyline,corridor,createTracker,lookup,savedMap,releaseLocal};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineAtelierContext=api;
 })(typeof window!=='undefined'?window:globalThis);
