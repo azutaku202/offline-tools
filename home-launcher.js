@@ -38,7 +38,7 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
  const icon=(item)=>{const n=el('span','ol-icon');n.dataset.tone=item[2]||'slate';n.innerHTML=svg(item[1]);return n};
  const nav=$('nav37');
  if(nav){
-  function gameArt(){for(const n of nav.querySelectorAll('[data-game50]')){if(n.querySelector('.ol-icon'))continue;const id=n.dataset.game50==='star'?'star':n.dataset.game50==='online'?'online':n.dataset.game50;const a=core.C[id];if(a)n.prepend(icon(a))}}
+  function gameArt(){for(const n of nav.querySelectorAll('[data-game50]')){if(n.querySelector('.ol-icon'))continue;const id=n.dataset.game50;const a=core.C[id];if(a)n.prepend(icon(a))}}
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',gameArt,{once:true});else gameArt();new MutationObserver(gameArt).observe(nav,{childList:true});
   return;
  }
@@ -48,7 +48,7 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
  const cat={...core.C,...extra};
  const read=(store,k)=>{try{return store.getItem(k)}catch{return null}};
  let raw;try{raw=JSON.parse(read(localStorage,KEY)||'null')}catch{}
- let state=core.normalize(raw,extra);
+ let state=core.normalize(raw,extra); if(!raw&&typeof opts19!=='undefined'){state.favorites=Object.keys(cat).filter(id=>opts19.favorites.includes(cat[id][4]));}
  let idx=0;try{idx=Math.max(0,Math.min(state.pages.length-1,Number(read(sessionStorage,PAGE))||0))}catch{}
  let edit=false,modal=null,origin=null,previousFocus=null,press=null,skipClick=0,drag=null,lastPageScroll=0,noticeTimer;
  const shell=el('section','ol-shell');shell.id='olLauncher';shell.setAttribute('aria-label','OFFLINE ホーム画面');shell.hidden=home.hidden;
@@ -90,9 +90,9 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
   else{open(a[4]);if(a[4]==='track'&&$('trackCount')&&typeof db!=='undefined')$('trackCount').textContent=db.tracks.length}
   if(!core.emergency.includes(id))animateDetail(rect)
  }
- function folder(id){const f=state.folders[id];if(!f)return;sound('drawerOpen');sheet(f.label,body=>{const g=el('div','ol-folder-grid');for(const x of f.items)g.append(makeIcon(x,'folder'));if(!f.items.length)g.append(el('p','ol-empty','フォルダは空です'));body.append(g);if(id.startsWith('custom:'))body.append(btn('フォルダを編集','ol-sheet-action',()=>context(id)))})}
+ function folder(id){const f=state.folders[id];if(!f)return;if(id!=='safety')sound('drawerOpen');sheet(f.label,body=>{const g=el('div','ol-folder-grid');for(const x of f.items)g.append(makeIcon(x,'folder'));if(!f.items.length)g.append(el('p','ol-empty','フォルダは空です'));body.append(g);if(id.startsWith('custom:'))body.append(btn('フォルダを編集','ol-sheet-action',()=>context(id)))})}
  function context(id){
-  if(!Object.hasOwn(cat,id)&&!Object.hasOwn(state.folders,id))return;sound('select');
+  if(!Object.hasOwn(cat,id)&&!Object.hasOwn(state.folders,id))return;if(!core.emergency.includes(id))sound('select');
   sheet(name(id),body=>{
    const hero=el('div','ol-context-hero');hero.append(state.folders[id]?miniFolder(id):icon(item(id)),el('strong','',name(id)));body.append(hero);
    const row=(t,fn)=>body.append(btn(t,'ol-sheet-action',fn));
@@ -127,9 +127,9 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
  function statusWidgets(){const w=$('olWidgets');if(!w)return;const saved=$('offlineState')?.textContent?.trim()||'保存状況を確認中';const upd=$('updateDownload36'),stat=$('updateStatus')?.textContent?.trim()||'';const a=$('olSavedText'),u=$('olUpdateText');if(a)a.textContent=saved;if(u)u.textContent=upd&&!upd.hidden?'更新できます':!navigator.onLine?'オフライン':stat||'自動で更新確認';}
  function widget(title,key,tone,onClick){const b=btn('','ol-widget',onClick);const art=icon(['',key,tone]);b.append(art);const c=el('span','ol-widget-copy');c.append(el('strong','',title));const v=el('span','ol-widget-value','確認中');v.id=key==='cloud'?'olSavedText':'olUpdateText';c.append(v);b.append(c);return b}
  function dotsAt(n){idx=Math.max(0,Math.min(state.pages.length-1,n));remember();const dots=$('olDots');if(dots)for(const [i,b] of [...dots.children].entries())b.setAttribute('aria-current',i===idx?'page':'false')}
- function go(n,instant=false){const viewport=$('olPages');if(!viewport)return;dotsAt(n);viewport.scrollTo({left:idx*viewport.clientWidth,behavior:instant||reduced()?'auto':'smooth'})}
+ function go(n,instant=false){const viewport=$('olPages');if(!viewport||!viewport.clientWidth)return;dotsAt(n);viewport.scrollTo({left:idx*viewport.clientWidth,behavior:instant||reduced()?'auto':'smooth'})}
  function render(){
-  const scroll=$('olPages');if(scroll&&scroll.clientWidth&&Date.now()-lastPageScroll>100)idx=Math.max(0,Math.min(state.pages.length-1,idx));attrs();shell.replaceChildren();
+  idx=Math.max(0,Math.min(state.pages.length-1,idx));const scroll=$('olPages');if(scroll&&scroll.clientWidth&&Date.now()-lastPageScroll>100)idx=Math.max(0,Math.min(state.pages.length-1,idx));attrs();shell.replaceChildren();
   const top=el('div','ol-top');const word=el('div','ol-brand');word.append(el('span','','OFFLINE'));const v=el('small','','4.2.0');word.append(v);top.append(word);const action=btn(edit?'完了':'','ol-top-action',()=>{if(edit){edit=false;render()}else customize()});if(!edit){action.innerHTML=svg('edit');action.setAttribute('aria-label','ホーム画面の設定')}top.append(action);shell.append(top);
   if(state.widgets){const w=el('div','ol-widgets');w.id='olWidgets';w.append(widget('オフライン保存','cloud','cyan',()=>launch('diagnostics')),widget('アップデート','refresh','green',()=>launch('update')));shell.append(w)}
   if(edit)shell.append(el('p','ol-edit-hint','アイコンをドラッグして入れ替え。タップで移動先・フォルダを設定。'));
@@ -139,7 +139,7 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
   p.addEventListener('scroll',()=>{if(!p.clientWidth)return;lastPageScroll=Date.now();dotsAt(Math.round(p.scrollLeft/p.clientWidth))},{passive:true});p.addEventListener('keydown',e=>{if(e.target===p&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();go(idx+(e.key==='ArrowRight'?1:-1))}});
   const desired=Math.max(0,Math.min(state.pages.length-1,idx));requestAnimationFrame(()=>{if(p.isConnected)go(desired,true)});statusWidgets()
  }
- function visibility(){const show=!home.hidden;shell.hidden=!show;if(show){attrs();statusWidgets();if(origin){const target=[...shell.querySelectorAll('[data-ol-id]')].find(b=>b.dataset.olId===origin);if(target&&!reduced()&&target.animate)target.animate([{transform:'scale(.82)',opacity:.5},{transform:'scale(1.08)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:330,easing:'cubic-bezier(.2,.8,.2,1)'});origin=null}}else{closeSheet();clearPress()}}
+ function visibility(){const show=!home.hidden;shell.hidden=!show;doc.documentElement.classList.toggle('ol-home-visible',show);if(show){attrs();statusWidgets();requestAnimationFrame(()=>go(idx,true));if(origin){const target=[...shell.querySelectorAll('[data-ol-id]')].find(b=>b.dataset.olId===origin);if(target&&!reduced()&&target.animate)target.animate([{transform:'scale(.82)',opacity:.5},{transform:'scale(1.08)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:330,easing:'cubic-bezier(.2,.8,.2,1)'});origin=null}}else{closeSheet();clearPress()}}
  try{
   main.insertBefore(shell,home);doc.body.append(dialog,toast);render();doc.documentElement.classList.add('offline-launcher');new MutationObserver(visibility).observe(home,{attributes:true,attributeFilter:['hidden']});for(const id of ['offlineState','updateStatus','updateDownload36']){const n=$(id);if(n)new MutationObserver(statusWidgets).observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']})}
   root.addEventListener('online',statusWidgets);root.addEventListener('offline',statusWidgets);root.addEventListener('pageshow',()=>{visibility();if(!home.hidden)go(idx,true)});root.addEventListener('resize',()=>{if(!shell.hidden)go(idx,true)});doc.addEventListener('visibilitychange',()=>{if(doc.hidden){clearPress();closeSheet()}});
