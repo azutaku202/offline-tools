@@ -105,3 +105,5 @@ require('./field-rewards4220.cjs');
 require('./game-tutorial4220.cjs');
 
 require('./hoshiken4222.cjs');
+
+require('./hoshiken4223.cjs');
