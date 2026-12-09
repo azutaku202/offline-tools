@@ -601,4 +601,4 @@ function backGame38(){if(selectedGame)title38(selectedGame);else menu()}
 // Link-only games retain their existing internal modes, settings, and connection UI.
 for(const game of games38){const b=btn('',()=>title38(game),nav,['magnet','pinball','breakout','bomber'].includes(game.id)?'new':'');b.style.setProperty('--paper37',game.paper);b.append(el('span',game.symbol,'shelf-symbol38'),el('strong',game.name),el('small',game.desc))}for(const [name,desc,href,paper] of [['STAR CORE','ストーリー・FIELD TRIAL','game.html','#f4d7c4'],['オンライン対戦広場','フレンド対戦・ランダム対戦','versus.html','#c9dfda']]){const a=el('a');a.href=href;a.style.setProperty('--paper37',paper);a.append(el('strong',name),el('small',desc));nav.append(a)}
 
-})();</script><script src="ui41.js"></script></body></html>
+})();</script><script src="ui41.js"></script><script src="motion-engine.js"></script><script src="motion-effects.js"></script></body></html>
