@@ -49,7 +49,7 @@ logoIn:[{"opacity":0,"scale":".94"},{"opacity":1,"scale":"1"}],
 const durations={slideLeft:220,slideRight:220,slideUp:230,unfold:260,pageTurn:300,settle:280,badge:470,seal:400,glint:250,check:240,nod:320,cheer:400,blink:140,breathe:800,dodge:160,hit:140,land:220,clearLine:220,goal:460,countdown:320,finish:300,record:480,rankUp:420,mapPin:280,softPulse:400,unlock:420,numberIn:180,logoIn:420,press:120,deal:360,paper:220,stamp:360,flip:380,shake:180,pop:320,rise:240,crown:550,pulse:260,flipStone:320,recoil:160,squash:180,fade:160};
 const running=new Map();let installed=false,media=null,doc=null,observer=null;
 function mode(input={}){return input.hidden||input.emergency||input.reduced||input.motion==='off'?'off':input.motion==='calm'||input.low?'calm':'rich'}
-function currentMode(){if(!doc)return 'off';const r=doc.documentElement;return mode({hidden:doc.hidden,reduced:media?.matches,motion:r.dataset.motion19==='off'||r.dataset.ui41Motion==='off'||r.dataset.gameMotion46==='off'?'off':r.dataset.ui41Motion,emergency:!!doc.querySelector('body.emergency33,#deskStage[data-zone="6"]'),low:r.dataset.ui41Motion==='calm'})}
+function currentMode(){if(!doc)return 'off';const r=doc.documentElement;let pref={},power=null,style=null;try{pref=JSON.parse(global.localStorage?.getItem('offline19-options')||'{}')||{};power=global.localStorage?.getItem('offline19-power');style=global.localStorage?.getItem('offline-ui41-style')}catch{}const motion=r.dataset.motion19==='off'||r.dataset.ui41Motion==='off'||r.dataset.gameMotion46==='off'||pref.motion==='off'?'off':r.dataset.ui41Motion||style;return mode({hidden:doc.hidden,reduced:media?.matches,motion,emergency:!!doc.querySelector('body.emergency33,#deskStage[data-zone="6"]'),low:power==='low'||pref.power==='low'||r.dataset.ui41Motion==='calm'})}
 function cancel(el){const a=running.get(el);if(a){running.delete(el);a.cancel()}}
 function cancelAll(){for(const el of [...running.keys()])cancel(el)}
 function play(el,name,options={}){
@@ -71,8 +71,8 @@ function stagger(elements,name='deal'){return Array.from(elements).slice(0,12).m
 function install(documentRef=global.document){
  if(installed||!documentRef)return;doc=documentRef;installed=true;
  media=global.matchMedia?.('(prefers-reduced-motion: reduce)');
- const sync=()=>{if(currentMode()==='off')cancelAll()};
- doc.addEventListener('visibilitychange',sync);global.addEventListener('pagehide',cancelAll);media?.addEventListener?.('change',sync);
+ let previous=currentMode();const sync=()=>{const next=currentMode();if(next!==previous||next==='off')cancelAll();previous=next};
+ doc.addEventListener('visibilitychange',sync);global.addEventListener('pagehide',cancelAll);global.addEventListener('storage',sync);media?.addEventListener?.('change',sync);
  if(global.MutationObserver){observer=new global.MutationObserver(sync);observer.observe(doc.documentElement,{attributes:true,attributeFilter:['data-motion19','data-ui41-motion','data-game-motion46']});if(doc.body)observer.observe(doc.body,{attributes:true,attributeFilter:['class']});const stage=doc.getElementById('deskStage');if(stage)observer.observe(stage,{attributes:true,attributeFilter:['data-zone']})}
 }
 const api=Object.freeze({install,play,stagger,cancel,cancelAll,mode,currentMode,presets:Object.freeze(Object.keys(frames))});
