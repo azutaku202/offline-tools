@@ -8047,7 +8047,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft34GuestRenderBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft34GuestRenderBase(q);if(q?.ctx&&q.snap&&!q.snap.intro&&!q.snap.finishSeq&&!q.snap.defeat31){const old=g;g=q.ctx;try{ft34DrawFX(q.snap,q.snap.zone);}finally{g=old;}}return r;};
 
 
- // 4.2.17: staggered relic arrivals and autonomous wild swords.
+ // 4.2.18: staggered relic arrivals and autonomous wild swords.
  // Explicit all/two/one modes retain the selected total; random uses weighted counts.
  function ft35Plan(mode,duration,random=Math.random){
   const total=Math.max(30,Number(duration)||300),normal=['drag','hydra','leo'];
@@ -8140,7 +8140,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  };
  const ft35InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft35InspectBase();return r&&ft?{...r,legendQueue35:(ft.legendQueue35||[]).map(q=>({...q})),wild35:ft33Targets(ft).filter(e=>e.ftWild).map(e=>({kind:e.ftWild,zone:e.ftZone,hp:e.hp,phase:e.wild35?.phase}))}:r;};
 
- // FIELD TRIAL 4.2.17: varied pickups and objective races; existing entity caps stay unchanged.
+ // FIELD TRIAL 4.2.18: varied pickups and objective races; existing entity caps stay unchanged.
  const FT36_ITEMS={
   regen:{name:'生命の結晶',icon:'命',color:'#56e8aa'},
   fury:{name:'闘志の紋章',icon:'剣',color:'#ff936e'},
@@ -8262,7 +8262,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft36InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft36InspectBase();return r&&ft?{...r,mission36:ft.mission36?JSON.parse(JSON.stringify(ft.mission36)):null}:r;};
  const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションは6種類：流星群・レアコンテナ・金色の敵の追跡・野生の伝説剣・エリア踏破・陣地占領。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
 
- // FIELD TRIAL 4.2.17: one mission per distinct activity.
+ // FIELD TRIAL 4.2.18: one mission per distinct activity.
  const FT37_CATALOG=Object.freeze([
   {id:0,activity:'meteor-dodge',min:30},
   {id:2,activity:'fleeing-gold',min:34},
@@ -8395,7 +8395,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  };
  const ft38SnapBase=sc09Snapshot;sc09Snapshot=function(slot){const q=ft38SnapBase(slot);if(q){q.eventSpan38=ft.eventSpan38;q.fx38=(ft.fx38||[]).filter(v=>v.zone===q.zone).slice(-18);if(q.mission36)q.mission36.visited=ft.mission36?.visited||{};}return q;};
 
- // 4.2.17 actor-local pickups: retain the gameplay's original reservation/commit timing.
+ // 4.2.18 actor-local pickups: retain the gameplay's original reservation/commit timing.
  // A visual stack always stays inside the playfield, above or beside the recipient.
  function ft39Layout(x,y,air,icons,lines,parts){
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),bodyY=y-air,rows=Math.ceil(parts/6),
@@ -8424,7 +8424,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  }
  const ft39TickBase=ftTick;ftTick=function(dt){const f=ft,r=ft39TickBase(dt);if(f&&f===ft)for(const a of f.actors){if(a.ft07Fx?.length)a.ft07Fx=a.ft07Fx.filter(v=>v.until>f.elapsed);if(a.pickup39?.length)a.pickup39=a.pickup39.filter(v=>v.until>f.elapsed);}return r;};
 
- // 4.2.17: two unobtrusive terrain regions, real pathfinding and decision-based CPU improvements.
+ // 4.2.18: two unobtrusive terrain regions, real pathfinding and decision-based CPU improvements.
  function ft40Terrain(id){
   if(id===1)return [{kind:'wind',x:490,y:335,rx:175,ry:61,factor:1.12}];
   if(id===6)return [{kind:'shallows',x:472,y:340,rx:165,ry:64,factor:.86}];
