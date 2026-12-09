@@ -179,25 +179,25 @@ html[data-design50="vault"] main>header a{color:var(--d50-ink)!important;backgro
 }
 html[data-design50="home"] body.emergency33 #deskStage .desk-zone-head{animation:none!important}
 
-html[data-design50="games"] .d50-result-sheet{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;margin:auto;padding:14px;background:#f7faf8;color:#24372e;border:1px solid #c7d5cc;border-radius:20px;box-shadow:0 18px 60px #0006}
-html[data-design50="games"] .d50-result-sheet::backdrop{background:#0c172bc4}
-html[data-design50="games"] .d50-result-banner{display:grid;justify-items:center;gap:8px;padding:20px 12px;border-radius:14px;background:var(--d50-game-bg,#213944);color:var(--d50-game-fg,#fff);text-align:center}
-html[data-design50="games"] .d50-result-banner h2{font-size:clamp(30px,8vw,42px);font-weight:850;line-height:1.15;color:inherit;margin:0;text-shadow:none}
-html[data-design50="games"] .d50-result-game{font-size:14px;margin:0;color:inherit}
-html[data-design50="games"] .d50-result-stats{display:grid;gap:1px;background:#d6e1d9;border-radius:12px;overflow:hidden;margin:14px 0}
-html[data-design50="games"] .d50-result-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;background:#fff;padding:12px}
-html[data-design50="games"] .d50-result-stats dt{font-size:14px;color:#52635e}
-html[data-design50="games"] .d50-result-stats dd{font-size:18px;font-weight:800;margin:0;font-variant-numeric:tabular-nums;text-align:right}
-html[data-design50="games"] .d50-result-notes p{background:#e7f0e9;border:1px solid #abc5b1;color:#264a36;padding:10px;font-size:13px;border-radius:10px;margin:6px 0}
-html[data-design50="games"] .d50-result-actions{display:grid;gap:8px;margin-top:14px}
-html[data-design50="games"] .d50-result-actions button{min-height:48px!important;width:100%;box-shadow:none!important;font-size:16px}
-@media(prefers-reduced-motion:no-preference){html[data-design50="games"] .d50-result-sheet[open]{animation:d50-hero-in .2s ease-out both}}
-html[data-design50="games"][data-motion19=off] .d50-result-sheet[open]{animation:none!important}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;margin:auto;padding:14px;background:#f7faf8;color:#24372e;border:1px solid #c7d5cc;border-radius:20px;box-shadow:0 18px 60px #0006}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet::backdrop{background:#0c172bc4}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-banner{display:grid;justify-items:center;gap:8px;padding:20px 12px;border-radius:14px;background:var(--d50-game-bg,#213944);color:var(--d50-game-fg,#fff);text-align:center}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-banner h2{font-size:clamp(30px,8vw,42px);font-weight:850;line-height:1.15;color:inherit;margin:0;text-shadow:none}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-game{font-size:14px;margin:0;color:inherit}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-stats{display:grid;gap:1px;background:#d6e1d9;border-radius:12px;overflow:hidden;margin:14px 0}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;background:#fff;padding:12px}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-stats dt{font-size:14px;color:#52635e}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-stats dd{font-size:18px;font-weight:800;margin:0;font-variant-numeric:tabular-nums;text-align:right}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-notes p{background:#e7f0e9;border:1px solid #abc5b1;color:#264a36;padding:10px;font-size:13px;border-radius:10px;margin:6px 0}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-actions{display:grid;gap:8px;margin-top:14px}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-actions button{min-height:48px!important;width:100%;box-shadow:none!important;font-size:16px}
+@media(prefers-reduced-motion:no-preference){html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet[open]{animation:d50-hero-in .2s ease-out both}}
+html:is([data-design50="games"],[data-design50="versus"])[data-motion19=off] .d50-result-sheet[open]{animation:none!important}
 
 /* iOS dynamic toolbar / standalone viewport fallback. Keep zoom enabled for reading. */
 html[data-design50="games"][data-full69]:not([data-arcade420]) #play37:not([hidden]){height:100vh!important;height:100dvh!important;height:var(--fit50-viewport-height,100dvh)!important}
 html[data-design50="games"][data-arcade420] #play37:not([hidden]){height:100vh!important;height:100dvh!important;height:var(--fit50-viewport-height,100dvh)!important}
-html[data-design50="games"] .d50-result-sheet{max-height:calc(100vh - 32px);max-height:calc(var(--fit50-viewport-height,100dvh) - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet{max-height:calc(100vh - 32px);max-height:calc(var(--fit50-viewport-height,100dvh) - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 html[data-design50="games"] #gameMenu76[open] .game-menu-panel76{max-height:calc(100vh - 90px);max-height:calc(var(--fit50-viewport-height,100dvh) - 90px)}
 html[data-design50="games"] :is(.stick39,.face74,.hockey37,.arc418-canvas){touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html[data-design50] input:not([type=range]):not([type=checkbox]):not([type=radio]),html[data-design50] textarea,html[data-design50] select{font-size:max(16px,1em)}
@@ -229,7 +229,7 @@ html[data-design50="star"] #starGame .screen:not(.sc09-desk) .panel button{min-h
 html[data-design50="star"] #starGame .screen .panel :focus-visible{outline-color:#a4e0cb!important}
 @media (prefers-reduced-motion:reduce){html[data-design50="star"] #starGame .sc09-plane,html[data-design50="star"] #starGame .sc09-center{transition:none!important}}
 @media (max-width:380px){html[data-design50="star"] #starGame .sc09-grid .sc09-card{grid-template-columns:22px minmax(0,1fr);gap:6px!important}}
-html[data-design50="games"] .d50-result-sheet[data-outcome="win"] .d50-result-banner{background:#1c493b;color:#e2f2c5}
-html[data-design50="games"] .d50-result-sheet[data-outcome="lose"] .d50-result-banner{background:#303b4d;color:#e7edf7}
-html[data-design50="games"] .d50-result-sheet[data-outcome="draw"] .d50-result-banner{background:#38495b;color:#eef4fc}
-html[data-design50="games"] .d50-result-stats dd{min-width:0;overflow-wrap:anywhere}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet[data-outcome="win"] .d50-result-banner{background:#1c493b;color:#e2f2c5}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet[data-outcome="lose"] .d50-result-banner{background:#303b4d;color:#e7edf7}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-sheet[data-outcome="draw"] .d50-result-banner{background:#38495b;color:#eef4fc}
+html:is([data-design50="games"],[data-design50="versus"]) .d50-result-stats dd{min-width:0;overflow-wrap:anywhere}
