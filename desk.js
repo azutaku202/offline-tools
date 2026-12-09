@@ -74,7 +74,7 @@
     const skip=button('演出をスキップ','desk-skip');skip.id='deskSkipMotion';skip.hidden=true;skip.setAttribute('aria-label','アニメーションをスキップ');document.body.append(skip);
   function stopIntro(){clearTimeout(introTimer);$('deskStage')?.classList.remove('desk-intro');if(!animating)skip.hidden=true}
   function stopBench(){clearTimeout(benchTimer);$('detail')?.classList.remove('desk-bench-enter');if(!animating&&!$('deskStage')?.classList.contains('desk-intro'))skip.hidden=true}
-  function skipMotion(){stopIntro();stopBench();if(pendingFinish){const f=pendingFinish;clearTimeout(timer);f(true)}else{clearTimeout(settleTimer);$('deskStage')?.classList.remove('desk-arrive');skip.hidden=true}}
+  function skipMotion(){window.OfflineJuice?.stop();window.OfflineMotion?.cancelAll();stopIntro();stopBench();if(pendingFinish){const f=pendingFinish;clearTimeout(timer);f(true)}else{clearTimeout(settleTimer);$('deskStage')?.classList.remove('desk-arrive');skip.hidden=true}}
   skip.addEventListener('click',skipMotion);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.hidden){e.preventDefault();skipMotion()}},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)skipMotion()});
@@ -172,7 +172,7 @@
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
       window.OfflineMotionScenes?.desk(n);window.OfflineJuice?.desk(n);
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
-      if(!noMotion&&!skipped){window.OfflineMotionScenes?.drawer(n,next!==null);n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},480)}else n.classList.add('desk-no-arrival');
+      if(!noMotion&&!skipped){window.OfflineMotionScenes?.drawer(n,next!==null);n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},760)}else n.classList.add('desk-no-arrival');
       window.scrollTo(0,0);const focus=next!==null?$('deskReturn'):n.querySelector(`.desk-choice[data-desk-category="${categories.indexOf(c)}"]`);focus?.focus({preventScroll:true});
     };
     if(noMotion){finish();return}
