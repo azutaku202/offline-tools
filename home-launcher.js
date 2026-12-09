@@ -110,7 +110,7 @@ if(typeof module==='object'&&module.exports){module.exports=core;return}
  }
  function compactRow(id,category=null){
   const b=btn('','ol-compact-row',()=>launch(id,b));if(category)b.dataset.atCategory=category;if(core.emergency.includes(id))b.dataset.deskCategory='6';
-  const [label,desc]=core.compactCopy[id]||[name(id),''];const copy=el('span','ol-compact-copy');copy.append(el('strong','',label));if(desc)copy.append(el('small','',desc));b.append(icon(item(id)),copy,el('span','ol-compact-chevron','›'));return b
+  const [label,desc]=core.compactCopy[id]||[name(id),''];const copy=el('span','ol-compact-copy');copy.append(el('strong','',label));if(desc&&!category)copy.append(el('small','',desc));b.append(icon(item(id)),copy,el('span','ol-compact-chevron','›'));return b
  }
  function compactFolder(id){
   if(id==='management')id='settings';const groups=core.compactGroups[id];if(!groups)return;
