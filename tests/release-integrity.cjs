@@ -93,3 +93,5 @@ require('./field-balance4212.cjs');
 require('./field-effects4213.cjs');
 
 require('./field-pickup4214.cjs');
+
+require('./field-terrain-cpu4215.cjs');
