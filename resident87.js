@@ -48,10 +48,7 @@ function star(g,x,y,r,angle,color){g.save();g.translate(x,y);g.rotate(angle);g.b
 function ellipse(g,x,y,rx,ry,color){g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);g.fillStyle=color;g.fill()}
 function render(g,H,m,rig,C,look,{expanded=false,quiet=false,theme='wood'}={}){
  const floor=H-18,zScale=expanded?1:.67,t=quiet?0:m.clock,scale=expanded?.95:.73;g.clearRect(0,0,W,H);
- const colors={wood:['#f6f1e4','#e4d4ba','#ae9270'],space:['#e6eaf8','#c2cfe5','#899bb9'],japan:['#edf0d9','#d6ddaf','#a6ae79'],retro:['#f3e5ef','#dfc6d9','#b08cae'],minimal:['#f0f4f2','#d9e4df','#91a89b'],adventure:['#e9efdf','#cad8b4','#8fa37b']}[theme]||['#f6f1e4','#e4d4ba','#ae9270'];
- const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,colors[0]);bg.addColorStop(1,colors[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=colors[1];g.fillRect(0,floor,W,H-floor);g.strokeStyle=colors[2];g.lineWidth=1;g.beginPath();g.moveTo(0,floor);g.lineTo(W,floor);g.stroke();
- // A small obstacle-free tabletop, a cushion and wooden blocks. Purely decorative.
- g.fillStyle='#c4ae8d';g.fillRect(23,floor-12,34,12);g.fillStyle='#e8d6b6';g.fillRect(26,floor-15,28,6);g.fillStyle='#b6c4a8';g.fillRect(421,floor-20,25,20);g.fillStyle='#cf9a78';g.fillRect(446,floor-10,15,10);
+ // Transparent surface: the desk itself is the playground. No separate floor, background or decorative box.
  const b=m.ball,by=floor-12-b.z*zScale;ellipse(g,b.x,floor+1,13,4,'#473b3229');g.save();g.translate(b.x,by);g.rotate(b.angle);const ball=g.createRadialGradient(-4,-5,1,0,0,13);ball.addColorStop(0,'#ffefb6');ball.addColorStop(.55,'#eeb660');ball.addColorStop(1,'#b76d45');ellipse(g,0,0,12,12,ball);g.strokeStyle='#fff7da';g.lineWidth=2;g.beginPath();g.moveTo(-10,-5);g.quadraticCurveTo(2,4,10,5);g.stroke();g.restore();
  if(m.star){const s=m.star,sy=floor-s.z*zScale-8;ellipse(g,s.x,sy,20,20,'#f6c45330');star(g,s.x,sy,13,quiet?0:Math.sin(t*3+s.phase)*.18,'#ffd469')}
  if(rig&&C){const sleeping=m.mode==='sleep',dance=m.mode==='dance',held=m.mode==='held',thrown=m.mode==='thrown',move=Math.min(1,Math.abs(m.vx)/100),yaw=m.spin>0?t*13:move>.15?(m.face>0?.48:Math.PI-.48):Math.PI/2;
@@ -73,9 +70,9 @@ function mount(stage){
  if(active){active.dispose();active=null}
  if(!stage||stage.hasAttribute('data-zone'))return;
  const plane=stage.querySelector('.desk-plane');if(!plane)return;
- const toy=model(),m=toy.m,box=make('section','resident87');box.setAttribute('aria-label','机の住人の遊び場');const bar=make('div','r87-bar'),name=make('strong','r87-name','机の住人'),status=make('span','r87-status',''),toggle=button('遊ぶ',()=>expand(!expanded));toggle.setAttribute('aria-expanded','false');bar.append(name,status,toggle);
+ const toy=model(),m=toy.m,box=make('section','resident87');box.setAttribute('aria-label','机の住人の遊び場');const bar=make('div','r87-bar'),status=make('span','r87-status',''),toggle=button('★ 遊ぶ',()=>expand(!expanded));toggle.setAttribute('aria-expanded','false');bar.append(status,toggle);
  const cv=make('canvas','r87-canvas');cv.width=W;cv.height=138;cv.tabIndex=0;cv.setAttribute('aria-label','リオの遊び場。タップで移動・ジャンプ、ドラッグで持ち上げる。キーボードは左右キーとスペース。');
- const controls=make('div','r87-actions'),challenge=button('★ 星あつめ',()=>{if(m.playing){toy.stop()}else{toy.start()}sound(m.playing?'go':'back');updateStatus();wake()});const jumpBtn=button('ジャンプ',()=>{toy.jump();wake()});const reset=button('リセット',()=>{toy.stop();m.x=122;m.z=m.vx=m.vz=0;m.target=m.x;m.ball={x:342,z:0,vx:0,vz:0,angle:0};m.particles.length=0;m.mode='idle';m.spin=0;updateStatus();wake()});controls.append(challenge,jumpBtn,reset);controls.hidden=true;box.append(bar,cv,controls);plane.append(box);
+ const controls=make('div','r87-actions'),challenge=button('★ 星あつめ',()=>{if(m.playing){toy.stop()}else{toy.start()}sound(m.playing?'go':'back');updateStatus();wake()});const jumpBtn=button('ジャンプ',()=>{toy.jump();wake()});const reset=button('リセット',()=>{toy.stop();m.x=122;m.z=m.vx=m.vz=0;m.target=m.x;m.ball={x:342,z:0,vx:0,vz:0,angle:0};m.particles.length=0;m.mode='idle';m.spin=0;updateStatus();wake()});controls.append(challenge,jumpBtn,reset);controls.hidden=true;box.append(cv,bar,controls);plane.append(box);
  let expanded=false,visible=true,disposed=false,frame=0,timer=0,last=0,press=null,best=bestRead(),dirty=true,ctx=cv.getContext('2d'),intersect=null,observer=null,look=null,signature='',lastLook=-Infinity;
  const reduce=root.matchMedia('(prefers-reduced-motion: reduce)');
  function rich(){return !reduce.matches&&doc.documentElement.dataset.ui41Motion==='rich'}
@@ -84,12 +81,13 @@ function mount(stage){
  function updateStatus(){if(m.score>best&&m.finished){best=m.score;bestWrite(best)}const s=m.playing?'★ '+m.score+'　'+Math.ceil(m.time)+'秒':m.finished?'★ '+m.score+'　最高 '+best:expanded?'最高 '+best:'';if(status.textContent!==s)status.textContent=s;const label=m.playing?'終了':'★ 星あつめ';if(challenge.textContent!==label)challenge.textContent=label}
  function paint(){if(!ctx)return;if(!look||m.clock-lastLook>2){lastLook=m.clock;look=root.OfflineCharacter78?.selected()||root.OfflineCharacter78?.defaults}const quiet=!rich();render(ctx,cv.height,m,root.StarCoreRig,root.OfflineCharacter78,look,{expanded,quiet,theme:doc.documentElement.dataset.desk78Theme});dirty=false}
  function stopLoop(){if(timer)clearTimeout(timer);if(frame)root.cancelAnimationFrame(frame);timer=frame=0;last=0}
- function schedule(){if(disposed||timer||frame||!allowed()||!visible)return;const activePlay=expanded||press||m.clock-m.lastInput<3&&m.lastInput>0||m.z>1||Math.abs(m.ball.vx)>5||m.ball.z>0;if(!rich()&&!activePlay&&!dirty)return;
+ function moving(){return m.z>0||Math.abs(m.vz)>0||Math.abs(m.vx)>3||Math.abs(m.target-m.x)>3||m.ball.z>0||Math.abs(m.ball.vz)>0||Math.abs(m.ball.vx)>3||m.clock-m.lastInput<3&&m.lastInput>0}
+ function schedule(){if(disposed||timer||frame||!allowed()||!visible)return;const activePlay=expanded||press||moving();if(!rich()&&!activePlay&&!dirty)return;
   if(activePlay)frame=root.requestAnimationFrame(tick);else timer=setTimeout(()=>{timer=0;frame=root.requestAnimationFrame(tick)},83)
  }
- function tick(now){frame=0;if(!allowed()||!visible){last=0;return}const dt=last?Math.min(.12,(now-last)/1000):1/60;last=now;if(rich()||expanded||press||m.z>0||Math.abs(m.ball.vx)>3||m.ball.z>0||m.clock-m.lastInput<3&&m.lastInput>0)toy.step(dt);for(const e of m.events.splice(0)){if(!e.manual)continue;const k={jump:'jump',flip:'dash',land:'land',kick:'rubberHit',star:'coin',win:'clear',start:'go'}[e.type];if(k)sound(k)}updateStatus();paint();schedule()}
+ function tick(now){frame=0;if(!allowed()||!visible){last=0;return}const dt=last?Math.min(.12,(now-last)/1000):1/60;last=now;if(rich()||expanded||press||moving())toy.step(dt);for(const e of m.events.splice(0)){if(!e.manual)continue;const k={jump:'jump',flip:'dash',land:'land',kick:'rubberHit',star:'coin',win:'clear',start:'go'}[e.type];if(k)sound(k)}updateStatus();paint();schedule()}
  function wake(){dirty=true;paint();schedule()}
- function expand(on){expanded=on;box.dataset.expanded=String(on);controls.hidden=!on;toggle.textContent=on?'閉じる':'遊ぶ';toggle.setAttribute('aria-expanded',String(on));cv.height=on?224:138;last=0;if(!on){toy.stop();press=null}updateStatus();wake()}
+ function expand(on){expanded=on;box.dataset.expanded=String(on);controls.hidden=!on;toggle.textContent=on?'閉じる':'★ 遊ぶ';toggle.setAttribute('aria-expanded',String(on));cv.height=on?224:138;last=0;if(!on){toy.stop();press=null}updateStatus();wake()}
  function coord(e){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return {x:m.x,z:0};const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*cv.height/r.height;return {x,z:clamp((cv.height-18-y)/(expanded?1:.67),0,MAXZ)}}
  function pointerDown(e){if(e.button!==0||e.isPrimary===false||press)return;const p=coord(e),hero=Math.abs(p.x-m.x)<34&&Math.abs(p.z-m.z-22)<48,ball=Math.abs(p.x-m.ball.x)<25&&Math.abs(p.z-m.ball.z)<27;
   press={id:e.pointerId,from:p,last:p,t:e.timeStamp,vx:0,vz:0,which:hero?'hero':ball?'ball':null,dragging:false};if(expanded){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}}wake()}
