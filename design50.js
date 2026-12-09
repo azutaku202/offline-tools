@@ -48,7 +48,7 @@ function initLibrary(){const nav=d.getElementById('nav37');if(!nav||d.getElement
  new MutationObserver(()=>{filter.hidden=nav.hidden;if(wasHidden&&!nav.hidden&&last){const target=entries.find(n=>n.dataset.game50===last&&!n.hidden);if(target)root.requestAnimationFrame(()=>{if(!nav.hidden&&target.isConnected){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'auto'})}})}wasHidden=nav.hidden}).observe(nav,{attributes:true,attributeFilter:['hidden']})
 }
 function showResult(kind,details,actions){
- const host=d.getElementById('play37');if(!host||host.hidden||d.getElementById('d50Result'))return ()=>{};
+ const host=actions.host||d.getElementById('play37');if(!host||host.hidden||d.getElementById('d50Result'))return ()=>{};
  const dlg=el('dialog',undefined,'d50-result-sheet');if(typeof dlg.showModal!=='function')return ()=>{};dlg.id='d50Result';dlg.setAttribute('aria-labelledby','d50ResultHeading');theme(dlg,kind);
  dlg.dataset.outcome=['win','lose','draw','finish'].includes(details.outcome)?details.outcome:'finish';
  const name=actions.name||'ゲーム',banner=el('div',undefined,'d50-result-banner'),art=icon(kind),caption=el('p',name,'d50-result-game'),title=el('h2',details.title||'ゲーム終了');title.id='d50ResultHeading';
@@ -57,9 +57,9 @@ function showResult(kind,details,actions){
  const stat=(name,value)=>{const line=el('div');line.append(el('dt',name),el('dd',String(value)));stats.append(line)};
  for(const [label,value] of details.stats||[])if(value!==undefined&&value!==null)stat(label,value);
  const notes=el('div',undefined,'d50-result-notes');for(const id of ['scorebookResult','trophyResult']){const source=d.getElementById(id);if(source&&!source.hidden&&source.textContent.trim())notes.append(el('p',source.textContent.trim()))}
- const controls=el('div',undefined,'d50-result-actions'),again=btn(details.againLabel||'もう一度遊ぶ','d50-primary'),back=btn('タイトルへ戻る','d50-secondary'),close=btn('結果画面を閉じる','d50-secondary');
+ const controls=el('div',undefined,'d50-result-actions'),again=btn(details.againLabel||'もう一度遊ぶ','d50-primary'),back=btn(actions.backLabel||'タイトルへ戻る',actions.again?'d50-secondary':'d50-primary'),close=btn('結果画面を閉じる','d50-secondary');
  const remove=()=>{if(dlg.open)dlg.close();dlg.remove()};again.addEventListener('click',()=>{remove();actions.again()});back.addEventListener('click',()=>{remove();actions.back()});close.addEventListener('click',remove);dlg.addEventListener('cancel',e=>{e.preventDefault();remove()});
- controls.append(again,back,close);dlg.append(banner,stats,notes,controls);host.append(dlg);try{dlg.showModal()}catch{dlg.remove()}return remove;
+ if(typeof actions.again==='function')controls.append(again);controls.append(back,close);dlg.append(banner,stats,notes,controls);host.append(dlg);try{dlg.showModal()}catch{dlg.remove()}return remove;
 }
 function resultSheet(kind,model,actions){
  const won=kind==='bomber'?model.result==='win':model.stock>0,draw=kind==='bomber'&&model.result==='draw';
