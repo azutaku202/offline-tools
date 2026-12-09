@@ -1,6 +1,6 @@
 {
-  "version": "4.1.83",
-  "cache": "offline-v4.1.83",
+  "version": "4.1.84",
+  "cache": "offline-v4.1.84",
   "files": [
     "./",
     "./index.html",
@@ -192,20 +192,23 @@
     "./living-desk422.js",
     "./living-desk422.css",
     "./design50.js",
-    "./game-library83.css"
+    "./game-library83.css",
+    "./character78.js",
+    "./desk78.js",
+    "./desk78.css"
   ],
   "sha256": {
-    "./index.html": "ef5966f9e46e21775581a76ada62b5033d2831a3a5c29c74d8df80f92c6b19ed",
+    "./index.html": "f71eacb559638501d81bf6c09604d668733aaf285b88270e650d4fcb8cee53b2",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "2d38749d0239ef857accec259ca8c4315155ccb3ac225aa683a4fb7e3cc3347e",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "845b52ac6dac3d1c88901a03450bb3e6eae69fd9f2705ec07313f392c6799f82",
-    "./games.html": "484167ced19a80b588cf0113384a3f0e461c917c632024574b9b12504ff09c5d",
+    "./games.html": "ad569fc330b9dbbe21d608d1527b1f2821c2249d37e577756cc2d68819f793c5",
     "./tools.html": "b453bb60edfe367cf092d4a7b7276727cf8ad0b95d1708380514dbf152a50282",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "b638afbf5a0079e018813177b78f5c9230d2c88e103b664575c12a9d4644154a",
-    "./update.js": "f888c2f8fbbaa17aa8f2f436ff5646a02c9dc9b7147808a4bb9eb98ebb044835",
+    "./update.js": "3a4d82cacaac8c1bedc44ab84510c7ad60a3098b161d8341937cbf17ef74adc1",
     "./connect.html": "908ce9fe1a802b336ede1096bc4dac1a5e7e6c23137e33cdbb18daa82c6a6482",
     "./versus.html": "520c872e7a05938a6b2053767fce7e2cf5c218b9e518194b4a8bd3cf8bec484b",
     "./privacy.html": "49dc4a4d25a339d76b685e8340147d89b659d2771efc4859b4c6d83afbb77f1a",
@@ -246,7 +249,7 @@
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "93b209e482b3a58027300e58641212ac0114a2e5436fd006cde657001512c262",
-    "./install.html": "368fc71f0407c03ed9e97115242800de0663a05b015cc053224c4bcb855f91fc",
+    "./install.html": "0e755986ab1026a9cc0428490cecee457f73c235f4482b0592b8bf13a86d5dcc",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -345,7 +348,7 @@
     "./map-shoreline-z9.js": "6bbb46239215a341f5d41c591ed077eff423ef175f6db93efe2a0b702d49286b",
     "./map-ferry-overview.js": "e51b740c76b880868191330da9f5f46b91e4a4085b9b148b5722f72fc22853bf",
     "./map-cartography.js": "f5d7f43df6fa68949f2a4dd84daddc94fecee7a218e576e9f68f1a7bb14b6860",
-    "./starcore-rig.js": "fb1b872d2fbc230f96b9a24f5d831da99a995ea138de3517f1f6979138f553f0",
+    "./starcore-rig.js": "20ae35b4223166ea5846dd22541b5753e105c259b36c8364c3557bd9090b27b6",
     "./theater-quick-save-core.js": "08bde353b4211d6b61990ecb48260e2631d6cd7f9a7e055b4e55b1f0cc6b2c5e",
     "./game-bgm52.js": "41df85afb5694eb17844f1843114707530158e2c0cc3506fbf7670d160979b80",
     "./sc-audio53-sound-00.js": "fd9f4fafb064018c0daab2735a2800dbda609c25df57be2216e86b7a5053a2bd",
@@ -358,7 +361,7 @@
     "./sc-audio53-harmonic-03.js": "2ed0f321598db46986aaa97d223c7dafd73dd843f6c548a62b5b9191c0638718",
     "./local-scorebook.js": "9247396ef4e03fc3b290de24cabd6613d0085fce2adab1be0e0b223c8c77ca64",
     "./offline-trophies.js": "3d0e8c8e152068ddf3f5ac045c922fe7010a39c9bbfec66d29df65a8c1fcd4fd",
-    "./profile.html": "ef1fec4631cf975a78690b06a15af517df0358d2ec31cc8b6d9945255a4030a5",
+    "./profile.html": "f8fe7bb03edc6c8612b904c5b80fbd86af3c2b4a9fc1a668a387293973343055",
     "./trophies.html": "2fb9d81165f6cd79e2f3d861b7caeff8c26ed9910524a05b36a569a3c49a8205",
     "./trophy-collection.css": "884eeceaddc7faf5facd60f8e2685e636b0d475cd03bafce0a4dbcb5ff6e38e2",
     "./trophy-collection.js": "6dd1ddd0dc718acc64c7ce02d98ced9485ea12774fb4d2331f3937354d4f0860",
@@ -380,9 +383,12 @@
     "./menu-motion420.js": "0426b1ededd6c705a7b3c77de5e3457d16f96f5679229cd0cee5b501bf5dbc8f",
     "./menu-theatre421.css": "6d1d837bc48f1c4801eba81ba806897168750c707c86caa905a01958f21849a8",
     "./menu-theatre421.js": "b0cc822aa377fc07719673cf6d783b74b3de804d294c7fd20ba5dd1217feb375",
-    "./living-desk422.js": "0daecebb26f110bf89ba2c2970623cbb720a06a7d1a00908839291c0789a6205",
+    "./living-desk422.js": "d867a87bbc15aca5f8d64108fcecb1f9f94522a7f45b4aec6b246beb30354d36",
     "./living-desk422.css": "7c0bd574c440959d130a21d1d5dc318e1b8a1eab7fcced510826270eb99e04ce",
     "./design50.js": "73eede96f55d228eb75595fe6b107d37b542cdfbc233d707ad7a8db5eca6efd0",
-    "./game-library83.css": "5dfb6cc9071362695ac1807ba9a6c6ebc2bed825bd2664e89a813ce64271824c"
+    "./game-library83.css": "5dfb6cc9071362695ac1807ba9a6c6ebc2bed825bd2664e89a813ce64271824c",
+    "./character78.js": "ac2a73e7c277d874ef9e836ff164722b3948adaaed2dc0bbc47ef66c6eaaed16",
+    "./desk78.js": "67a0f383d9330e1ee57eab45091ab73befaaf336ef844803e0338eaa26bb6ac8",
+    "./desk78.css": "a6da9ad94f8dbfbe83860a64635dc4a00e9c3b3dc8fa6e8bee0a5a2ff7b384ac"
   }
 }

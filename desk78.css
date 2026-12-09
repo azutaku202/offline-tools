@@ -1,0 +1,21 @@
+/* OFFLINE desk customization, additive to existing responsive layout. */
+.d78-panel{border:1px solid var(--line,#9caaac);background:var(--panel,#fff);border-radius:16px;padding:12px;margin:12px 0;color:var(--ink,#142b30)}
+.d78-panel summary,.d78-gamecenter summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.d78-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;margin:0;border-bottom:1px solid #8883;min-height:44px}
+.d78-row select{max-width:55%;min-height:44px}.d78-row input[type=checkbox]{width:23px;height:23px}.d78-actions,.d78-slots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.d78-actions button,.d78-slots button{min-height:44px;flex:1;border-radius:10px;padding:8px;border:1px solid #8886;background:var(--panel,#fff);color:var(--ink,#18322b)}.d78-slots button[aria-pressed=true],.d78-actions button:first-child{background:#235840;color:#fff}.d78-preview{display:block;margin:8px auto;width:min(100%,260px);height:auto;border-radius:14px;background:#d7e1df}.d78-preview[data-frame=space]{background:radial-gradient(ellipse at top,#4c6196,#151b37)}.d78-preview[data-frame=japan]{background:linear-gradient(135deg,#ecd9ac,#a18764)}.d78-preview[data-frame=retro]{background:repeating-linear-gradient(0deg,#e4c9ad 0 8px,#d7b393 8px 10px)}.d78-preview[data-frame=minimal]{background:#e9eef0}.d78-preview[data-frame=adventure]{background:linear-gradient(135deg,#e1d2a7,#7d9b75)}.d78-local{width:72px;height:72px;object-fit:contain}.d78-status{font-size:13px;min-height:1.4em}.d78-companion{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:5px;color:inherit;text-decoration:none;min-height:44px;margin:0 auto;width:max-content;padding:3px 12px;background:#f7f0dc;border:1px solid #7e6a4c66;border-radius:14px;color:#402b1b;font-size:13px;font-weight:700}.d78-companion canvas{width:50px;height:50px}.d78-profile-link{min-height:44px}.d78-gamecenter{width:100%}.d78-gamecenter a{display:inline-flex;min-height:44px;align-items:center;margin:4px;padding:8px;border:1px solid #8885;border-radius:12px}
+@media(prefers-color-scheme:dark){.d78-panel{background:var(--panel,#172333);color:var(--ink,#eef2fa)}.d78-actions button,.d78-slots button{background:#213545;color:#f5f5f5}}
+@media(prefers-reduced-motion:reduce){.d78-companion{transition:none!important;animation:none!important}}
+
+
+/* Integrate optional themes with the current physical-object desk, never change the emergency control. */
+html[data-desk78-theme=space] #deskStage.living-desk .living-room{background:radial-gradient(circle at 78% 18%,#91c3d64d 0 2%,transparent 3%),radial-gradient(ellipse at 40% 15%,#465c8b,#17233e 62%,#101a2d)}
+html[data-desk78-theme=japan] #deskStage.living-desk .living-room{background:repeating-linear-gradient(90deg,#927b4a 0 2px,#c0aa72 2px 54px,#a79059 55px 56px)}
+html[data-desk78-theme=retro] #deskStage.living-desk .living-room{background:repeating-linear-gradient(90deg,#725d7f 0 24px,#695274 24px 48px)}
+html[data-desk78-theme=minimal] #deskStage.living-desk .living-room{background:linear-gradient(145deg,#61757a,#38494f)}
+html[data-desk78-theme=adventure] #deskStage.living-desk .living-room{background:radial-gradient(ellipse at 10% 5%,#bca874,#7b8057 46%,#4f4d39)}
+html[data-desk78-decor=false] #deskStage.living-desk .living-room :is(.living-lamp,.living-window,.living-beam,.living-grain){display:none}
+html.ui41.desk35.desk39[data-desk78-compact=true] #deskStage.living-desk .desk-grid .desk-choice .desk-symbol{aspect-ratio:2}
+html[data-desk78-left=true] #deskHeaderActions{flex-direction:row-reverse}
+html[data-desk78-left=true] #deskStage .living-grid{direction:rtl}html[data-desk78-left=true] #deskStage .living-grid>*{direction:ltr}
+html[data-contrast32=high] #deskStage.living-desk .living-room{display:none!important}
+#deskStage.living-desk .d78-companion{margin:10px auto 0;max-width:100%}
