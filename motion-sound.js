@@ -19,7 +19,7 @@ const get=(k,d)=>{try{return root.localStorage?.getItem(k)??d}catch{return d}};
 function normalize(v,d=.75){if(v===null||v===''||v===undefined)return d;v=Number(v);return Number.isFinite(v)?clamp(v,0,1):d}
 function settings(page,desk={},game={}){
  if(page==='game.html')return {enabled:get('starcore-sfx-muted','0')!=='1',volume:normalize(get('starcore-sfx-volume',null))};
- if(page==='games.html')return {enabled:game.enabled??get('offline-game-se','yes')!=='no',volume:normalize(game.volume??Number(get('offline-game-se-volume','75'))/100)};
+ if(['games.html','versus.html','profile.html','ranking.html','trophies.html'].includes(page))return {enabled:game.enabled??get('offline-game-se','yes')!=='no',volume:normalize(game.volume??Number(get('offline-game-se-volume','75'))/100)};
  return {enabled:desk.sound!==false,volume:normalize(Number(desk.volume??75)/100)};
 }
 let ctx=null,bus=null;const contexts=new WeakMap();
