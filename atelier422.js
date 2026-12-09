@@ -35,15 +35,27 @@ function coarsePoint(coords){
  if(!coords||!Number.isFinite(coords.latitude)||!Number.isFinite(coords.longitude)||Math.abs(coords.latitude)>90||Math.abs(coords.longitude)>180)return null;
  return {lat:Math.round(coords.latitude*4)/4,lon:Math.round(coords.longitude*4)/4,alt:Number.isFinite(coords.altitude)?Math.round(coords.altitude/100)*100:0};
 }
+// Representative regional scenery profiles (not an authoritative climate map).
+const JP_ANCHORS=[
+ [43.06,141.35,'snow'],[43.77,142.37,'snow'],[42.98,144.38,'cold'],[41.77,140.73,'snow'],
+ [40.82,140.74,'snow'],[39.72,140.10,'snow'],[39.70,141.15,'cool'],[38.27,140.87,'cool'],[38.26,140.34,'snow'],[37.75,140.47,'cool'],
+ [37.92,139.04,'snow'],[36.70,137.21,'snow'],[36.56,136.66,'snow'],[36.06,136.22,'snow'],[36.65,138.18,'cold'],[36.24,137.97,'cold'],
+ [36.39,139.06,'temperate'],[36.56,139.88,'temperate'],[36.37,140.47,'temperate'],[35.68,139.76,'temperate'],[35.44,139.64,'temperate'],[35.66,138.57,'temperate'],
+ [34.98,138.38,'warm'],[35.18,136.91,'temperate'],[35.02,135.76,'temperate'],[34.69,135.50,'temperate'],[34.23,135.17,'warm'],[34.69,135.19,'temperate'],
+ [35.50,134.24,'snow'],[35.47,133.05,'cool'],[34.66,133.92,'temperate'],[34.40,132.46,'temperate'],[34.18,131.47,'warm'],[34.34,134.05,'warm'],[33.84,132.77,'warm'],[33.56,133.53,'warm'],
+ [33.59,130.40,'warm'],[33.24,130.30,'warm'],[32.80,130.71,'warm'],[31.60,130.56,'warm'],[31.91,131.42,'warm'],[33.24,131.61,'warm'],[26.21,127.68,'subtropical'],[24.34,124.16,'subtropical'],[28.38,129.49,'subtropical']
+];
 function climateFor(p){
  if(!p)return 'temperate';
  const {lat,lon,alt=0}=p,a=Math.abs(lat);
- if(lat>=24&&lat<=46&&lon>=122&&lon<=146){
-  if(lat>=41)return 'snow';if(alt>=900)return 'cold';
-  if(lat>=35&&lat<41&&lon>=135&&lon<=139.5)return 'snow';
-  if(lat>=37)return 'cool';if(lat<29)return 'subtropical';if(lat<34)return 'warm';return 'temperate';
+ if(a>=66)return 'polar';if(alt>=1600)return 'cold';
+ if(lat>=23&&lat<=46&&lon>=122&&lon<=146){
+  let best=Infinity,climate=null;
+  for(const [y,x,k] of JP_ANCHORS){const d=(lat-y)**2+((lon-x)*Math.cos(lat*Math.PI/180))**2;if(d<best){best=d;climate=k}}
+  if(best<1.5**2)return alt>=900?'cold':climate;
  }
- if(a>=66)return 'polar';if(alt>=1600||a>=56)return 'cold';if(a>=45)return 'cool';
+ if(Math.abs(lat-25.2)<2&&Math.abs(lon-55.27)<3)return 'dry';
+ if(a>=56)return 'cold';if(a>=45)return 'cool';
  if(a<15)return 'tropical';if(a<29)return 'subtropical';if(a<35)return 'warm';return 'temperate';
 }
 function regionalSeason(month,p,climate){
@@ -166,7 +178,7 @@ function mount(host,api){
   const now=new Date(),climate=locationPoint?.climate||climateFor(locationPoint),fresh=useWeather&&live&&now.getTime()>=live.received&&now.getTime()-live.received<3600000?live:null;
   let phase=sceneFor(now.getHours(),scene);if(fresh?.isDay===false)phase='night';else if(fresh?.isDay===true&&phase==='night')phase='day';
   const sky=skyPosition(now,phase===sceneFor(now.getHours())?'auto':phase);
-  clockValue.textContent=clockText(now);wrap.dataset.scene=phase;wrap.dataset.climate=climate;wrap.dataset.season=regionalSeason(now.getMonth()+1,locationPoint,climate);wrap.dataset.weather=fresh?.kind||'unknown';wrap.dataset.weatherSource=fresh?'model':'seasonal';
+  clockValue.textContent=clockText(now);wrap.dataset.scene=phase;wrap.dataset.climate=climate;wrap.dataset.season=regionalSeason(now.getMonth()+1,locationPoint,climate);wrap.dataset.weather=fresh?.kind||'unknown';wrap.dataset.weatherSource=fresh?'model':'seasonal';wrap.dataset.groundSnow=fresh?.kind==='snow'||(['snow','cold','polar'].includes(climate)&&wrap.dataset.season==='winter'&&(fresh?.temp==null||fresh.temp<5))?'yes':'no';
   wrap.dataset.motion=api.reduced?.()?'off':'on';win.querySelector('.at-celestial')?.setAttribute('transform','translate('+sky.x+' '+sky.y+')');
   if(api.reduced?.()){resetTilt();for(const b of wrap.querySelectorAll('button'))delete b.dataset.pressed}
  };
