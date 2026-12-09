@@ -6,4 +6,4 @@ async function refresh(sync=true){if(busy)return;busy=true;$('loadRank').disable
 $('scoreTab').onclick=()=>{mode='score';choices()};$('rateTab').onclick=()=>{mode='rate';choices()};$('loadRank').onclick=()=>refresh(true);select.onchange=()=>refresh(false);choices();
 if(M.id(id)){card.hidden=false;const b=el('button','公開プロフィールを取得');b.onclick=()=>profile(id);card.append(b)}
 })();
-</script><script src="motion-engine.js"></script><script src="motion-effects.js"></script></body></html>
+</script><script src="motion-engine.js"></script><script src="motion-effects.js"></script><script src="motion-sound.js"></script></body></html>
