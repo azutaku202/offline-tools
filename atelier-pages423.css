@@ -77,3 +77,61 @@ html[data-at-page]:is([data-at-page=update],[data-at-page=install]) button#updat
 .ol-dialog.ol-atelier-sheet .ol-compact-row{min-height:54px!important;padding-block:7px!important}
 html[data-at-page=games] #intro37:empty{display:none!important}
 html[data-at-page=games] #gamehome38:not([hidden]) .title-nav38:empty{display:none!important}
+
+/* 4.2.6 — Readability for task screens; no changes to map labels, game HUDs, or emergency controls. */
+html[data-at-page]:not([data-at-page=map]){--at-p-ink:#273e32;--at-p-muted:#44574a;--at-p-strong:#294b38;--at-p-accent:#365d48}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP","Yu Gothic",Meiryo,system-ui,sans-serif!important;font-size:16px;line-height:1.65;letter-spacing:0}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body :is(.muted,.tc-muted,.tc-note,.rank73-status,.battle-profile-lead){font-size:15px!important;color:var(--at-p-muted)!important;line-height:1.6;letter-spacing:0}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body :is(h1,h2,h3){line-height:1.4;letter-spacing:0!important;overflow-wrap:anywhere}
+html[data-at-page=tools].ol-native-page body>nav button{font-size:clamp(14px,3.8vw,16px)!important;line-height:1.4;font-weight:650}
+html[data-at-page=tools] body>section label{font-size:16px;font-weight:650;line-height:1.5}
+html[data-at-page=tools] body>section button{font-size:16px;line-height:1.45}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail{font-size:16px;line-height:1.6;letter-spacing:0}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail :is(h2,h3){line-height:1.4;letter-spacing:0}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail :is(.muted,small){font-size:15px!important;line-height:1.6;color:#44574a!important;letter-spacing:0}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail button.action{font-size:16px;line-height:1.4}
+html[data-at-page=home][data-at-detail=settings][data-ol-layout=compact] #detail .prefrow{font-size:16px;line-height:1.55;align-items:center;flex-wrap:wrap;gap:8px 12px;padding-block:12px}
+html[data-at-page=home][data-at-detail=settings][data-ol-layout=compact] #detail .prefrow>span{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}
+html[data-at-page=home][data-at-detail=settings][data-ol-layout=compact] #detail .prefrow select{flex:0 1 auto;max-width:100%;font-size:16px!important}
+html[data-at-page=home][data-at-detail=settings][data-ol-layout=compact] #detail .at-settings-group>summary{font-size:18px;line-height:1.5;color:#294b38}
+html[data-at-page=games].ui41 body.arcade37 #nav37:not([hidden])>[data-game50] strong{font-size:clamp(16px,4.1vw,19px)!important;line-height:1.45!important;font-weight:700;letter-spacing:0;word-break:normal}
+html[data-at-page=games].ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden]){min-height:82px!important}
+html[data-at-page=games]:has(#nav37:not([hidden])) .d50-chips button{font-size:14px;line-height:1.45;min-height:40px}
+html[data-at-page=games]:has(#nav37:not([hidden])) .d50-filter input{font-size:16px}
+@media(max-width:360px){
+ html[data-at-page=games].ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden]){grid-template-columns:32px minmax(0,1fr)!important}
+ html[data-at-page=games].ui41 body.arcade37 #nav37:not([hidden])>[data-game50]>.ol-icon{width:30px}
+}
+
+/* Explicit matching colors for ordinary task pages. Legacy OS-dark variables must
+   not turn text white on the intentionally light paper surfaces. */
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]){
+ --at-p-bg:#efeadd;--at-p-paper:#fffdf6;--at-p-ink:#172820;--at-p-muted:#35463c;--at-p-strong:#213d2c;--at-p-accent:#30573d;--at-p-soft:#e2e9d9;--at-p-line:#a6b49e;
+ --bg:var(--at-p-bg);--panel:var(--at-p-paper);--ink:var(--at-p-ink);--muted:var(--at-p-muted);--line:var(--at-p-line);--accent:var(--at-p-accent);--soft:var(--at-p-soft);
+ --paper:var(--at-p-paper);--paper-ink:var(--at-p-ink);--paper-muted:var(--at-p-muted);--paper-line:var(--at-p-line);color-scheme:light!important;
+}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body a:not(.primary):not([download]){color:#234e3c}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies]) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:#fffdf6!important;color:#172820!important;border-color:#788b76!important}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies]) body :is(input,textarea)::placeholder{color:#4e6052!important;opacity:1}
+html[data-at-page=tools].ol-native-page body>nav button{background:#e2e9d9!important;color:#213d2c!important;opacity:1}
+html[data-at-page=tools].ol-native-page body>nav button[aria-pressed=true]{background:#30573d!important;color:#fff!important}
+html[data-at-page=tools].ol-native-page body>section button:not(.at-primary):not(:disabled){background:#e2e9d9!important;color:#213d2c!important;border-color:#788b76!important}
+html[data-at-page=tools].ol-native-page body>section button.at-primary:not(:disabled){background:#30573d!important;color:#fff!important;border-color:#30573d!important}
+html[data-at-page=tools].ol-native-page body>section button:disabled{background:#e2e4da!important;color:#49554b!important;border-color:#a6b49e!important;opacity:1!important}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)){
+ --at-p-ink:#172820;--at-p-muted:#35463c;--at-p-strong:#213d2c;--at-p-accent:#30573d;--at-p-line:#a6b49e;--at-p-soft:#e2e9d9;
+ --paper:var(--at-p-paper);--paper-ink:var(--at-p-ink);--paper-muted:var(--at-p-muted);--paper-line:var(--at-p-line);color-scheme:light!important
+}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail #content{
+ --panel:#fffdf6;--ink:#172820;--muted:#35463c;--line:#a6b49e;--soft:#e2e9d9;--accent:#30573d;--warn:#792c25;
+ background:#fffdf6!important;color:#172820!important
+}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail #content :is(h2,h3,.prefrow,.at-settings-group>summary){color:#172820!important;text-shadow:none!important}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail #content :is(.muted,small){color:#35463c!important;opacity:1}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail #content :is(select,textarea,input:not([type=checkbox]):not([type=range]):not([type=radio])){background:#fff!important;color:#172820!important;border-color:#788b76!important}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail #content :is(input,textarea)::placeholder{color:#4e6052!important;opacity:1}
+html[data-at-page=home][data-ol-layout=compact]:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail #back{background:#e2e9d9!important;color:#213d2c!important;border-color:#788b76!important}
+html[data-at-page=games]:has(#nav37:not([hidden])),html[data-at-page=games]:has(#gamehome38:not([hidden])){--at-p-ink:#172820;--at-p-muted:#35463c;--at-p-strong:#213d2c;--at-p-accent:#30573d;--at-p-line:#a6b49e;--at-p-soft:#e2e9d9;color-scheme:light!important}
+html[data-at-page=games] #gamehome38:not([hidden]) :is(.mode38,.settings38,.help38){color:#172820!important}
+html[data-at-page=games] #gamehome38:not([hidden]) :is(select,input:not([type=checkbox]):not([type=range]):not([type=radio])){background:#fffdf6!important;color:#172820!important;border-color:#788b76!important}
+html[data-at-page=games]:has(#nav37:not([hidden])) .d50-chips button[aria-pressed=true]{background:#30573d!important;color:#fff!important}
