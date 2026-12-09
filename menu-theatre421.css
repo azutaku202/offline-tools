@@ -1,0 +1,13 @@
+/* OFFLINE theatrical menu surfaces. No hit targets or layout dimensions change. */
+.menu421-frame{position:fixed;pointer-events:none;z-index:2147481983;perspective:680px;overflow:visible;isolation:isolate;contain:layout style}
+.menu421-surface{position:absolute;inset:0;opacity:0;border-radius:12px;box-sizing:border-box;transform-origin:top center;background:linear-gradient(155deg,#fff9,transparent 45%),var(--m421-paper,#e4d8bb);border:2px solid var(--m421-trim,#80603a);box-shadow:0 9px 0 -2px color-mix(in srgb,var(--m421-trim) 75%,#211b15),0 18px 20px #20140f44;overflow:hidden}
+.menu421-edge{position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--m421-trim) 48%,transparent);border-radius:8px}
+.menu421-handle{position:absolute;left:35%;right:35%;top:39%;height:17%;min-height:7px;max-height:22px;border-radius:5px;background:linear-gradient(#e5cfa1,#a47d43 47%,#795b35);border:1px solid #8f6d40;box-shadow:0 3px 3px #49301b50}
+.menu421-paper .menu421-surface{border-radius:3px 10px 10px 3px;box-shadow:3px 5px #a9977c,5px 8px 12px #23180b35;background:repeating-linear-gradient(0deg,transparent 0 15px,#8b765b13 16px 17px),linear-gradient(100deg,#d9c9a5,#fff5de 10%,#fff5de)}
+.menu421-paper .menu421-handle{display:none}
+html[data-ui41-motion=rich] .game-menu76[open]>summary,html[data-ui41-motion=rich] .audio-menu76[open]>summary{box-shadow:inset 0 2px 4px #382a1e2c;background:#e4d4b8}
+html[data-ui41-motion=rich] .game-menu-panel76,html[data-ui41-motion=rich] .audio-options76{transform-origin:top right;box-shadow:0 4px 0 #b4a285,0 13px 30px #17222555}
+html[data-ui41-motion=rich] #deskStage .desk-zone-head{border-bottom:3px solid #291b1633!important;box-shadow:0 5px 0 #2f211a55,0 10px 17px #28191344!important}
+html[data-ui41-motion=rich] #deskStage .desk41-resident{box-shadow:0 3px 0 #1b120f44}
+@media(prefers-reduced-motion:reduce){.menu421-frame{display:none!important}}
+html[data-motion19=off] .menu421-frame,html[data-ui41-motion=off] .menu421-frame,html[data-ui41-motion=calm] .menu421-frame{display:none!important}
