@@ -103,7 +103,7 @@ function createTracker(){
     if(exitCount>=2){mode='surface';station=false;count=0;confirmed=0;entered=0;exitCount=0;ref=altitude(p)?{...p,time:now}:null}
    }else exitCount=0;
   }else{
-   if(lastCandidate&&p.time-lastCandidate>30000)count=0;
+   if(lastCandidate&&p.time-lastCandidate>30000||match?.surface&&!positive){count=0;lastCandidate=0;}
    // Relative altitude is established only on unambiguous surface approaches.
    if(!near&&altitude(p)&&(!ref||now-ref.time>180000||distance(p,ref)>500))ref={...p,time:now};
   }
@@ -157,7 +157,7 @@ async function savedMap(p){
   if(rec)await readArchive(rec,p,result);
  }catch{}finally{try{rec?.blob?.release?.();adapter?.close?.()}catch{}}
  // The two existing bundled samples are also usable without a full map download.
- for(const [file,box] of [['map-pilot-tokyo.js',[139.789,35.705,139.797,35.711]],['map-pilot-kyoto.js',[135.75,34.95,135.80,35.08]]]){
+ for(const [file,box] of [['map-pilot-tokyo.js',[139.789,35.705,139.797,35.711]],['map-pilot-kyoto.js',[135.758,35.001,135.766,35.007]]]){
   if(p.lon<box[0]||p.lon>box[2]||p.lat<box[1]||p.lat>box[3])continue;
   try{if(!root.OFFLINE_PILOT_DATA?.some(x=>x.id===(file.includes('tokyo')?'pilot-tokyo':'pilot-kyoto')))await script(file);
    const v=root.OFFLINE_PILOT_DATA?.find(x=>x.id===(file.includes('tokyo')?'pilot-tokyo':'pilot-kyoto'));if(!v||p.lon<v.bounds[0]||p.lon>v.bounds[2]||p.lat<v.bounds[1]||p.lat>v.bounds[3])continue;
