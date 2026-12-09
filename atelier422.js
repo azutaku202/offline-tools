@@ -52,7 +52,7 @@ function mount(host,api){
  const resetTilt=()=>{wrap.style.removeProperty('--at-pan-x');wrap.style.removeProperty('--at-pan-y')};
  wrap.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||api.reduced?.()||e.buttons)return;const box=wrap.getBoundingClientRect();if(!box.width||!box.height)return;const x=(e.clientX-box.left)/box.width-.5,y=(e.clientY-box.top)/box.height-.5;wrap.style.setProperty('--at-pan-x',Math.max(-5,Math.min(5,x*10)).toFixed(1)+'px');wrap.style.setProperty('--at-pan-y',Math.max(-3,Math.min(3,y*6)).toFixed(1)+'px')});
  wrap.addEventListener('pointerleave',resetTilt);
- const tick=()=>{const now=new Date();clockValue.textContent=clockText(now);wrap.dataset.scene=sceneFor(now.getHours(),scene);wrap.dataset.motion=api.reduced?.()?'off':'on';sceneButton.textContent=sceneLabels[scene];sceneButton.setAttribute('aria-label','窓の風景：'+sceneLabels[scene]+'。タップで切り替え');};
+ const tick=()=>{const now=new Date();clockValue.textContent=clockText(now);wrap.dataset.scene=sceneFor(now.getHours(),scene);wrap.dataset.motion=api.reduced?.()?'off':'on';sceneButton.textContent='景色：'+sceneLabels[scene];sceneButton.setAttribute('aria-label','窓の風景：'+sceneLabels[scene]+'。タップで切り替え');};
  tick();host.append(wrap);
  return {root:wrap,refresh:tick,cleanup:()=>wrap.remove()};
 }
