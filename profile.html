@@ -16,4 +16,4 @@ controls[1].onclick=()=>work(async()=>{if(!name())throw Error('ニックネー�
 async function readStats76(){const d=await R.api('profile',{id:R.account().id});stats.replaceChildren();for(const [g,s] of Object.entries(d.profile.stats||{}))stats.append(el('p',g+'：'+s.rating+' ／ '+s.wins+'勝 '+s.losses+'敗 '+s.draws+'分 ／ '+(d.ranks[g]||'—')+'位'));for(const s of d.scores||[])stats.append(el('p',OfflineRankModel75.label(s.group)+'：'+s.score.toLocaleString('ja-JP')+'点'));if(!stats.children.length)stats.append(el('p','共有された記録はまだありません'));return '最新の対戦成績'}controls[2].onclick=()=>work(readStats76);
 controls[3].onclick=()=>{if(confirm('公開停止の情報を共有します。端末内のトロフィーは残ります。未接続の他人の端末にある古いコピーを完全には消去できません。続けますか？'))work(async()=>{await R.remove();stats.replaceChildren();return '公開停止を記録しました。参加者への反映は次回同期時です。'})};draw();
 })();
-</script><script src="ui41.js"></script><script src="motion-engine.js"></script><script src="motion-effects.js"></script></body></html>
+</script><script src="ui41.js"></script><script src="motion-engine.js"></script><script src="motion-effects.js"></script><script src="motion-scenes.js"></script></body></html>
