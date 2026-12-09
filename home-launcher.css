@@ -236,3 +236,35 @@ html.offline-launcher:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #d
 html.offline-launcher:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #detail :is(select,input:not([type=checkbox]):not([type=range]),textarea){background:#f6f8fc!important;color:#17243b!important;border:1px solid #d6deeb!important}
 html.offline-launcher:not(.ol-home-visible):not(:has(body.emergency33,#em31)) #back{font-size:15px!important;min-height:44px;padding:9px 15px!important;margin:2px 0 12px!important}
 @media(prefers-reduced-motion:reduce){.ol-return-cover{display:none!important}}
+
+/* 4.2.1 compact home: six app categories, no duplicate icons, widgets or swipe pages. */
+html.offline-launcher #olLauncher[data-layout=compact]{--ol-icon:clamp(66px,20vw,90px);width:100%;max-width:620px;min-height:0;flex:1;gap:0;padding:clamp(8px,3vh,28px) 8px 20px}
+html.offline-launcher #olLauncher[data-layout=compact][data-size=large]{--ol-icon:clamp(74px,23vw,100px)}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-top{padding:0 2px;min-height:48px}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-brand>span{font-size:clamp(28px,7vw,42px)}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-brand>span:after{display:none}
+.ol-compact-settings{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 10px;border:0!important;border-radius:12px;background:transparent!important;color:#fff!important;font-size:15px!important;font-weight:650!important;box-shadow:none!important}
+.ol-compact-symbol{display:inline-flex;flex:none;width:20px;height:20px;color:inherit}
+.ol-compact-symbol svg{width:100%;height:100%}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,4.5vh,46px) 6px;align-items:start;width:min(100%,465px);margin:clamp(28px,8vh,72px) auto 0;padding:0;box-sizing:border-box}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app{width:100%;gap:8px;padding:4px 0!important;touch-action:manipulation;min-width:0;min-height:88px}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app .ol-name{display:block!important;font-size:clamp(13px,3.6vw,16px);font-weight:650;white-space:nowrap;overflow-wrap:normal;text-shadow:0 1px 5px #101c42}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app:active{transform:scale(.94)}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app .ol-icon{border-radius:25%;box-shadow:0 4px 12px #05122d44,inset 0 1px 1px #ffffff66}
+html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-search{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,310px);min-height:46px;margin:clamp(25px,6vh,48px) auto 0;padding:10px 15px;border-radius:100px;border:1px solid var(--ol-edge);background:var(--ol-glass);color:#fff;font-size:14px!important;font-weight:600!important;box-shadow:inset 0 1px 1px #ffffff20;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ol-compact-sheet{max-height:min(84dvh,730px)}
+.ol-compact-sheet .ol-sheet-body{padding:3px 16px max(18px,env(safe-area-inset-bottom))}
+.ol-compact-heading{font-size:13px!important;letter-spacing:0!important;color:inherit!important;opacity:.76;margin:16px 2px 6px!important;font-weight:700}
+.ol-compact-list{border-radius:17px;overflow:hidden;background:#ffffffb8}
+.ol-compact-row{width:100%;display:flex;align-items:center;gap:12px;min-height:57px;margin:0;padding:8px 12px;background:none!important;color:#172b44!important;text-align:left;border:0!important;border-bottom:1px solid #aab9cd38!important;border-radius:0!important;box-shadow:none!important;font-weight:600!important;font-size:15px!important;touch-action:manipulation}
+.ol-compact-row:last-child{border-bottom:0!important}
+.ol-compact-row>.ol-icon{width:35px;border-radius:10px;box-shadow:0 1px 3px #152c4926}
+.ol-compact-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere;flex:1}
+.ol-compact-chevron{color:#7b8da6;font-size:24px;line-height:1;font-weight:400}
+.ol-compact-row:active{background:#d9e7fa!important}
+html[data-ol-theme=dark] .ol-compact-list{background:#36445d}
+html[data-ol-theme=dark] .ol-compact-row{color:#f0f4ff!important}
+@media(prefers-color-scheme:dark){html.offline-launcher:not([data-ol-theme=light]) .ol-compact-list{background:#36445d}html.offline-launcher:not([data-ol-theme=light]) .ol-compact-row{color:#f0f4ff!important}}
+@media(max-width:350px){html.offline-launcher #olLauncher[data-layout=compact]{--ol-icon:62px;padding-inline:2px}html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-grid{gap:20px 4px;margin-top:25px}}
+@media(orientation:landscape) and (max-height:550px){html.offline-launcher #olLauncher[data-layout=compact]{--ol-icon:53px;max-width:760px;padding:4px 8px 10px}html.offline-launcher #olLauncher[data-layout=compact][data-size=large]{--ol-icon:60px}html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;margin-top:18px}html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app{min-height:70px;gap:5px}html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app .ol-name{font-size:12px}html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-search{margin-top:17px}}
+@media(prefers-reduced-motion:reduce){html.offline-launcher #olLauncher[data-layout=compact] .ol-compact-app{transition:none!important}}

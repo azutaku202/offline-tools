@@ -1,6 +1,6 @@
 {
-  "version": "4.2.0",
-  "cache": "offline-v4.2.0",
+  "version": "4.2.1",
+  "cache": "offline-v4.2.1",
   "files": [
     "./",
     "./index.html",
@@ -201,17 +201,17 @@
     "./home-launcher.js"
   ],
   "sha256": {
-    "./index.html": "00051291af969442df6e68e6fa2c58e951c33df81bffdc1f795f1de377075b25",
+    "./index.html": "1889e5477030884f343d02a0d9d02308e606ce369e0ce98b9593f72257e29359",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "003ba60be38e6885ceb9a582899dd8c3993f6bc0d0ed46cfcdf360e1e4c34694",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "845b52ac6dac3d1c88901a03450bb3e6eae69fd9f2705ec07313f392c6799f82",
-    "./games.html": "81db738c594dfed97200d51b62dd078c4d7f6cfe4641073bf5d98fa6a55bf14e",
+    "./games.html": "f576600d6c98c4114940bcf69399d861459ee5fba2a03cf2e2aac4de92fd6e6d",
     "./tools.html": "b6d3ea01ff8387a188e1eb57cd0b7f491aa59d9ca1fc34627924d51e0ff8bf33",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "77d08d763dfa3331a0890e172759f1bc185339c44a9cea1bdc31bb8d3ab1e7a2",
-    "./update.js": "22af0b59fa84c1ab0ea84750cbb17481136f680d57b2772cc8ca2025634081ff",
+    "./update.js": "918e28665f0be7aa7b207a1a5e67bf431b8d009cc4a305513ed78fe7f6856c4b",
     "./connect.html": "54ee2de8edcf69aadd5b1670091485f3a5e8b9c03459e41b9323701d1b3eea72",
     "./versus.html": "520c872e7a05938a6b2053767fce7e2cf5c218b9e518194b4a8bd3cf8bec484b",
     "./privacy.html": "d1f4459674c59bc491020b3df320893b6bc1dc22e1d78e8080e3fde483884cba",
@@ -252,7 +252,7 @@
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "9e3cf4ac72b0dfebb785cf38a418e8646dbd746f23988b8d33f597b9dbe877d1",
+    "./install.html": "f9bd6da3f46ad36d7aa8deb465ca9b32349a60dc0e21e12b1cbe3bcea6f364c8",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -394,7 +394,7 @@
     "./desk78.js": "46e6103e7b3f3b196a510a865039500216a08ae657b53fb81e6bfdc07b0d7190",
     "./desk78.css": "b0f08602dc66ddfb89c39148f8df5341a6af98fc5950a3eca959a3dc5878c3ea",
     "./desk-clarity86.css": "1cae2cc6eb84fdd9680043302ed6bfb0e6d258560d50b209fca38b22794e4da7",
-    "./home-launcher.css": "a0e958f10dd3127b4441939be222351be3a63ee704bb8fc749d928e84abe12f9",
-    "./home-launcher.js": "cfba6f59a6b5f243422e49068b38da8f634cee31cfed98f9fca782e214b77a62"
+    "./home-launcher.css": "9909d5267704ad9a98b4c5b7d501e433c9819852e4a6cc19c0d4f4af985fac1f",
+    "./home-launcher.js": "8394d576fc76174de91e1559dd056366a06fba3eb2935e80263c47105e9b3974"
   }
 }
