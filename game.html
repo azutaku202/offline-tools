@@ -8001,7 +8001,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft34GuestRenderBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft34GuestRenderBase(q);if(q?.ctx&&q.snap&&!q.snap.intro&&!q.snap.finishSeq&&!q.snap.defeat31){const old=g;g=q.ctx;try{ft34DrawFX(q.snap,q.snap.zone);}finally{g=old;}}return r;};
 
 
- // 4.2.10: staggered relic arrivals and autonomous wild swords.
+ // 4.2.11: staggered relic arrivals and autonomous wild swords.
  // Explicit all/two/one modes retain the selected total; random uses weighted counts.
  function ft35Plan(mode,duration,random=Math.random){
   const total=Math.max(30,Number(duration)||300),normal=['drag','hydra','leo'];
@@ -8093,6 +8093,140 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   else for(const e of wild){e.hp=0;e.ftRewarded=true;}return r;
  };
  const ft35InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft35InspectBase();return r&&ft?{...r,legendQueue35:(ft.legendQueue35||[]).map(q=>({...q})),wild35:ft33Targets(ft).filter(e=>e.ftWild).map(e=>({kind:e.ftWild,zone:e.ftZone,hp:e.hp,phase:e.wild35?.phase}))}:r;};
+
+ // FIELD TRIAL 4.2.11: varied pickups and objective races; existing entity caps stay unchanged.
+ const FT36_ITEMS={
+  regen:{name:'生命の結晶',icon:'命',color:'#56e8aa'},
+  fury:{name:'闘志の紋章',icon:'剣',color:'#ff936e'},
+  anchor:{name:'結束の護符',icon:'錨',color:'#a5c3ff'},
+  frostOrb:{name:'氷結の宝珠',icon:'氷',color:'#86eaff'},
+  blastOrb:{name:'衝撃の宝珠',icon:'波',color:'#ffc45b'},
+  purify:{name:'浄化の鈴',icon:'鈴',color:'#f4edb0'},
+  starprism:{name:'虹の強化石',icon:'虹',color:'#f3acff'}
+ };
+ Object.assign(FT04_ITEMS,FT36_ITEMS);
+ FT04_POOL.push(...Object.keys(FT36_ITEMS));
+ const ft36UseBase=ft04Use;
+ ft04Use=function(a,q){
+  if(!FT36_ITEMS[q.kind])return ft36UseBase(a,q);
+  if(!ft||a.death||a.sword==='gigan')return false;
+  a.buffs??={};const item=FT36_ITEMS[q.kind];
+  switch(q.kind){
+   case 'regen':a.buffs.regen=10;break;
+   case 'fury':a.buffs.fury=10;break;
+   case 'anchor':a.buffs.anchor=12;break;
+   case 'purify':a.status34={};a.hp=Math.min(a.max,a.hp+a.max*.12);break;
+   case 'starprism':for(const k of POWER_KEYS)ftAward(a,k,1);break;
+   case 'frostOrb':
+   case 'blastOrb':{
+    const frost=q.kind==='frostOrb',radius=frost?142:165;
+    if(ft34Combat())for(const t of ft34Targets(a).filter(t=>ft34CanHit(t)&&dist(a,t)<=radius).sort((b,c)=>dist(a,b)-dist(a,c)).slice(0,frost?2:3)){
+     if(frost)ft34Freeze(t,a);else ft34Damage(a,t,2.4);
+    }
+    if(a.zone===ft.zone){ring(a.x,a.y,radius,item.color,.45);sparks(a.x,a.y,item.color,18,160);sfx(frost?'guard':'heavy',{x:a.x});}
+    break;
+   }
+  }
+  if(a.id===0){ftApply();ftAnnounce(item.name+' 発動！',2.6);}
+  if(a.zone===ft.zone){ring(a.x,a.y,55,item.color,.4);sfx('pickup',{x:a.x,rare:true});}
+  return true;
+ };
+ const ft36StatsBase=ftStats;ftStats=function(a){const s=ft36StatsBase(a);if(a.sword!=='gigan'&&a.buffs?.fury>0)s.atk*=1.30;return s;};
+ const ft36ScatterBase=ft05Scatter;ft05Scatter=function(a,n){if(a.buffs?.anchor>0)return 0;return ft36ScatterBase(a,n);};
+ const ft36IconBase=ft07Icon;ft07Icon=function(q,col){
+  if(!FT36_ITEMS[q.kind])return ft36IconBase(q,col);
+  const k=q.kind;g.save();g.lineJoin='round';
+  if(k==='regen'){poly([[0,-15],[9,-4],[7,11],[-6,11],[-10,-4]],'#287763',col,1.7);line(0,-7,0,6,'#d9fff0',3);line(-6,-1,6,-1,'#d9fff0',3);}
+  else if(k==='fury'){poly([[0,-15],[12,-8],[10,7],[0,14],[-10,7],[-12,-8]],'#753637',col,1.6);poly([[-6,6],[5,-12],[9,-12],[8,-7],[-2,9]],'#ffd4b2','#fff2d2',1);line(-9,3,1,10,'#ffbb70',2);}
+  else if(k==='anchor'){poly([[0,-14],[12,-8],[10,7],[0,14],[-10,7],[-12,-8]],'#334967',col,1.6);ellipse(0,-6,3.5,3.5,'#17273e',col,1.8);line(0,-3,0,8,col,2.3);line(-7,1,-7,5,col,2);line(-7,5,0,9,col,2);line(0,9,7,5,col,2);line(7,5,7,1,col,2);}
+  else if(k==='frostOrb'||k==='blastOrb'){ellipse(0,0,12,12,k==='frostOrb'?'#285c79':'#8a4f2d',col,1.8);if(k==='frostOrb'){for(let i=0;i<6;i++){const t=i*TAU/6;line(0,0,Math.cos(t)*9,Math.sin(t)*9,'#e2faff',1.7);}}else{poly([[0,-10],[3,-3],[10,-5],[5,2],[9,8],[1,5],[-5,10],[-4,2],[-10,-3],[-3,-3]],'#fff0b7',col,1);}}
+  else if(k==='purify'){poly([[-10,7],[-8,-4],[-4,-10],[4,-10],[8,-4],[10,7]],'#a8873f',col,1.6);ellipse(0,-11,3,2,col);line(-12,8,12,8,'#fff1b9',2);ellipse(0,11,3,3,col);}
+  else {poly([[0,-15],[13,-3],[8,11],[-8,11],[-13,-3]],'#38395e','#f9e2ff',1.5);const colors=['#ff8595','#ffd979','#86efa6','#8ce7ff','#c7a1ff'];for(let i=0;i<5;i++){const t=-Math.PI/2+i*TAU/5,u=t+TAU/5;poly([[0,0],[Math.cos(t)*11,Math.sin(t)*11],[Math.cos(u)*11,Math.sin(u)*11]],colors[i],colors[i],.6);}}
+  g.restore();
+ };
+ const FT36_MISSIONS=[
+  {name:'コンテナ破壊競争',desc:'コンテナを5個破壊',kind:'box',goal:5,seconds:38},
+  {name:'強化収集レース',desc:'強化アイテムを7個取得',kind:'power',goal:7,seconds:38},
+  {name:'魔物掃討指令',desc:'通常の敵を3体撃破',kind:'mob',goal:3,seconds:44},
+  {name:'ライバル撃破指令',desc:'ライバルを1人撃破',kind:'ko',goal:1,seconds:40},
+  {name:'エリア踏破競争',desc:'まだ数えていない3エリアへ移動',kind:'survey',goal:3,seconds:46},
+  {name:'星の陣地争奪戦',desc:'指定地点を単独で累計6秒占領',kind:'hold',goal:6,seconds:43}
+ ];
+ const FT36_FIRST=FT_EVENTS.length;FT_EVENTS.push(...FT36_MISSIONS.map(m=>m.name));
+ function ft36BuildMission(index,actors,serial,point=null){
+  const d=FT36_MISSIONS[index-FT36_FIRST];if(!d)return null;
+  return {...d,index,serial,point,progress:Object.fromEntries(actors.map(a=>[a.id,0])),visited:Object.fromEntries(actors.map(a=>[a.id,[a.zone]])),winner:null};
+ }
+ function ft36Progress(m,id,kind,n=1){
+  if(!m||m.winner!==null||m.kind!==kind||!Object.prototype.hasOwnProperty.call(m.progress,id)||!Number.isFinite(n)||n<=0)return false;
+  m.progress[id]=Math.min(m.goal,m.progress[id]+n);
+  if(m.progress[id]>=m.goal-1e-6){m.progress[id]=m.goal;m.winner=id;return true;}return false;
+ }
+ function ft36Active(f=ft){const m=f?.mission36;return f?.phase==='field'&&f.eventTime>0&&m?.index===f.event&&m.serial===f.eventCount&&m.winner===null?m:null;}
+ function ft36Reward(a,m){
+  if(!ft||!a||a.death||m.winner!==a.id)return;
+  const f=ft;f.mission36=null;f.eventTime=0;f.eventZone=null;f.eventCue=null;f.eventMessage='';f.missionText29='';f.eventRewardPulse=0;f.hazards29=[];f.eventClock=Math.max(8,f.eventClock||0);
+  if(a.sword!=='gigan'){for(let j=0;j<4;j++)ftAward(a,ftRand(POWER_KEYS));a.hp=Math.min(a.max,a.hp+a.max*.20);if(a.id===0)ftApply();}
+  ftAnnounce('P'+(a.id+1)+' '+m.name+' 達成！',3.5);ft06Feed('P'+(a.id+1)+' ミッション達成！ 強化＋4 / HP回復',6,'#ffe9a0','event');
+  if(a.zone===f.zone){ring(a.x,a.y,105,'#ffe4a0',.55);sfx('clear',{x:a.x});}
+  musicLastCheck=-1;ft08MusicSync();
+ }
+ function ft36Count(a,kind,n=1){
+  const m=ft36Active();if(!m||!a||a.death||a.sword==='gigan')return;
+  if(ft36Progress(m,a.id,kind,n))ft36Reward(a,m);
+ }
+ const ft36EventBase=ftEvent;ftEvent=function(i){
+  if(!ft||ft.phase!=='field')return;
+  const f=ft;f.mission36=null;
+  const d=FT36_MISSIONS[i-FT36_FIRST];
+  if(!d)return ft36EventBase(i);
+  if(f.time<24)return ft36EventBase(18);
+  f.event=i;f.eventCount=(f.eventCount||0)+1;f.eventTime=Math.min(f.time,d.seconds);f.eventZone=null;f.eventRewardPulse=0;f.hazards29=[];f.mission33=null;f.missionText29='';f.supply=null;
+  let point=null;if(d.kind==='hold'){const zone=ftRand(f.zones);point={zone:zone.id,...ftPoint(zone.id)};f.eventZone=zone.id;}
+  f.mission36=ft36BuildMission(i,f.actors,f.eventCount,point);f.eventMessage=d.name+' / '+d.desc+(point?' / '+FT_NAMES[point.zone]:'');
+  ftAnnounce(f.eventMessage,4);ft06Feed(f.eventMessage,7,'#ffe19a','event');ft05SetCue(i);sfx('start',{x:p.x});ft08MusicSync();
+ };
+ const ft36NextBase=ftNextEvent;ftNextEvent=function(){
+  const f=ft,eligible=FT36_MISSIONS.map((m,j)=>FT36_FIRST+j).filter(i=>i!==f.event&&f.time>=24);
+  if(eligible.length&&Math.random()<.40)return ftRand(eligible);
+  for(let j=0;j<12;j++){const i=ft36NextBase();if(i<FT36_FIRST)return i;}
+  return f.event===18?1:18;
+ };
+ const ft36BoxBase=ftOpenBox;ftOpenBox=function(a,b,z){const before=b.dead,r=ft36BoxBase(a,b,z);if(!before&&b.dead&&b.type!=='fake')ft36Count(a,'box');return r;};
+ const ft36CommitBase=ft07Commit;ft07Commit=function(a,v){const k=v.q.kind,before=a.levels[k],r=ft36CommitBase(a,v);if(POWER_KEYS.includes(k)&&a.levels[k]>before)ft36Count(a,'power');return r;};
+ const ft36MobBase=ftMobReward;ftMobReward=function(a,e){const before=e.ftRewarded,r=ft36MobBase(a,e);if(!before&&e.ftRewarded&&!e.ftWild&&!e.ftGold&&!e.ft29Guardian)ft36Count(a,'mob');return r;};
+ const ft36DeathBase=ftDeath;ftDeath=function(a,by){const before=a.death,r=ft36DeathBase(a,by);if(!before&&a.death&&by!=null&&by!==a.id)ft36Count(ft?.actors[by],'ko');return r;};
+ const ft36ThinkBase=ft05Think;ft05Think=function(a,z,s,dt){
+  const m=ft36Active();
+  if(m&&a.sword!=='gigan'&&a.hp/a.max>.38&&(m.kind==='hold'||m.kind==='survey')){
+   const target=m.kind==='hold'?m.point.zone:null;
+   if(target===a.zone){a.goal={x:m.point.x,y:m.point.y};a.aiT=.8;}
+   else {const seen=m.visited[a.id]||[],ns=ftNeighbors(a.zone);let edge;
+    if(target!==null){const d=i=>Math.abs(i%3-target%3)+Math.abs(Math.floor(i/3)-Math.floor(target/3));edge=ns.slice().sort((b,c)=>d(b.id)-d(c.id))[0];}
+    else if(m.kind==='survey'){const unseen=ns.filter(v=>!seen.includes(v.id));edge=unseen.length?unseen[0]:ns.slice().sort((b,c)=>{const d=i=>Math.min(...Array.from({length:9},(_,j)=>j).filter(j=>!seen.includes(j)).map(j=>Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))));return d(b.id)-d(c.id);})[0];}
+    if(edge){a.goal={exit:edge,x:a.x,y:a.y};a.aiT=.8;}
+   }
+  }
+  return ft36ThinkBase(a,z,s,dt);
+ };
+ const ft36TickBase=ftTick;ftTick=function(dt){
+  const f=ft,r=ft36TickBase(dt);if(f!==ft||!ft34InPlay(f))return r;
+  for(const a of f.actors)if(!a.death&&a.sword!=='gigan'&&a.buffs?.regen>0){a.hp=Math.min(a.max,a.hp+a.max*.025*dt);if(a.id===0)p.hp=a.hp;}
+  const m=ft36Active(f);if(!m){f.mission36=null;return r;}
+  if(m.kind==='survey')for(const a of f.actors){if(a.death||a.sword==='gigan'||ft36Active(f)!==m)continue;const visited=m.visited[a.id];if(!visited.includes(a.zone)){visited.push(a.zone);ft36Count(a,'survey');}}
+  if(m.kind==='hold'&&m.point){const here=f.actors.filter(a=>!a.death&&a.zone===m.point.zone&&dist(a,m.point)<=82);if(here.length===1)ft36Count(here[0],'hold',dt);}
+  return r;
+ };
+ function ft36Draw(f,me){
+  const m=f?.mission36;if(!m||m.winner!==null||f.phase!=='field'||f.eventTime<=0||f.intro||f.finishSeq||f.defeat31)return;
+  g.save();if(m.point&&m.point.zone===f.zone){g.beginPath();g.rect(0,148,W,382);g.clip();ellipse(m.point.x,m.point.y,82,82,'#70e7c125','#a8ffde',2);arcStroke(m.point.x,m.point.y,82,-Math.PI/2,-Math.PI/2+TAU*clamp((m.progress[me]||0)/m.goal,0,1),'#fff0a2',4);txt('占領地点',m.point.x,m.point.y-11,'#e5fff3',14,'center',900);}
+  g.restore();g.save();g.fillStyle='#102638f2';g.fillRect(307,123,346,24);const prog=m.kind==='hold'?(m.progress[me]||0).toFixed(1):String(m.progress[me]||0);txt(m.name+'  '+prog+'/'+m.goal+(m.kind==='hold'?'秒':''),480,140,'#f7f1cb',14,'center',900);g.restore();
+ }
+ const ft36DrawBase=draw;draw=function(){const r=ft36DrawBase();if(ft&&!ftGuest&&ft34InPlay())ft36Draw(ft,0);return r;};
+ const ft36SnapshotBase=sc09Snapshot;sc09Snapshot=function(slot){const q=ft36SnapshotBase(slot);if(q){const m=ft36Active();if(m)q.mission36={name:m.name,kind:m.kind,goal:m.goal,point:m.point,progress:{...m.progress},winner:m.winner};}return q;};
+ const ft36GuestDrawBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft36GuestDrawBase(q);if(q?.ctx&&q.snap&&!q.snap.paused){const saved=g;g=q.ctx;try{ft36Draw(q.snap,q.snap.slot);}finally{g=saved;}}return r;};
+ const ft36InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft36InspectBase();return r&&ft?{...r,mission36:ft.mission36?JSON.parse(JSON.stringify(ft.mission36)):null}:r;};
+ const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='新ミッション：破壊・収集・討伐・撃破・エリア踏破・陣地占領。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
 
 window.__fieldTrial.start=ftStart;
 
