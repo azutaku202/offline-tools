@@ -75,3 +75,6 @@ test('native home obeys hidden state and removes unused resident styling',()=>{
  assert.equal(JSON.parse(read('manifest.json')).display,'standalone');
  assert.ok(!read('desk.js').toString('utf8').includes('s.innerHTML=propHTML'));
 });
+
+// Also guard the actual launcher renderer and its data/route compatibility.
+require('./atelier-studio.cjs');
