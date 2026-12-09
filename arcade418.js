@@ -381,7 +381,11 @@ function replay78(r){
 function debug78(kind,cfg,m,api){
  if(!new URLSearchParams(location.search).has('debug'))return null;
  const journal=journal78(kind,cfg,m),wrap=api.el('details','','arc78-debug'),summary=api.el('summary','開発者検証（記録は端末内のみ）'),result=api.el('output',''),button=api.el('button','再現性を検証'),exportBtn=api.el('button','記録を書き出す');
- button.type=exportBtn.type='button';wrap.append(summary,button,exportBtn,result);api.actions.append(wrap);
+ button.type=exportBtn.type='button';wrap.append(summary,button,exportBtn,result);(document.getElementById('gameMenuActions76')||api.actions).append(wrap);
+ const preview=api.el('canvas'),pctx=preview.getContext('2d'),pfx=effects418(()=>false);preview.width=240;preview.height=112;preview.style.cssText='display:block;width:100%;height:auto;background:#091728;border-radius:6px';preview.setAttribute('aria-label','演出の単独検証');
+ let frame=0,last=0;
+ function paint(t){frame=0;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;pfx.step(dt);pctx.clearRect(0,0,240,112);pfx.draw(pctx);pfx.border(pctx,240,112);if(pfx.active())frame=requestAnimationFrame(paint)}
+ if(pctx){wrap.append(preview);for(const [label,color,n,r,value] of [['爆発','#ffb16c',42,48,'BOOM'],['強化・回復','#92f6c6',24,38,'POWER UP'],['得点・勝利','#ffd575',36,46,'+1000']]){const b=api.el('button',label);b.type='button';wrap.append(b);api.listen(b,'click',()=>{pfx.emit(120,62,color,n,r,180,1.5);pfx.label(120,60,value,color,16);if(!frame){last=0;frame=requestAnimationFrame(paint)}})}api.clean.push(()=>cancelAnimationFrame(frame))}
  api.listen(button,'click',()=>{try{const r=replay78(journal.snapshot());result.textContent=r.ok?'再現一致：'+r.ticks+' tick / '+r.operations+' 操作':'再現不一致'}catch(e){result.textContent=e.message}});
  api.listen(exportBtn,'click',()=>{try{const blob=new Blob([JSON.stringify(journal.snapshot())],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='offline-replay-'+kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);result.textContent='記録を書き出しました'}catch(e){result.textContent=e.message}});
  return journal
