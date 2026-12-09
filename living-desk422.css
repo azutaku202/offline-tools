@@ -1,100 +1,51 @@
-/* Living Desk: a room of physical, original SVG objects, not another colored card grid. */
-html.ui41.desk35.desk39 body.desk-at-home #deskStage.living-desk{--ld-ink:#fff0d7;--ld-warm:#e7c898;--ld-table:#694b36;position:relative;isolation:isolate;overflow:hidden!important;min-width:0;min-height:0;display:block!important;padding:clamp(12px,3.4vw,24px)!important;border:1px solid #9e7b58!important;border-radius:24px!important;background:radial-gradient(ellipse at 18% 4%,#d6ac6b36,transparent 48%),linear-gradient(145deg,#61412c,#3d2a21)!important;box-shadow:0 12px 26px #21150c38,inset 0 1px 0 #fff3!important}
-#deskStage.living-desk>.desk-props,#deskStage.living-desk>.desk-grain,#deskStage.living-desk>.desk-light{display:none!important}
-#deskStage.living-desk .desk-plane{position:relative;z-index:2;max-width:none;width:100%;margin:0;padding:0}
-.living-room{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 10% 2%,#ffe5a737,transparent 40%),url('desk-wood.webp') center/cover;opacity:.88}
-.living-room:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1d140e24,#1d140e50 23%,#21130c0b 60%,#21130c69)}
-.living-grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 63px,#281a1340 64px 65px,#f9dab31a 66px 67px);opacity:.5}
-.living-window{position:absolute;top:-15px;right:9%;width:130px;height:104px;border:8px solid #59402e;border-radius:10px;box-shadow:0 8px 15px #170f0c66,inset 0 0 14px #fff8;background:linear-gradient(180deg,#8cc3d1,#e9d1a2);overflow:hidden;opacity:.8}
-.living-window:before{content:"";position:absolute;left:50%;width:5px;top:0;bottom:0;background:#6b5138;z-index:2}
-.living-window:after{content:"";position:absolute;top:48%;height:5px;left:0;right:0;background:#6b5138;z-index:2}
-.living-window i{position:absolute;left:-8%;top:65%;height:65%;width:82%;border-radius:50% 80% 0 0;background:#689487;transform:rotate(-9deg)}
-.living-window i:nth-child(2){left:41%;top:52%;background:#578a7c;transform:rotate(15deg)}
-.living-window i:nth-child(3){left:5%;top:77%;background:#3f7064}
-.living-window span{position:absolute;top:12%;left:17%;width:19px;height:19px;border-radius:50%;background:#fff0be;box-shadow:0 0 18px #fff4c5}
-.living-lamp{position:absolute;top:-23px;left:-12px;width:132px;height:100px;z-index:1;opacity:.7}
-.living-lamp i{position:absolute;display:block;background:#513a26;box-shadow:0 2px 5px #170c0877}
-.living-lamp i:nth-child(1){width:88px;height:11px;left:6px;top:11px;transform:rotate(29deg);transform-origin:left center;border-radius:10px;background:#aa8250}
-.living-lamp i:nth-child(2){width:70px;height:40px;left:53px;top:32px;transform:rotate(28deg);border-radius:50% 50% 15% 15%;background:linear-gradient(180deg,#c9ae72,#6c774d)}
-.living-lamp i:nth-child(3){width:64px;height:12px;left:55px;top:65px;border-radius:50%;transform:rotate(28deg);background:#fff1b3;box-shadow:0 0 16px #fce3a8}
-.living-beam{position:absolute;top:0;left:-35%;width:110%;height:65%;background:radial-gradient(ellipse at 60% 1%,#ffe5ab4a,transparent 65%);transform:rotate(-12deg);pointer-events:none}
-#deskStage[data-living-time=morning] .living-window{background:linear-gradient(#a1c8d6,#f5cfa4)}
-#deskStage[data-living-time=evening] .living-window{background:linear-gradient(#7a839f,#eab184 78%)}
-#deskStage[data-living-time=night] .living-room{filter:brightness(.72) saturate(.74)}
-#deskStage[data-living-time=night] .living-window{background:radial-gradient(circle at 22% 18%,#fff4c9 0 6px,transparent 7px),linear-gradient(#23354c,#506078)}
-#deskStage[data-living-time=night] .living-window span{display:none}
-#deskStage[data-living-time=night] .living-beam{background:radial-gradient(ellipse at 60% 1%,#ffdf8b92,transparent 65%)}
-#deskStage[data-living-season=spring] .living-window i:nth-child(2){background:#bf9998}
-#deskStage[data-living-season=autumn] .living-window i:nth-child(2){background:#b77b50}
-#deskStage[data-living-season=winter] .living-window i{background:#c9d5cc}
-.living-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:13px 5px 10px;color:#fff0d7;text-shadow:0 2px 5px #21160c;min-width:0}
-.living-title{min-width:0}.living-eyebrow{font-size:10px;font-weight:800;letter-spacing:.22em;color:#f3d7a1;display:block}
-html.ui41 #deskStage .living-title h2{font-size:clamp(22px,6vw,36px)!important;font-weight:850;line-height:1.2;letter-spacing:.045em;margin:2px 0!important;color:#fff5e4!important}
-.living-phase{font-size:12px;font-weight:650;color:#f3dbb6}
-.living-time{flex:none;align-self:flex-end;text-align:right;border:1px solid #cbb0846b;background:#291d18cd;padding:6px 10px;border-radius:9px;box-shadow:0 3px 9px #1a120e55;line-height:1.25}
-.living-clock{display:block;font:750 clamp(18px,4.5vw,25px)/1.15 ui-monospace,SFMono-Regular,monospace;color:#fff1c9;font-variant-numeric:tabular-nums}
-.living-date{display:block;color:#ead2af;font-size:11px;margin-top:3px}
-.living-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:3px 0 15px;padding:7px;border-radius:11px;border:1px solid #c8a77d73;background:#2f2119a8;box-shadow:inset 0 2px 3px #21170e8a,0 4px 0 #31231a64}
-.living-shelf-link{display:flex;align-items:center;gap:7px;padding:7px 5px;min-height:50px;min-width:0;color:#fff3db!important;text-decoration:none!important;background:linear-gradient(140deg,#8e74523b,#2a1f1810);border:1px solid #bda47c49;border-radius:7px;touch-action:manipulation}
-.living-shelf-link:active{background:#201711b0}
-.living-shelf-icon{width:clamp(30px,8vw,48px);flex:none;display:block;filter:drop-shadow(0 2px 2px #1d160e88)}
-.living-shelf-icon svg{display:block;width:100%;height:auto}
-.living-shelf-copy{display:block;min-width:0}.living-shelf-copy strong{display:block;font-size:clamp(12px,3.4vw,16px);font-weight:750;line-height:1.35;overflow-wrap:anywhere}.living-shelf-copy small{display:block;font-size:10px;line-height:1.4;color:#f1d7b2!important;overflow-wrap:anywhere}
-html.ui41.desk35.desk39 #deskStage.living-desk .desk-grid.living-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:clamp(8px,2.6vw,17px)!important;margin:0!important;padding:0!important;perspective:900px}
-html.ui41.desk35.desk39 #deskStage.living-desk .living-grid>.desk-choice{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-width:0;min-height:0!important;height:auto!important;margin:0!important;padding:7px 7px 8px!important;gap:2px!important;border:1px solid #e8c89c35!important;border-radius:16px!important;background:linear-gradient(170deg,#ffdfb316,#2a1b1512 58%,#25180fb0)!important;box-shadow:inset 0 1px 0 #f2d8b01e,0 3px 0 #25190f50!important;overflow:hidden;transform-origin:50% 80%;isolation:isolate;touch-action:manipulation}
-html.ui41.desk35.desk39 #deskStage.living-desk .living-grid>.desk-choice:before,html.ui41.desk35.desk39 #deskStage.living-desk .living-grid>.desk-choice:after{display:none!important}
-html.ui41.desk35.desk39 #deskStage.living-desk .desk-choice .desk-symbol{position:relative;display:block;aspect-ratio:1.55;min-height:0;width:100%;margin:0;overflow:visible}
-#deskStage.living-desk .desk-choice .desk-icon-medal{display:none!important}
-#deskStage.living-desk .desk-dir{position:absolute;top:0;right:2px;color:#e9d1a1!important;opacity:.65;font-size:14px;z-index:3}
-#deskStage.living-desk .living-object{display:flex;justify-content:center;align-items:center;width:100%;height:100%;min-width:0;pointer-events:none;transform:perspective(500px) rotateX(var(--living-tilt-y,0deg)) rotateY(var(--living-tilt-x,0deg));transform-origin:50% 76%;transition:transform .22s cubic-bezier(.2,.75,.25,1)}
-#deskStage.living-desk .living-art{width:100%;height:auto;max-height:100%;overflow:visible;display:block;filter:drop-shadow(0 4px 4px #1a100d30);transform-origin:50% 75%}
-html.ui41.desk35.desk39 #deskStage.living-desk .desk-choice .desk-copy{display:block;align-self:stretch;text-align:center;background:linear-gradient(#32251bd9,#291e17ed);border:1px solid #d4b28b54;border-radius:8px;padding:6px 4px 5px;min-width:0;box-shadow:0 2px 3px #1b130e44}
-html.ui41.desk35.desk39 #deskStage.living-desk .desk-choice .desk-copy strong{display:block!important;background:none!important;color:#fff2d8!important;font-size:clamp(13px,3.7vw,19px)!important;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-html.ui41.desk35.desk39 #deskStage.living-desk .desk-choice .desk-copy small{color:#ead3af!important;font-size:clamp(10px,2.8vw,12px)!important;line-height:1.3!important;margin:3px 0 0;overflow-wrap:anywhere}
-html.ui41.desk35.desk39 #deskStage.living-desk .living-grid>.desk-urgent-card{grid-column:1/-1!important;background:linear-gradient(135deg,#9c3e38,#722a2c)!important;border:1px solid #edb69a!important;border-bottom:3px solid #4f2526!important;min-height:68px!important;padding:6px 12px!important;border-radius:12px!important;box-shadow:0 4px 10px #21110f66!important}
-#deskStage.living-desk .desk-urgent-face{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
-#deskStage.living-desk .desk-urgent-face .living-object{width:72px;height:53px;flex:none;transform:none!important}
-#deskStage.living-desk .desk-urgent-face .desk-icon-medal{display:none!important}
-#deskStage.living-desk .desk-urgent-face .desk-copy{margin:0!important;flex:1;text-align:left}
-#deskStage.living-desk .desk-urgent-face .desk-urgent-arrow{position:static!important;margin-left:auto;flex:none;color:#fff!important}
-#deskStage.living-desk .desk41-resident{margin:12px 0 0!important;color:#f9e7c8!important;background:#2a1c15a8!important;border:1px solid #c5aa7970!important;border-radius:10px}
-#deskStage.living-desk .desk41-resident p{color:#f9e7c8!important}
-#deskStage.living-desk .desk41-resident button{background:#ead5b1!important}
-@media(min-width:760px){html.ui41.desk35.desk39 #deskStage.living-desk .desk-grid.living-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.living-header{padding:18px 8px 14px}.living-shelf{margin-bottom:20px}.living-shelf-link{padding:10px}.living-window{width:180px;height:125px}.living-shelf-copy small{font-size:12px}}
-@media(max-width:350px){#deskStage.living-desk .living-shelf{gap:5px;padding:5px}.living-shelf-link{gap:4px}.living-shelf-icon{width:27px}.living-shelf-copy small{font-size:9px}.living-time{padding:5px 7px}.living-eyebrow{font-size:9px}}
-html.ui41.desk35.desk39[data-zoom19=large] #deskStage.living-desk .desk-copy strong{font-size:18px!important}
-html.ui41.desk35.desk39[data-zoom19=large] #deskStage.living-desk .desk-copy small{font-size:13px!important}
-@media(max-width:350px){html.ui41.desk35.desk39[data-zoom19=large] #deskStage.living-desk .living-grid{grid-template-columns:1fr!important}}
-@media(hover:hover){html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:hover .living-object{transform:perspective(500px) translateY(-5px) rotateX(var(--living-tilt-y,0deg)) rotateY(var(--living-tilt-x,0deg)) scale(1.04)}html[data-ui41-motion=rich] .living-shelf-link:hover .living-shelf-icon{transform:translateY(-3px);transition:transform .18s}}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held) .living-object{transform:translateY(5px) scale(.92) rotateZ(-2deg);transition-duration:.12s}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice.desk-held{transform:none!important}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice.is-selected .living-art{animation:living-lift .26s cubic-bezier(.2,.75,.25,1) both}
-html[data-ui41-motion=rich] #deskStage.living-desk.desk-moving .desk-choice:not(.is-selected){opacity:.52;transition:opacity .17s!important}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-needle{transform-box:fill-box;transform-origin:center;animation:living-needle .48s cubic-bezier(.18,.8,.25,1) both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-pin{animation:living-hop .34s cubic-bezier(.18,.8,.25,1) both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-lid{transform-origin:50% 47%;animation:living-lid .34s ease-out both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-screen{animation:living-screen .32s ease both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-book{transform-origin:33px 60px;animation:living-book .35s ease-out both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-slider{animation:living-slider .32s ease both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) .living-pair{animation:living-pair .36s ease-out both}
-html[data-ui41-motion=rich] #deskStage.living-desk .desk-choice:is(:active,.desk-held,.is-selected) :is(.living-reel,.living-reel2){transform-box:fill-box;transform-origin:center;animation:living-needle .55s cubic-bezier(.2,.5,.3,1) both}
-html[data-ui41-motion=rich] #deskStage.living-desk.desk-intro .living-header{animation:living-room-in .48s ease-out both}
-html[data-ui41-motion=rich] #deskStage.living-desk.desk-intro .living-room{animation:living-light .62s ease-out both}
-html[data-ui41-motion=rich] #deskStage.living-desk.desk-intro .living-shelf{animation:living-room-in .46s .06s ease-out both}
-html[data-ui41-motion=rich] #deskStage.living-desk.desk-intro .desk-choice .living-art{animation:living-place .46s cubic-bezier(.15,.8,.2,1.1) both;animation-delay:calc(var(--tool-order,0) * 35ms)}
-@keyframes living-place{from{transform:translateY(-24px) rotate(-9deg) scale(.76);opacity:.28}65%{transform:translateY(3px) rotate(2deg) scale(1.025);opacity:1}to{transform:none;opacity:1}}
-@keyframes living-light{from{opacity:.36}to{opacity:.88}}
-@keyframes living-room-in{from{opacity:.3;translate:0 -12px}to{opacity:1;translate:0 0}}
-@keyframes living-lift{from{transform:none}55%{transform:translateY(-12px) rotate(3deg) scale(1.05)}to{transform:translateY(-17px) scale(1.08)}}
-@keyframes living-needle{from{rotate:0deg}60%{rotate:205deg}to{rotate:180deg}}
-@keyframes living-hop{0%{translate:0 0}45%{translate:0 -12px}100%{translate:0 0}}
-@keyframes living-lid{from{rotate:0deg}45%{rotate:-9deg;translate:0 -3px}to{rotate:0deg}}
-@keyframes living-screen{0%{fill:#1a4d65}45%{fill:#a7e8cc}100%{fill:#1a4d65}}
-@keyframes living-book{0%{transform:none}50%{transform:scaleX(.72) skewY(-5deg)}100%{transform:none}}
-@keyframes living-slider{0%{translate:0 0}60%{translate:-2px -14px}100%{translate:0 0}}
-@keyframes living-pair{0%,100%{translate:0 0}50%{translate:6px -7px}}
-html[data-ui41-motion=off] #deskStage.living-desk .living-object,html[data-ui41-motion=calm] #deskStage.living-desk .living-object{transition:none;transform:none}
-html[data-contrast32=high] #deskStage.living-desk .living-room{display:none}
-html[data-contrast32=high] #deskStage.living-desk .living-grid>.desk-choice{border:2px solid #fff!important;background:#18201f!important;box-shadow:none!important}
-html[data-contrast32=high] #deskStage.living-desk .living-shelf-link{border:2px solid #fff}
-@media(prefers-reduced-motion:reduce){#deskStage.living-desk *,#deskStage.living-desk .living-object{animation:none!important;transition:none!important;transform:none!important}}
+/* Clean, responsive native-style home. */
+html.ui41.desk35.desk39 #deskStage.app-home90{display:block!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;overflow:visible!important}
+#deskStage.app-home90>.desk-props,#deskStage.app-home90>.desk-light,#deskStage.app-home90>.desk-grain{display:none!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-plane{width:100%!important;max-width:none!important;margin:0;padding:0;transform:none}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:10px!important;padding:0!important;margin:0!important;align-items:stretch}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-section{grid-column:1/-1;color:var(--app90-ink,#172c37)!important;font-weight:750;font-size:19px!important;line-height:1.4;margin:12px 0 0!important;padding:0!important;letter-spacing:0;background:none!important;text-shadow:none!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-section:first-child{margin-top:0!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-choice,html.ui41.desk35.desk39 #deskStage.app-home90 .app90-link{position:relative;min-width:0;height:auto!important;box-sizing:border-box;border:1px solid var(--app90-line,#dce3e9)!important;border-radius:16px!important;background:var(--app90-surface,#fff)!important;color:var(--app90-ink,#172c37)!important;box-shadow:0 2px 5px #152b4210!important;text-decoration:none!important;text-align:left;overflow:hidden!important;touch-action:manipulation;transform-origin:center}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-choice[data-app-role=primary]{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:space-between!important;gap:10px!important;min-height:122px!important;padding:13px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice .desk-symbol{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;height:auto!important;min-height:0;flex:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice .desk-icon-medal,#deskStage.app-home90 .app90-link-icon{display:flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;border:0!important;border-radius:13px!important;background:var(--app90-icon-bg,#e6eef6)!important;color:var(--app90-icon,#245d8f)!important;box-shadow:none!important;flex:none}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice .desk-icon-medal svg,#deskStage.app-home90 .app90-link-icon svg{width:26px!important;height:26px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round}
+#deskStage.app-home90 [data-desk-category="0"]{--app90-icon:#245d96;--app90-icon-bg:#e4efff}
+#deskStage.app-home90 [data-desk-category="1"]{--app90-icon:#16704f;--app90-icon-bg:#dff3e7}
+#deskStage.app-home90 [data-desk-category="2"]{--app90-icon:#915311;--app90-icon-bg:#fff0d7}
+#deskStage.app-home90 [data-desk-category="3"]{--app90-icon:#6745a1;--app90-icon-bg:#f0e6ff}
+#deskStage.app-home90 [data-desk-category="4"]{--app90-icon:#8c6208;--app90-icon-bg:#fff3ce}
+#deskStage.app-home90 [data-desk-category="5"]{--app90-icon:#4a6271;--app90-icon-bg:#e7edf0}
+#deskStage.app-home90 [data-desk-category="7"]{--app90-icon:#a13e6d;--app90-icon-bg:#fce5ef}
+#deskStage.app-home90 [data-desk-category="8"]{--app90-icon:#226b8b;--app90-icon-bg:#e1f3f9}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice .desk-copy{display:block!important;min-width:0;width:100%;text-align:left;background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;margin:0!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice .desk-copy strong,#deskStage.app-home90 .app90-link-copy{display:block!important;color:var(--app90-ink,#172c37)!important;font-size:17px!important;line-height:1.3!important;letter-spacing:0;font-weight:750!important;overflow-wrap:anywhere}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice .desk-copy small{display:block!important;color:var(--app90-sub,#526573)!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;margin:4px 0 0!important;overflow-wrap:anywhere}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-dir{color:var(--app90-sub,#526573)!important;font-size:21px!important;line-height:1;opacity:.7;flex:none}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-choice[data-app-role=secondary],html.ui41.desk35.desk39 #deskStage.app-home90 .app90-link{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;padding:10px!important;min-height:64px!important;border-radius:12px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-symbol{width:34px!important;height:34px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-icon-medal,#deskStage.app-home90 .app90-link-icon{width:34px!important;height:34px!important;border-radius:10px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-icon-medal svg,#deskStage.app-home90 .app90-link-icon svg{width:21px!important;height:21px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-dir{display:none!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-copy strong,#deskStage.app-home90 .app90-link-copy{font-size:15px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-copy small{display:none!important}
+#deskStage.app-home90 .app90-link-copy{min-width:0;flex:1}
+html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-urgent-card{grid-column:1/-1!important;min-height:64px!important;height:auto!important;margin:0!important;padding:8px 12px!important;background:#fff0ed!important;border:1px solid #e3aaa4!important;color:#8d302b!important;border-radius:14px!important;box-shadow:none!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-urgent-face{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:0!important;width:100%}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-urgent-card .desk-icon-medal{display:flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;background:#f5d7d2!important;color:#8d302b!important;border:0!important;border-radius:10px!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-urgent-face .desk-copy{display:block!important;flex:1;text-align:left;margin:0!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-urgent-face .desk-copy strong{font-size:16px!important;color:#8d302b!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-urgent-face .desk-copy small{display:block!important;font-size:12px!important;color:#79433e!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 .desk-urgent-face .desk-urgent-arrow{position:static!important;margin-left:auto;color:#8d302b!important}
+html[data-desk78-decor=false] #deskStage.app-home90 :is(.desk-choice:not([data-app-role=emergency]) .desk-icon-medal,.app90-link-icon){background:transparent!important;color:var(--app90-ink,#172c37)!important}
+html.ui41.desk35.desk39[data-desk78-compact=true] #deskStage.app-home90 .desk-choice[data-app-role=primary]{min-height:100px!important;padding:10px!important;gap:7px!important}
+html.ui41.desk35.desk39[data-contrast32=high] #deskStage.app-home90 :is(.desk-choice,.app90-link){border:2px solid var(--app90-ink,#172c37)!important;box-shadow:none!important}
+html.ui41.desk35.desk39 #deskStage.app-home90 :focus-visible{outline:3px solid #176bd1!important;outline-offset:2px!important}
+@media(hover:hover) and (pointer:fine){html.ui41.desk35.desk39 #deskStage.app-home90 :is(.desk-choice,.app90-link):hover{box-shadow:0 4px 12px #24354b22!important;border-color:var(--app90-accent,#2871a6)!important}}
+html.ui41[data-ui41-motion=rich] #deskStage.app-home90 :is(.desk-choice,.app90-link):active{scale:.97;transition:scale .12s ease}
+@media(min-width:740px){html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-choice[data-app-role=primary]{min-height:138px!important;padding:16px!important}html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-choice[data-app-role=secondary],html.ui41.desk35.desk39 #deskStage.app-home90 .app90-link{grid-column:span 2!important;min-height:64px!important}}
+@media(max-width:360px){html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid{gap:8px!important}html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid>.desk-choice[data-app-role=secondary],html.ui41.desk35.desk39 #deskStage.app-home90 .app90-link{padding:8px!important;gap:6px!important}html.ui41.desk35.desk39 #deskStage.app-home90 .desk-choice[data-app-role=secondary] .desk-copy strong,#deskStage.app-home90 .app90-link-copy{font-size:14px!important}}
+html.ui41.desk35.desk39[data-zoom19=large] #deskStage.app-home90 .desk-choice .desk-copy strong,html[data-zoom19=large] #deskStage.app-home90 .app90-link-copy{font-size:20px!important}
+html.ui41.desk35.desk39[data-zoom19=large] #deskStage.app-home90 .desk-choice .desk-copy small{font-size:16px!important}
+@media(max-width:420px){html.ui41.desk35.desk39[data-zoom19=large] #deskStage.app-home90 .app90-grid{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){#deskStage.app-home90 *{animation:none!important;transition:none!important;scale:1!important}}

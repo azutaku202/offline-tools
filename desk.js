@@ -3,7 +3,7 @@
   'use strict';
   const categories = [
     {name:'計測ツール',label:'計測',en:'MEASURE',desc:'速度・方位・移動記録',color:'#b6ddf4',arrow:'↖',x:-1,y:-1,path:'M4 18a8 8 0 1 1 16 0M12 14l5-6M8 18h8'},
-    {name:'活動・日常',label:'活動・日常',en:'DAILY',desc:'地図・日の出・日数計算',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
+    {name:'活動・日常',label:'地図・日常',en:'DAILY',desc:'地図・日の出・日数計算',color:'#c9e6bd',arrow:'↗',x:1,y:-1,path:'M4 7h16v13H4zM4 10h16M8 4v5M16 4v5M7 15h3l2-3 2 5 2-2h2'},
     {name:'便利ツール',label:'便利ツール',en:'WORKSHOP',desc:'画像変換・QR・抽選',color:'#ffe0a8',arrow:'↙',x:-1,y:1,path:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'},
     {name:'ゲーム',label:'ゲーム',en:'PLAY',desc:'STAR CORE・ゲーム集',color:'#dccaf7',arrow:'↘',x:1,y:1,path:'M4 9c1-4 15-4 16 0l2 8c0 3-4 3-7-1H9c-3 4-7 4-7 1zM6 11h5M8.5 8.5v5M16 11h.01M19 13h.01'}
     ,{name:'お気に入り',label:'お気に入り',en:'FAVORITES',desc:'よく使う道具',color:'#f6d4a4',arrow:'←',x:-1,y:0,path:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9z'},
@@ -79,7 +79,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.hidden){e.preventDefault();skipMotion()}},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)skipMotion()});
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches)skipMotion()});
-  function manageItems(){const prefs=button('','tile card');prefs.dataset.open='settings';prefs.innerHTML='<strong>設定手帳</strong><span>外観・計測・操作音</span>';const upd=button('','tile card');upd.innerHTML='<strong>アップデート確認</strong><span>更新の有無だけ確認</span>';upd.addEventListener('click',()=>{$('updateCheck').click();window.scrollTo(0,0)});return [prefs,upd,link('connect.html','外部サービス連携'),link('privacy.html','プライバシー')].map(a=>{a.classList.add('tile','card');return a})}
+  function manageItems(){const prefs=button('','tile card');prefs.dataset.open='settings';prefs.innerHTML='<strong>設定</strong><span>外観・計測・操作音</span>';const upd=button('','tile card');upd.innerHTML='<strong>アップデート確認</strong><span>更新の有無だけ確認</span>';upd.addEventListener('click',()=>{$('updateCheck').click();window.scrollTo(0,0)});return [prefs,upd,link('connect.html','外部サービス連携'),link('privacy.html','プライバシー')].map(a=>{a.classList.add('tile','card');return a})}
   function renderResults(){
     const results=$('deskResults'), inside=$('deskCategoryResults');if(!results)return;
     results.replaceChildren();if(inside)inside.replaceChildren();
@@ -87,7 +87,7 @@
     const stage=$('deskStage'),showFlat=!!q||listMode;
     if(stage)stage.hidden=showFlat;
     const mode=$('desk417Mode'),fav=$('desk417Favorites'),clear=$('desk417Clear'),count=$('desk417Count');
-    if(mode){mode.setAttribute('aria-pressed',String(listMode));mode.textContent=listMode?'机に戻す':'全機能一覧'}
+    if(mode){mode.setAttribute('aria-pressed',String(listMode));mode.textContent=listMode?'ホーム':'全機能一覧'}
     if(fav){fav.hidden=!listMode;fav.setAttribute('aria-pressed',String(favoriteOnly))}
     if(clear){clear.disabled=!query;clear.hidden=!query;}
     if(count)count.textContent='';
@@ -114,7 +114,7 @@
       return;
     }
     if(zone===null){return}
-    if(zone===4){const keys=all.filter(k=>opts19.favorites.includes(k));appendGroup(inside,'お気に入りの道具',keys);if(!keys.length)inside.append(node('p','desk-empty','お気に入りはまだありません。設定手帳から追加できます。'));return}
+    if(zone===4){const keys=all.filter(k=>opts19.favorites.includes(k));appendGroup(inside,'お気に入りの道具',keys);if(!keys.length)inside.append(node('p','desk-empty','お気に入りはまだありません。設定から追加できます。'));return}
     if(zone===5){appendGroup(inside,'管理用の道具',all.filter(k=>group19[k]===5),manageItems());return}
     if(zone===6){appendGroup(inside,'緊急時の道具',[],origEmergency19);return}
     if(zone===7){appendGroup(inside,'対戦用の道具',[],[extraGame()]);return}
@@ -141,8 +141,8 @@
       [0,1,2,3,4,7,8,5].forEach((i,j)=>{const c=categories[i],b=button('','desk-choice');b.type='button';b.dataset.deskCategory=String(i);b.style.setProperty('--desk-card',c.color);b.style.setProperty('--tool-order',String(j));b.setAttribute('aria-label',c.label+'：'+c.desc);b.innerHTML=`<span class="desk-symbol"><span class="desk-icon-medal">${icon(c)}</span><span class="desk-dir" aria-hidden="true">↗</span></span><span class="desk-copy"><strong>${c.label}</strong><small>${c.desc}</small></span>`;if(i===8)b.addEventListener('click',()=>{stopIntro();location.assign('theater.html')});else bindCard(b,i);grid.append(b)});
       p.append(grid);
     }else{
-      const c=categories[zone], b=button('← 中央の机に戻る','desk-return');b.id='deskReturn';b.addEventListener('click',()=>changeZone(null));p.append(b);
-      const head=node('div','desk-zone-head');head.style.setProperty('--desk-card',c.color);const sym=node('div','desk-zone-icon');sym.innerHTML=icon(c);const copy=node('div');copy.append(node('p','desk-kicker',`0${zone+1} / ${c.en} ${c.arrow}`),node('h2','desk-heading',c.name),node('p','desk-note',c.desc));head.append(sym,copy);p.append(head);
+      const c=categories[zone], b=button('← ホーム','desk-return');b.id='deskReturn';b.addEventListener('click',()=>changeZone(null));p.append(b);
+      const head=node('div','desk-zone-head');head.style.setProperty('--desk-card',c.color);const sym=node('div','desk-zone-icon');sym.innerHTML=icon(c);const copy=node('div');copy.append(node('h2','desk-heading',c.name),node('p','desk-note',c.desc));head.append(sym,copy);p.append(head);
       const r=node('div','desk-category-results');r.id='deskCategoryResults';p.append(r);
     }
     if(zone!==6){const em=button('','desk-urgent');em.dataset.deskCategory='6';em.setAttribute('aria-label','防災・緊急時を今すぐ開く');em.innerHTML=`<span class="desk-urgent-face">${icon(categories[6])}<span><strong>防災・緊急時</strong><small>避難場所・防災ガイド・SOS</small></span><span class="desk-urgent-arrow">›</span></span>`;em.addEventListener('click',()=>{cancelTransition();stopIntro();zone=null;query='';open('disaster');window.scrollTo(0,0)});if(zone===null){em.classList.add('desk-urgent-card');em.innerHTML=`<span class="desk-urgent-face"><span class="desk-icon-medal">${icon(categories[6])}</span><span class="desk-copy"><strong>防災・緊急時</strong><small>避難場所・連絡・SOS</small></span><span class="desk-urgent-arrow" aria-hidden="true">↗</span></span>`;p.querySelector('.desk-grid').append(em)}else p.append(em)}

@@ -58,3 +58,11 @@ test('automatic metadata check defaults ON; explicit OFF persists; download stil
  assert.ok(update.includes("navigator.onLine!==false&&(wifi()||(unknown()&&confirmed))"));
  assert.ok(update.includes("window.addEventListener('online',auto)"));assert.ok(update.includes("window.addEventListener('pageshow',auto)"));assert.ok(update.includes("document.addEventListener('visibilitychange',auto)"));
 });
+
+test('native home removes resident assets and preserves profile customization',()=>{
+ const home=read('index.html').toString('utf8'),profile=read('profile.html').toString('utf8'),controller=read('living-desk422.js').toString('utf8'),custom=read('desk78.js').toString('utf8');
+ assert.ok(!/resident87|desk41-resident|desk78Companion|机の住人/.test(home+controller+custom));
+ for(const f of ['resident87.js','resident87.css']){assert.ok(!m.files.includes('./'+f));assert.ok(!fs.existsSync(path.join(root,f)))}
+ assert.ok(profile.includes('src="character78.js"'));assert.ok(custom.includes('C.save(localStorage,draft)'));
+ assert.ok(controller.includes("grid.insertBefore(em,other)"));assert.ok(controller.includes("item('profile.html'"));assert.ok(controller.includes("item('trophies.html'"));assert.ok(controller.includes("buttons.length!==9"));
+});

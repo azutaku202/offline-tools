@@ -28,7 +28,7 @@ if(access&&header){
   em.dataset.desk35Ready='1';em.querySelector('h2')?.classList.add('em35-title');contact.classList.add('em35-contact');
   for(const a of contact.querySelectorAll('a[href^="tel:"]')){const m=a.textContent.trim().match(/^(\d+)\s*(.*)$/);if(m){const strong=document.createElement('strong');strong.textContent=m[1];const span=document.createElement('span');span.textContent=m[2];a.replaceChildren(strong,span)}}
   em.querySelector('.work33-emnav')?.remove();
-  const nav=document.createElement('nav');nav.className='em35-tabs';nav.setAttribute('aria-label','防災のノートを選ぶ');contact.after(nav);
+  const nav=document.createElement('nav');nav.className='em35-tabs';nav.setAttribute('aria-label','防災の機能を選ぶ');contact.after(nav);
   const panels=new Map();for(const [id,label,desc,match] of groups){const panel=document.createElement('section');panel.className='em35-panel';panel.id='em35-'+id;panel.setAttribute('aria-label',label);for(const card of cards.filter(match))panel.append(card);nav.parentNode.insertBefore(panel,em.querySelector(':scope > p.muted'));panels.set(id,panel)}
   const messagePanel=panels.get('safe');const sos=em.querySelector('[data-open="sos"]');if(sos&&messagePanel){const extra=sos.cloneNode(true);messagePanel.querySelector('.card')?.append(extra)}
   let chosen='loc';const buttons=new Map();
@@ -36,7 +36,7 @@ if(access&&header){
   for(const [id,label,desc] of [...groups,['all','すべて表示','全ノートを一覧']]){const btn=document.createElement('button');btn.type='button';btn.dataset.em35=id;btn.setAttribute('aria-pressed','false');if(id!=='all')btn.setAttribute('aria-controls','em35-'+id);const t=document.createElement('span');t.textContent=label;const sub=document.createElement('small');sub.textContent=desc;btn.append(t,sub);btn.onclick=()=>select(id);buttons.set(id,btn);nav.append(btn)}
   select(chosen);
  }
- const before=open;open=function(p){const r=before(p);emergencyFolder();if(p!=='home'&&$('back'))$('back').textContent='← 机に戻る';return r};
+ const before=open;open=function(p){const r=before(p);emergencyFolder();if(p!=='home'&&$('back'))$('back').textContent='← ホーム';return r};
  emergencyFolder();
 }else{
  // The standalone tools share the same desk material and display preferences.
@@ -45,6 +45,6 @@ if(access&&header){
  const options=JSON.parse(localStorage.getItem('offline19-options')||'{}');root.dataset.zoom19=options.text==='large'?'large':'normal';root.dataset.motion19=options.motion==='off'?'off':'auto';
  const con=localStorage.getItem('offline-desk-contrast32')||'auto';root.dataset.contrast32=con==='high'||(con==='auto'&&matchMedia('(prefers-contrast: more)').matches)?'high':'normal';
  }catch{}
- const back=document.body.querySelector(':scope > a[href="index.html"],:scope > a[href="games.html"]');if(back){back.href='index.html';back.textContent='← 机に戻る'}
+ const back=document.body.querySelector(':scope > a[href="index.html"],:scope > a[href="games.html"]');if(back){back.href='index.html';back.textContent='← ホーム'}
 }
 })();
