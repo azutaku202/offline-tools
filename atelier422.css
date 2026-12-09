@@ -85,4 +85,11 @@ html.offline-launcher #olLauncher[data-layout=compact].ol-atelier[hidden]{displa
 .ol-dialog.ol-atelier-sheet .ol-library-heading{color:#536b57}
 html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) #updateNotice36{margin:0!important;border-radius:0!important;padding:9px 15px!important;box-shadow:none!important;background:#fff9ed!important;color:#394e42!important}
 html.offline-launcher.ol-home-visible:has(#olLauncher.ol-atelier) #updateNotice36:has(#updateStatus:empty):has(#updateDownload36[hidden]):has(#updateLater391[hidden]){display:none!important}
-html.offline-launcher #detail #content>.desk417-detail-actions{display:none!important}
+html.offline-launcher[data-ol-layout=compact] #detail #content>.desk417-detail-actions{display:none!important}
+
+html.offline-launcher[data-ol-layout=compact] #deskAccess32{display:none!important}
+.at-root[data-scene=night][data-lamp=off] .at-desk{background:repeating-linear-gradient(3deg,#a77b4810 0px,#a77b4810 1px,transparent 1px,transparent 9px),linear-gradient(165deg,#c1a281,#a9896e)}
+.at-root[data-scene=night][data-lamp=off] .at-desk:after{opacity:.12}
+.ol-dialog.ol-atelier-sheet .ol-danger{color:#913f35!important}
+.ol-dialog.ol-atelier-sheet .ol-field select{background:#fffdf6;color:#394e42;border:1px solid #c9ccbc}
+.ol-dialog.ol-atelier-sheet .ol-field input[type=checkbox]{accent-color:#557a65}
