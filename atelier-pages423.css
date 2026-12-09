@@ -69,7 +69,11 @@ html[data-at-page=map] body:not(.mapFull394) #searchbox{padding:7px!important;ma
 html[data-at-page=map] body:not(.mapFull394) #map{height:clamp(360px,73dvh,940px)}
 html[data-at-page=map] body:not(.mapFull394) #nationalArchiveSaveTop:not([data-state=ready]){background:#416b56!important;border-color:#416b56!important;color:white!important}
 /* Keep video and multiplayer content layouts; unify only navigation chrome. */
-html[data-at-page=theater] body:not(:fullscreen){background:#f2eee4!important;color:#34483d!important}
-html[data-at-page=theater] body:not(:fullscreen) :is(h1,h2,h3){color:#34483d!important}
-html[data-at-page=versus] body.battle-plaza:not(:has(canvas)):not(.in-game38){--battle-paper:#fffdf6;--battle-ink:#34483d;--battle-muted:#596b5e;--battle-line:#d7d9c9;--battle-accent:#416b56;--battle-soft:#e7eddf;--battle-button:#f8f7ef}
+html[data-at-page=theater]{--bg:#1c2422;--panel:#29352f;--ink:#f6f2e8;--muted:#c1cabd;--line:#46594c;--accent:#c7dfcb;--local:#c5e3ca}
+html[data-at-page=theater] body{--card:#24312c;--subtle:#c1cabd;--blue:#c7dfcb}
+html[data-at-page=versus] body.battle-plaza:not(:has(#board>*)) :is(.match-lobby,.battle-selection){--battle-paper:#fffdf6;--battle-ink:#34483d;--battle-muted:#596b5e;--battle-line:#d7d9c9;--battle-accent:#416b56;--battle-soft:#e7eddf;--battle-button:#f8f7ef}
 html[data-at-page]:is([data-at-page=update],[data-at-page=install]) button#updateCheck,html[data-at-page]:is([data-at-page=update],[data-at-page=install]) button#updateDownload36{min-height:46px;background:var(--at-p-accent)!important;color:white!important;border-color:var(--at-p-accent)!important;border-radius:12px!important}
+
+.ol-dialog.ol-atelier-sheet .ol-compact-row{min-height:54px!important;padding-block:7px!important}
+html[data-at-page=games] #intro37:empty{display:none!important}
+html[data-at-page=games] #gamehome38:not([hidden]) .title-nav38:empty{display:none!important}
