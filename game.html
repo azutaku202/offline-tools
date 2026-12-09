@@ -7441,6 +7441,15 @@ function ft06Showcase(f){
  ft40ShowcaseStats(f,a);g.restore();
 }
 
+function ft06Stadium(f){g.save();g.fillStyle='#070c16';g.fillRect(0,0,W,H);const grad=g.createLinearGradient(0,120,960,430);grad.addColorStop(0,'#163448');grad.addColorStop(.5,'#30495b');grad.addColorStop(1,'#0d202c');g.fillStyle=grad;g.fillRect(0,148,W,250);for(let i=0;i<6;i++){const x=(i*210+(6-f.intro.left)*110)%1100-100;line(x,148,x+100,398,'#a8e1ec23',12);}line(0,148,960,148,'#94e6e0',3);line(0,398,960,398,'#94e6e0',3);ft06Outlined('STADIUM  /  スタジアム',480,105,'#c7f7ff',29);ft06Outlined(FT_RULES[f.rule],480,275,'#fff1b9',FT_RULES[f.rule].length>12?43:54);ft06Outlined(FT04_RULE_HINT[f.rule],480,343,'#ffffff',23);if(f.superBoss)txt('超強化ボス乱入！',480,437,'#ffb79c',21,'center',900);g.restore();}
+const ft06Draw=draw;draw=function(){ft06Draw();if(!ft||state!=='play'||ftGuest)return;const f=ft;if(f.intro?.title&&f.intro.left>6){ft06Showcase(f);return;}if(f.intro?.title&&f.intro.left>3){ft06Stadium(f);return;}if(!f.intro&&!f.finishSeq&&!f.reveal){for(const a of f.actors)ft06PickDraw(a);ft06FeedDraw(f);}};
+// Start at a real mode-selection screen; both existing menus remain intact.
+const ft06StageSelect=stageSelect,ft06Menu=ftMenu;function ft06Back(){if(!panel.querySelector('[data-ft06="home"]')){const b=document.createElement('button');b.dataset.ft06='home';b.textContent='タイトルに戻る';panel.appendChild(b);}}
+stageSelect=function(){const r=ft06StageSelect();ft06Back();return r;};ftMenu=function(){const r=ft06Menu();ft06Back();return r;};
+title=function(){ftPeerClose();ft=null;ft06StageSelect();menu(`<div class="eyebrow" style="letter-spacing:.28em;color:#9dece8">STAR CORE / SYMPHONY</div><h1 style="font-size:clamp(35px,6vw,64px);margin:14px 0 2px;color:#e7fcff;text-shadow:0 0 24px #559da9">STAR CORE</h1><p style="color:#c8ddeb;letter-spacing:.15em">星核の反撃</p><div style="display:grid;gap:12px;margin:26px auto;max-width:560px"><button class="primary" data-ft06="story" style="padding:18px;text-align:left"><b style="font-size:20px">ストーリー</b><br><span style="font-size:12px">星々をめぐる剣の冒険・1人用</span></button><button data-ft06="trial" style="padding:18px;text-align:left;border-color:#e2bf6a"><b style="font-size:20px">FIELD TRIAL</b><br><span style="font-size:12px">探索・育成・スタジアム　CPU / 対戦</span></button></div><p style="font-size:12px;color:#b4cbd8">Ver.1.0.3 / オフライン対応</p>`,'title');};
+root.addEventListener('click',e=>{const v=e.target.closest('[data-ft06]')?.dataset.ft06;if(!v)return;audioReady();if(v==='home')title();else if(v==='story')stageSelect();else if(v==='trial')ftMenu();});
+const ft06Inspect=window.__fieldTrial.inspect;window.__fieldTrial.start=ftStart;window.__fieldTrial.inspect=()=>{const r=ft06Inspect();return r?{...r,feed:ft.feed||[],boxes:ft.zones.map(z=>z.boxes.filter(q=>!q.dead).length),pending:ft.zones.map(z=>[z.itemsPending?.length||0,z.boxesPending?.length||0]),combo:ft.actors.map(a=>a.pickCombo?.count||0),intro:ft.intro}:null;};
+
 // FIELD TRIAL 0.7 - item reservation, overhead spin, compact legend inventory, differentiated audio.
 const FT07_SPIN=.48;
 let ft07Committing=false;
@@ -8038,7 +8047,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft34GuestRenderBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft34GuestRenderBase(q);if(q?.ctx&&q.snap&&!q.snap.intro&&!q.snap.finishSeq&&!q.snap.defeat31){const old=g;g=q.ctx;try{ft34DrawFX(q.snap,q.snap.zone);}finally{g=old;}}return r;};
 
 
- // 4.2.15: staggered relic arrivals and autonomous wild swords.
+ // 4.2.16: staggered relic arrivals and autonomous wild swords.
  // Explicit all/two/one modes retain the selected total; random uses weighted counts.
  function ft35Plan(mode,duration,random=Math.random){
   const total=Math.max(30,Number(duration)||300),normal=['drag','hydra','leo'];
@@ -8131,7 +8140,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  };
  const ft35InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft35InspectBase();return r&&ft?{...r,legendQueue35:(ft.legendQueue35||[]).map(q=>({...q})),wild35:ft33Targets(ft).filter(e=>e.ftWild).map(e=>({kind:e.ftWild,zone:e.ftZone,hp:e.hp,phase:e.wild35?.phase}))}:r;};
 
- // FIELD TRIAL 4.2.15: varied pickups and objective races; existing entity caps stay unchanged.
+ // FIELD TRIAL 4.2.16: varied pickups and objective races; existing entity caps stay unchanged.
  const FT36_ITEMS={
   regen:{name:'生命の結晶',icon:'命',color:'#56e8aa'},
   fury:{name:'闘志の紋章',icon:'剣',color:'#ff936e'},
@@ -8253,7 +8262,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft36InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft36InspectBase();return r&&ft?{...r,mission36:ft.mission36?JSON.parse(JSON.stringify(ft.mission36)):null}:r;};
  const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションは6種類：流星群・レアコンテナ・金色の敵の追跡・野生の伝説剣・エリア踏破・陣地占領。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
 
- // FIELD TRIAL 4.2.15: one mission per distinct activity.
+ // FIELD TRIAL 4.2.16: one mission per distinct activity.
  const FT37_CATALOG=Object.freeze([
   {id:0,activity:'meteor-dodge',min:30},
   {id:2,activity:'fleeing-gold',min:34},
@@ -8386,7 +8395,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  };
  const ft38SnapBase=sc09Snapshot;sc09Snapshot=function(slot){const q=ft38SnapBase(slot);if(q){q.eventSpan38=ft.eventSpan38;q.fx38=(ft.fx38||[]).filter(v=>v.zone===q.zone).slice(-18);if(q.mission36)q.mission36.visited=ft.mission36?.visited||{};}return q;};
 
- // 4.2.15 actor-local pickups: retain the gameplay's original reservation/commit timing.
+ // 4.2.16 actor-local pickups: retain the gameplay's original reservation/commit timing.
  // A visual stack always stays inside the playfield, above or beside the recipient.
  function ft39Layout(x,y,air,icons,lines,parts){
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),bodyY=y-air,rows=Math.ceil(parts/6),
@@ -8415,7 +8424,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  }
  const ft39TickBase=ftTick;ftTick=function(dt){const f=ft,r=ft39TickBase(dt);if(f&&f===ft)for(const a of f.actors){if(a.ft07Fx?.length)a.ft07Fx=a.ft07Fx.filter(v=>v.until>f.elapsed);if(a.pickup39?.length)a.pickup39=a.pickup39.filter(v=>v.until>f.elapsed);}return r;};
 
- // 4.2.15: two unobtrusive terrain regions, real pathfinding and decision-based CPU improvements.
+ // 4.2.16: two unobtrusive terrain regions, real pathfinding and decision-based CPU improvements.
  function ft40Terrain(id){
   if(id===1)return [{kind:'wind',x:490,y:335,rx:175,ry:61,factor:1.12}];
   if(id===6)return [{kind:'shallows',x:472,y:340,rx:165,ry:64,factor:.86}];
@@ -8428,7 +8437,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  }
  const ft40TerrainBase=drawTerrainFloor;drawTerrainFloor=function(){
   const r=ft40TerrainBase();if(!ft||ft.phase!=='field')return r;const z=ft.zones[ft.zone];
-  ft38Clip(()=>{for(const q of z?.terrain40||[]){const wind=q.kind==='wind',c=wind?'#a4f8cd':'#8dd5f5';g.save();g.globalAlpha=.19;ellipse(q.x,q.y,q.rx,q.ry,wind?'#77e4ae':'#62aee3');g.globalAlpha=.55;arcStroke(q.x,q.y,q.rx*.9,0,TAU,c,1.4);g.restore();
+  ft38Clip(()=>{for(const q of z?.terrain40||[]){const wind=q.kind==='wind',c=wind?'#a4f8cd':'#8dd5f5';g.save();g.globalAlpha=.19;ellipse(q.x,q.y,q.rx,q.ry,wind?'#77e4ae':'#62aee3');g.globalAlpha=.55;g.beginPath();g.ellipse(q.x,q.y,q.rx,q.ry,0,0,TAU);g.strokeStyle=c;g.lineWidth=1.4;g.stroke();g.restore();
    if(ft38Rich())for(let i=0;i<6;i++){const dx=((ft.elapsed*(wind?34:14)+i*59)%(q.rx*1.65))-q.rx*.825,dy=Math.sin(i*2.4)*q.ry*.44,px=q.x+dx,py=q.y+dy;if((dx/q.rx)**2+(dy/q.ry)**2>.82)continue;g.save();g.globalAlpha=.4;line(px-12,py,px+12,py,c,1.8);if(wind)poly([[px+12,py],[px+5,py-4],[px+5,py+4]],c);g.restore();}
    txt(wind?'追い風 +12%':'浅瀬 -14%',q.x,q.y+q.ry+15,c,13,'center',900);
   }});return r;
