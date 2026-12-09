@@ -56,10 +56,6 @@ html.ui41.desk35 #em31 .em35-contact a.action{min-height:66px;font-size:clamp(14
 html.ui41.desk35 #em31 .em35-tabs button{font-size:15px;min-height:62px!important}
 html.ui41.desk35 #em31 .em35-tabs button small{font-size:13px}
 html.ui41.desk35 #em31 .em35-tabs button[aria-pressed=true]{border:2px solid #832a28!important;background:#fff3e7!important;box-shadow:inset 4px 0 #832a28!important}
-html.ui41 .desk41-resident{display:flex;align-items:center;gap:9px;margin:10px 1px 2px;min-height:48px;color:#fff8e9;background:#30251ee6;border:1px solid #b49b7a;border-radius:11px;padding:5px 10px}
-html.ui41 .desk41-resident button{flex:none;min-width:44px;min-height:44px;padding:5px;background:#fff5e0;color:#3d382a;border:1px solid #d4bd93;border-radius:50%;cursor:pointer}
-html.ui41 .desk41-resident img{display:block;width:32px;height:32px;object-fit:contain}
-html.ui41 .desk41-resident p{font-size:13px;line-height:1.45;margin:0;color:#fff8e9}
 html.ui41 #deskAccess32 .ui41-mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0 12px;font-weight:650}
 html.ui41 #deskAccess32 .ui41-mode select{flex:1 1 150px;min-height:44px}
 html.ui41[data-ui41-page=tools] body.desk-tool-page>nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
@@ -131,9 +127,6 @@ html.ui41[data-ui41-motion=rich] .desk-stage.desk-moving .desk-choice:not(.is-se
 html.ui41[data-ui41-motion=rich] .desk-choice.ui41-tap .desk-icon-medal,html.ui41[data-ui41-motion=rich] .ui41-tap .tile-icon{animation:ui41-stamp .38s ease-out both!important}
 html.ui41[data-ui41-motion=rich] .desk-choice[data-desk-category="0"].ui41-tap .desk-icon-medal svg,html.ui41[data-ui41-motion=rich] .desk-choice[data-desk-category="5"].ui41-tap .desk-icon-medal svg{animation:ui41-compass .36s ease-out}
 html.ui41[data-ui41-motion=rich] .desk-choice[data-desk-category="1"].ui41-tap .desk-icon-medal svg,html.ui41[data-ui41-motion=rich] .desk-choice[data-desk-category="2"].ui41-tap .desk-icon-medal svg{animation:ui41-book .38s ease-out}
-html.ui41[data-ui41-motion=rich] .desk41-resident button.ui41-tap img{animation:ui41-stamp .45s cubic-bezier(.2,.8,.3,1)}
-html.ui41[data-ui41-motion=rich] .desk41-resident button{position:relative}
-html.ui41[data-ui41-motion=rich] .desk41-resident button.ui41-tap:after{content:'✦';position:absolute;right:-4px;top:-5px;color:#ffd99a;text-shadow:0 1px 3px #21160f;pointer-events:none;animation:ui41-spark .48s ease-out both}
 html.ui41[data-ui41-motion=rich] .ui41-in{animation:ui41-float .25s ease-out both}
 html.ui41[data-ui41-motion=rich] .ui41-result{animation:ui41-ring .5s ease-out both}
 html.ui41[data-ui41-motion=rich] input[type=checkbox].ui41-tap{animation:ui41-checkbox .22s ease-out}

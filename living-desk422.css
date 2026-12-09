@@ -1,5 +1,5 @@
 /* Clean, responsive native-style home. */
-html.ui41.desk35.desk39 #deskStage.app-home90{display:block!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;overflow:visible!important}
+html.ui41.desk35.desk39 #deskStage.app-home90:not([hidden]){display:block!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;overflow:visible!important}
 #deskStage.app-home90>.desk-props,#deskStage.app-home90>.desk-light,#deskStage.app-home90>.desk-grain{display:none!important}
 html.ui41.desk35.desk39 #deskStage.app-home90 .desk-plane{width:100%!important;max-width:none!important;margin:0;padding:0;transform:none}
 html.ui41.desk35.desk39 #deskStage.app-home90 .app90-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:10px!important;padding:0!important;margin:0!important;align-items:stretch}
@@ -49,3 +49,5 @@ html.ui41.desk35.desk39[data-zoom19=large] #deskStage.app-home90 .desk-choice .d
 html.ui41.desk35.desk39[data-zoom19=large] #deskStage.app-home90 .desk-choice .desk-copy small{font-size:16px!important}
 @media(max-width:420px){html.ui41.desk35.desk39[data-zoom19=large] #deskStage.app-home90 .app90-grid{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){#deskStage.app-home90 *{animation:none!important;transition:none!important;scale:1!important}}
+
+html.ui41.desk35.desk39 #deskStage.app-home90[hidden]{display:none!important}

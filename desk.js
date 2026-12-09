@@ -19,8 +19,6 @@
   const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
   const button=(txt,cls)=>{const n=node('button',cls,txt);n.type='button';return n};
   const link=(href,text)=>{const n=node('a',null,text);n.href=href;return n};
-  const mapLines=Array.from({length:10},(_,i)=>`<path d="M${-25+i*13} -15 C${-5+i*10} 24 ${-45+i*12} 38 ${5+i*12} 58 S${-8+i*12} 100 ${15+i*12} 145"/>`).join('');
-  const propHTML=`<div class="desk-grain" aria-hidden="true"></div><div class="desk-light" aria-hidden="true"></div><div class="desk-props" aria-hidden="true"><div class="desk-prop prop-lamp"></div><div class="desk-prop prop-map"><svg viewBox="0 0 170 130"><rect width="170" height="130" fill="#c6c39d"/><path d="M0 75L52 60 87 78 118 37 170 26V0H0Z" fill="#a5b18b"/><g fill="none" stroke="#7d795c" stroke-width=".9" opacity=".72">${mapLines}</g><path d="M-10 95Q52 10 90 48T180 70" fill="none" stroke="#ded2ae" stroke-width="6"/><path d="M-10 95Q52 10 90 48T180 70" fill="none" stroke="#937f60" stroke-width="1.1" stroke-dasharray="3 4"/><path d="M20 0Q70 30 58 130" fill="none" stroke="#f3e6c7" stroke-width="1.5" opacity=".7"/></svg></div><div class="desk-prop prop-compass"><svg viewBox="0 0 80 80"><g stroke="#d6c5a1" opacity=".85">${Array.from({length:24},(_,i)=>`<path d="M40 6V${i%6===0?15:11}" transform="rotate(${i*15} 40 40)"/>`).join('')}</g><text x="40" y="21" fill="#ddcbaa" text-anchor="middle" font-size="9">N</text><path d="M40 16L48 40 40 64 32 40Z" fill="#c4b490"/><path d="M40 16L48 40H32Z" fill="#df806b"/><circle cx="40" cy="40" r="3" fill="#e6d5a6"/></svg></div><div class="desk-prop prop-cup"></div><div class="desk-prop prop-book"></div><div class="desk-prop prop-pen"></div></div>`;
   // 4.1.7: opt-in flat list, no recent-use history or telemetry.
   let listMode=false, favoriteOnly=false;
   try{listMode=localStorage.getItem('offline-desk-list417')==='1'}catch{}
@@ -132,7 +130,7 @@
     b.addEventListener('click',()=>{stopIntro();changeZone(i)});
   }
   function makeStage(){
-    const s=node('div','desk-stage'+(zone!==null?' desk-zone':''));s.id='deskStage';s.innerHTML=propHTML;
+    const s=node('div','desk-stage'+(zone!==null?' desk-zone':''));s.id='deskStage';
     if(zone!==null){s.dataset.zone=String(zone);s.style.setProperty('--zone-pan-x',`${-categories[zone].x*20}px`);s.style.setProperty('--zone-pan-y',`${-categories[zone].y*14}px`)}
     const p=node('div','desk-plane');s.append(p);
     if(zone===null){

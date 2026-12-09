@@ -8,6 +8,5 @@
 html[data-ui41-motion=rich] .game-menu76[open]>summary,html[data-ui41-motion=rich] .audio-menu76[open]>summary{box-shadow:inset 0 2px 4px #382a1e2c;background:#e4d4b8}
 html[data-ui41-motion=rich] .game-menu-panel76,html[data-ui41-motion=rich] .audio-options76{transform-origin:top right;box-shadow:0 4px 0 #b4a285,0 13px 30px #17222555}
 html[data-ui41-motion=rich] #deskStage .desk-zone-head{border-bottom:3px solid #291b1633!important;box-shadow:0 5px 0 #2f211a55,0 10px 17px #28191344!important}
-html[data-ui41-motion=rich] #deskStage .desk41-resident{box-shadow:0 3px 0 #1b120f44}
 @media(prefers-reduced-motion:reduce){.menu421-frame{display:none!important}}
 html[data-motion19=off] .menu421-frame,html[data-ui41-motion=off] .menu421-frame,html[data-ui41-motion=calm] .menu421-frame{display:none!important}

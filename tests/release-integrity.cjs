@@ -66,3 +66,12 @@ test('native home removes resident assets and preserves profile customization',(
  assert.ok(profile.includes('src="character78.js"'));assert.ok(custom.includes('C.save(localStorage,draft)'));
  assert.ok(controller.includes("grid.insertBefore(em,other)"));assert.ok(controller.includes("item('profile.html'"));assert.ok(controller.includes("item('trophies.html'"));assert.ok(controller.includes("buttons.length!==9"));
 });
+
+test('native home obeys hidden state and removes unused resident styling',()=>{
+ const css=read('living-desk422.css').toString('utf8');
+ assert.ok(css.includes('#deskStage.app-home90[hidden]{display:none!important}'));
+ assert.ok(css.includes('#deskStage.app-home90:not([hidden]){display:block!important'));
+ for(const p of ['desk78.css','desk.css','ui41.css','menu-motion420.css','menu-theatre421.css'])assert.ok(!/desk41-resident|d78-companion|mascot\.svg/.test(read(p).toString('utf8')),p);
+ assert.equal(JSON.parse(read('manifest.json')).display,'standalone');
+ assert.ok(!read('desk.js').toString('utf8').includes('s.innerHTML=propHTML'));
+});

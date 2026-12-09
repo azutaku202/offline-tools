@@ -11,8 +11,6 @@ html.ui41[data-ui41-motion=rich] #deskStage .desk-choice .desk-icon-medal{transi
 html.ui41[data-ui41-motion=rich] #deskStage .desk-choice.desk-held .desk-icon-medal{scale:1.12;rotate:-7deg}
 html.ui41[data-ui41-motion=rich] #deskStage .desk-zone-head{position:relative;isolation:isolate;overflow:hidden}
 html.ui41[data-ui41-motion=rich] #deskStage .desk-zone-head::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(130deg,#fff8,transparent 43%,#0000000c)}
-html.ui41[data-ui41-motion=rich] #deskStage .desk41-resident button{box-shadow:0 3px 0 #100a0640;transition:transform .16s ease}
-html.ui41[data-ui41-motion=rich] #deskStage .desk41-resident button:active{transform:translateY(2px)}
 html.ui41[data-ui41-motion=rich] #nav37>button,html.ui41[data-ui41-motion=rich] #nav37>a{transition:box-shadow .18s ease,filter .15s ease}
 @media(hover:hover){html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent):hover{box-shadow:0 5px 0 #24180f88,0 9px 16px #24180f55!important;filter:brightness(1.04)}}
 html[data-ui41-motion=off] .menu420-ghost,html[data-ui41-motion=calm] .menu420-ghost,html[data-motion19=off] .menu420-ghost{display:none!important}
