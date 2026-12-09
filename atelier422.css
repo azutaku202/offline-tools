@@ -470,3 +470,7 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-da
 .at-studio .at-plant-foliage{transform-origin:42px 71px}
 .at-studio[data-motion=off] :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer){transform:none!important}
 @media(prefers-reduced-motion:reduce){.at-studio :is(.at-far-layer,.at-town-layer,.at-near-layer,.at-sky-layer){transform:none!important}}
+
+.at-studio .at-landscape,.at-studio[data-travel=moving] .at-landscape{transform:scale(calc(1.055 + var(--at-gravity-depth,0)))}
+.at-studio[data-motion=off] .at-landscape{transform:scale(1.055)!important}
+@media(prefers-reduced-motion:reduce){.at-studio .at-landscape{transform:scale(1.055)!important}}
