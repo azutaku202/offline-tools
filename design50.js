@@ -47,6 +47,22 @@ function initLibrary(){const nav=d.getElementById('nav37');if(!nav||d.getElement
  filter.append(label,chips,count);nav.before(filter);filter.hidden=nav.hidden;refresh();
  new MutationObserver(()=>{filter.hidden=nav.hidden;if(wasHidden&&!nav.hidden&&last){const target=entries.find(n=>n.dataset.game50===last&&!n.hidden);if(target)root.requestAnimationFrame(()=>{if(!nav.hidden&&target.isConnected){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'auto'})}})}wasHidden=nav.hidden}).observe(nav,{attributes:true,attributeFilter:['hidden']})
 }
-root.OfflineDesign50=Object.freeze({...api,modeGrid,decorateTitle,theme});
+function resultSheet(kind,model,actions){
+ const host=d.getElementById('play37');if(!host||host.hidden||d.getElementById('d50Result'))return ()=>{};
+ const dlg=el('dialog',undefined,'d50-result-sheet');if(typeof dlg.showModal!=='function')return ()=>{};dlg.id='d50Result';dlg.setAttribute('aria-labelledby','d50ResultHeading');theme(dlg,kind);
+ const won=kind==='bomber'?model.result==='win':model.stock>0,draw=kind==='bomber'&&model.result==='draw';
+ dlg.dataset.outcome=draw?'draw':won?'win':'finish';
+ const name=actions.name||'ゲーム',banner=el('div',undefined,'d50-result-banner'),art=icon(kind),caption=el('p',name,'d50-result-game'),title=el('h2',draw?'引き分け':won?(kind==='bomber'?'勝利！':'クリア！'):(kind==='bomber'?'敗北':'ゲーム終了'));title.id='d50ResultHeading';
+ if(art)banner.append(art);banner.append(caption,title);
+ const stats=el('dl',undefined,'d50-result-stats');
+ const stat=(name,value)=>{const line=el('div');line.append(el('dt',name),el('dd',String(value)));stats.append(line)};
+ stat('スコア',Number(model.score||0).toLocaleString('ja-JP'));stat('プレイ時間',Math.floor(model.time/60)+'分 '+Math.floor(model.time%60)+'秒');
+ if(kind==='bomber')stat('ラウンド勝利',model.wins[0]+' / '+model.goal);else if(kind==='pinball')stat('ミッション達成',model.mission);else if(kind==='breakout')stat('到達ステージ',model.level);
+ const notes=el('div',undefined,'d50-result-notes');for(const id of ['scorebookResult','trophyResult']){const source=d.getElementById(id);if(source&&!source.hidden&&source.textContent.trim())notes.append(el('p',source.textContent.trim()))}
+ const controls=el('div',undefined,'d50-result-actions'),again=btn('もう一度遊ぶ','d50-primary'),back=btn('タイトルへ戻る','d50-secondary'),close=btn('結果画面を閉じる','d50-secondary');
+ const remove=()=>{if(dlg.open)dlg.close();dlg.remove()};again.addEventListener('click',()=>{remove();actions.again()});back.addEventListener('click',()=>{remove();actions.back()});close.addEventListener('click',remove);dlg.addEventListener('cancel',e=>{e.preventDefault();remove()});
+ controls.append(again,back,close);dlg.append(banner,stats,notes,controls);host.append(dlg);try{dlg.showModal()}catch{dlg.remove()}return remove;
+}
+root.OfflineDesign50=Object.freeze({...api,modeGrid,decorateTitle,theme,resultSheet});
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',initLibrary,{once:true});else initLibrary();
 })(typeof window==='undefined'?globalThis:window);
