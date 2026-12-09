@@ -1,5 +1,5 @@
 (()=>{'use strict';
- const CURRENT='4.1.67', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
+ const CURRENT='5.0.0', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
  const button=document.getElementById('updateCheck'),status=document.getElementById('updateStatus'),download=document.getElementById('updateDownload36');
  if(!button||!status||!download)return;
  const setup=document.body.dataset.setup36==='1', scope=new URL('./',location.href), path=f=>new URL(f,scope).href;
@@ -20,6 +20,7 @@
  async function active(){if(!('caches'in window))return null;const keys=await caches.keys();if(keys.includes(META)){try{const m=await caches.open(META),r=await m.match(PTR),v=await r?.json();if(v&&/^offline-release-v\d+\.\d+(?:\.\d+)?-[a-f0-9]+$/.test(v.cache)&&keys.includes(v.cache))return v}catch{}}
   for(const k of keys.filter(k=>/^offline-v\d+\.\d+(?:\.\d+)?$/.test(k)).sort((a,b)=>cmp(b.slice(9),a.slice(9)))){const c=await caches.open(k);if(await c.match(path('index.html')))return {cache:k,version:k.slice(9)}}return null;}
  async function activeCache(){const a=await active();return a?caches.open(a.cache):null}
+ async function complete50(a){try{const c=await caches.open(a.cache),r=await c.match(path('./version.json'));if(!r?.ok)return false;const m=await r.json();validate(m,a.version);for(let i=0;i<m.files.length;i+=16){const results=await Promise.all(m.files.slice(i,i+16).map(async f=>!!(await c.match(path(f)))?.ok));if(!results.every(Boolean))return false}return true}catch{return false}}
  window.OFFLINE_UPDATE36={activeCache};
  function showAvailable(installed='0.0',saved=true,manual=false){const show=!!available&&(manual||available.version!==dismissedVersion);download.hidden=!show;if(later)later.hidden=!show;if(show){download.textContent=saved?'更新する':'オフライン保存する';say(saved?'最新版 Ver.'+available.version+' があります。アップデートしますか？':'Ver.'+available.version+' をオフライン保存しますか？')}else say('')}
  later?.addEventListener('click',()=>{if(busy)return;dismissedVersion=available?.version||'';download.hidden=true;later.hidden=true;say('')});
@@ -28,7 +29,7 @@
  async function request(file,param,value,g){g.assert();const u=new URL(file,scope);u.searchParams.set(param,value);const r=await fetch(u,{cache:'no-store',credentials:'same-origin',signal:g.signal,redirect:'error'});g.assert();if(!r.ok||r.status!==200)throw Error('取得できません：'+file);return r}
  async function check(manual=false){if(busy||(!manual&&(!autoAllowed()||document.hidden||emergency()||Date.now()-lastCheck<30000)))return;
   const permission=manual?authorize():'auto';if(!permission)return;busy=true;button.disabled=true;lastCheck=Date.now();const g=networkGuard(permission==='confirmed',!manual);const timer=setTimeout(()=>g.abort(),manual?12000:6000);const waiting=manual?window.OFFLINE_WAIT?.start({kind:'download',title:'更新情報を確認',message:'最新バージョンを確認しています',network:true,cancel:()=>g.abort()}):null;
-  try{const r=await request('latest.json','offline-notice',String(Date.now()),g);const latest=await r.json();g.assert();if(!validVersion(latest.version)||!hashOk(latest.manifestHash))throw Error('更新情報が不正です');const a=await active();const installed=a?.version||(!setup?CURRENT:'0.0');available=cmp(latest.version,installed)>0||(!a&&cmp(latest.version,installed)>=0)?latest:null;showAvailable(installed,!!a,manual);if(manual&&!available)say('更新データはありません。');waiting?.finish('success',available?'新しいバージョンがあります。':'最新版です。');}
+  try{const r=await request('latest.json','offline-notice',String(Date.now()),g);const latest=await r.json();g.assert();if(!validVersion(latest.version)||!hashOk(latest.manifestHash))throw Error('更新情報が不正です');const a=await active();const installed=a?.version||'0.0',comparison=cmp(latest.version,installed),complete=a&&comparison===0?await complete50(a):!!a;g.assert();available=comparison>0||comparison===0&&!complete?latest:null;showAvailable(installed,complete,manual);if(manual&&!available)say('更新データはありません。');waiting?.finish('success',available?'新しいバージョンがあります。':'最新版です。');}
   catch(e){if(manual)say(e.message||'更新情報を確認できません。');waiting?.finish('error',e.message||'確認できませんでした。');}
   finally{clearTimeout(timer);g.close();busy=false;button.disabled=false;updateAutoButton()}
  }

@@ -71,12 +71,13 @@ function breakoutModel(cfg={}){
  };board();return m
 }
 function bomberModel(cfg={}){
+ const random=typeof cfg.random==='function'?cfg.random:Math.random;
  const C=13,R=11,m={kind:'bomber',W:C*27,H:R*27,C,R,events:[],score:0,paused:false,done:false,time:0,clock:Math.max(60,Math.min(240,+cfg.time||150)),board:[],hidden:[],items:new Map(),bombs:[],flames:new Map(),players:[],round:1,wins:[0,0,0,0],roundOver:0,goal:cfg.mode==='series'?3:1,difficulty:cfg.difficulty||'normal',mode:cfg.mode||'battle',control:[0,0],result:null};
  const idx=(x,y)=>y*C+x,xy=k=>[k%C,Math.floor(k/C)],inside=(x,y)=>x>=0&&x<C&&y>=0&&y<R,spawns=[[1,1],[C-2,R-2],[C-2,1],[1,R-2]],types=['fire','bomb','speed','kick'];
  function cell(x,y){return inside(x,y)?m.board[idx(x,y)]:1}
  function bombAt(x,y){return m.bombs.find(b=>b.x===x&&b.y===y)}
  function valid(x,y,player){return cell(x,y)===0&&!m.bombs.some(b=>b.x===x&&b.y===y&&!b.pass.has(player?.id))}
- function setupRound(){m.board=Array(C*R).fill(0);m.hidden=Array(C*R).fill(null);m.items.clear();m.flames.clear();m.bombs=[];m.clock=Math.max(60,Math.min(240,+cfg.time||150));m.roundOver=0;m.control=[0,0];m.result=null;m.controls=[[0,0],[0,0]];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const k=idx(x,y),protectedCell=spawns.some(([sx,sy])=>Math.abs(x-sx)+Math.abs(y-sy)<=1);if(x===0||y===0||x===C-1||y===R-1||x%2===0&&y%2===0)m.board[k]=1;else if(!protectedCell&&Math.random()<.58){m.board[k]=2;if(Math.random()<.42)m.hidden[k]=types[Math.floor(Math.random()*types.length)]}}
+ function setupRound(){m.board=Array(C*R).fill(0);m.hidden=Array(C*R).fill(null);m.items.clear();m.flames.clear();m.bombs=[];m.clock=Math.max(60,Math.min(240,+cfg.time||150));m.roundOver=0;m.control=[0,0];m.result=null;m.controls=[[0,0],[0,0]];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const k=idx(x,y),protectedCell=spawns.some(([sx,sy])=>Math.abs(x-sx)+Math.abs(y-sy)<=1);if(x===0||y===0||x===C-1||y===R-1||x%2===0&&y%2===0)m.board[k]=1;else if(!protectedCell&&random()<.58){m.board[k]=2;if(random()<.42)m.hidden[k]=types[Math.floor(random()*types.length)]}}
  if(cfg.online){for(let k=0;k<m.board.length/2;k++){const j=m.board.length-1-k;m.board[j]=m.board[k];m.hidden[j]=m.hidden[k]}}
  m.players=spawns.slice(0,cfg.online||cfg.mode==='duel'?2:4).map(([x,y],id)=>({id,x,y,px:x,py:y,fromX:x,fromY:y,move:1,alive:true,range:2,capacity:1,speed:4,kick:!cfg.online&&(cfg.handicap==='p1'?id===0:cfg.handicap==='p2'?id!==0:false),think:0,plan:[],dir:[0,1],prevDir:[0,1],inv:0,placeAt:-1,fearAt:-1,fearDX:0,fearDY:0,fearPower:0,blastAt:-1,blastDX:0,blastDY:0,koAt:-1,koDX:0,koDY:0}));event(m,'round',0,0,{round:m.round})}
  function blastCells(b,board=m.board){const a=[idx(b.x,b.y)];for(const [dx,dy] of DIR)for(let j=1;j<=b.range;j++){const x=b.x+dx*j,y=b.y+dy*j;if(!inside(x,y)||board[idx(x,y)]===1)break;const k=idx(x,y);a.push(k);if(board[k]===2)break}return a}
@@ -90,13 +91,13 @@ function bomberModel(cfg={}){
  m.move=move;
  function place(p){if(!p.alive||m.done||m.roundOver||bombAt(p.x,p.y)||m.bombs.filter(b=>b.owner===p.id).length>=p.capacity)return false;const b={x:p.x,y:p.y,owner:p.id,range:p.range,t:2.5,pass:new Set(m.players.filter(a=>a.alive&&a.x===p.x&&a.y===p.y).map(a=>a.id)),slide:null,slideT:0};m.bombs.push(b);p.placeAt=m.time;event(m,'bomb',p.x*27+13,p.y*27+13,{id:p.id});return true}
  m.place=(id=0)=>Number.isInteger(id)&&id>=0&&id<m.players.length&&(cfg.online||id===0)?place(m.players[id]):false;
- function cpu(p){if(!p.alive||p.move<1||p.think>0)return;const tier=({'very-easy':0,easy:1,normal:2,hard:3,'very-hard':4,world:5}[m.difficulty]??2),hard=tier>=3,easy=tier<=1;p.think=[.31,.15,.09,.05,.025,0][tier];const d=danger(),k=idx(p.x,p.y),risk=d.get(k);if(tier===0&&Math.random()<.23)return;
- if(risk!==undefined){const path=escape(p,d);if(path.length){if(tier===0&&risk>.7&&Math.random()<.3)return;move(p,...path[0]);return}const choices=DIR.filter(([x,y])=>valid(p.x+x,p.y+y,p)).sort((a,b)=>(d.get(idx(p.x+b[0],p.y+b[1]))??99)-(d.get(idx(p.x+a[0],p.y+a[1]))??99));if(choices.length)move(p,...choices[0]);return}
+ function cpu(p){if(!p.alive||p.move<1||p.think>0)return;const tier=({'very-easy':0,easy:1,normal:2,hard:3,'very-hard':4,world:5}[cfg.cpuLevels?.[p.id]||m.difficulty]??2),hard=tier>=3,easy=tier<=1;p.think=[.31,.15,.09,.05,.025,0][tier];const d=danger(),k=idx(p.x,p.y),risk=d.get(k);if(tier===0&&random()<.23)return;
+ if(risk!==undefined){const path=escape(p,d);if(path.length){if(tier===0&&risk>.7&&random()<.3)return;move(p,...path[0]);return}const choices=DIR.filter(([x,y])=>valid(p.x+x,p.y+y,p)).sort((a,b)=>(d.get(idx(p.x+b[0],p.y+b[1]))??99)-(d.get(idx(p.x+a[0],p.y+a[1]))??99));if(choices.length)move(p,...choices[0]);return}
  const target=m.players.filter(a=>a.alive&&a!==p).sort((a,b)=>Math.abs(p.x-a.x)+Math.abs(p.y-a.y)-Math.abs(p.x-b.x)-Math.abs(p.y-b.y))[0];
  const b={x:p.x,y:p.y,range:p.range,t:2.5,owner:p.id},cells=blastCells(b);const foes=m.players.filter(a=>a.alive&&a!==p);const threatened=tier>=4&&foes.some(a=>{const at=idx(a.x,a.y);if(cells.includes(at))return true;const adjacent=DIR.filter(([dx,dy])=>valid(a.x+dx,a.y+dy,a));return adjacent.length>0&&adjacent.filter(([dx,dy])=>cells.includes(idx(a.x+dx,a.y+dy))).length>=Math.max(1,adjacent.length-1)&&Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=p.range+2});const useful=cells.some(i=>m.board[i]===2)||target&&cells.includes(idx(target.x,target.y))||threatened;
- if(useful&&!bombAt(p.x,p.y)&&m.bombs.filter(b=>b.owner===p.id).length<p.capacity){const path=escape(p,danger(b),b);if(path.length&&path.length/p.speed<2.05&&(!easy||Math.random()<(tier===0?.28:.65))){if(place(p)){move(p,...path[0]);return}}}
+ if(useful&&!bombAt(p.x,p.y)&&m.bombs.filter(b=>b.owner===p.id).length<p.capacity){const path=escape(p,danger(b),b);if(path.length&&path.length/p.speed<2.05&&(!easy||random()<(tier===0?.28:.65))){if(place(p)){move(p,...path[0]);return}}}
  let route;if(tier>=4){const item=search(p,d,(n,k)=>m.items.has(k),null,tier===5?20:13);const attack=target&&search(p,d,(n,k)=>{const test={x:n.x,y:n.y,range:p.range,t:2.5,owner:p.id};return blastCells(test).includes(idx(target.x,target.y))&&escape({...p,x:n.x,y:n.y},danger(test),test).length>0},null,tier===5?15:10);route=item.length&&(!attack?.length||item.length<=attack.length+2)?item:attack?.length?attack:search(p,d,(n,k)=>DIR.some(([x,y])=>cell(n.x+x,n.y+y)===2),null,12)}else route=search(p,d,(n,k)=>m.items.has(k)||DIR.some(([x,y])=>cell(n.x+x,n.y+y)===2)||target&&Math.abs(n.x-target.x)+Math.abs(n.y-target.y)<=2,null,9);if(route.length){move(p,...route[0]);return}
- const choices=DIR.filter(([x,y])=>valid(p.x+x,p.y+y,p)&&!d.has(idx(p.x+x,p.y+y)));if(choices.length){const q=hard&&target?choices.sort((a,b)=>Math.abs(p.x+a[0]-target.x)+Math.abs(p.y+a[1]-target.y)-Math.abs(p.x+b[0]-target.x)-Math.abs(p.y+b[1]-target.y))[0]:choices[Math.floor(Math.random()*choices.length)];move(p,...q)}
+ const choices=DIR.filter(([x,y])=>valid(p.x+x,p.y+y,p)&&!d.has(idx(p.x+x,p.y+y)));if(choices.length){const q=hard&&target?choices.sort((a,b)=>Math.abs(p.x+a[0]-target.x)+Math.abs(p.y+a[1]-target.y)-Math.abs(p.x+b[0]-target.x)-Math.abs(p.y+b[1]-target.y))[0]:choices[Math.floor(random()*choices.length)];move(p,...q)}
  }
  // Presentation events only: use actual blast cells, not the nominal bomb radius.
  function blastReaction(b,cells,board){
@@ -124,7 +125,7 @@ function bomberModel(cfg={}){
  for(const [k,t] of [...m.flames]){if(t<=dt)m.flames.delete(k);else m.flames.set(k,t-dt)}
  for(const b of m.bombs){b.t-=dt;if(b.slide){b.slideT+=dt;if(b.slideT>=.10){b.slideT-=.10;const [dx,dy]=b.slide,x=b.x+dx,y=b.y+dy;if(cell(x,y)===0&&!bombAt(x,y)&&!m.players.some(p=>p.alive&&p.x===x&&p.y===y)){b.x=x;b.y=y}else b.slide=null}}}
  explode();
- for(const p of m.players){if(!p.alive)continue;p.think=Math.max(0,p.think-dt);p.move=Math.min(1,p.move+dt*p.speed);p.px=p.fromX+(p.x-p.fromX)*p.move;p.py=p.fromY+(p.y-p.fromY)*p.move;if(m.flames.has(idx(p.x,p.y))||p.move<.5&&m.flames.has(idx(p.fromX,p.fromY))){p.alive=false;p.koAt=m.time;const known=p.blastAt>=0&&m.time-p.blastAt<=.6;p.koDX=known?p.blastDX:-p.dir[0];p.koDY=known?p.blastDY:-p.dir[1];event(m,'ko',p.px*27+13,p.py*27+13,{id:p.id});continue}if(p.move>=1){if(cfg.online)move(p,...m.controls[p.id]);else if(p.id===0)move(p,...m.control);else cpu(p)}}
+ for(const p of m.players){if(!p.alive)continue;p.think=Math.max(0,p.think-dt);p.move=Math.min(1,p.move+dt*p.speed);p.px=p.fromX+(p.x-p.fromX)*p.move;p.py=p.fromY+(p.y-p.fromY)*p.move;if(m.flames.has(idx(p.x,p.y))||p.move<.5&&m.flames.has(idx(p.fromX,p.fromY))){p.alive=false;p.koAt=m.time;const known=p.blastAt>=0&&m.time-p.blastAt<=.6;p.koDX=known?p.blastDX:-p.dir[0];p.koDY=known?p.blastDY:-p.dir[1];event(m,'ko',p.px*27+13,p.py*27+13,{id:p.id});continue}if(p.move>=1){if(cfg.online)move(p,...m.controls[p.id]);else if(p.id===0&&!cfg.cpuAll)move(p,...m.control);else cpu(p)}}
  const alive=m.players.filter(p=>p.alive);if(alive.length<=1||m.clock<=0)finish(alive.length===1?alive[0]:null)
  };setupRound();return m
 }
@@ -271,8 +272,8 @@ function drawBomber(g,m,reduced,you=0,world,view={}){const S=27;rect(g,0,0,m.W,m
 
 }
 const labels={pinball:'ピンボール',breakout:'ブロック崩し',bomber:'爆発王'};
-function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel(cfg):kind==='breakout'?breakoutModel(cfg):bomberModel(cfg),name=labels[kind],token=api.setup(name,kind==='bomber'?'CPU対戦・爆風バトル':cfg.mode==='practice'?'練習・残機無制限':cfg.mode==='mission'?'ミッション制':cfg.mode==='endless'?'エンドレス':'スコア・ステージ制',kind==='pinball'?'左右のフリッパーを同時に操作。発射は長押しで強さ調整。全ターゲットとレーン点灯でマルチボール。':kind==='breakout'?'パドルを左右へ動かして全ブロックを破壊。落下アイテムを拾って強化。':'スティックで移動、爆弾で十字の爆風。壁の破壊、強化、連鎖、爆風回避で勝利。');
- const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),board=el('div','','arc420-board'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);board.append(canvas);stage.append(hud,board,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),core=kind==='bomber'?starCore420(reduce):null,key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,scoreSubmitted=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0,endAge=0;const inputs=new Map(),holdResets=[];let stickReset=null;
+function mount(kind,api){const cfg={...api.gameCfg(),seed:freshSeed78()},m=model78(kind,cfg),name=labels[kind],token=api.setup(name,kind==='bomber'?'CPU対戦・爆風バトル':cfg.mode==='practice'?'練習・残機無制限':cfg.mode==='mission'?'ミッション制':cfg.mode==='endless'?'エンドレス':'スコア・ステージ制',kind==='pinball'?'左右のフリッパーを同時に操作。発射は長押しで強さ調整。全ターゲットとレーン点灯でマルチボール。':kind==='breakout'?'パドルを左右へ動かして全ブロックを破壊。落下アイテムを拾って強化。':'スティックで移動、爆弾で十字の爆風。壁の破壊、強化、連鎖、爆風回避で勝利。');
+ const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),board=el('div','','arc420-board'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);board.append(canvas);stage.append(hud,board,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),core=kind==='bomber'?starCore420(reduce):null,key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,scoreSubmitted=false,resultShown50=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0,endAge=0;const inputs=new Map(),holdResets=[];let stickReset=null;
  const root=document.documentElement;
  if(root?.dataset)root.dataset.arcade420=kind;
  let fitObserver=null;
@@ -287,7 +288,7 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
  function pos(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*m.W/Math.max(1,r.width),(e.clientY-r.top)*m.H/Math.max(1,r.height)]}
  function release(){stickReset?.();for(const reset of holdResets)reset();inputs.clear();if(kind==='pinball'){m.left=m.right=false;m.plunger=false;m.charge=0}else if(kind==='breakout')m.left=m.right=false;else m.control=[0,0]}
  function pause(force){if(m.done)return;m.paused=force===undefined?!m.paused:force;release();last=0;acc=0;pauseBtn.textContent=m.paused?'再開':'一時停止';api.audioScene392(m.paused?'pause':'play',m.paused?'pause':'resume');say(m.paused?'一時停止':'再開')}
- const pauseBtn=btn('一時停止',()=>pause(),actions);api.restart(()=>mount(kind,api));
+ const pauseBtn=btn('一時停止',()=>pause(),actions);api.restart(()=>mount(kind,api));debug78(kind,cfg,m,api);
  function holdButton(label,on,off,parent){const b=el('button',label,'arc418-hold');b.type='button';parent.append(b);let pid=null,keyboard=false;const end=(e,commit=true)=>{if(e&&e.pointerId!==pid)return;const was=pid;pid=null;keyboard=false;b.classList.remove('held');off(commit);if(was!==null)try{if(b.hasPointerCapture(was))b.releasePointerCapture(was)}catch{}};holdResets.push(()=>end(null,false));listen(b,'pointerdown',e=>{if(pid!==null||m.paused||m.done)return;e.preventDefault();pid=e.pointerId;try{b.setPointerCapture(pid)}catch{}b.classList.add('held');on()});for(const t of ['pointerup','pointercancel'])listen(window,t,e=>{if(pid!==null&&e.pointerId===pid)end(e,t==='pointerup')},true);listen(b,'lostpointercapture',e=>end(e,false));listen(b,'contextmenu',e=>e.preventDefault());listen(b,'keydown',e=>{if((e.key===' '||e.key==='Enter')&&!keyboard){e.preventDefault();keyboard=true;b.classList.add('held');on()}});listen(b,'keyup',e=>{if(keyboard&&(e.key===' '||e.key==='Enter')){e.preventDefault();keyboard=false;b.classList.remove('held');off(true)}});listen(b,'blur',()=>{if(keyboard){keyboard=false;off(false)}b.classList.remove('held')});clean.push(()=>{pid=null;keyboard=false;off(false)});return b}
  const ctl=el('div','','arc418-controls');stage.append(ctl);
  if(kind==='pinball'){holdButton('左フリッパー',()=>{if(!m.paused&&!m.done){m.left=true;sound('flip')}},()=>{m.left=false},ctl);holdButton('長押しで発射',()=>{if(m.ready&&!m.paused&&!m.done){m.plunger=true;sound('charge418')}},ok=>{if(ok&&m.plunger&&!m.paused)m.launch();m.plunger=false;if(!ok)m.charge=0},ctl);holdButton('右フリッパー',()=>{if(!m.paused&&!m.done){m.right=true;sound('flip')}},()=>{m.right=false},ctl);
@@ -344,12 +345,51 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
  const status=m.done?'結果：'+title+'　スコア '+m.score:m.paused?'一時停止':kind==='bomber'&&!m.players[0].alive?'撃破されました。残りの対戦を観戦中。':m.ready?'発射待ち':kind==='bomber'?'爆風を避けて最後まで生き残ろう！':'プレイ中';
  if(status!==shown){shown=status;say(status)}
  }
- function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){if(m.done)endAge+=dt;fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!scoreSubmitted){scoreSubmitted=true;save();resultSaved=true;const cleared=kind==='bomber'?m.result==='win':m.stock>0;api.submitGameScore?.(token,m.score,cleared)}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
+ function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){if(m.done)endAge+=dt;fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!scoreSubmitted){scoreSubmitted=true;save();resultSaved=true;const cleared=kind==='bomber'?m.result==='win':m.stock>0;api.submitGameScore?.(token,m.score,cleared)}if(m.done&&!resultShown50&&finalT<=0){resultShown50=true;const dispose=window.OfflineDesign50?.resultSheet(kind,m,{name,again:()=>mount(kind,api),back:()=>document.getElementById('back37')?.click()});if(dispose)clean.push(dispose)}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
  clean.push(()=>{cancelAnimationFrame(raf);release();fitObserver?.disconnect();if(root?.dataset?.arcade420===kind)delete root.dataset.arcade420;save()});
  consume();draw();resizeBoard();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(resizeBoard);fitObserver.observe(board)}
  listen(window,'resize',resizeBoard);raf=requestAnimationFrame(frame);return m
 }
 // Shared render path for local and network matches; slot identity is preserved.
 function drawOnlineFrame(g,m,reduced,slot=0,fx=null,core=null,view={}){const world=()=>{core?.draw(g);fx?.draw(g,'world')};if(m.kind==='pinball')drawPin(g,m,reduced,world);else if(m.kind==='breakout')drawBreak(g,m,reduced,world);else drawBomber(g,m,reduced,slot,world,view);fx?.draw(g,'labels')}
-window.OfflineArcade418={pinballModel,breakoutModel,bomberModel,mount,rectHit,segmentHit,circleHit,effects418,starCore420,fitArcade420,drawOnlineFrame};
+
+/* Deterministic local simulation and opt-in diagnostics. Never uploads player data. */
+function seeded78(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
+function freshSeed78(){try{return crypto.getRandomValues(new Uint32Array(1))[0]||1}catch{return Math.floor(Math.random()*4294967295)||1}}
+function model78(kind,cfg){const c={...cfg,random:seeded78(cfg.seed)};if(kind==='pinball')return pinballModel(c);if(kind==='breakout')return breakoutModel(c);if(kind==='bomber')return bomberModel(c);throw Error('Unknown game')}
+function state78(m){return JSON.stringify(m,(k,v)=>['events','trail','paused'].includes(k)||typeof v==='function'?undefined:v instanceof Map?[...v]:v instanceof Set?[...v]:v===Infinity?'Infinity':v)}
+const replayFields78={pinball:['left','right','charge','plunger'],breakout:['left','right','target'],bomber:['control']};
+const replayCalls78={pinball:['launch'],breakout:['launch'],bomber:['move','place']};
+function journal78(kind,cfg,m){
+ let tick=0,inside=0,overflow=false,ops=[];
+ const add=(type,key,value)=>{if(inside||overflow)return;if(ops.length>=20000||tick>324000){overflow=true;ops=[];return}ops.push([tick,type,key,value])};
+ const copy=v=>Array.isArray(v)?v.slice():v;
+ for(const k of replayFields78[kind]){let value=m[k];Object.defineProperty(m,k,{enumerable:true,configurable:true,get:()=>value,set(v){if(JSON.stringify(value)!==JSON.stringify(v))add('set',k,copy(v));value=v}})}
+ for(const k of replayCalls78[kind]){const fn=m[k];m[k]=(...args)=>{const payload=k==='move'?[args[0].id,...args.slice(1)]:args.slice();add('call',k,payload);inside++;try{return fn(...args)}finally{inside--}}}
+ const step=m.step;m.step=dt=>{inside++;try{step(dt)}finally{inside--;tick++}};
+ return {snapshot(){if(overflow||tick>324000)throw Error('記録上限に達しました');return {format:1,kind,cfg:{...cfg},tick,ops:ops.map(x=>x.slice()),state:state78(m)}}};
+}
+function replay78(r){
+ if(!r||r.format!==1||!Object.hasOwn(replayFields78,r.kind)||!Number.isInteger(r.tick)||r.tick<0||r.tick>324000||!Array.isArray(r.ops)||r.ops.length>20000||!r.cfg||!Number.isInteger(r.cfg.seed))throw Error('Invalid replay');
+ const m=model78(r.kind,r.cfg);let i=0;
+ for(let t=0;t<=r.tick;t++){
+  while(i<r.ops.length&&r.ops[i][0]===t){const [,type,key,value]=r.ops[i++];if(type==='set'&&replayFields78[r.kind].includes(key))m[key]=value;else if(type==='call'&&replayCalls78[r.kind].includes(key)&&Array.isArray(value)){if(key==='move'){if(!m.players[value[0]])throw Error('Invalid player');m.move(m.players[value[0]],...value.slice(1))}else m[key](...value)}else throw Error('Invalid operation')}
+  if(t<r.tick){m.step(1/180);m.events.length=0}
+ }
+ if(i!==r.ops.length)throw Error('Invalid replay order');return {ok:state78(m)===r.state,ticks:r.tick,operations:i,score:m.score,result:m.result??null}
+}
+function debug78(kind,cfg,m,api){
+ if(!new URLSearchParams(location.search).has('debug'))return null;
+ const journal=journal78(kind,cfg,m),wrap=api.el('details','','arc78-debug'),summary=api.el('summary','開発者検証（記録は端末内のみ）'),result=api.el('output',''),button=api.el('button','再現性を検証'),exportBtn=api.el('button','記録を書き出す');
+ button.type=exportBtn.type='button';wrap.append(summary,button,exportBtn,result);(document.getElementById('gameMenuActions76')||api.actions).append(wrap);
+ const preview=api.el('canvas'),pctx=preview.getContext('2d'),pfx=effects418(()=>false);preview.width=240;preview.height=112;preview.style.cssText='display:block;width:100%;height:auto;background:#091728;border-radius:6px';preview.setAttribute('aria-label','演出の単独検証');
+ let frame=0,last=0;
+ function paint(t){frame=0;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;pfx.step(dt);pctx.clearRect(0,0,240,112);pfx.draw(pctx);pfx.border(pctx,240,112);if(pfx.active())frame=requestAnimationFrame(paint)}
+ if(pctx){wrap.append(preview);for(const [label,color,n,r,value] of [['爆発','#ffb16c',42,48,'BOOM'],['強化・回復','#92f6c6',24,38,'POWER UP'],['得点・勝利','#ffd575',36,46,'+1000']]){const b=api.el('button',label);b.type='button';wrap.append(b);api.listen(b,'click',()=>{pfx.emit(120,62,color,n,r,180,1.5);pfx.label(120,60,value,color,16);if(!frame){last=0;frame=requestAnimationFrame(paint)}})}api.clean.push(()=>cancelAnimationFrame(frame))}
+ api.listen(button,'click',()=>{try{const r=replay78(journal.snapshot());result.textContent=r.ok?'再現一致：'+r.ticks+' tick / '+r.operations+' 操作':'再現不一致'}catch(e){result.textContent=e.message}});
+ api.listen(exportBtn,'click',()=>{try{const blob=new Blob([JSON.stringify(journal.snapshot())],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='offline-replay-'+kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);result.textContent='記録を書き出しました'}catch(e){result.textContent=e.message}});
+ return journal
+}
+
+window.OfflineArcade418={seeded78,model78,journal78,replay78,pinballModel,breakoutModel,bomberModel,mount,rectHit,segmentHit,circleHit,effects418,starCore420,fitArcade420,drawOnlineFrame};
 })();
