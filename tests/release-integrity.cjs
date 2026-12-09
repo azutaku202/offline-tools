@@ -45,3 +45,16 @@ test('bounded parallel updater drains workers before cleanup and preserves Wi-Fi
  finish[1].resolve();finish[2].resolve();await assert.rejects(pending,/corrupt/);assert.deepEqual(started,[0,1,2]);
  const result=[];await run([1,2,3,4,5],3,async f=>result.push(f),()=>{throw Error('unexpected abort')});assert.deepEqual(result.sort(),[1,2,3,4,5]);
 });
+
+test('automatic metadata check defaults ON; explicit OFF persists; download still requires Wi-Fi',()=>{
+ const update=read('update.js').toString('utf8'),install=read('install.html').toString('utf8');
+ const a=update.match(/function readAutoPreference\(store\)\{[^\n]+\}/)[0],b=update.match(/function metadataAllowed\(online,enabled,manual\)\{[^\n]+\}/)[0];assert.ok(install.includes(a)&&install.includes(b));
+ const policy=new Function("const prefKey='offline391-metadata-auto';"+a+';'+b+';return {readAutoPreference,metadataAllowed}')();
+ for(const value of [null,'allow',''])assert.equal(policy.readAutoPreference({getItem:()=>value}),true);
+ assert.equal(policy.readAutoPreference({getItem:()=>'deny'}),false);
+ assert.equal(policy.readAutoPreference({getItem(){throw Error('unavailable')}}),true);
+ for(const online of [true,undefined,false])for(const enabled of [true,false])for(const manual of [true,false])assert.equal(policy.metadataAllowed(online,enabled,manual),online!==false&&(enabled||manual));
+ assert.ok(update.includes("request('latest.json','offline-notice'"));assert.ok(update.includes("const permission=authorize();if(!permission)return;busy=true;button.disabled=true;download.disabled=true;"));
+ assert.ok(update.includes("navigator.onLine!==false&&(wifi()||(unknown()&&confirmed))"));
+ assert.ok(update.includes("window.addEventListener('online',auto)"));assert.ok(update.includes("window.addEventListener('pageshow',auto)"));assert.ok(update.includes("document.addEventListener('visibilitychange',auto)"));
+});
