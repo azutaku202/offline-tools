@@ -129,3 +129,73 @@ html.ui41 body.arcade37 #nav37:not([hidden])>[data-game50]>.ol-icon{width:clamp(
 html.ui41 body.arcade37 #nav37:not([hidden])>[data-game50] :is(.d50-game-art,.shelf-symbol38,small){display:none!important}
 html.ui41 body.arcade37 #nav37:not([hidden])>[data-game50] strong{color:#fff!important;font-size:clamp(10px,2.7vw,14px)!important;font-weight:650!important;line-height:1.3!important;overflow-wrap:anywhere;text-shadow:0 1px 3px #0008}
 @media(min-width:760px){html.ui41 body.arcade37 #nav37:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:24px 12px!important}}
+
+/* 4.2.0 integrated launcher polish. Real page content, no replica status bar. */
+html.offline-launcher.ol-home-visible body{overscroll-behavior-x:none}
+html.offline-launcher.ol-home-visible body>main{position:relative;isolation:isolate}
+html.offline-launcher.ol-home-visible body>main:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at -10% 35%,#78caff2a,transparent 42%),radial-gradient(ellipse at 95% 0%,#b0a5ff2c,transparent 36%),linear-gradient(158deg,transparent 18%,#152c6b55 19%,#598ce536 37%,transparent 38%,transparent 64%,#795ad936 65%,transparent 84%);opacity:.9}
+.ol-shell{min-height:calc(100svh - 26px);min-height:calc(100dvh - 26px);gap:clamp(8px,1.9vh,22px)}
+.ol-top{padding:1px 7px 6px}
+.ol-brand>span{position:relative;display:inline-block}
+.ol-brand>span:after{content:'';position:absolute;inset:13% -9% 0 -5%;border:1.4px solid #d4eaff;opacity:.85;border-top-color:transparent;border-left-color:transparent;border-radius:50%;transform:rotate(-11deg);pointer-events:none}
+.ol-brand>small{margin-left:5px}
+.ol-grid{row-gap:clamp(14px,3.7vh,37px)}
+.ol-pages{flex:1 1 auto;min-height:max-content}
+.ol-page{align-self:stretch}
+.ol-page .ol-grid{padding-top:clamp(4px,1vh,12px)}
+.ol-controls{flex-direction:row;justify-content:center;gap:11px;min-height:38px}
+.ol-dock{margin-top:2px;position:relative}
+.ol-app[data-ol-favorite=true] .ol-name:after{content:' ·';color:#ffdc85;text-shadow:none}
+.ol-app[data-ol-id=disaster]{touch-action:manipulation!important}
+.ol-badge{position:absolute;top:-3px;right:calc(50% - var(--ol-icon)/2 - 6px);z-index:2;display:grid;place-items:center;border-radius:50%;width:22px;height:22px;min-width:22px;background:#f23e4d;color:white;font-size:12px;font-weight:800;line-height:1;box-shadow:0 2px 7px #0005;border:1px solid #ffadb1}
+.ol-badge[hidden]{display:none!important}
+.ol-widget[data-size=wide]{grid-column:1/-1;min-height:72px}
+.ol-widget[data-size=wide]>.ol-icon{width:47px;min-width:47px}
+.ol-widget[data-size=wide] .ol-widget-value{-webkit-line-clamp:2}
+.ol-widgets:has(.ol-widget:nth-child(3)) .ol-widget{min-height:66px}
+.ol-widget-value{line-height:1.4}
+.ol-library-tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:none}
+.ol-library-tab{flex:none;white-space:nowrap;min-height:42px;border:1px solid #b7c9e2;border-radius:100px;padding:7px 12px;background:#fff;color:#28517f;font-size:13px!important}
+.ol-library-tab[aria-pressed=true]{background:#216bce;border-color:#216bce;color:white}
+.ol-library-heading{margin:15px 0 4px!important;padding:0 3px;color:inherit;font-size:13px!important;font-weight:800;letter-spacing:.02em}
+.ol-library-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid #a2b0c54d}
+.ol-library-row .ol-search-row{flex:1;min-width:0;border-bottom:none}
+.ol-library-more{width:44px;min-height:44px;flex:none;background:none;color:inherit;border:0;font-size:23px!important;letter-spacing:2px}
+.ol-library-row .ol-search-row>span:nth-child(2){overflow-wrap:anywhere}
+.ol-folder-sheet{inset:0;margin:auto;max-height:min(72dvh,650px);width:min(88vw,450px);height:max-content;background:#dbe6f6ed}
+.ol-folder-sheet .ol-sheet-head{background:transparent!important}
+.ol-folder-sheet[open]{animation:ol-folder-in .3s cubic-bezier(.18,.82,.2,1) both}
+@keyframes ol-folder-in{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.ol-folder-sheet .ol-folder-grid{gap:19px 7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ol-folder-sheet .ol-folder-grid .ol-icon{width:clamp(60px,18vw,78px)}
+.ol-update-message{padding:10px 3px;color:inherit;font-size:15px;overflow-wrap:anywhere}
+.ol-swiping{scroll-snap-type:none!important;cursor:grabbing}
+.ol-launch-cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;background:radial-gradient(ellipse at 25% 20%,#3e6abd,#142344 75%);color:white;z-index:2147483000;pointer-events:auto;overflow:hidden;font:700 20px/1.2 system-ui,sans-serif}
+.ol-launch-cover>.ol-icon{--ol-icon:84px}
+.ol-launch-cover[data-tone=violet]{background:radial-gradient(ellipse at 25% 20%,#8157d5,#292049 75%)}
+.ol-launch-cover[data-tone=green]{background:radial-gradient(ellipse at 25% 20%,#318f75,#142e3b 75%)}
+.ol-launch-cover[data-tone=gold],.ol-launch-cover[data-tone=orange]{background:radial-gradient(ellipse at 25% 20%,#a86a40,#332339 75%)}
+html.offline-launcher #desk78Settings,html.offline-launcher #homeEdit19,html.offline-launcher details:has(>#homeEdit19),html.offline-launcher details:has(#resetHome19){display:none!important}
+html.offline-launcher:not(.ol-home-visible) #deskAccess32{display:block}
+html.offline-launcher:not(.ol-home-visible) #deskAccess32:not([open]){display:none}
+html.offline-launcher #detail:not([hidden]) #olSettingsShortcut{display:block;width:100%;margin-bottom:12px}
+html.offline-launcher #detail:not([hidden]){transform-origin:top left}
+html.offline-launcher.ol-home-visible #updateNotice36:has(#updateDownload36:not([hidden])){display:flex!important;position:relative;z-index:1}
+html.offline-launcher.ol-home-visible #updateNotice36 #updateStatus:not(:empty){color:#18243b}
+html.offline-launcher.ol-home-visible #updateNotice36 #updateDownload36:not([hidden]){background:#1467ce!important;border:0!important}
+html.offline-launcher.ol-home-visible #updateNotice36 #updateLater391:not([hidden]){background:#e8eef8!important;color:#173a66!important;border:0!important}
+html.offline-launcher.ol-home-visible #updateNotice36 #updateAuto391{display:none!important}
+@media(max-height:740px) and (orientation:portrait){.ol-shell{gap:8px;--ol-icon:clamp(52px,15vw,69px)}.ol-grid{row-gap:13px}.ol-widgets .ol-widget{min-height:64px;padding-top:8px;padding-bottom:8px}.ol-top-action{min-height:44px}.ol-controls{min-height:34px}.ol-dock{padding-top:8px;padding-bottom:7px}.ol-page{padding:2px 1px}.ol-shell[data-size=large]{--ol-icon:clamp(55px,16vw,76px)}}
+@media(max-width:350px){.ol-shell{--ol-icon:50px}.ol-shell[data-size=large]{--ol-icon:57px}.ol-controls{gap:3px}.ol-dot{width:23px}.ol-brand>span{font-size:28px}.ol-brand>small{font-size:9px}}
+@media(min-width:760px) and (min-height:700px){.ol-shell{max-width:740px;min-height:calc(100dvh - 44px);padding:16px 20px 6px}.ol-grid{gap:30px 19px}.ol-dock{max-width:530px}}
+@media(orientation:landscape) and (max-height:550px){.ol-shell{min-height:0;--ol-icon:46px;gap:6px}.ol-page{padding:2px}.ol-grid{gap:10px 7px}.ol-dock{padding:5px}.ol-top-action{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.ol-launch-cover,.ol-folder-sheet{animation:none!important;transition:none!important}}
+html[data-ol-motion=off] .ol-launch-cover,html[data-ol-motion=off] .ol-folder-sheet{animation:none!important;transition:none!important}
+/* Existing game screens retain their own mechanics and controls. */
+html:has(body.arcade37 #nav37:not([hidden])) .d50-filter{background:#f0f4ff20!important;border:1px solid #ffffff24!important;border-radius:18px!important;color:#fff!important;box-shadow:none!important;padding:10px!important}
+html:has(body.arcade37 #nav37:not([hidden])) .d50-filter label,html:has(body.arcade37 #nav37:not([hidden])) .d50-count{color:#fff!important}
+html:has(body.arcade37 #nav37:not([hidden])) .d50-filter input{background:#f5f8ff!important;color:#203658!important;border:0!important;border-radius:12px!important}
+html:has(body.arcade37 #nav37:not([hidden])) .d50-chips button{background:#ffffff18!important;color:#fff!important;border-color:#ffffff38!important;border-radius:100px!important}
+html:has(body.arcade37 #nav37:not([hidden])) .d50-chips button[aria-pressed=true]{background:#e2ebff!important;color:#173264!important}
+html:has(body.arcade37 #nav37:not([hidden])) .rank73-link,html:has(body.arcade37 #nav37:not([hidden])) .battle-profile-link{background:#ffffff1f!important;border:1px solid #ffffff36!important;color:white!important;border-radius:13px!important}
+html:has(body.arcade37 #nav37:not([hidden])) .desk-bar>a,html:has(body.arcade37 #nav37:not([hidden])) .audio-menu76>summary{background:#ffffff1f!important;color:white!important;border-color:#ffffff36!important;border-radius:13px!important}
