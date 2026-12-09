@@ -74,7 +74,7 @@
     const skip=button('演出をスキップ','desk-skip');skip.id='deskSkipMotion';skip.hidden=true;skip.setAttribute('aria-label','アニメーションをスキップ');document.body.append(skip);
   function stopIntro(){clearTimeout(introTimer);$('deskStage')?.classList.remove('desk-intro');if(!animating)skip.hidden=true}
   function stopBench(){clearTimeout(benchTimer);$('detail')?.classList.remove('desk-bench-enter');if(!animating&&!$('deskStage')?.classList.contains('desk-intro'))skip.hidden=true}
-  function skipMotion(){window.OfflineMenu420?.stop(true);window.OfflineJuice?.stop();window.OfflineMotion?.cancelAll();stopIntro();stopBench();if(pendingFinish){const f=pendingFinish;clearTimeout(timer);f(true)}else{clearTimeout(settleTimer);$('deskStage')?.classList.remove('desk-arrive');skip.hidden=true}}
+  function skipMotion(){window.OfflineTheatre421?.stop(true);window.OfflineMenu420?.stop(true);window.OfflineJuice?.stop();window.OfflineMotion?.cancelAll();stopIntro();stopBench();if(pendingFinish){const f=pendingFinish;clearTimeout(timer);f(true)}else{clearTimeout(settleTimer);$('deskStage')?.classList.remove('desk-arrive');skip.hidden=true}}
   skip.addEventListener('click',skipMotion);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.hidden){e.preventDefault();skipMotion()}},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)skipMotion()});
@@ -163,14 +163,14 @@
     const links=node('nav','desk-system-links');links.setAttribute('aria-label','アプリ管理');links.append(link('connect.html','外部サービス連携'),link('privacy.html','プライバシー'));frag.append(links);
     home19.replaceChildren(frag);if(window.workshopDesk33)window.workshopDesk33(zone);renderResults();document.body.classList.add('desk-at-home');urgentObserver?.disconnect();urgentShortcut.hidden=zone===6;
   }
-  function cancelTransition(){window.OfflineMenu420?.stop();clearTimeout(timer);clearTimeout(settleTimer);clearTimeout(introTimer);++transitionToken;animating=false;pendingFinish=null;skip.hidden=true;const s=$('deskStage');if(s){s.classList.remove('desk-moving','desk-arrive','desk-intro');s.querySelectorAll('.is-selected,.desk-held').forEach(n=>n.classList.remove('is-selected','desk-held'));s.removeAttribute('aria-busy')}}
+  function cancelTransition(){window.OfflineTheatre421?.stop();window.OfflineMenu420?.stop();clearTimeout(timer);clearTimeout(settleTimer);clearTimeout(introTimer);++transitionToken;animating=false;pendingFinish=null;skip.hidden=true;const s=$('deskStage');if(s){s.classList.remove('desk-moving','desk-arrive','desk-intro');s.querySelectorAll('.is-selected,.desk-held').forEach(n=>n.classList.remove('is-selected','desk-held'));s.removeAttribute('aria-busy')}}
   function changeZone(next){
     if(animating||page!=='home'||next===zone)return;
     const s=$('deskStage'), c=categories[next===null?zone:next], dir=next===null?-1:1, dx=-c.x*dir*66,dy=-c.y*dir*48;
     if(next!==null&&next!==6){if(zone!==6)window.OfflineMenu420?.depart(s.querySelector('[data-desk-category="'+next+'"]'));if(window.OfflineSound)window.OfflineSound.play('drawerOpen');else window.deskSelect392?.()}stopIntro();const noMotion=reduced()||zone===6||next===6, token=++transitionToken;animating=true;query='';clearTimeout(settleTimer);s.classList.remove('desk-arrive');
     const finish=(skipped=false)=>{
       if(token!==transitionToken||page!=='home')return;pendingFinish=null;zone=next;animating=false;skip.hidden=true;drawHome();const n=$('deskStage');
-      window.OfflineMotionScenes?.desk(n);if(!noMotion&&!skipped){if(next!==null)window.OfflineMenu420?.arrive(n.querySelector('.desk-zone-head'));window.OfflineMenu420?.home(n)}
+      window.OfflineMotionScenes?.desk(n);if(!noMotion&&!skipped){if(next!==null){window.OfflineMenu420?.arrive(n.querySelector('.desk-zone-head'));window.OfflineTheatre421?.drawer(n,next)}window.OfflineMenu420?.home(n)}
       n.style.setProperty('--desk-from-x',`${-dx*.48}px`);n.style.setProperty('--desk-from-y',`${-dy*.48}px`);
       if(!noMotion&&!skipped){if(!window.OfflineMenu420)window.OfflineMotionScenes?.drawer(n,next!==null);n.classList.add('desk-arrive');skip.hidden=false;settleTimer=setTimeout(()=>{n.classList.remove('desk-arrive');skip.hidden=true},760)}else n.classList.add('desk-no-arrival');
       window.scrollTo(0,0);const focus=next!==null?$('deskReturn'):n.querySelector(`.desk-choice[data-desk-category="${categories.indexOf(c)}"]`);focus?.focus({preventScroll:true});
@@ -189,7 +189,7 @@
     previousOpen(p);document.body.classList.toggle('desk-at-home',p==='home');if(p!=='home'){urgentObserver?.disconnect();urgentShortcut.hidden=true}
     if(isTool&&opts19.homeOrder.includes(p)&&!opts19.hidden.includes(p)&&$('content')){const controls=node('div','desk417-detail-actions');controls.append(node('span',null,'お気に入り'),favoriteButton417(p));$('content').prepend(controls)}
     if(p==='home'){const back=$('back');if(back)back.textContent='← 戻る';window.scrollTo(0,0)}
-    else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()){window.OfflineMenu420?.tool(d);d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
+    else if(isTool){$('back').textContent='← 机に戻る';if(!reduced()){window.OfflineMenu420?.tool(d);window.OfflineTheatre421?.tool(d);d.classList.add('desk-bench-enter');skip.hidden=false;benchTimer=setTimeout(stopBench,620)}}else if($('back'))$('back').textContent='← 戻る';
   };
   document.addEventListener('pointerdown',e=>{if(e.target.closest('#deskStage button')&&!e.target.closest('.desk-urgent'))stopIntro()},true);
   if(page==='home')drawHome();
