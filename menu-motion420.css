@@ -1,0 +1,19 @@
+/* Menu motion surfaces. No new controls or layout changes. */
+.menu420-ghost{position:fixed;z-index:2147481987;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border:2px solid #d4b68a;border-radius:14px;box-shadow:0 14px 25px #0005,0 4px 0 #46352655;pointer-events:none;user-select:none;text-align:center;overflow:hidden;padding:12px;opacity:0}
+.menu420-ghost .desk-symbol,.menu420-ghost .shelf-symbol38,.menu420-ghost .tile-icon{margin:0;max-width:60px;max-height:60px;font-size:34px}
+.menu420-ghost svg{max-width:48px;max-height:48px;fill:currentColor}
+.menu420-ghost strong{font-size:clamp(15px,4vw,22px);overflow-wrap:anywhere}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent){position:relative;isolation:isolate;transition:box-shadow .15s ease,filter .15s ease!important}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent)::after{display:block!important;z-index:0;position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(115deg,transparent 25%,#fff9 47%,transparent 70%);opacity:0;transform:translateX(-110%);transition:transform .36s ease,opacity .25s ease}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:is(.desk-held,.is-selected):not(.desk-urgent)::after{transform:translateX(110%);opacity:.8}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice.desk-held:not(.desk-urgent){box-shadow:0 12px 0 #24180f45,0 17px 21px #24180f66!important;filter:brightness(1.045)}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice .desk-icon-medal{transition:scale .16s ease,rotate .16s ease}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-choice.desk-held .desk-icon-medal{scale:1.12;rotate:-7deg}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-zone-head{position:relative;isolation:isolate;overflow:hidden}
+html.ui41[data-ui41-motion=rich] #deskStage .desk-zone-head::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(130deg,#fff8,transparent 43%,#0000000c)}
+html.ui41[data-ui41-motion=rich] #deskStage .desk41-resident button{box-shadow:0 3px 0 #100a0640;transition:transform .16s ease}
+html.ui41[data-ui41-motion=rich] #deskStage .desk41-resident button:active{transform:translateY(2px)}
+html.ui41[data-ui41-motion=rich] #nav37>button,html.ui41[data-ui41-motion=rich] #nav37>a{transition:box-shadow .18s ease,filter .15s ease}
+@media(hover:hover){html.ui41[data-ui41-motion=rich] #deskStage .desk-choice:not(.desk-urgent):hover{box-shadow:0 5px 0 #24180f88,0 9px 16px #24180f55!important;filter:brightness(1.04)}}
+html[data-ui41-motion=off] .menu420-ghost,html[data-ui41-motion=calm] .menu420-ghost,html[data-motion19=off] .menu420-ghost{display:none!important}
+@media(prefers-reduced-motion:reduce){.menu420-ghost{display:none!important}html.ui41 #deskStage .desk-choice::after{display:none!important}}
