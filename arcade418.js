@@ -315,7 +315,7 @@ function mount(kind,api){const cfg=api.gameCfg(),m=kind==='pinball'?pinballModel
  function consume(){const a=m.events.splice(0),played=new Set();
   for(const e of a){
    if(core){const k=e.type==='explode'?'blast':e.type==='crate'?'crush':e.type==='kick'?'intercept':e.type==='walk'?'step':null;if(k)core.emit(k,e.x,e.y)}
-   const cue=e.type==='chain'?'explode418':cues[e.type];if(cue&&!played.has(cue)){played.add(cue);sound(cue)}
+   const cue=e.type==='chain'?'explode418':cues[e.type];if(cue&&!played.has(cue)){played.add(cue);sound(cue,{pan:Number.isFinite(e.x)?Math.max(-.85,Math.min(.85,e.x/m.W*2-1)):0,energy:Number.isFinite(e.strength)?Math.max(0,Math.min(1,e.strength)):.65})}
    const p=profiles[e.type];if(p){const x=e.type==='round'?m.W/2:e.x,y=e.type==='round'?m.H/2:e.y;fx.emit(x,y,...p)}
    if(e.type==='points')fx.label(clamp(e.x,25,m.W-25),clamp(e.y,48,m.H-12),'+'+e.n,'#fff1a3',e.n>=500?17:12);
    if(e.type==='hit'&&e.combo>=4&&e.combo%4===0){fx.label(e.x,Math.max(50,e.y-15),e.combo+' COMBO','#9af3ff',15);setOverlay(e.combo+' COMBO',.8,1)}
