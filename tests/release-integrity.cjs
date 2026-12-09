@@ -99,3 +99,5 @@ require('./field-terrain-cpu4215.cjs');
 require('./field-world4217.cjs');
 
 require('./hoshiken4218.cjs');
+
+require('./field-rewards4220.cjs');
