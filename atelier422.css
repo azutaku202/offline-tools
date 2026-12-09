@@ -438,7 +438,7 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-da
 .at-studio[data-climate=dry] .at-near-layer{filter:sepia(.85) saturate(.65)}
 .at-studio[data-climate=polar] .at-far-layer{filter:saturate(.25) brightness(1.12)}
 .at-studio[data-season=winter] .at-season-winter{display:none}
-.at-studio[data-season=winter]:is([data-climate=snow],[data-climate=cold],[data-climate=polar]) .at-season-winter,.at-studio[data-weather=snow] .at-season-winter{display:inline}
+.at-studio[data-ground-snow=yes] .at-season-winter{display:inline}
 .at-studio .at-snowflakes{display:none}
 .at-studio[data-weather=snow] .at-snowflakes{display:inline}
 .at-studio[data-weather=snow] .at-season-spring{display:none}
@@ -456,3 +456,6 @@ html.offline-launcher[data-ol-layout=compact] .ol-dialog.ol-atelier-sheet .ol-da
 .at-studio[data-motion=off] .at-weather-rain{animation:none!important}
 .at-studio[data-paused=true] .at-weather-rain{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.at-studio .at-weather-rain{animation:none!important}}
+
+.at-studio[data-ground-snow=no] .at-season-winter{display:none!important}
+.at-studio[data-ground-snow=yes] .at-season-winter{display:inline!important}
