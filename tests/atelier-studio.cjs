@@ -170,11 +170,47 @@ test('entry inference needs actual mapped tunnel and independent linear motion',
  assert.equal(t.snapshot(base+60000).mode,'surface');
  t.reset();assert.equal(t.snapshot(base+70000).mode,'surface');
 });
-test('all four underground art modes use unique repeating pattern identifiers',()=>{
+test('all seven underground art modes use unique repeating pattern identifiers',()=>{
  const art=at.windowArt(),ids=[...art.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
- for(const name of ['Rail','Road','Walk','Station'])assert.ok(ids.includes('atUnder'+name+'Pattern'));
- for(const kind of ['rail','road','walk','station'])assert.ok(art.includes('at-under-'+kind));
+ for(const name of ['Rail','Road','Walk','Station','Room','Mall','Parking'])assert.ok(ids.includes('atUnder'+name+'Pattern'));
+ for(const kind of ['rail','road','walk','station','room','mall','parking'])assert.ok(art.includes('at-under-'+kind));
  assert.equal(new Set(ids).size,ids.length);
  assert.equal(core.normalize({}).atelierEnvironment,true);
  assert.equal(core.normalize({atelierEnvironment:false}).atelierEnvironment,false);
+});
+
+test('general underground facilities use explicit location or floor evidence, not railway identity',()=>{
+ const p=props=>({layer:'pois',props});
+ assert.equal(sceneContext.facilityKind(p({amenity:'parking',parking:'underground'})),'parking');
+ assert.equal(sceneContext.facilityKind(p({kind:'mall',level:'-1;-2'})),'mall');
+ assert.equal(sceneContext.facilityKind(p({kind:'room',location:'underground'})),'room');
+ assert.equal(sceneContext.facilityKind(p({kind:'mall',level:'-1;0'})),null);
+ assert.equal(sceneContext.facilityKind(p({kind:'mall',layer:-1})),null);
+ assert.equal(sceneContext.facilityKind(p({kind:'subway_station',location:'underground'})),null);
+});
+test('nearby underground mall point and parking polygon can be matched while stopped',()=>{
+ const z=16,n=2**z,x=58000,y=25800,extent=4096,cx=2100,cy=2100;
+ const p={lon:(x+cx/extent)/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*(y+cy/extent)/n)))*180/Math.PI,accuracy:6,speed:0};
+ const mall={layer:'pois',type:1,extent,paths:[[[cx,cy]]],props:{kind:'mall',level:'-1'}};
+ const parking={layer:'buildings',type:3,extent,paths:[[[cx-100,cy-100],[cx+100,cy-100],[cx+100,cy+100],[cx-100,cy+100],[cx-100,cy-100]]],props:{parking:'underground'}};
+ assert.equal(sceneContext.scanFeatures(p,[mall],z,x,y).facility.kind,'mall');
+ assert.equal(sceneContext.scanFeatures(p,[parking],z,x,y).facility.kind,'parking');
+ assert.equal(sceneContext.scanFeatures({...p,lon:p.lon+.01},[parking],z,x,y).facility,null);
+});
+test('stationary basement descent and ascent need no railway or tunnel match',()=>{
+ const base=1700000000000,t=sceneContext.createTracker(),p=(dt,alt)=>({lat:35.7,lon:139.7,accuracy:6,speed:0,heading:null,altitude:alt,altitudeAccuracy:2,time:base+dt});
+ t.observe(p(0,40),{},null,base);
+ assert.equal(t.observe(p(3000,31),{},null,base+3000).mode,'surface');
+ const b=t.observe(p(6000,31),{},null,base+6000);assert.equal(b.mode,'underground');assert.equal(b.kind,'room');
+ assert.equal(t.snapshot(base+240000).mode,'underground');
+ assert.equal(t.observe(p(9000,40),{},null,base+9000).mode,'underground');
+ assert.equal(t.observe(p(12000,40),{},null,base+12000).mode,'surface');
+});
+test('approximate stationary underground facility persists on repeated observations',()=>{
+ const base=1700000000000,t=sceneContext.createTracker(),p=dt=>({lat:35.7,lon:139.7,accuracy:9,speed:0,heading:null,time:base+dt});
+ for(const [i,kind] of ['mall','parking','room'].entries()){const dt=i*9000,m={facility:{kind,distance:2}};
+  t.observe(p(dt),m,null,base+dt);const v=t.observe(p(dt+3000),m,null,base+dt+3000);
+  assert.equal(v.mode,'underground');assert.equal(v.kind,kind);
+ }
+ assert.equal(t.snapshot(base+30000).mode,'underground');
 });
