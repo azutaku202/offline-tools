@@ -115,3 +115,5 @@ require('./combat4225.cjs');
 require('./combat4226.cjs');
 
 require('./combat4227.cjs');
+
+require('./starcore-elements4228.cjs');
