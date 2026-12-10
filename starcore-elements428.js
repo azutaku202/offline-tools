@@ -131,5 +131,21 @@ const ids=k=>kits[k]?.arts.map((_,i)=>'el428_'+k+'_'+i)||[];
 function commandMap(k,base){if(!kits[k])return {...base};const out={},a=ids(k),other=compatible[k].split(' ');let j=0;for(const key of Object.keys(base)){const i=commands.indexOf(key);out[key]=i>=0?a[2+i%6]:other[j++%other.length];}return out;}
 const names={"fire":"焔牙斬|紅蓮焔龍・獄炎突破|炎獄昇龍|焔天爆界|灼滅紅蓮輪|三叉獄炎刃|焔翼落星|逆焔滅斬","ice":"氷華閃|絶零奥義・銀晶氷陣|凍牙穿刃|氷獄天墜|白銀氷輪|永久氷華壁|氷燕散華|絶零砕界","thunder":"紫電一閃|雷帝奥義・天雷奔流|閃雷昇天|迅雷双閃|天罰雷陣|三叉雷牙|轟雷輪舞|影雷疾駆","wind":"風牙旋刃|風神奥義・滅空大旋風|蒼天竜巻|逆嵐天輪|真空三日月|虚空風獄|天翼滑空|烈風燕返し","water":"蒼波閃|海皇奥義・蒼龍奔流|蒼龍昇天|深淵逆潮|大海渦獄|水鏡双刃|天瀑墜斬|潮龍交叉","stone":"岩王砕牙|地皇奥義・天崩地裂|岩柱昇撃|大地断層|震界双輪|三重地鳴|巨岩墜星|不動鉄壁斬","blast":"爆牙閃|爆皇奥義・終焉三連爆|爆翼昇天|紅星大爆界|轟爆連鎖|爆影退避|爆滅螺旋|爆裂星刃","blade":"銀月帰刃|銀翼奥義・三重月輪|月影乱斬|双燕帰刃|五芒月刃|双月交叉|空転銀月斬|月光貫穿","leaf":"翠蔓牙|翠皇奥義・千葉刃庭|翠蔓翔斬|茨獄結界|翠葉旋刃|万葉刃雨|翠蔓引斬|根刃地走","light":"聖光穿牙|天照奥義・日輪神光剣|黎明光柱|天光裁き|極光五芒輪|閃光天渡|陽光反界|星芒三連","shadow":"黒影一閃|冥王奥義・暗黒断界|幻影天翔|虚無影界|黒月螺旋|双影帰刃|冥月墜星|無影貫牙"};
 for(const [key,list] of Object.entries(names))list.split('|').forEach((name,i)=>{kits[key].arts[i].name=name;});
+// 4.2.30: preserve attack identity while limiting elemental range creep.
+function tuneReach(key,plan){
+ const ranged=['light','blade'].includes(key),cap=ranged?245:210;
+ for(const h of plan.hits||[])h[1]=Math.min(key==='stone'?42:34,h[1]);
+ if(plan.land)plan.land[0]=Math.min(key==='stone'?42:34,plan.land[0]);
+ for(const e of plan.fx||[]){
+  if(e[1]==='beam'){e[2]=Math.min(cap,e[2]);e[3]=Math.min(e[3],key==='stone'?28:25);}
+  else if(['mark','blast','pull'].includes(e[1])){
+   e[2]=Math.min(ranged?175:150,e[2]);e[3]=Math.min(key==='stone'?110:100,e[3],cap-e[2]);
+  }
+ }
+}
+for(const [k,kit] of Object.entries(kits)){
+ for(const art of kit.arts)tuneReach(k,art.plan);
+ kit.rival[0]=Math.min(['light','blade'].includes(k)?205:175,kit.rival[0]);
+}
 const api={kits,ids,commandMap};if(typeof module==='object'&&module.exports)module.exports=api;else root.StarCoreElements428=api;
 })(typeof globalThis==='object'?globalThis:this);

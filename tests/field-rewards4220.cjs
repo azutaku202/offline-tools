@@ -11,11 +11,11 @@ test('earned payouts, box mix, ordinary supply and backlog',()=>{
  const z={items:Array.from({length:24},()=>({kind:'hp'})),itemsPending:Array.from({length:32},()=>({kind:'hp'}))};for(let k=0;k<8;k++)push(z,'items',{kind:'hp',boxReward42:true});for(let k=0;k<20;k++)push(z,'items',{kind:'hp',mobReward42:true});assert.equal(z.items.length,24);assert.equal(z.itemsPending.length,60);
  assert.ok(s.includes('!extra.scatter&&!extra.boxReward42&&!extra.mobReward42&&!ft31Transfer&&!ft31Supply()'));assert.ok(s.includes('Math.floor(ft.supply31/3)-Math.floor(before/3)'));
 });
-test('continuous rare rain replenishes until deadline without removing normal or legendary boxes',()=>{
+test('bounded rare rain distributes six crates until deadline without removing normal or legendary boxes',()=>{
  let id=0,seed=19,rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  const z={id:4,obs:[{x:480,y:335,r:38}],boxes:[{id:-1,x:120,y:220,type:'wood',loot:{sword:'drag'}},{id:-2,x:320,y:430,type:'wood'}]},f={phase:'field',event:3,eventCount:1,eventTime:32,elapsed:0,zones:Array(9).fill(null),rain42:{zone:4,serial:1,end:32,next:0,landed:0,falling:[]}};f.zones[4]=z;
  let total=0,last=0;for(let k=0;k<=1921;k++){f.elapsed=k/60;f.eventTime=Math.max(0,32-f.elapsed);api.ft42RainStep(f,rng,()=>++id,()=>{total++;last=f.elapsed});assert.ok(z.boxes.length<=12);assert.ok(z.boxes.some(q=>q.id===-1)&&z.boxes.some(q=>q.id===-2));z.boxes=z.boxes.filter(q=>q.id<0);}
- assert.ok(total>=90,total);assert.ok(last>30,last);assert.equal(f.rain42,null);
+ assert.equal(total,6);assert.ok(last>29,last);assert.equal(f.rain42,null);
  const old=total;api.ft42RainStep(f,rng,()=>++id,()=>{total++});assert.equal(total,old);
 });
 test('full room never overflows; optional boss limited to eligible field period',()=>{

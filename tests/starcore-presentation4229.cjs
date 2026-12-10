@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const S=require('../starcore-elements428.js'),game=fs.readFileSync(path.join(__dirname,'..','game.html'),'utf8');
 const part=(a,b)=>{const i=game.indexOf(a),j=game.indexOf(b,i+1);assert.ok(i>=0&&j>i);return game.slice(i,j);};
-const visual=part('// 4.2.29: elemental sword choreography.','window.__fieldTrial.start=ftStart;');
+const visual=part('// 4.2.29: elemental sword choreography.','// 4.2.30: story elemental encounters');
 const pure=visual.slice(0,visual.indexOf('let sc429Bursts='));
 const P=new Function('const TAU=Math.PI*2;'+pure+';return {sc429PoseAt,sc429Schedule,SC429_STYLE}')();
 test('all 88 elemental and 24 original arts have finite time-synchronized weapon poses',()=>{

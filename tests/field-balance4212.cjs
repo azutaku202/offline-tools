@@ -3,10 +3,10 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const s=fs.readFileSync(path.join(__dirname,'..','game.html'),'utf8');
 const i=s.indexOf('const FT37_CATALOG='),j=s.indexOf(' function ft37OccupiedZone(',i);
 const {FT37_CATALOG,ft37Pick}=new Function(s.slice(i,j)+';return {FT37_CATALOG,ft37Pick}')();
-test('six distinct activities, no repeats until all eligible ones used, no forced fever',()=>{
+test('six distinct activities, no repeats throughout one match, no forced fever',()=>{
  assert.deepEqual(FT37_CATALOG.map(q=>q.id),[0,2,3,14,26,27]);assert.equal(new Set(FT37_CATALOG.map(q=>q.activity)).size,6);
  let seed=123456;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- for(let i=0;i<10000;i++){const used=[];let previous=-1;for(let j=0;j<6;j++){const id=ft37Pick(100,previous,used,true,rnd);assert.ok(!used.includes(id));assert.notEqual(id,previous);used.push(id);previous=id;}assert.notEqual(ft37Pick(100,previous,used,true,rnd),previous);assert.notEqual(ft37Pick(100,14,[],false,rnd),14);}
+ for(let i=0;i<10000;i++){const used=[];let previous=-1;for(let j=0;j<6;j++){const id=ft37Pick(100,previous,used,true,rnd);assert.ok(!used.includes(id));assert.notEqual(id,previous);used.push(id);previous=id;}assert.equal(ft37Pick(100,previous,used,true,rnd),null);assert.notEqual(ft37Pick(100,14,[],false,rnd),14);}
  assert.equal(ft37Pick(29,-1,[],true,rnd),null);assert.ok([0,3].includes(ft37Pick(30,-1,[],true,rnd)));
  assert.ok(!s.includes('ftEvent(f.time<40?10:ftNextEvent())'));assert.ok(s.includes('ft.eventTime>0||!FT37_IDS.has(i)'));assert.ok(s.includes('const FT06_CAP={items:24,boxes:12,pads:6}'));
 });
