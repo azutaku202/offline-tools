@@ -54,7 +54,7 @@
 #starGame .sc09-desk.sc09-return .sc09-plane{transform:translate(var(--sc09-x),var(--sc09-y)) scale(1.78) rotate(var(--sc09-r));filter:brightness(.78);transition:none!important;}
 #starGame .sc09-desk.sc09-return .sc09-center{opacity:.15;}
 #starGame .screen.sc09-arrive:not(.sc09-desk) .panel{box-shadow:0 12px 50px #0006,0 0 0 1px #b0d7dd22;}
-</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
+</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
 #starGame.touchMode{--ft-safe-l:max(8px,var(--sc-inset-left,env(safe-area-inset-left,0px)));--ft-safe-r:max(8px,var(--sc-inset-right,env(safe-area-inset-right,0px)));--ft-safe-t:max(6px,var(--sc-inset-top,env(safe-area-inset-top,0px)));--ft-safe-b:max(6px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 #starGame.touchMode .panel{scroll-padding:12px;padding-bottom:max(15px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 @media (orientation:landscape) and (pointer:coarse){
@@ -9709,12 +9709,13 @@ function ft433NearScene(f,z){const old=f.zone;f.zone=z.id;try{
  for(const q of objs){if(q.cover433)ft433Cover(q.cover433,m);else if(q.b)drawToy({ftCrate:q.b});else if(q.e){if(q.e.ftWild)ft35DrawWild(q.e);else oldDrawEnemy(q.e);}else sc09GuestActor(q.a,f.slot??0);}
  }finally{f.zone=old;}}
 function ft433Background(f){const v=ft433ViewNow(),ids=ft433Visible(v);g.save();g.beginPath();g.rect(0,148,960,382);g.clip();try{g.fillStyle='#233d45';g.fillRect(0,148,960,382);
- for(const id of ids){const o=ft433Origin(id,v);g.save();g.translate(o.x,o.y);ft434DrawGround(id);g.restore();}
+ for(const id of ids){const o=ft433Origin(id,v);g.save();g.translate(o.x,o.y);ft434DrawGround(id);ft440DrawZone(f,id);g.restore();}
  for(const id of ids){if(id===f.zone)continue;const o=ft433Origin(id,v);g.save();try{g.translate(o.x,o.y);ft433NearScene(f,f.zones[id]);}finally{g.restore();}}
  }finally{g.restore();}}
 function ft433Hint(f){const a=f.actors[f.slot??0],q=p||a,boat=ft436BoatAt(f.zone,q.x,q.y,q.jumpZ??a.air??0);return ft436Active.name+' / '+ft433Field(f.zone).name+'　｜　'+(boat?'船で移動中　速度 +14%':ft433Field(f.zone).hint)+'　｜　箱 '+f.zones[f.zone].boxes.filter(b=>!b.dead).length;}
 function ft436MiniImage(){if(ft436MiniCache?.id===ft436Active.id)return ft436MiniCache.canvas;const canvas=document.createElement('canvas');canvas.width=182;canvas.height=104;const ctx=canvas.getContext('2d');if(!ctx)return null;const real=g;g=ctx;try{g.scale(182/2490,104/1056);g.fillStyle='#78a7bb';g.fillRect(0,0,2490,1056);ft436Land(ft436Active.land,'#97ac7a');ft436Land(ft436Active.water,'#78a7bb');ft436DrawLines(ft436Active.roads,'#e5d9b3',9);ft436DrawLines(ft436Active.rail,'#697a77',3);for(const d of ft436Active.docks){g.fillStyle='#edf7ed';g.fillRect(d.x-9,d.y-9,18,18);}ft436MiniCache={id:ft436Active.id,canvas};}finally{g=real;}return canvas;}
 function ft433Mini(f){const x=553,y=53,w=91,h=52,v=ft433View(f.zone,p||f.actors[f.slot??0]);g.save();g.fillStyle='#0c1827';g.fillRect(x-3,y-3,w+6,h+6);const c=ft436MiniImage();if(c)g.drawImage(c,x,y,w,h);else{g.fillStyle='#94b29e';g.fillRect(x,y,w,h);}
+ for(const q of ft440List(f)){if(q.kind==='vault'&&q.open||q.kind==='spring'&&!q.charges)continue;const wx=ft433World(q.zone,q);g.fillStyle=FT440.INFO[q.kind].color;g.fillRect(x+wx.x/2490*w-1.5,y+wx.y/1056*h-1.5,3,3);}
  if(f.eventTime>0&&f.eventZone!=null){g.strokeStyle='#ffdc74';g.lineWidth=1.8;g.strokeRect(x+f.eventZone%3*w/3,y+Math.floor(f.eventZone/3)*h/3,w/3-1,h/3-1);}
  g.strokeStyle='#f4f8ffb0';g.lineWidth=1;g.strokeRect(x+v.x/(3*FT433_W)*w,y+v.y/(3*FT433_H)*h,960/(3*FT433_W)*w,382/(3*FT433_H)*h);
  for(const a of f.actors){if(a.death)continue;const q=ft433World(a.zone,a),r=a.id===(f.slot??0)?3.1:2.2;ellipse(x+q.x/(3*FT433_W)*w,y+q.y/(3*FT433_H)*h,r,r,ftColors[a.id]);}g.restore();}
@@ -9831,6 +9832,59 @@ const ft439DrawBase=draw;draw=function(){const r=ft439DrawBase();if(ft&&!ftGuest
 const ft439FinalBase=ftFinal;ftFinal=function(...args){if(ft)ft.mission439=null;return ft439FinalBase(...args);};
 const ft439InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft439InspectBase();return r&&ft?{...r,mission439:ft.mission439?JSON.parse(JSON.stringify(ft.mission439)):null,activeMissionIds:ft.opts?.network?[...FT37_IDS]:[...FT37_IDS,...FT439_EVENTS.CATALOG.map(d=>d.id)]}:r;};
 const ft439ListBase=window.__fieldTrial.missions;window.__fieldTrial.missions=()=>ft439ListBase().concat(FT439_EVENTS.CATALOG.map(d=>({...d,offline:true})));
+
+
+// 4.2.40 - persistent terrain interactions: no timers or extra inventory caps required.
+const FT440=window.OfflineFieldGimmicks440;
+function ft440List(f=ft){return f?.phase==='field'&&!f.opts?.network?f.gimmicks440||[]:[];}
+const ft440StartBase=ftStart;ftStart=function(opts={}){
+ const r=ft440StartBase(opts),f=ft;if(f?.phase==='field'&&!opts.network){const random=window.OfflineAutoField.rng(((ft436Active.auto?.seed??Math.floor(Math.random()*4294967296))^0x419e73b1)>>>0);
+  f.gimmicks440=FT440.build(ft436Active,f.zones,random);
+  for(const q of f.gimmicks440)if(q.kind==='vault'){const box=f.zones[q.zone].boxes.find(b=>b.id===q.boxId);if(box){box.ft440Vault=q.id;box.ft440Locked=true;}}
+ }return r;
+};
+const ft440OpenBase=ftOpenBox;ftOpenBox=function(a,b,z){
+ if(ft?.phase==='field'&&b.ft440Locked){if(a.id===0&&(b.ft440Notice||0)<ft.elapsed){b.ft440Notice=ft.elapsed+2;ft06Feed('封印中：近くの金色スイッチを踏もう',2.5,'#f4d378','info');}return;}
+ return ft440OpenBase(a,b,z);
+};
+const ft440PickupBase=ft40PickupValue;ft40PickupValue=function(a,q,field,rule){return field&&q.ft440Locked?-Infinity:ft440PickupBase(a,q,field,rule);};
+const ft440TerrainBase=ft40TerrainFactor;ft40TerrainFactor=function(z,x,y,air=0){return Math.max(ft440TerrainBase(z,x,y,air),FT440.factor(ft440List(),z.id,x,y,air));};
+function ft440Apply(a,result){
+ const f=ft,q=result.feature,me=a.id===0,local=a.zone===f.zone;
+ if(result.kind==='vault'){const b=f.zones[q.zone].boxes.find(b=>b.id===q.boxId&&!b.dead);if(b){b.ft440Locked=false;b.type='rare';}ft06Feed('P'+(a.id+1)+' 封印を解除！ 黄金箱を奪え',3.5,'#ffe09a','event');}
+ if(result.kind==='spring'){a.hp=Math.min(a.max,a.hp+result.heal);if(me)ftApply();}
+ if(result.kind==='gate'){const old={x:a.x,y:a.y};Object.assign(a,{x:result.x,y:result.y,goal:null,plan40:null,nav40:null});if(me){p.x=a.x;p.y=a.y;}else if(local)ftSyncRivals();if(local)ring(old.x,old.y,54,'#c6a9ff',.35);}
+ if(result.kind==='jump'){if(me){p.jumpZ=Math.max(p.jumpZ||0,1);p.jumpV=Math.max(p.jumpV||0,result.velocity);}else{a.air=Math.max(a.air||0,1);a.jv=Math.max(a.jv||0,result.velocity);}a.jumpCD=Math.max(a.jumpCD||0,.9);}
+ if(local){ring(a.x,a.y,result.kind==='gate'?75:62,FT440.INFO[result.kind].color,.55);sparks(a.x,a.y,FT440.INFO[result.kind].color,14,130);sfx(result.kind==='spring'?'pickup':result.kind==='vault'?'ready':'jump',{x:a.x,boost:result.kind==='jump'});}
+ if(me&&result.kind!=='vault')ft06Feed(FT440.INFO[result.kind].name+(result.kind==='spring'?'：HP回復':result.kind==='gate'?'：ショートカット':'：大ジャンプ！'),2.5,FT440.INFO[result.kind].color,'info');
+}
+const ft440TickBase=ftTick;ftTick=function(dt){
+ const f=ft,r=ft440TickBase(dt);if(f!==ft||!ft34InPlay(f)||f.phase!=='field'||f.opts?.network)return r;
+ const list=ft440List(f);if(!list.length)return r;
+ for(const a of f.actors){if(a.death||a.sword==='gigan')continue;const me=a.id===0;if(me)Object.assign(a,{x:p.x,y:p.y,hp:p.hp});
+  const result=FT440.activate(list,a,f.elapsed,me?p.jumpZ||0:a.air||0,{locked:ft34Locked(a)||ft08Busy(a),cargo:f.mission439?.kind==='cargo'&&f.mission439.carrier===a.id});if(result)ft440Apply(a,result);
+ }return r;
+};
+const ft440ThinkBase=ft05Think;ft05Think=function(a,z,st,dt){
+ if(ft?.phase==='field'&&!ft.opts?.network&&!ft439Active()&&!ft36Active()&&ft34InPlay()&&!a.local&&!a.remote&&!a.death&&!a.wind43&&!ft08Busy(a)&&!ft34Locked(a)&&ftLevel69(ft.opts?.cpuDifficulty)>=2){
+  const q=FT440.target(ft440List(),a,z,ft.elapsed);if(q){const threat=ft.actors.some(v=>ft05Enemy(a,v)&&dist(a,v)<st.reach+25);if(!threat||q.kind==='spring'){const [dx,dy]=ft40Direction(a,q,z);a.aiMode='terrain-'+q.kind;return {dx,dy,attackNow:false,dashNow:false};}}
+ }
+ return ft440ThinkBase(a,z,st,dt);
+};
+function ft440DrawZone(f,id){
+ for(const q of ft440List(f)){if(q.zone!==id)continue;const color=FT440.INFO[q.kind].color,phase=.5+.5*Math.sin(f.elapsed*4+q.id);g.save();
+  if(q.kind==='gate'){for(const [i,v] of [q.a,q.b].entries()){ellipse(v.x,v.y,29,12,'#291f4c88',color,1.5);arcStroke(v.x,v.y-16,22,0,TAU,color,3);arcStroke(v.x,v.y-16,28,f.elapsed*2+i*Math.PI,f.elapsed*2+i*Math.PI+Math.PI*.7,'#fff1ff',2);txt('転送門 '+(i?'B':'A')+'・ジャンプ',v.x,v.y-48,color,12,'center',800);}}
+  else if(q.kind==='spring'){ellipse(q.x,q.y,32,20,'#163f4aa0',color,2);ellipse(q.x,q.y-3,24,13,q.charges?'#75e3c5aa':'#65787b');if(q.charges){arcStroke(q.x,q.y-3,13+phase*8,0,TAU,color,1.5);for(let i=0;i<q.charges;i++)ellipse(q.x-6+i*12,q.y-8,4,4,'#e5fff1');}txt('回復泉 '+q.charges+'/2',q.x,q.y-32,q.charges?color:'#c5c9c8',12,'center',800);}
+  else if(q.kind==='wind'){ellipse(q.x,q.y,q.rx,q.ry,'#b3ebff28',color,1.5);for(let i=0;i<5;i++){const x=q.x-q.rx*.72+((f.elapsed*54+i*33)%(q.rx*1.44));line(x-9,q.y,x+12,q.y,color,2);poly([[x+12,q.y],[x+3,q.y-4],[x+3,q.y+4]],color);}txt('疾風街道 +32%',q.x,q.y-35,color,12,'center',800);}
+  else if(q.kind==='jump'){ellipse(q.x,q.y,29,15,'#634761aa',color,2);for(let i=0;i<2;i++){const y=q.y-4-i*8-phase*4;line(q.x-10,y+5,q.x,y-4,color,2);line(q.x,y-4,q.x+10,y+5,color,2);}txt('大ジャンプ台',q.x,q.y-37,color,12,'center',800);}
+  else if(q.kind==='vault'){ellipse(q.x,q.y,24,13,q.open?'#78c8aa88':'#5f491da0',q.open?'#b3e5cb':color,2);g.fillStyle=q.open?'#b8ecbd':color;g.fillRect(q.x-10,q.y-11,20,13);txt(q.open?'解除済み':'封印解除スイッチ',q.x,q.y-27,q.open?'#b3e5cb':color,12,'center',800);if(!q.open){g.globalAlpha=.25;line(q.x,q.y,q.boxX,q.boxY,color,2);g.globalAlpha=1;}}
+  g.restore();
+ }
+}
+const ft440ToyBase=drawToy;drawToy=function(o){const r=ft440ToyBase(o),b=o.ftCrate;if(ft?.phase==='field'&&b?.ft440Vault&&!b.dead){g.save();const c=b.ft440Locked?'#f0d78b':'#ffdf73';arcStroke(b.x,b.y+4,30,0,TAU,c,2);if(b.ft440Locked){ellipse(b.x,b.y-38,11,11,'#242b32',c,1.5);g.fillStyle=c;g.fillRect(b.x-6,b.y-39,12,9);arcStroke(b.x,b.y-39,5,Math.PI,TAU,c,2);}txt(b.ft440Locked?'封印中':'秘宝',b.x,b.y-61,c,12,'center',900);g.restore();}return r;};
+const ft440HintBase=ft433Hint;ft433Hint=function(f){const a=f.actors[f.slot??0],q=ft440List(f).filter(q=>q.zone===f.zone&&(!q.open||q.kind!=='vault')).sort((b,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(a.x-c.x,a.y-c.y))[0];return q&&Math.hypot(a.x-q.x,a.y-q.y)<170?ft433Field(f.zone).name+'　｜　'+FT440.INFO[q.kind].name+(q.kind==='gate'?'：ジャンプで通過':q.kind==='vault'?'：踏んで封印解除':q.kind==='spring'?'：残り '+q.charges+' 回':q.kind==='wind'?'：速度 +32%':'：踏むと大ジャンプ'):ft440HintBase(f);};
+const ft440FinalBase=ftFinal;ftFinal=function(...args){if(ft)ft.gimmicks440=[];return ft440FinalBase(...args);};
+const ft440InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft440InspectBase();return r&&ft?{...r,gimmicks440:JSON.parse(JSON.stringify(ft440List()))}:r;};
 
 ft436Activate(FT436_MAPS[0].id);
 

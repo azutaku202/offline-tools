@@ -133,3 +133,5 @@ require('./field-workshop4237.cjs');
 require('./field-auto4238.cjs');
 
 require('./field-events4239.cjs');
+
+require('./field-gimmicks4240.cjs');

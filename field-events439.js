@@ -11,7 +11,7 @@ const CATALOG=Object.freeze([
 ]);
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),grid=(a,b)=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3)),live=a=>a&&!a.death&&a.sword!=='gigan',near=(a,p,r)=>a.zone===p.zone&&d(a,p)<=r;
 const choose=(a,r)=>a[Math.min(a.length-1,Math.max(0,Math.floor(r()*a.length)))];
-const validWood=b=>b&&!b.dead&&b.type==='wood'&&!b.loot&&!b.ftCrystal&&!b.ftCluster&&!b.rewardCrate42;
+const validWood=b=>b&&!b.dead&&b.type==='wood'&&!b.ft440Locked&&!b.loot&&!b.ftCrystal&&!b.ftCluster&&!b.rewardCrate42;
 const validMob=e=>e&&e.ftMob&&!e.ftActor&&!e.ftRewarded&&e.hp>0&&!e.ftWild&&!e.ftGold&&!e.ftBounty&&!e.ft29Guardian&&e.type!=='boss';
 function select(time,previous,used,legacy,newReady,random=Math.random){
  const pool=legacy.filter(q=>q.min<=time&&q.id!==previous&&!used.includes(q.id)&&q.ready!==false).concat(CATALOG.filter(q=>q.min<=time&&q.id!==previous&&!used.includes(q.id)&&newReady(q)));
