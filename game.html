@@ -2520,6 +2520,7 @@ for(let ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{if(e.
 const momentumDash=dash;dash=function(){let ox=stickX,oy=stickY,mag=Math.hypot(ox,oy);if(touchMode&&mag>0){stickX/=mag;stickY/=mag;}try{return momentumDash();}finally{stickX=ox;stickY=oy;}};
 // Queue a tap released during hitstop. Never perform a charged attack from a canceled touch.
 function touchEnd(e,aborted){let rec=touchButtons.get(e.pointerId);if(!rec)return;touchButtons.delete(e.pointerId);rec.b.classList.remove('isDown');if([...touchButtons.values()].some(v=>v.k===rec.k))return;if(aborted){release(rec.k,true);queuedTouch=null;return;}
+ if(rec.k==='KeyZ'&&scCommand)scCommandSample();
  if(rec.k==='KeyZ'&&!ft08IsTank(ft?.actors[0])&&!scCommandReady()&&state==='play'&&!cinematic&&p&&stop>0&&!p.needRelease&&!p.jumpZ&&!p.jumpV&&!p.dash&&!p.dodgeWindow){let heavy=!!(p.charging&&p.hold>=chargeTime());if(p.charging)cancelCharge();keys.delete(rec.k);queuedTouch={heavy,until:performance.now()+Math.max(350,(stop+(p.atk||0)+.20)*1000)};scCommand=null;return;}
  release(rec.k);}
 root.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{if(e.button!==0||touchButtons.has(e.pointerId))return;e.preventDefault();if((state!=='play'&&!cinematic)||util.classList.contains('configOpen'))return;try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('isDown');let held=[...touchButtons.values()].some(v=>v.k===k);touchButtons.set(e.pointerId,{k,b});if(!held)press(k);});b.addEventListener('lostpointercapture',e=>touchEnd(e,true));});window.addEventListener('pointerup',e=>touchEnd(e,false),true);window.addEventListener('pointercancel',e=>touchEnd(e,true),true);
@@ -7032,28 +7033,45 @@ window.__starCoreExpedition={version:3,inspect:()=>({coins:scGold(),lives:scLive
 // Neutral Z sword arts: no alternate attack key or numeric selector needed.
 const scCommandMap={"UU":"rise","UD":"crescent","UL":"cross","UR":"vault","DU":"spiral","DD":"meteor","DL":"quake","DR":"sweep","LU":"moonfall","LD":"rebound","LL":"backflip","LR":"phantom","RU":"comet","RD":"cyclone","RL":"reverse","RR":"pierce","9":"windwheel","7":"skywheel","3":"drillblade","1":"hammerfall","R9":"cutterflurry","D3":"finalcutter","U7":"starfan","L1":"reversewheel"},scArrow={U:'↑',D:'↓',L:'←',R:'→',9:'↗',7:'↖',3:'↘',1:'↙'};
 let scCommand=null;
-function scDirectionCode(x,y){if(Math.hypot(x,y)<.53)return null;if(Math.abs(x)>.30&&Math.abs(y)>.30&&Math.min(Math.abs(x),Math.abs(y))/Math.max(Math.abs(x),Math.abs(y))>.46)return y<0?x>0?'9':'7':x>0?'3':'1';return Math.abs(x)>=Math.abs(y)?x>0?'R':'L':y>0?'D':'U';}
+function scDirectionCode(x,y){if(Math.hypot(x,y)<.46)return null;if(Math.abs(x)>.25&&Math.abs(y)>.25&&Math.min(Math.abs(x),Math.abs(y))/Math.max(Math.abs(x),Math.abs(y))>.48)return y<0?x>0?'9':'7':x>0?'3':'1';return Math.abs(x)>=Math.abs(y)?x>0?'R':'L':y>0?'D':'U';}
 function scRawDirection(){return scDirectionCode(...scMoveBase());}
 function scCommandValid(q=scCommand){return !!(q&&p&&q.owner===p&&q.stage===wave&&q.room===round&&q.zone===ft?.zone&&scArtAllowed()&&!scArt&&performance.now()<=q.deadline);}
 function scCommandReady(){return scCommandValid()&&!!scCommand.selected;}
 function scReadGesture(q,d,now,map=scCommandMap){
  if(q.selected)return q.selected;
  if(!d){q.neutral=true;q.last=null;return null;}
- if(q.seq.length===1&&'UDLR'.includes(q.seq)&&'9731'.includes(d)&&!q.neutral&&now-q.lastAt<65&&({9:'UR',7:'UL',3:'DR',1:'DL'}[d]||'').includes(q.seq)){q.seq=d;q.last=d;q.lastAt=now;q.selected=map[d]||null;q.deadline=now+1150;return q.selected;}
+ if(q.seq.length===1&&'UDLR'.includes(q.seq)&&'9731'.includes(d)&&!q.neutral&&now-q.lastAt<65&&({9:'UR',7:'UL',3:'DR',1:'DL'}[d]||'').includes(q.seq)){q.seq=d;q.last=d;q.lastAt=now;q.selected=map[d]||null;q.deadline=now+3000;return q.selected;}
  if(d===q.last||!q.neutral&&now-q.lastAt<50)return null;
- q.last=d;q.lastAt=now;q.neutral=false;q.seq+=d;q.deadline=now+1150;
- if(map[q.seq])q.selected=map[q.seq];else if(q.seq.length>=2)q.invalid=true;
+ q.last=d;q.lastAt=now;q.neutral=false;q.seq+=d;q.deadline=now+2400;
+ if(map[q.seq]){q.selected=map[q.seq];q.deadline=now+3000;}else if(q.seq.length>=2)q.invalid=true;
  return q.selected||null;
 }
-function scCommandSample(){const q=scCommand;if(!scCommandValid(q)||!keys.has(q?.key)){scCommand=null;return;}scReadGesture(q,scRawDirection(),performance.now());if(q.invalid)scCommand=null;}
+function scStableDirection(q,x,y,now,digital=false){
+ const mag=Math.hypot(x,y),raw=scDirectionCode(x,y);
+ // Do not treat travel through the edge of the deadzone as a fresh direction.
+ if(digital)return {ready:true,d:raw};
+ if(mag>.24&&!raw){q.candidateSince=now;q.candidate=null;return {ready:false};}
+ if(q.candidate!==raw){q.candidate=raw;q.candidateSince=now;}
+ const dwell=raw===null?42:'9731'.includes(raw)?90:48;
+ return now-(q.candidateSince??now)>=dwell?{ready:true,d:raw}:{ready:false};
+}
+function scCommandSample(){
+ const q=scCommand;if(!scCommandValid(q)||!keys.has(q?.key)){scCommand=null;return;}
+ const now=performance.now(),[x,y]=scMoveBase(),digital=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys.has(k));
+ // Key-up must be immediate even when the last direction key has just been released.
+ const sample=scStableDirection(q,x,y,now,digital||q.lastDigital&&Math.hypot(x,y)<.24);q.lastDigital=digital;
+ if(!sample.ready)return;
+ const had=q.selected;scReadGesture(q,sample.d,now);if(q.invalid){scCommand=null;return;}
+ if(q.selected&&!had){cancelCharge();p.needRelease=true;p.buffer=0;}
+}
 const scNeutralPress=press,scNeutralRelease=release;
 press=function(k){
- if(dodgeKey(k)&&scCommand)scCommand=null;
+ if(dodgeKey(k)){scCommand=null;scArtPending=null;}
  if(attackKey(k)){
   if(keys.has(k))return;
   const valid=scArtAllowed()&&!p?.dodgeWindow&&!p?.dash&&!p?.spinTime&&!scArt&&!keys.has('KeyZ')&&!keys.has('KeyJ');
-  scCommand=null;const prior=scRawDirection(),result=scNeutralPress(k);
-  if(valid&&keys.has(k))scCommand={owner:p,stage:wave,room:round,zone:ft?.zone,key:k,aim:p.face,seq:'',neutral:!prior,last:prior,lastAt:performance.now(),selected:null,deadline:performance.now()+2200};
+  scCommand=null;scArtPending=null;const prior=scRawDirection(),result=scNeutralPress(k);
+  if(valid&&keys.has(k))scCommand={owner:p,stage:wave,room:round,zone:ft?.zone,key:k,aim:p.face,seq:'',neutral:!prior,last:prior,lastAt:performance.now(),selected:null,candidate:prior,candidateSince:performance.now(),deadline:performance.now()+3500};
   return result;
  }
  const result=scNeutralPress(k);if(scCommand)scCommandSample();return result;
@@ -7064,7 +7082,7 @@ release=function(k,aborted=false){
   if(!aborted&&q?.key===k&&scCommandValid(q)&&q.selected){
    keys.delete(k);cancelCharge();p.buffer=0;p.needRelease=false;queuedTouch=null;
    if(scArtStart(q.selected,q.aim))return;
-   if(scArtAllowed()&&!p.dash&&!p.spinTime&&(p.atk||0)<.55&&scArtCd<.65){scArtPending={...q,id:q.selected,a:q.aim,left:.7};return;}
+   if(scArtAllowed()&&!p.dash&&!p.spinTime&&(p.atk||0)<.95&&scArtCd<1.05){scArtPending={...q,id:q.selected,a:q.aim,left:1.15};return;}
    // Do not eat the normal attack if a command cannot be used.
    if(!p.atk&&!p.dash&&!p.spinTime)attack(false);else p.buffer=Math.max(p.buffer||0,.36);return;
   }
@@ -7074,14 +7092,14 @@ release=function(k,aborted=false){
 };
 const scNeutralStick=stickSet;stickSet=function(e){scNeutralStick(e);if(scCommand)scCommandSample();};
 const scNeutralResetStick=resetStick;resetStick=function(){scNeutralResetStick();if(scCommand)scCommandSample();};
-const scNeutralReset=mobileReset;mobileReset=function(){scCommand=null;return scNeutralReset();};
-window.addEventListener('blur',()=>{scCommand=null;});
+const scNeutralReset=mobileReset;mobileReset=function(){scCommand=null;scArtPending=null;return scNeutralReset();};
+window.addEventListener('blur',()=>{scCommand=null;scArtPending=null;});
 const scNeutralHurt=hurt;hurt=function(x,y,n=1){const owner=p,hp=p?.hp;const r=scNeutralHurt(x,y,n);if(p!==owner||p?.hp<hp)scCommand=null;return r;};
-const scNeutralUpdate=update;update=function(dt){if(scCommand&&!scCommandValid())scCommand=null;if(scCommand&&state==='play')scCommandSample();return scNeutralUpdate(dt);};
-const scNeutralMove=move;move=function(){return scCommandValid()&&scCommand.seq?[0,0]:scNeutralMove();};
+const scNeutralUpdate=update;update=function(dt){if(scCommand&&!scCommandValid()){const q=scCommand;scCommand=null;if(q.selected&&q.owner===p&&state==='play'&&keys.has(q.key)){p.needRelease=false;if(scArtAllowed())beginCharge();}}if(scCommand&&state==='play')scCommandSample();return scNeutralUpdate(dt);};
+const scNeutralMove=move;move=function(){return scCommandReady()?[0,0]:scNeutralMove();};
 // The in-game move list is a reference only; it never fires an art.
 let scArtHelpReturn='play';
-scArtMenu=function(){if(!['play','pause','title'].includes(state)||cinematic||scArt)return;scArtHelpReturn=state;const rows=Object.entries(scCommandMap).map(([cmd,id])=>{const a=scArts.find(v=>v[0]===id);return `<tr><td style="white-space:nowrap;color:#f5dfa1;font-weight:800">${[...cmd].map(v=>scArrow[v]).join('・')}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;}).join('');menu(`<div class="eyebrow">NEUTRAL Z / 剣技一覧</div><h2>剣技24種類</h2><p>斬撃ボタン（Z／J）を押したまま方向を入力し、離すと発動。斜め1回の技もあり、違う方向なら中央に戻さず入力可能。<br>同じ方向を2回入力する場合だけ中央に戻す。<br><b>近距離で通常斬りを2回当ててさらに連打：めった斬り。めった斬り中に追加入力：ファイナルカッター。</b><br>攻撃方向はボタンを押した時の向き。通常攻撃・溜め・回避斬りは維持。</p><div style="max-height:46vh;overflow:auto"><table style="width:100%;font-size:14px;text-align:left;border-spacing:5px 6px"><tr><th>方向入力</th><th>技名</th><th>動作</th></tr>${rows}</table></div><button class="primary" data-sc="help-back">戻る</button>`,'sc-arts');};
+scArtMenu=function(){if(!['play','pause','title'].includes(state)||cinematic||scArt)return;scArtHelpReturn=state;const rows=Object.entries(scCommandMap).map(([cmd,id])=>{const a=scArts.find(v=>v[0]===id);return `<tr><td style="white-space:nowrap;color:#f5dfa1;font-weight:800">${[...cmd].map(v=>scArrow[v]).join('・')}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;}).join('');menu(`<div class="eyebrow">NEUTRAL Z / 剣技一覧</div><h2>剣技24種類</h2><p>斬撃ボタン（Z／J）を押したまま方向を入力し、離すと発動。斜め1回の技もあり、違う方向なら中央に戻さず入力可能。<br>同じ方向を2回入力する場合だけ中央に戻す。最初の方向は3.5秒以内、次の方向は2.4秒以内、技が確定したら3秒以内にボタンを離す。スティックを一瞬通過した方向は無視します。<br><b>近距離で通常斬りを2回当ててさらに連打：めった斬り。めった斬り中に追加入力：ファイナルカッター。</b><br>攻撃方向はボタンを押した時の向き。通常攻撃・溜め・回避斬りは維持。</p><div style="max-height:46vh;overflow:auto"><table style="width:100%;font-size:14px;text-align:left;border-spacing:5px 6px"><tr><th>方向入力</th><th>技名</th><th>動作</th></tr>${rows}</table></div><button class="primary" data-sc="help-back">戻る</button>`,'sc-arts');};
 function scArtHelpBack(){if(scArtHelpReturn==='title'){title();return;}scMenuResume();if(scArtHelpReturn==='pause')pause();}
 root.addEventListener('click',e=>{if(e.target.closest('[data-sc="help-back"]'))scArtHelpBack();});
 const scNeutralPause=pause;pause=function(){const r=scNeutralPause();if(state==='pause'&&!panel.querySelector('[data-sc="arts"]')){const b=document.createElement('button');b.dataset.sc='arts';b.textContent='Z剣技一覧';panel.append(b);}return r;};
@@ -7089,7 +7107,7 @@ const scNeutralTitle=title;title=function(){const r=scNeutralTitle();if(state===
 scSkillBtn.innerHTML='<span>技表</span><small>Zコマンド</small>';
 const scNeutralUI=syncTouchUi;syncTouchUi=function(){scNeutralUI();scSkillBtn.disabled=false;scSkillBtn.hidden=!(state==='play'&&!cinematic);if(touchMode&&scCommandValid()&&scCommand.seq){const a=scArts.find(v=>v[0]===scCommand.selected);mobileHint.textContent=a?`${a[1]}：斬撃ボタンを離す`:`${scArrow[scCommand.seq[0]]} → 次の方向`;lastHint='__neutral_command__';}};
 const scNeutralHUD=drawRushHUD;drawRushHUD=function(){scNeutralHUD();if(!scCommandValid()||!scCommand.seq||cinematic)return;const a=scArts.find(v=>v[0]===scCommand.selected);const msg=a?`${a[1]}：Zを離す`:`${scArrow[scCommand.seq[0]]} → 次の方向`;g.save();g.fillStyle='#0c1c2bed';g.fillRect(337,98,286,25);txt(msg,480,116,'#ffe3a0',15,'center',800);g.restore();};
-window.__starCoreNeutralZ={version:2,commands:()=>({...scCommandMap}),inspect:()=>({sequence:scCommand?.seq||'',selected:scCommand?.selected||null,active:scArt?.id||null,cooldown:scArtCd})};
+window.__starCoreNeutralZ={version:3,commands:()=>({...scCommandMap}),inspect:()=>({sequence:scCommand?.seq||'',selected:scCommand?.selected||null,active:scArt?.id||null,cooldown:scArtCd})};
 
 // FIELD TRIAL expansion: original player engine, enemy combat and audio remain intact.
 let ft=null;
@@ -7997,7 +8015,7 @@ const ft33DrawEnemyBase=drawEnemy;drawEnemy=function(e){if(ft&&e.ftActor&&ft.act
 const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33GuestBase(q),f=q?.snap;if(f&&q.ctx&&f.actors[f.slot]?.death&&!f.defeat31&&!f.finishSeq&&!f.intro){const old=g;g=q.ctx;try{ft33Fireworks(f,f.zone);}finally{g=old;}}return r;};
 
  // FIELD TRIAL 4.2.9: collectible weapons and authoritative elemental status.
- const FT34_CFG=Object.freeze({crackerSeconds:20,crackerInterval:.25,corballUses:3,corballInterval:.65,freezeSeconds:1.45,freezeImmune:1.2,burnSeconds:5,burnPower:.7,burnTick:.6,slowSeconds:4,slowFactor:.62,chainRange:205,chainMax:3});
+ const FT34_CFG=Object.freeze({crackerSeconds:20,crackerInterval:.25,crackerLaunchHeight:23,crackerLift:280,crackerGravity:660,corballUses:3,corballInterval:.65,freezeSeconds:1.45,freezeImmune:1.2,burnSeconds:5,burnPower:.7,burnTick:.6,slowSeconds:4,slowFactor:.62,chainRange:205,chainMax:3});
  Object.assign(FT04_ITEMS,{cracker:{name:'クラッカー',icon:'',color:'#ffbe68'},corball:{name:'コルボール',icon:'',color:'#c5a3ff'}});
  FT04_POOL.push('cracker','cracker','corball','corball');
  function ft34Weapon(a){const w=a?.weapon34;return w&&ft&&w.until>ft.elapsed&&w.uses!==0&&a.sword!=='gigan'?w:null;}
@@ -8056,9 +8074,44 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   const f=ft,kind=w.kind,cracker=kind==='cracker',speed=cracker?660:390,r=cracker?13:38;
   w.next=f.elapsed+(cracker?FT34_CFG.crackerInterval:FT34_CFG.corballInterval);
   const q={id:ftId(),kind,zone:a.zone,owner:a.id,x:a.x+Math.cos(angle)*27,y:a.y+Math.sin(angle)*27,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,life:cracker?.95:1.7,power:ftStats(a).atk*(cracker?.80:2.10),seen:[]};
+  if(cracker){const air=a.id===0?(p.jumpZ||0):(a.air||0);q.age=0;q.h0=FT34_CFG.crackerLaunchHeight+Math.max(0,air);q.h=q.h0;q.vh=FT34_CFG.crackerLift;q.gravity=FT34_CFG.crackerGravity;q.flight=(q.vh+Math.sqrt(q.vh*q.vh+2*q.gravity*q.h0))/q.gravity;q.life=q.flight;}
   (f.projectiles34??=[]).push(q);if(f.projectiles34.length>48)f.projectiles34.shift();if(!cracker)w.uses--;ft34Fx(a.zone,'muzzle',q.x,q.y-20,{angle,weapon:kind});if(a.zone===f.zone)sfx(cracker?'prism':'heavy',{x:a.x});return true;
  }
- function ft34ProjectileTick(dt){const f=ft;for(const q of f.projectiles34||[]){if(q.life<=0)continue;const z=f.zones[q.zone],a=f.actors[q.owner];if(!z||!a){q.life=0;continue;}const ox=q.x,oy=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.x<35||q.x>925||q.y<150||q.y>515||z.obs.some(o=>segmentDist(o.x,o.y,ox,oy,q.x,q.y)<o.r+q.r*.6)){q.life=0;ft34Fx(q.zone,'impact',clamp(q.x,50,910),clamp(q.y,160,510),{weapon:q.kind});continue;}
+ // Swept height-aware contacts: high shots pass over low boxes and obstacles.
+ function ft34ArcHeight(q,t){return Math.max(0,(q.h0||0)+(q.vh||0)*t-.5*(q.gravity||0)*t*t);}
+ function ft34ArcContact(q,ox,oy,oh,x,y,h,tx,ty,r,low,high){
+  const dx=x-ox,dy=y-oy,px=ox-tx,py=oy-ty,A=dx*dx+dy*dy;
+  let lo=0,hi=1;
+  if(A>1e-9){const B=px*dx+py*dy,C=px*px+py*py-r*r,disc=B*B-A*C;if(disc<0)return null;const root=Math.sqrt(disc);lo=Math.max(lo,(-B-root)/A);hi=Math.min(hi,(-B+root)/A);}
+  else if(px*px+py*py>r*r)return null;
+  const dh=h-oh;if(Math.abs(dh)<1e-9){if(oh<low||oh>high)return null;}
+  else{const t1=(low-oh)/dh,t2=(high-oh)/dh;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));}
+  return lo<=hi?lo:null;
+ }
+ function ft34CrackerStep(f,q,z,a,dt){
+  const ox=q.x,oy=q.y,old=q.age||0,oh=q.h??ft34ArcHeight(q,old);
+  const step=Math.min(Math.max(0,dt),Math.max(0,q.flight-old)),age=old+step;
+  const x=ox+q.vx*step,y=oy+q.vy*step,h=ft34ArcHeight(q,age),contacts=[];
+  const add=(kind,t,r,low,high)=>{const u=ft34ArcContact(q,ox,oy,oh,x,y,h,t.x,t.y,r,low,high);if(u!==null)contacts.push({kind,t,u});};
+  // Room boundaries are solid at every height; stop at their first intersection.
+  for(const [start,end,min,max] of [[ox,x,35,925],[oy,y,150,515]]){if(end<min||end>max){const edge=end<min?min:max;contacts.push({kind:'wall',u:clamp((edge-start)/(end-start||1),0,1)});}}
+  for(const o of z.obs)add('obstacle',o,o.r+q.r*.6,0,(o.height??40)+q.r);
+  for(const b of z.boxes)if(!b.dead)add('box',b,b.r+q.r,0,(b.height??30)+q.r);
+  for(const t of ft34Targets(a,z)){if(!ft34CanHit(t))continue;const air=ft34IsActor(t)?(t.id===0?p.jumpZ||0:t.air||0):t.air||0;const body=t.sword==='gigan'||t.type==='boss'?90:58;add('target',t,q.r+(t.r||19),Math.max(0,air-q.r),air+body+q.r);}
+  contacts.sort((u,v)=>u.u-v.u);
+  for(const c of contacts){
+   if(c.kind==='target'&&!ft34CanHit(c.t))continue;
+   q.x=ox+(x-ox)*c.u;q.y=oy+(y-oy)*c.u;q.h=ft34ArcHeight(q,old+step*c.u);q.age=old+step*c.u;
+   if(c.kind==='box'){const b=c.t;if(b.loot?.target){b.dead=true;a.score++;}else ftOpenBox(a,b,z);}
+   if(c.kind==='target')ft34Damage(a,c.t,q.power);
+   q.life=0;ft34Fx(q.zone,'impact',q.x,q.y,{weapon:q.kind,h:q.h});return;
+  }
+  q.x=x;q.y=y;q.h=h;q.age=age;q.life=Math.max(0,q.flight-age);
+  if(q.life<1e-7){q.life=0;q.h=0;ft34Fx(q.zone,'impact',q.x,q.y,{weapon:q.kind,h:0,landing:true});}
+ }
+ function ft34ProjectileTick(dt){const f=ft;for(const q of f.projectiles34||[]){if(q.life<=0)continue;const z=f.zones[q.zone],a=f.actors[q.owner];if(!z||!a){q.life=0;continue;}
+  if(q.kind==='cracker'&&Number.isFinite(q.flight)){ft34CrackerStep(f,q,z,a,dt);continue;}
+  const ox=q.x,oy=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.x<35||q.x>925||q.y<150||q.y>515||z.obs.some(o=>segmentDist(o.x,o.y,ox,oy,q.x,q.y)<o.r+q.r*.6)){q.life=0;ft34Fx(q.zone,'impact',clamp(q.x,50,910),clamp(q.y,160,510),{weapon:q.kind});continue;}
   for(const b of z.boxes){if(b.dead||segmentDist(b.x,b.y,ox,oy,q.x,q.y)>q.r+b.r)continue;if(b.loot?.target){b.dead=true;a.score++;}else ftOpenBox(a,b,z);if(q.kind==='cracker'){q.life=0;break;}}
   if(q.life<=0)continue;
   for(const t of ft34Targets(a,z)){if(!ft34CanHit(t))continue;const id=ft34IsActor(t)?'p'+t.id:'m'+(t.ft08id??=ftId());if(q.seen.includes(id)||segmentDist(t.x,t.y,ox,oy,q.x,q.y)>q.r+(t.r||19))continue;q.seen.push(id);if(ft34Damage(a,t,q.power)){ft34Fx(q.zone,'impact',t.x,t.y,{weapon:q.kind});if(q.kind==='corball'&&ft34Alive(t)&&t.sword!=='gigan'){const v=ft34Status(t);v.flyUntil=f.elapsed+.28;v.flyVX=q.vx*.8;v.flyVY=q.vy*.8;}if(q.kind==='cracker'){q.life=0;break;}}}
@@ -8099,7 +8152,13 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft34GuestActorBase=sc09GuestActor;sc09GuestActor=function(a,me){const old=ft34DrawActor;ft34DrawActor=a;try{return ft34GuestActorBase(a,me);}finally{ft34DrawActor=old;}};
  const ft34ShapeBase=ftSwordShape;ftSwordShape=function(a){if(ft34Weapon(a))return;return ft34ShapeBase(a);};
  function ft34DrawFX(f,z){if(!f)return;g.save();g.beginPath();g.rect(0,148,W,382);g.clip();const now=f.elapsed;
-  for(const q of f.projectiles34||[]){if(q.zone!==z)continue;g.save();g.translate(q.x,q.y-21);if(q.kind==='corball'){g.rotate(now*8+q.id);ft34Urchin(q.r*.82,'#e1c4ff');}else{g.rotate(q.angle);line(-46,0,8,0,'#ffd37d99',12);line(-22,0,8,0,'#fff0bc',5);ellipse(0,0,10,8,'#ffb64e');ellipse(5,0,6,5,'#fff3b6');}g.restore();}
+  for(const q of f.projectiles34||[]){if(q.zone!==z)continue;
+   if(q.kind==='corball'){g.save();g.translate(q.x,q.y-21);g.rotate(now*8+q.id);ft34Urchin(q.r*.82,'#e1c4ff');g.restore();continue;}
+   const h=q.h??21,age=q.age||0;g.save();g.globalAlpha=.34;ellipse(q.x,q.y,Math.max(4,13-h*.075),Math.max(2,5-h*.025),'#101626');g.restore();
+   const trail=[];for(let i=7;i>=0;i--){const ago=Math.min(age,i*.016),t=age-ago,px=q.x-q.vx*ago,py=q.y-q.vy*ago-(q.flight?ft34ArcHeight(q,t):21);trail.push([px,py]);}
+   if(trail.length>1){roundStroke(trail,'#ffa94e88',11);roundStroke(trail,'#ffe7a3',4);}
+   g.save();g.translate(q.x,q.y-h);const slope=(q.vh||0)-(q.gravity||0)*age;g.rotate(Math.atan2(q.vy-slope,q.vx));ellipse(0,0,11,7,'#ffb64e');ellipse(5,0,6,4,'#fff3b6');g.restore();
+  }
   const mobs=f.room?f.mobs:z===f.zone?enemies:f.zones[z]?.mobs||[];
   for(const t of f.actors.filter(a=>a.zone===z&&!a.death).concat((mobs||[]).filter(e=>e.ftMob&&!e.ftActor&&e.hp>0))){
    const v=t.status34||{};const isActor=f.actors.includes(t),x=t.x,y=t.y-(isActor?(t.id===0&&!f.room?p.jumpZ||0:t.air||0):0);
@@ -8110,7 +8169,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   }
   for(const q of f.fx34||[]){if(q.zone!==z)continue;const age=now-q.at;if(age<0||age>.65)continue;const t=age/.65;g.globalAlpha=1-t;const c=q.kind==='arc'||q.kind==='shock'?'#ffe970':q.kind==='freeze'||q.kind==='shatter'?'#baf4ff':q.kind==='burn'?'#ff963e':q.weapon==='corball'?'#d3aaff':'#ffd57a';
    if(q.kind==='arc'){const pts=[];for(let i=0;i<=8;i++){const u=i/8;pts.push([q.x+(q.x2-q.x)*u+(i===0||i===8?0:Math.sin(i*8+q.at)*13),q.y+(q.y2-q.y)*u+(i===0||i===8?0:Math.cos(i*6)*13)]);}roundStroke(pts,c,6);roundStroke(pts,'#fffef2',2.2);}
-   else{arcStroke(q.x,q.y-18,12+64*t,0,TAU,c,3);for(let i=0;i<9;i++){const a=i*TAU/9,r=12+70*t;line(q.x+Math.cos(a)*r,q.y-18+Math.sin(a)*r,q.x+Math.cos(a)*(r+10),q.y-18+Math.sin(a)*(r+10),c,2);}}}
+   else{const y=q.y-(q.h??18);if(q.landing){g.save();g.translate(q.x,q.y);g.scale(1,.45);arcStroke(0,0,12+64*t,0,TAU,c,3);g.restore();}else arcStroke(q.x,y,12+64*t,0,TAU,c,3);for(let i=0;i<9;i++){const a=i*TAU/9,r=12+70*t;line(q.x+Math.cos(a)*r,y+Math.sin(a)*r,q.x+Math.cos(a)*(r+10),y+Math.sin(a)*(r+10),c,2);}}}
   g.globalAlpha=1;g.restore();
   const a=f.actors[f.slot??0],w=a?.weapon34;if(w&&w.until>now&&w.uses!==0){const s=w.kind==='cracker'?'クラッカー '+Math.ceil(w.until-now)+'秒':'コルボール 残り '+w.uses+'発';g.save();g.fillStyle='#071522dd';g.fillRect(320,100,320,23);txt(s,480,117,'#ffe4ae',14,'center',900);g.restore();}
  }
