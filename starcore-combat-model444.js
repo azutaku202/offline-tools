@@ -36,7 +36,8 @@ function atlasIndex460(src){
 }
 function atlasWet460(src,x,y){
  if(!Number.isFinite(x)||!Number.isFinite(y))return true;
- x=clamp(x,0,W-1e-7);y=clamp(y,0,H-1e-7);
+ // Normalize sub-nanounit roundoff on an exact source edge, not the polygons.
+ x=clamp(Math.round(x*1e9)/1e9,0,W-1e-7);y=clamp(Math.round(y*1e9)/1e9,0,H-1e-7);
  const data=atlasIndex460(src),row=Math.floor(y/ATLAS_BIN460),col=Math.floor(x/ATLAS_BIN460),i=row*ATLAS_COL460+col;
  function inside(list){for(const p of list){if(x<p.l||x>p.r||y<p.t||y>p.b)continue;let on=false;for(const [ax,ay,bx,by] of p.edges[row-p.row0])if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)on=!on;if(on)return true;}return false;}
  return inside(data.water[i])||!inside(data.land[i]);
