@@ -7416,7 +7416,7 @@ window.addEventListener('keydown',e=>{const q=ftGuest,k=ftGuestMap[e.code];if(q?
 window.addEventListener('keyup',e=>{const q=ftGuest,k=ftGuestMap[e.code];if(q&&k&&sc463Source(q,'key:'+e.code,k,false))sc461SendInput(q);});
 window.addEventListener('blur',sc461ClearGuestInput);window.addEventListener('pagehide',sc461ClearGuestInput);window.addEventListener('orientationchange',sc461ClearGuestInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)sc461ClearGuestInput();});
 root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-g]'),q=ftGuest;if(!b||!q||e.button!==0)return;e.preventDefault();if(sc463Source(q,'pointer:'+e.pointerId,b.dataset.g,true))sc461SendInput(q);try{b.setPointerCapture(e.pointerId);}catch(_){}});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,e=>{const q=ftGuest;if(q&&sc463Source(q,'pointer:'+e.pointerId,null,false))sc461SendInput(q);},true);
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,e=>{const q=ftGuest;if(!q)return;let changed=sc463Source(q,'pointer:'+e.pointerId,null,false);if(q.stickPointer463===e.pointerId){sc463ReleaseStick(q);changed=true;}if(changed)sc461SendInput(q);},true);
 setInterval(()=>sc461SendInput(ftGuest),55);
 const ftNetworkMusic=musicDesired;musicDesired=function(){if(ftGuest)return null;return ftNetworkMusic();};
 
@@ -7964,10 +7964,8 @@ function sc461SendInput(q){
  if(!q||q.dc?.readyState!=='open'||q.dc.bufferedAmount>4096)return false;
  try{q.dc.send(JSON.stringify(sc461InputPacket(q)));return true;}catch{return false;}
 }
-function sc463ResetInput(q){
- if(!q)return;q.sources463?.clear();q.input?.clear();q.analog463={x:0,y:0};q.stickPointer463=null;
- if(q.stickKnob463)q.stickKnob463.style.transform='translate(-50%,-50%)';
-}
+function sc463ReleaseStick(q){q.analog463={x:0,y:0};q.stickPointer463=null;if(q.stickKnob463)q.stickKnob463.style.transform='translate(-50%,-50%)';}
+function sc463ResetInput(q){if(!q)return;q.sources463?.clear();q.input?.clear();sc463ReleaseStick(q);}
 function sc461ClearGuestInput(){const q=ftGuest;if(q){sc463ResetInput(q);sc461SendInput(q);}}
 function sc09Send(q){
  if(q.dc?.readyState!=='open'||q.dc.bufferedAmount>65000)return;
@@ -11093,12 +11091,12 @@ const guestPlay463=ftGuestPlay;ftGuestPlay=function(q){
  knob.style.cssText='position:absolute;pointer-events:none;left:50%;top:50%;width:48%;height:48%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#aabac8,#40586d);border:2px solid #8da4b6;box-shadow:0 3px 8px #0008;transform:translate(-50%,-50%)';stick.append(knob);q.stickKnob463=knob;
  toggle.type='button';toggle.textContent='十字キーに切替';toggle.style.cssText='min-height:28px;font-size:11px;padding:3px 6px;margin:0';toggle.setAttribute('aria-pressed','false');
  group.append(stick,digital,toggle);pad.prepend(group);digital.hidden=true;digital.style.display='none';
- const zero=()=>{q.analog463={x:0,y:0};q.stickPointer463=null;knob.style.transform='translate(-50%,-50%)';sc461SendInput(q);};
+ const zero=()=>{sc463ReleaseStick(q);sc461SendInput(q);};
  function moveStick(e){const b=stick.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,v=window.__scOrientation?.localVector(dx,dy)||[dx,dy],a=sc463Vector(v[0],v[1],Math.min(b.width,b.height)*.36),prev=q.analog463||{x:0,y:0};q.analog463={x:a.x,y:a.y};knob.style.transform='translate(calc(-50% + '+a.knobX.toFixed(1)+'px),calc(-50% + '+a.knobY.toFixed(1)+'px))';if(Math.hypot(a.x-prev.x,a.y-prev.y)>.12)sc461SendInput(q);}
  stick.addEventListener('pointerdown',e=>{if(ftGuest!==q||e.button!==0||q.stickPointer463!=null)return;e.preventDefault();q.stickPointer463=e.pointerId;try{stick.setPointerCapture(e.pointerId);}catch{}moveStick(e);});
  stick.addEventListener('pointermove',e=>{if(q.stickPointer463===e.pointerId){e.preventDefault();moveStick(e);}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(q.stickPointer463===e.pointerId)zero();});
- toggle.addEventListener('click',()=>{zero();const showing=digital.hidden;digital.hidden=!showing;digital.style.display=showing?'grid':'none';stick.hidden=showing;stick.style.display=showing?'none':'block';toggle.textContent=showing?'スティックに切替':'十字キーに切替';toggle.setAttribute('aria-pressed',String(showing));});
+ toggle.addEventListener('click',()=>{for(const [id,k] of q.sources463||[])if(id.startsWith('pointer:')&&['up','down','left','right'].includes(k))sc463Source(q,id,null,false);zero();const showing=digital.hidden;digital.hidden=!showing;digital.style.display=showing?'grid':'none';stick.hidden=showing;stick.style.display=showing?'none':'block';toggle.textContent=showing?'スティックに切替':'十字キーに切替';toggle.setAttribute('aria-pressed',String(showing));});
  for(const b of pad.querySelectorAll('[data-g="attack"],[data-g="dash"]')){b.style.minWidth='66px';b.style.minHeight='58px';b.style.touchAction='none';}
  return r;
 };
