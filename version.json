@@ -1,6 +1,6 @@
 {
-  "version": "4.2.62",
-  "cache": "offline-v4.2.62",
+  "version": "4.2.63",
+  "cache": "offline-v4.2.63",
   "files": [
     "./",
     "./index.html",
@@ -218,20 +218,21 @@
     "./field-gimmicks440.js",
     "./story-field442.js",
     "./starcore-combat-model444.js",
-    "./starcore-copy-gear445.js"
+    "./starcore-copy-gear445.js",
+    "./offline-utility463.js"
   ],
   "sha256": {
-    "./index.html": "f9fef0d31e4d0e34ebed89dbde82480e7c02e071f102504ce8ad164ad0e3fb2c",
+    "./index.html": "510bdb05e9e9a80f8b8f6d9d2721e150ce060c2b66cb0134c1df52329d50d855",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "c6ea824ef37be9857614f7d3b8091ecdbb1a8df674e502c4326dc67cad494e59",
     "./games.html": "026e41b101baec934f6b1cb0690b6a383690a6223bb6a2dea3f696e75b0a0db2",
-    "./tools.html": "362b440fcde2612c195668dc933da08630ac96f32873d7c033d0204d43d9e045",
+    "./tools.html": "58858e13617234c3bf37ffd6fa419fa8b10ab8d67869ee9024faa29f6f048a36",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "2a9c959c8d785ec178ee6330650bfc5ed5e429bd5795d8e2737869e88153b787",
-    "./update.js": "f3b567ef53d738323ad44c5c8a1e0ad1cc7918705600f2b430f2a828f703ee67",
+    "./update.js": "a292f21cc87be8afb823810c819779c1fee291f4451f543cbfdab54bd4202bab",
     "./connect.html": "cc4d83e060be7fe00076c4fbda6e0fdecdf9ffcbb9797112075f8cd8db28b64d",
     "./versus.html": "990db0492319531969f4e7cfbe74838764c48e425103b0b7df0c54c495ecbfaf",
     "./privacy.html": "f56c96ef51d81fdeed4d09f0b02f2ba173049af2f5c5707fdda3819c742f3322",
@@ -267,12 +268,12 @@
     "./desk-page.mp3": "2e51275006f3c5e824b5d142f146af40ca2bc8296c63dd472e6e6b74fce1603b",
     "./desk-card.mp3": "6dc8862469f01c844b733cd2dd3b392929084af2e9c1ef4dfcdc092effcc700e",
     "./mascot.svg": "f783541b19fe330886778cb7800237d5ae9eafb30fb6a38971bfa66cb89f422e",
-    "./workshop33.js": "9c518ecad10c7046bdb425bd9e55cd8f7285be97e39670beca4efa85469efd43",
-    "./workshop33.css": "b4d1b9a547cc53754d75c23800d0bc293cb3ae7efe0f306829bb89b8db1e900d",
+    "./workshop33.js": "27a46f20cdeda99ea93259acdaa9ce86536c360d8bccce7e9d8f6c600c7e233b",
+    "./workshop33.css": "cf26a2eb4b54f0592f6b5920db4fd138c5a27c7d2003d565fbb91655f33b9447",
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "f285e8260aca720409de36e51f912abb8ef68f5382f2ef7a240bad17443cf21c",
+    "./install.html": "c4b55644143c38af4bfadc1771b5065fecdeb2c71299a1f42e5b7f893d455571",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -418,7 +419,7 @@
     "./home-launcher.js": "79a90e8c5789aac9c7c427aad949a4130298aa2b946242e85b8300a1bde874dc",
     "./atelier422.css": "17f0c6e9ad9951dce8e59a773282f33e10d7120ea210656e87211caf6151637f",
     "./atelier422.js": "6a0233dda9d76a0e7d7529a30f35b249fc5509846647026fb0706e34be57383b",
-    "./atelier-pages423.css": "02651c411607d397fd9136a915c497ee4385831fc7a7b2188e0f0456055c345e",
+    "./atelier-pages423.css": "71bc78f70982bad8a1dcb15f4f6e0257aa37f28a20b0bf9209fde7c332843099",
     "./atelier-pages423.js": "661b599871bbdb3b37d6f910585d8ba1b0038f5bf697102af6fd7feade97f46a",
     "./atelier-context427.js": "b8b046d7f76ea20cd15c286e4ca3740afbc795a60b9bd74baa0acd9212696744",
     "./atelier-rail-hints427.js": "d5f0eb0466f0dba3476ebe4a0dadc17d7ec3c47c7f1473088dc4f4b22ae05b3d",
@@ -435,6 +436,7 @@
     "./field-gimmicks440.js": "4e172bb04fefb34c0d419eb64d60d4a8b724dfea7c3879efc6a30cc57ca80d6a",
     "./story-field442.js": "4fbcf4559a993072b6736289a495e61e4d8c2c360f619d40fe32c8adbc716221",
     "./starcore-combat-model444.js": "37b65a8635a4dff02e7cbcdbc282a4acd6092ba98840613f00995daa1fce0fa4",
-    "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2"
+    "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2",
+    "./offline-utility463.js": "48d2ea2ef1771e6d470c82b91bb6942189c2df2f09add26de59a20d9d481f776"
   }
 }
