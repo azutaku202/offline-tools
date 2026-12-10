@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const latest=JSON.parse(read('latest.json')),manifest=JSON.parse(read('version.json'));
+assert.equal(latest.version,manifest.version);assert.equal(latest.manifestHash,hash(read('version.json')));
+for(const f of ["tools.html","vault40.html","connect.html","privacy.html","profile.html","ranking.html","trophies.html","versus.html","update.html","atelier-pages423.css","update.js","install.html"])assert.equal(manifest.sha256['./'+f],hash(read(f)));
+for(const id of ['qr','image','video','roulette'])assert.ok(read('tools.html').includes('aria-controls="'+id+'"'));
+assert.ok(read('vault40.html').indexOf('id="query"')<read('vault40.html').indexOf('id="exportAll"'));
+assert.ok(read('ranking.html').includes('id="rankRows" role="region"'));
+assert.ok(read('privacy.html').includes('id="u462Delete"'));
+assert.ok(read('install.html').includes(read('update.js')));
+assert.ok(read('atelier-pages423.css').includes(':has(#battleSelection:not([hidden]))'));
+console.log('Legacy screen structure and release integrity checks passed');
