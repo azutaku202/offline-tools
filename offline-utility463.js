@@ -20,6 +20,28 @@ function routeGPX(records){const head='<?xml version="1.0" encoding="UTF-8"?>\n<
 function rouletteEntries(raw){const rows=String(raw).split(/\r\n|\r|\n/).map(x=>x.trim()).filter(Boolean);if(rows.length>100)throw Error('候補は100行までです。');const entries=new Map();for(const row of rows){const cut=row.lastIndexOf('|'),name=(cut<0?row:row.slice(0,cut)).trim(),w=cut<0?1:Number(row.slice(cut+1));if(!name||name.length>120||cut>=0&&(!row.slice(cut+1).trim()||!/^\d+(?:\.\d+)?$/.test(row.slice(cut+1).trim()))||!Number.isFinite(w)||w<=0||w>100000)throw Error('候補名と重み（0より大きく100000以下）を確認してください：'+row.slice(0,60));const sum=(entries.get(name)||0)+w;entries.set(name,sum)}return Array.from(entries,([name,w])=>({name,w}))}
 function pick(entries,u){if(!Number.isFinite(u)||u<0||u>=1)throw Error('乱数の範囲が不正です。');const total=entries.reduce((s,e)=>s+e.w,0);if(!Number.isFinite(total)||total<=0)throw Error('抽選できる候補がありません。');let start=0;for(let i=0;i<entries.length;i++){const e=entries[i],end=start+e.w;if(u*total<end||i===entries.length-1)return {entry:e,index:i,start,total,probability:e.w/total};start=end}}
 function sampleMany(entries,count,unique,rng){if(!Number.isInteger(count)||count<1||count>100)throw Error('抽選回数は1〜100回です。');if(unique&&count>entries.length)throw Error('残り候補数以下にしてください。');let pool=entries.slice(),out=[];for(let i=0;i<count;i++){const x=pick(pool,rng());out.push(x);if(unique)pool.splice(x.index,1)}return out}
+const field=(function fieldCore(){
+ const DAY=86400000;
+ const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&s>='0001-01-01'&&s<='9999-12-31'&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+ function appendSample(series,t,v,step=1000,cap=1200){
+  if(!Array.isArray(series)||!Number.isFinite(t)||!Number.isInteger(cap)||cap<2||cap>10000||!Number.isFinite(step)||step<0)return false;
+  const last=series[series.length-1],value=Number.isFinite(v)?v:null;
+  if(last&&t<=last.t)return false;
+  if(value===null&&(!last||last.v===null))return false;
+  if(last&&value!==null&&last.v!==null&&t-last.t<step)return false;
+  series.push({t,v:value});if(series.length>cap)series.splice(0,series.length-cap);return true
+ }
+ function measurementStats(series){const a=series.filter(x=>Number.isFinite(x.v));if(!a.length)return {count:0,min:null,max:null,mean:null,change:null};let min=Infinity,max=-Infinity,sum=0;for(const x of a){min=Math.min(min,x.v);max=Math.max(max,x.v);sum+=x.v}return {count:a.length,min,max,mean:sum/a.length,change:a[a.length-1].v-a[0].v}}
+ function graphRuns(series,now,span=60000,gap=20000){const cutoff=now-span,a=series.filter(x=>Number.isFinite(x.t)&&x.t>=cutoff&&x.t<=now),stats=measurementStats(a);let runs=[],run=[],prev=null;
+  for(const x of a){if(!Number.isFinite(x.v)||prev!==null&&x.t-prev>gap){if(run.length)runs.push(run);run=[]}if(Number.isFinite(x.v)){run.push(x);prev=x.t}else prev=null}if(run.length)runs.push(run);return {runs,stats,cutoff,now}}
+ function headingDelta(heading,target){if(!Number.isFinite(heading)||!Number.isFinite(target)||heading<0||heading>=360||target<0||target>=360)throw Error('方位は0以上360未満で入力してください。');return ((target-heading+540)%360)-180}
+ function validStock(r){return !!r&&typeof r.id==='string'&&r.id.length>0&&r.id.length<=100&&typeof r.name==='string'&&r.name.trim().length>0&&r.name.length<=80&&typeof r.unit==='string'&&r.unit.trim().length>0&&r.unit.length<=16&&Number.isFinite(r.qty)&&r.qty>=0&&r.qty<=1000000&&Number.isFinite(r.target)&&r.target>=0&&r.target<=1000000&&typeof r.expiry==='string'&&(!r.expiry||validDay(r.expiry))&&typeof r.note==='string'&&r.note.length<=300}
+ function stockStatus(r,now){if(!validStock(r)||!validDay(now))throw Error('備蓄品の入力内容を確認してください。');let days=null;if(r.expiry)days=(Date.parse(r.expiry+'T00:00:00Z')-Date.parse(now+'T00:00:00Z'))/DAY;return {days,expiry:days===null?'none':days<0?'past':days===0?'today':days<=30?'soon':'later',shortage:Math.max(0,r.target-r.qty)}}
+ function stockRows(rows,now,filter='all'){return rows.filter(validStock).map(r=>({r,...stockStatus(r,now)})).filter(x=>filter==='all'||filter==='shortage'&&x.shortage>0||filter==='expiry'&&x.days!==null&&x.days<=30||filter==='none'&&x.days===null).sort((a,b)=>(a.days??Infinity)-(b.days??Infinity)||Number(b.shortage>0)-Number(a.shortage>0)||a.r.name.localeCompare(b.r.name,'ja'))}
+ function diagGroup(path){const p=String(path).replace(/^\.\//,'').toLowerCase();if(/^map[-\d.]|^map39|^field-map/.test(p))return '地図・地形';if(/^theater/.test(p))return '動画シアター';if(/^emergency/.test(p))return '防災';if(/\.(mp3|ogg|wav|m4a|bin)$/.test(p))return '音声・パック';if(/^(game|games|starcore|field-|arena|versus|lobby|match|arcade|new-games|rank|troph|offline-troph)/.test(p))return 'ゲーム・対戦';if(/^(tools|qr|vault|workshop|offline-utility|measurement)/.test(p))return '便利ツール・計測';return 'アプリ本体・その他'}
+ function diagSummary(records){const groups=new Map();for(const r of records){const label=diagGroup(r.path);let g=groups.get(label);if(!g){g={label,total:0,present:0,verified:0,missing:0,corrupt:0,unverified:0};groups.set(label,g)}g.total++;if(r.status==='missing')g.missing++;else if(r.status==='corrupt')g.corrupt++;else{g.present++;if(r.status==='verified')g.verified++;else g.unverified++}}return [...groups.values()]}
+ return {appendSample,measurementStats,graphRuns,headingDelta,validStock,stockStatus,stockRows,diagGroup,diagSummary};
+})();
 const media=(function mediaCore(){
  const finite=(x,min,max,label)=>{if(!Number.isFinite(x)||x<min||x>max)throw Error(label+'の範囲を確認してください。');return x};
  const clean=(s,label,max=500)=>{s=String(s??'').trim();if(!s||s.length>max||/[\u0000-\u001f\u007f]/.test(s))throw Error(label+'を確認してください。');return s};
@@ -60,5 +82,5 @@ const media=(function mediaCore(){
  }
  return {qrPayload,qrLayout,imageGeometry,imageFitWidth,adjustPixels}
 })();
-return Object.freeze({day,dateString,weekdays,dateSummary,addDays,monthGrid,shiftMonth,counts,editText,literalReplace,routeValid,routeStats,routeGPX,rouletteEntries,pick,sampleMany,...media});
+return Object.freeze({day,dateString,weekdays,dateSummary,addDays,monthGrid,shiftMonth,counts,editText,literalReplace,routeValid,routeStats,routeGPX,rouletteEntries,pick,sampleMany,...media,...field});
 })();if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineUtility463=api;})(typeof window!=='undefined'?window:globalThis);
