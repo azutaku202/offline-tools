@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),vm=require('node:vm');
+const U=require('../offline-utility463.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+(async()=>{
+const p=(t,value,accuracy=5,verticalAccuracy=null)=>({t,value,accuracy,verticalAccuracy});
+let s=U.session('speed');assert.ok(U.append(s,p(1000,0)));assert.equal(U.append(s,p(1500,20)),false);assert.ok(U.append(s,p(2000,20)));assert.equal(U.append(s,p(2000,40)),false);assert.ok(U.append(s,p(4000,40)));
+let q=U.summary(s);assert.equal(q.mean,70/3);assert.equal(q.recordedMs,3000);assert.equal(q.max,40);U.markGap(s);U.append(s,p(5000,80));assert.equal(U.summary(s).recordedMs,3000);assert.equal(U.summary(s).gaps,1);U.append(s,p(25000,80));assert.equal(U.summary(s).gaps,2);assert.equal(U.append(s,p(26000,1210)),false);assert.equal(U.append(s,p(27000,20,51)),false);
+s=U.session('altitude');assert.equal(U.append(s,p(1000,50,5,null)),false);assert.ok(U.append(s,p(2000,50,5,3)));U.append(s,p(3000,53,5,3));U.append(s,p(4000,58,5,3));U.append(s,p(5000,56,5,3));U.append(s,p(6000,48,5,3));q=U.summary(s);assert.equal(q.up,8);assert.equal(q.down,10);assert.equal(q.change,-2);U.markGap(s);U.append(s,p(7000,100,5,3));assert.equal(U.summary(s).up,8);assert.ok(U.sampleCsv(s).includes('altitude,100,m,5,3,1'));
+for(const [a,b,d] of [[359,1,2],[1,359,-2],[0,180,-180],[90,90,0],[270,0,90]])assert.equal(U.bearingDelta(a,b),d);assert.equal(U.bearingDelta(0,360),null);assert.equal(U.compassPoint(359),'北');assert.equal(U.compassPoint(90),'東');
+s=U.session('speed');for(let i=0;i<1805;i++)U.append(s,p(i*1000,10));assert.equal(s.samples.length,1800);assert.equal(s.dropped,5);assert.ok(s.samples[0].breakBefore);assert.equal(U.graph(s).length,121);
+const h='a'.repeat(64),m={version:'4.2.65',files:['./','./index.html','./version.json','./sw.js','./app.js'],sha256:{'./index.html':h,'./sw.js':h,'./app.js':h}},entries=U.manifestEntries(m);
+assert.equal(entries[0].expected,h);assert.equal(entries[2].expected,null);assert.throws(()=>U.manifestEntries({...m,files:[...m.files,'./../secret']}));
+let reads=0,digests=0;const get=async f=>{reads++;return f==='./app.js'?null:{ok:true,arrayBuffer:async()=>f}},digest=async b=>{digests++;return b==='./sw.js'?'b'.repeat(64):h};let r=await U.scanRelease(entries,get,digest,true,()=>true);assert.equal(r.checked,5);assert.equal(r.present,4);assert.equal(r.verified,2);assert.equal(r.unverified,1);assert.deepEqual(r.missing,['./app.js']);assert.deepEqual(r.corrupt,['./sw.js']);
+reads=0;digests=0;r=await U.scanRelease(entries,get,digest,false,()=>true);assert.equal(r.present,4);assert.equal(digests,0);assert.equal(r.unverified,4);reads=0;r=await U.scanRelease(entries,get,digest,true,()=>reads<2);assert.equal(r.cancelled,true);assert.equal(r.checked,1);
+const updater=read('update.js'),cmp=updater.split('\n').find(l=>l.trim().startsWith('function cmp(')),gate=updater.split('\n').find(l=>l.trim().startsWith('function canInstallRelease(')),can=vm.runInNewContext(cmp+'\n'+gate+'\ncanInstallRelease');
+for(const [latest,installed,active,repair,want] of [['4.2.65','4.2.64',true,false,true],['4.2.65','4.2.65',true,false,false],['4.2.65','4.2.65',true,true,true],['4.2.64','4.2.65',true,true,false],['4.2.65','4.2.65',false,false,true]])assert.equal(can(latest,installed,active,repair),want);
+const manifest=JSON.parse(read('version.json')),latest=JSON.parse(read('latest.json'));assert.equal(latest.manifestHash,hash(read('version.json')));assert.equal(latest.version,manifest.version);assert.equal(U.manifestEntries(manifest).length,manifest.files.length);
+for(const p of ['app.js','offline-utility463.js','workshop33.js','workshop33.css','update.js','install.html'])assert.equal(manifest.sha256['./'+p],hash(read(p)));
+for(const p of ['app.js','offline-utility463.js','workshop33.js','update.js'])new vm.Script(read(p),{filename:p});
+assert.ok(read('install.html').includes(updater));assert.ok(updater.includes('installLocked(!repairMode)'));
+console.log('Measurement, cache diagnostics and recovery checks passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});
