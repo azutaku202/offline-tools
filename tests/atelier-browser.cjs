@@ -128,9 +128,9 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   await sp.evaluate(()=>window.__fieldTrial.start({duration:60,count:4,cpuDifficulty:'normal',rule:'death'}));
   await sp.waitForFunction(()=>{const s=window.__fieldTrial.inspect();return s?.phase==='field'&&!s.intro&&s.time<59.8},{timeout:20000});
   const start=await sp.evaluate(()=>window.__fieldTrial.inspect());assert.equal(start.players.length,4);
-  assert.equal(Object.keys(await sp.evaluate(()=>window.__starCoreNeutralZ.commands())).length,24);
+  assert.equal(Object.keys(await sp.evaluate(()=>window.__starCoreNeutralZ.commands())).length,24);assert.equal((await sp.evaluate(()=>window.__fieldTrial.copyGear())).length,10);
   // Real key events, not direct invocation of the art engine.
-  await sp.keyboard.down('z');await sp.keyboard.down('s');await sp.waitForTimeout(100);await sp.keyboard.down('d');await sp.waitForTimeout(90);await sp.keyboard.up('z');await sp.keyboard.up('d');await sp.keyboard.up('s');
+  await sp.keyboard.down('z');await sp.waitForTimeout(145);await sp.keyboard.down('s');await sp.waitForTimeout(100);await sp.keyboard.down('d');await sp.waitForTimeout(90);await sp.keyboard.up('z');await sp.keyboard.up('d');await sp.keyboard.up('s');
   await sp.waitForFunction(()=>window.__starCoreNeutralZ.inspect().active==='finalcutter',{timeout:3000});
   await sp.screenshot({path:'atelier-starcore-finalcutter.png'});
   await sp.waitForFunction(()=>!window.__starCoreNeutralZ.inspect().active,{timeout:5000});
