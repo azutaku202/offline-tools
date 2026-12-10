@@ -37,6 +37,11 @@ function gain(m,a,kind,key=null){
  if(key!==null){if(m.seen[a.id].includes(key))return false;m.seen[a.id].push(key);}
  m.progress[a.id]=Math.min(m.goal,m.progress[a.id]+1);if(m.progress[a.id]===m.goal){m.winner=a.id;return true;}return false;
 }
+// Transfer on a confirmed damaging hit; a short grace period prevents instant ping-pong.
+function steal(m,victim,attacker,now){
+ if(!m||m.kind!=='cargo'||m.winner!==null||!victim||m.carrier!==victim.id||!live(attacker)||attacker.id===victim.id||attacker.zone!==victim.zone||!Object.hasOwn(m.progress,attacker.id)||!Number.isFinite(now)||now<(m.transferAfter||0))return false;
+ m.carrier=attacker.id;m.transferAfter=now+1.0;return true;
+}
 function step(m,actors){
  if(!m||m.winner!==null)return null;
  if(m.kind==='cargo'){
@@ -55,5 +60,5 @@ function target(m,a,actors){if(!m||!live(a)||m.winner!==null)return null;
  if(m.kind==='air')return m.points.map((p,j)=>({...p,j})).filter(p=>!m.seen[a.id].includes(p.j)).sort((b,c)=>grid(a.zone,b.zone)*400+d(a,b)-grid(a.zone,c.zone)*400-d(a,c))[0]||null;
  return null;
 }
-return {CATALOG,select,build,gain,step,target,validWood,validMob,grid,live,points};
+return {CATALOG,select,build,gain,step,steal,target,validWood,validMob,grid,live,points};
 });
