@@ -107,3 +107,5 @@ require('./game-tutorial4220.cjs');
 require('./hoshiken4222.cjs');
 
 require('./hoshiken4223.cjs');
+
+require('./hoshiken4224.cjs');

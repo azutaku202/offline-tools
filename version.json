@@ -1,6 +1,6 @@
 {
-  "version": "4.2.23",
-  "cache": "offline-v4.2.23",
+  "version": "4.2.24",
+  "cache": "offline-v4.2.24",
   "files": [
     "./",
     "./index.html",
@@ -209,7 +209,7 @@
     "./game-tutorial4220.js"
   ],
   "sha256": {
-    "./index.html": "bd4f442c9b91359c1cbb1b3c3f5f8f126b72b42482a1efb3fd5205274b22f632",
+    "./index.html": "ab3ae8a9a48f7e684d1999d8356e3e3fd6b8a6c6c4304f7bd95372493808f823",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
@@ -219,7 +219,7 @@
     "./tools.html": "4425f7a4d718436fa42ffb178ddbf504e1e51b052ae93040026f59a55ab3a335",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "361d0fc1ea4a1dc9f52893181ca081300f96954a72bd71b5c22fcc71ec63bbdd",
-    "./update.js": "2b66d0a75111113d37fa236b4f1cfd9d7a2692233ca7eb52a755bbcff8d1f94c",
+    "./update.js": "4d046df6e46304442444baad38bd2fb9f34d15456cb31fe7c20e6bcdf7e11719",
     "./connect.html": "cb10f2e0ef843ae37d31e0a4165fde653f606e75f986d621c23b126217e3d6ef",
     "./versus.html": "fbe45d2cc16b5077e5a3ca304c829905a85a0b357a06a3e76421cf39a65c7e39",
     "./privacy.html": "2bad0ad0c82e558270317bb708616a915461d1234bfaa83430a1520655a9a3ba",
@@ -260,7 +260,7 @@
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "c4cb18e6f1b01407b82d9926596b395a929cb0868e150c35f6aad65d56f69b5a",
+    "./install.html": "f98faef6e6e8d2dd7b8e3618d86310a8723909fd169add3c090957b58c257168",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -410,7 +410,7 @@
     "./atelier-pages423.js": "661b599871bbdb3b37d6f910585d8ba1b0038f5bf697102af6fd7feade97f46a",
     "./atelier-context427.js": "b8b046d7f76ea20cd15c286e4ca3740afbc795a60b9bd74baa0acd9212696744",
     "./atelier-rail-hints427.js": "d5f0eb0466f0dba3476ebe4a0dadc17d7ec3c47c7f1473088dc4f4b22ae05b3d",
-    "./new-games427.js": "d93f5841d5252a7eda2cc096136eba59751ee08dc21c5b6bca6fd26bc06be37a",
+    "./new-games427.js": "a74ad79ebbebdd6bb0a28f178d8ccfd76fbcc8a8175fb4557b8c8a1297185fb4",
     "./game-tutorial4220.js": "49abfee8ede4fb19cd053d2c18429d0f13278d05d5cfc6c19b4c30b299c66ed5"
   }
 }

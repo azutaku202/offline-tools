@@ -99,5 +99,25 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   }
   await page.locator('[data-at-tile="measure"]').click();await page.waitForFunction(()=>window.__watches.size===0);assert.equal(await page.locator('.at-root').getAttribute('data-paused'),'true');assert.equal(errors.length,0,errors.join('\n'));
   console.log('Travel, gravity, weather, tunnel entry/station/exit, stationary underground facilities, GPS loss and sensor lifecycle: pass');await context.close();
+
+  // Real Hoshiken canvas: run the production renderer in Chromium, exercise keyboard and retain visual frames.
+  for(const [width,height] of [[390,844],[844,390],[1280,720]]){
+   const hc=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'no-preference'});
+   await hc.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   const hp=await hc.newPage(),herr=[];hp.on('pageerror',e=>herr.push(e.message));
+   await hp.goto(origin+'/privacy.html',{waitUntil:'domcontentloaded'});
+   await hp.evaluate(()=>{document.body.innerHTML='<main id="stage"></main><div id="actions"></div>';document.body.style.cssText='margin:0;background:#071325;color:#fff;font:14px system-ui';document.querySelector('#stage').style.cssText='max-width:1040px;margin:auto';});
+   await hp.addScriptTag({url:origin+'/new-games427.js'});
+   await hp.evaluate(()=>{const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n},stage=document.querySelector('#stage'),actions=document.querySelector('#actions');window.OfflineNewGames427.fightMount({gameCfg:()=>({mode:'practice',fighter:'balanced',opponent:'power',arena:'arena'}),setup:()=>1,el,btn:(text,fn)=>{const b=el('button',text);actions.append(b);b.onclick=fn;return b},listen:(t,k,fn)=>t.addEventListener(k,fn),stage,actions,reduce:()=>false,sound:()=>{},say:t=>{window.hkLast=t},live:()=>true,restart:()=>{},clean:[]});});
+   const canvas=hp.locator('.hoshi427 canvas');await canvas.waitFor({state:'visible'});await hp.waitForTimeout(1550);
+   await hp.screenshot({path:'atelier-hoshiken-'+width+'-stance.png'});
+   await hp.keyboard.down('d');await hp.waitForTimeout(190);await hp.keyboard.up('d');await hp.keyboard.press('j');await hp.waitForTimeout(125);
+   await hp.screenshot({path:'atelier-hoshiken-'+width+'-punch.png'});
+   await hp.waitForTimeout(420);await hp.keyboard.down('w');await hp.keyboard.press('j');await hp.keyboard.up('w');await hp.waitForTimeout(245);
+   await hp.screenshot({path:'atelier-hoshiken-'+width+'-upper.png'});
+   assert.equal(await hp.locator('.hoshi427-act button').count(),4);assert.equal(herr.length,0,herr.join('\n'));assert.ok(await canvas.evaluate(c=>c.width===800&&c.height===480&&c.getContext('2d').getImageData(400,250,1,1).data[3]===255));
+   console.log('Hoshiken real Chromium '+width+'x'+height+': pass');await hc.close();
+  }
+
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
