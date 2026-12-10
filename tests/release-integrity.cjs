@@ -129,3 +129,5 @@ require('./field-continent4233.cjs');
 require('./field-kingdom4234.cjs');
 
 require('./field-workshop4237.cjs');
+
+require('./field-auto4238.cjs');

@@ -10,3 +10,5 @@ Build: node tools/field-map-builder.cjs --out starcore-map-pack.js --preview gen
 Custom crop: node tools/field-map-builder.cjs --bounds 138.42,34.91,140.91,37.13 --density 8 --out custom-map.js --preview custom-preview.html
 
 Interactive workshop: field-map-preview.html. Generate, validate, edit, save and play local custom stages. Standard pack remains the online multiplayer source. Custom JSON is local and subject to the same map licenses.
+
+Automatic field generation (4.2.38): field-auto-generator.js recrops an existing atlas-derived stage, rebuilds the fictional roads, bridges, docks and randomized structures/supplies using the shared map builder, validates placement and route connectivity, and retries up to four times. Offline default only; online uses the shared standard pack. The crop is based on simplified atlas geometry, not live geographic data.

@@ -54,7 +54,7 @@
 #starGame .sc09-desk.sc09-return .sc09-plane{transform:translate(var(--sc09-x),var(--sc09-y)) scale(1.78) rotate(var(--sc09-r));filter:brightness(.78);transition:none!important;}
 #starGame .sc09-desk.sc09-return .sc09-center{opacity:.15;}
 #starGame .screen.sc09-arrive:not(.sc09-desk) .panel{box-shadow:0 12px 50px #0006,0 0 0 1px #b0d7dd22;}
-</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="field-stage-workshop.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
+</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
 #starGame.touchMode{--ft-safe-l:max(8px,var(--sc-inset-left,env(safe-area-inset-left,0px)));--ft-safe-r:max(8px,var(--sc-inset-right,env(safe-area-inset-right,0px)));--ft-safe-t:max(6px,var(--sc-inset-top,env(safe-area-inset-top,0px)));--ft-safe-b:max(6px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 #starGame.touchMode .panel{scroll-padding:12px;padding-bottom:max(15px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 @media (orientation:landscape) and (pointer:coarse){
@@ -9554,15 +9554,16 @@ const FT436_MAPS=window.OFFLINE_FIELD_MAPS;
 if(!Array.isArray(FT436_MAPS)||!FT436_MAPS.length)throw Error('STAR CORE map pack missing');
 const FT433_FIELD=FT436_MAPS[0].zones;
 const FT437_CUSTOM=typeof window!=='undefined'&&window.OfflineStageWorkshop?window.OfflineStageWorkshop.list(window.localStorage):[];
-let ft436Active=FT436_MAPS[0],ft436Bag=[],ft436Last=null;
+let ft436Active=FT436_MAPS[0],ft436Bag=[],ft436Last=null,ft438Current=null,ft438LastResult=null,ft438Sequence=0;
 function ft436Next(bag,last,ids,random=Math.random){
  let q=Array.isArray(bag)?bag.filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i):[];
  if(!q.length){q=ids.slice();for(let i=q.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}}
  if(q.length>1&&q[0]===last){const j=q.findIndex(id=>id!==last);[q[0],q[j]]=[q[j],q[0]];}
  return {id:q.shift()||ids[0],bag:q};
 }
-function ft436Activate(id){const map=[...FT436_MAPS,...FT437_CUSTOM].find(m=>m.id===id)||FT436_MAPS[0];ft436Active=map;FT_NAMES.splice(0,FT_NAMES.length,...map.zones.map(z=>z.name));return map;}
+function ft436Activate(id){const map=(ft438Current?.id===id?ft438Current:null)||[...FT436_MAPS,...FT437_CUSTOM].find(m=>m.id===id)||FT436_MAPS[0];ft436Active=map;FT_NAMES.splice(0,FT_NAMES.length,...map.zones.map(z=>z.name));return map;}
 function ft436Choose(forced,network=false){
+ if(!network&&!forced&&typeof window!=='undefined'&&window.OfflineAutoField){try{const result=window.OfflineAutoField.next(FT436_MAPS,localStorage);ft438LastResult=result;ft438Current=result.fallback?null:result.map;return ft436Activate(result.map.id);}catch(e){ft438LastResult={fallback:true,error:String(e.message||e)};ft438Current=null;}}
  const pool=network?FT436_MAPS:[...FT436_MAPS,...FT437_CUSTOM];
  if(forced&&pool.some(m=>m.id===forced))return ft436Activate(forced);
  const key=network?'starcore-field-shuffle436':'starcore-field-shuffle437';ft436Bag=[];ft436Last=null;
@@ -9729,7 +9730,8 @@ const ft433InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=(
 window.__fieldTrial.fieldMap=()=>ft436Active.zones.map((v,id)=>({id,name:v.name,theme:v.theme,model:v.model,description:v.hint,obstacles:ft433Layout(id),initialSupply:ft433SeedPlan(id)}));
 window.__fieldTrial.geography=()=>({id:ft436Active.id,name:ft436Active.name,bounds:ft436Active.bounds,land:ft436Active.land,water:ft436Active.water,roads:ft436Active.roads,railways:ft436Active.rail,bridges:ft436Active.bridges,docks:ft436Active.docks,cities:ft436Active.cities});
 window.__fieldTrial.availableMaps=()=>[...FT436_MAPS,...FT437_CUSTOM].map(m=>({id:m.id,name:m.name,bounds:m.bounds,docks:m.docks.length}));
-const ft437Menu=ftMenu;ftMenu=function(){const r=ft437Menu();const form=panel.querySelector('.ft-form');if(form){const label=document.createElement('label'),sel=document.createElement('select');label.textContent='ステージ';sel.id='ftStage437';sel.add(new Option('ランダム（標準＋作成ステージ）',''));for(const m of [...FT436_MAPS,...FT437_CUSTOM])sel.add(new Option(m.name,m.id));const id=new URLSearchParams(location.search).get('stage');if(id&&[...FT436_MAPS,...FT437_CUSTOM].some(m=>m.id===id))sel.value=id;label.append(sel);form.append(label);const b=document.createElement('button');b.textContent='ステージ工房';b.type='button';b.onclick=()=>location.href='field-map-preview.html';panel.append(b);}return r;};
+window.__fieldTrial.autoStage=()=>ft438LastResult?{seed:ft438LastResult.seed,source:ft438LastResult.source,fallback:ft438LastResult.fallback,attempts:ft438LastResult.attempts,quality:ft438LastResult.quality,error:ft438LastResult.error}:null;
+const ft437Menu=ftMenu;ftMenu=function(){const r=ft437Menu();const form=panel.querySelector('.ft-form');if(form){const label=document.createElement('label'),sel=document.createElement('select');label.textContent='ステージ';sel.id='ftStage437';sel.add(new Option('毎回自動生成（推奨）',''));sel.add(new Option('保存済み・標準をランダム選択','library-random'));for(const m of [...FT436_MAPS,...FT437_CUSTOM])sel.add(new Option(m.name,m.id));const id=new URLSearchParams(location.search).get('stage');if(id&&[...FT436_MAPS,...FT437_CUSTOM].some(m=>m.id===id))sel.value=id;label.append(sel);form.append(label);const b=document.createElement('button');b.textContent='ステージ工房';b.type='button';b.onclick=()=>location.href='field-map-preview.html';panel.append(b);}return r;};
 const ft437Options=ftOptions;ftOptions=function(final=false){return {...ft437Options(final),mapId:root.querySelector('#ftStage437')?.value||undefined};};
 ft436Activate(FT436_MAPS[0].id);
 
