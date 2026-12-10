@@ -121,3 +121,5 @@ require('./starcore-elements4228.cjs');
 require('./starcore-presentation4229.cjs');
 
 require('./starcore-field4230.cjs');
+
+require('./starcore-stadium4231.cjs');

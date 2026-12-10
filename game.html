@@ -7231,7 +7231,7 @@ function ftSwordShape(a){if(!a.sword)return;const c=FT_SWORDS[a.sword].col,face=
 drawPlayer=function(){if(ft&&ft.actors[0].death){ellipse(p.x,p.y,16,6,'#71849488');txt('復帰待ち',p.x,p.y-28,'#fff',14,'center');return;}ftOld.drawPlayer();if(ft)ftSwordShape(ft.actors[0]);};
 drawEnemy=function(e){if(!ft||!e.ftActor){ftOld.drawEnemy(e);if(ft&&e.ftTell>0){g.save();g.globalAlpha=.45;arcStroke(e.x,e.y,120,0,TAU,'#ff9e76',4);g.restore();}return;}const a=ft.actors[e.ftActor],owner=p;try{p={...owner,...e,anim:{...owner.anim,walk:e.walk,move:e.moving,travelSpeed:e.moving*170,yaw:a.face,scarfYaw:a.face,hurt:e.hurt,swing:0,land:0},face:a.face,charging:false,spinTime:0,slash:0,inv:0,dash:0,element:null,elementTime:0,jumpZ:a.air||0,jumpV:a.jv||0,geoGround:0,fallT:0,reach:90,ready:false,cutStyle:null,dodgeWindow:0,jumpStrike:false};ftOld.drawPlayer();}finally{p=owner;}ftSwordShape(a);g.fillStyle='#102234e8';g.fillRect(e.x-24,e.y-78,48,5);g.fillStyle=ftColors[a.id];g.fillRect(e.x-24,e.y-78,48*clamp(a.hp/a.max,0,1),5);txt('P'+(a.id+1)+(a.local||a.remote?'':' CPU'),e.x,e.y-83,ftColors[a.id],12,'center');};
 drawScrollBackground=function(){if(!ft)return ftOld.drawScrollBackground();const pal=FT_PALETTES[ft.zone],z=ft.zones[ft.zone];const grad=g.createLinearGradient(0,0,0,560);grad.addColorStop(0,pal[0]);grad.addColorStop(1,pal[1]);g.fillStyle=grad;g.fillRect(-100,-100,1160,760);for(let i=0;i<15;i++){const x=i*76-50,y=125+Math.sin(i*2.4+ft.zone)*23;poly([[x-42,154],[x,y-65],[x+55,154]],pal[0]);}g.fillStyle=pal[1];g.fillRect(54,148,852,373);for(let y=153;y<521;y+=42){line(55,y,905,y,pal[2]+'31',1);for(let x=55+(y%84?0:38);x<905;x+=84)line(x,y,x,y+42,pal[2]+'24',1);}g.strokeStyle=pal[2];g.lineWidth=3;g.strokeRect(54,148,852,373);for(const n of ftNeighbors(ft.zone)){const x=n.dx<0?62:n.dx>0?898:480,y=n.dy<0?156:n.dy>0?514:335;g.fillStyle='#a5ffdb65';g.fillRect(x-25,y-11,50,22);txt(n.dx<0?'←':n.dx>0?'→':n.dy<0?'↑':'↓',x,y+5,'#e2fff2',22,'center');txt(FT_NAMES[n.id],x+(n.dx<0?58:n.dx>0?-58:0),y+(n.dy>0?-23:27),'#e4f8ef',12,'center');}if(ft.phase==='final'&&ft.rule==='race'){for(let y=187;y<510;y+=85)line(75,y,890,y,'#d7f5ed88',2);txt('GO →',827,176,'#d8ffde',22,'center');}if(ft.phase==='final'&&ft.rule==='hill'){ellipse(480,335,82,55,'#baf0c444');arcStroke(480,335,80,0,TAU,'#d4f6ad',3);}};
-drawRoadDetails=function(){if(!ft)return ftOld.drawRoadDetails();};drawTerrainFloor=function(){if(!ft)return ftOld.drawTerrainFloor();for(const o of ft.zones[ft.zone].obs){ellipse(o.x,o.y+4,o.r+8,o.r*.43,'#182a39aa');poly([[o.x-o.r,o.y],[o.x-o.r*.8,o.y-34],[o.x+o.r*.55,o.y-39],[o.x+o.r,o.y-12],[o.x+o.r*.8,o.y+7]],FT_PALETTES[ft.zone][0],FT_PALETTES[ft.zone][2],1.6);line(o.x-o.r*.8,o.y-34,o.x+o.r*.55,o.y-39,'#e3ede2aa',2);}};
+drawRoadDetails=function(){if(!ft)return ftOld.drawRoadDetails();};drawTerrainFloor=function(){if(!ft)return ftOld.drawTerrainFloor();if(ft.phase==='final'){for(const o of ft.zones[ft.zone].obs)ft431DrawCover(o,ft431Map(ft.rule));return;}for(const o of ft.zones[ft.zone].obs){ellipse(o.x,o.y+4,o.r+8,o.r*.43,'#182a39aa');poly([[o.x-o.r,o.y],[o.x-o.r*.8,o.y-34],[o.x+o.r*.55,o.y-39],[o.x+o.r,o.y-12],[o.x+o.r*.8,o.y+7]],FT_PALETTES[ft.zone][0],FT_PALETTES[ft.zone][2],1.6);line(o.x-o.r*.8,o.y-34,o.x+o.r*.55,o.y-39,'#e3ede2aa',2);}};
 drawToysFloor=function(){if(!ft)return ftOld.drawToysFloor();for(const q of ft.zones[ft.zone].pads){ellipse(q.x,q.y,q.r+5,13,q.cd>0?'#697e7b':'#5cc3a799');for(let i=-1;i<=1;i++)poly([[q.x-9+i*9,q.y-7],[q.x+1+i*9,q.y],[q.x-9+i*9,q.y+7],[q.x-4+i*9,q.y]],'#d9fff1');}};
 drawRoadCrates=function(){if(!ft)return ftOld.drawRoadCrates();const z=ft.zones[ft.zone],orig=roadCrates;roadCrates=z.boxes.filter(b=>!b.dead).map(b=>({...b,type:b.type==='fake'?'red':b.type}));try{ftOld.drawRoadCrates();}finally{roadCrates=orig;}for(const b of z.boxes){if(b.dead)continue;if(b.type==='fake'){line(b.x-13,b.y-26,b.x+10,b.y-13,'#8c2539',2);}}};
 drawPowerItems=function(){if(!ft)return ftOld.drawPowerItems();for(const q of ft.zones[ft.zone].items){if(q.dead||q.kind==='part'||q.kind==='sword')continue;const k=powerKinds[q.kind]||elements[q.kind]||FT04_ITEMS[q.kind],col=q.kind==='part'?FT_SWORDS[q.sword].col:q.kind==='coin'?'#ffd875':q.kind==='ring'?'#a5f6fc':k?.color||'#eee',y=q.y-15+Math.sin(visualTime*5+q.id)*3;ellipse(q.x,q.y,q.kind==='ring'?12:24,q.kind==='ring'?5:10,'#172b37aa');if(q.kind==='ring'){arcStroke(q.x,y-12,15,0,TAU,col,4);continue;}g.save();g.translate(q.x,y);g.scale(2,2);ft07Icon(q,col);g.restore();}};
@@ -7288,7 +7288,7 @@ function ftPickTwo(list){const a=ftRand(list);return [a,ftRand(list.filter(k=>k!
 // One continuous 4500-unit race. The camera follows P1's absolute course coordinate;
 // all participants and pads have independent absolute positions, not screen-wrap counters.
 function ftRacePrepare(){const f=ft,z=f.zones[4];f.race={length:4500,offset:0};z.obs=[];z.pads=[];z.items=[];z.boxes=[];enemies=enemies.filter(e=>e.ftActor);
- for(let lane=0;lane<4;lane++)for(let j=0;j<15;j++){const x=210+j*285+lane*27;z.pads.push({wx:x,x:x+105,y:200+lane*85,r:24,cd:0,use:{}});}
+ z.pads=ft431Pads(f.race.length);
  for(const a of f.actors){a.progress=0;a.raceX=0;a.raceVelocity=0;a.raceCombo=0;a.raceComboUntil=0;a.boost=0;a.x=105;a.y=200+85*a.id;a.face=0;}
  p.x=105;p.y=200;p.vx=p.vy=0;p.toyBoost=0;ftRaceProject();}
 function ftRaceProject(){const f=ft;if(!f?.race)return;const offset=f.race.offset;for(const q of f.zones[4].pads)q.x=105+q.wx-offset;for(const a of f.actors){a.x=105+(a.raceX||0)-offset;const e=ftRivalProxy(a);if(e){e.x=a.x;e.y=a.y;}}}
@@ -7884,7 +7884,8 @@ const ft31DropBase=ftDrop;ftDrop=function(a){const v=ft31Transfer;ft31Transfer=t
 const ft31RespawnBase=ftRespawn;ftRespawn=function(a){const race=ft?.rule==='race'&&ft.phase==='final',pos=a.raceX||0,y=a.y,r=ft31RespawnBase(a);if(race){a.raceX=Math.max(0,pos-80);a.progress=a.raceX;a.raceVelocity=0;a.y=clamp(y,174,496);ftRaceProject();if(a.id===0){p.x=a.x;p.y=a.y;}}return r;};
 function ft31SpawnAt(z,boss=false,elite=false){const e=ftSpawnMob(z.id,boss,elite);if(e&&z.id!==ft.zone){enemies=enemies.filter(v=>v!==e);z.mobs.push(e);z.visited=true;}return e;}
 function ft31StadiumWorld(){const f=ft;if(!f||f.phase!=='final'||f.world31)return;f.world31=true;f.missiles31=[];for(const a of f.actors)a.alive31=0;if(f.rule==='race')return;
- for(const z of f.zones){if(z.id===f.zone){enemies=enemies.filter(e=>e.ftActor);z.mobs=[];}else{z.obs=ftZone(z.id).obs;z.mobs=[];}z.visited=true;z.items=[];z.boxes=[];z.pads=[];z.itemsPending=[];z.boxesPending=[];z.smoke=[];z.rubble=[];
+ ft431Setup(f);
+ for(const z of f.zones){if(z.id===f.zone)enemies=enemies.filter(e=>e.ftActor);z.mobs=[];z.visited=true;z.items=[];z.boxes=[];z.pads=[];z.itemsPending=[];z.boxesPending=[];z.smoke=[];z.rubble=[];
   if(f.rule==='royale'||f.rule==='survival'){for(let i=0;i<3;i++)ft31SpawnAt(z,false,f.rule==='survival');}else if(f.rule==='boss'){if([0,4,8].includes(z.id))ft31SpawnAt(z,true,true);}else if(f.rule==='coin'){for(let i=0;i<5;i++)ftItem(z,'coin');}else if(f.rule==='target'){for(let i=0;i<5;i++)ftBox(z,'wood',{target:true});}
  }if(f.superBoss&&f.rule!=='boss')ft31SpawnAt(f.zones[4],true,true);f.stadiumClock31=3;FT04_RULE_HINT.hill='中央広場の円を1人で占領しよう！';ftSyncRivals();
 }
@@ -7918,7 +7919,7 @@ function ft31DrawWeapons(f,zone){if(!f)return;g.save();g.beginPath();g.rect(0,14
 const ft31DrawWeaponsBase=draw;draw=function(){const r=ft31DrawWeaponsBase();if(ft&&!ftGuest&&state==='play'&&!ft.intro&&!ft.finishSeq&&!ft.reveal&&!ft.defeat31)ft31DrawWeapons(ft,ft.zone);return r;};
 const ft31NetworkSnap=sc09Snapshot;sc09Snapshot=function(slot){const q=ft31NetworkSnap(slot);if(q)q.missiles31=(ft.missiles31||[]).filter(m=>m.zone===q.zone).slice(0,18);return q;};
 const ft31NetworkRender=sc09GuestRender;sc09GuestRender=function(q){const r=ft31NetworkRender(q);if(q?.ctx&&q.snap&&!q.snap.intro&&!q.snap.finishSeq&&!q.snap.defeat31){const old=g;g=q.ctx;try{ft31DrawWeapons(q.snap,q.snap.zone);}finally{g=old;}}return r;};
-const ft31WorldHUD=hud;hud=function(){ft31WorldHUD();if(ft?.phase==='final'&&ft.rule!=='race'){g.save();txt(FT_NAMES[ft.zone],480,101,'#c8dfed',12,'center');for(let i=0;i<9;i++){const x=576+(i%3)*27,y=54+Math.floor(i/3)*18;g.fillStyle=i===ft.zone?'#a8ddd8':'#344f60';g.fillRect(x,y,24,15);for(const a of ft.actors)if(a.zone===i&&!a.death)ellipse(x+4+a.id*5,y+7,2.2,2.2,ftColors[a.id]);}g.restore();}};
+const ft31WorldHUD=hud;hud=function(){ft31WorldHUD();if(ft?.phase==='final'&&ft.rule!=='race'){g.save();txt(ft431Room(ft.rule,ft.zone),480,101,ft431Map(ft.rule).edge,12,'center');for(let i=0;i<9;i++){const x=576+(i%3)*27,y=54+Math.floor(i/3)*18;g.fillStyle=i===ft.zone?'#a8ddd8':'#344f60';g.fillRect(x,y,24,15);for(const a of ft.actors)if(a.zone===i&&!a.death)ellipse(x+4+a.id*5,y+7,2.2,2.2,ftColors[a.id]);}g.restore();}};
 const ft31InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft31InspectBase();return r?{...r,world31:ft.world31,missiles31:(ft.missiles31||[]).length,defeat31:ft.defeat31?.left??null,supply31:ft.supply31||0}:null;};
 
 // Original heavy-machine choreography. No change to damage, hitboxes, or cooldowns.
@@ -9393,6 +9394,156 @@ function ft430TargetGlow(f){
  });
 }
 const ft430TargetFloor=drawTerrainFloor;drawTerrainFloor=function(){const r=ft430TargetFloor();if(ft&&state==='play')ft430TargetGlow(ft);return r;};
+
+
+// 4.2.31: dedicated stadium geometry. Coordinates are the actual collision shapes.
+const FT431_MAPS=Object.freeze({
+ death:{name:'黒曜の決闘殿',sub:'柱を利用した駆け引き',shape:'pillar',base:'#202936',shade:'#101725',edge:'#d4a9b8',accent:'#ed8198',pattern:'cross',rooms:['西の見張り台','北回廊','東の見張り台','西闘技場','決闘の間','東闘技場','西の控え室','南回廊','東の控え室'],center:[[480,335,32],[298,246,24],[662,424,24]],side:[[350,270,26],[610,400,26]],corner:[[355,335,26],[630,260,23],[630,410,23]]},
+ royale:{name:'星砕きの戦場',sub:'広い戦場を巡り敵を撃破',shape:'crystal',base:'#34404d',shade:'#142332',edge:'#ffcf9e',accent:'#ffb06d',pattern:'star',rooms:['北西戦線','北の戦線','北東戦線','西の戦線','星砕きの大広場','東の戦線','南西戦線','南の戦線','南東戦線'],center:[[290,255,24],[670,415,24]],side:[[480,335,26],[270,252,20]],corner:[[350,250,22],[610,420,25]]},
+ race:{name:'蒼天ハイウェイ',sub:'4500m・高速加速コース',shape:'none',base:'#263b4d',shade:'#0c1c32',edge:'#a2e8ff',accent:'#79dfff',pattern:'race',rooms:['','','','','高速コース','','','',''],center:[],side:[],corner:[]},
+ boss:{name:'古代巨神の神殿',sub:'三つの祭壇で巨神と戦う',shape:'ruin',base:'#3b354c',shade:'#181328',edge:'#d9b6ee',accent:'#d996fb',pattern:'rune',rooms:['第一祭壇','北回廊','東の前庭','西回廊','主祭壇','東回廊','西の前庭','南回廊','第三祭壇'],center:[[250,240,25],[710,430,25]],side:[[360,255,25],[600,415,25]],corner:[[260,255,25],[700,415,25]]},
+ coin:{name:'黄金迷宮',sub:'短い回廊と広場を使い宝を回収',shape:'vault',base:'#494137',shade:'#251f20',edge:'#e6d5a2',accent:'#ffcf6c',pattern:'diamond',rooms:['北西宝庫','北の金庫','北東宝庫','西の回廊','黄金の広間','東の回廊','南西宝庫','南の金庫','南東宝庫'],center:[[320,253,30],[320,417,30],[640,253,30],[640,417,30]],side:[[370,257,28],[370,413,28],[590,335,28]],corner:[[315,335,29],[520,252,27],[690,415,27]]},
+ target:{name:'天星射撃演習場',sub:'遮蔽物を回り込み標的を破壊',shape:'target',base:'#384449',shade:'#192a32',edge:'#b5d9c4',accent:'#ffe3a0',pattern:'grid',rooms:['北西演習場','北射撃区画','北東演習場','西射撃区画','中央演習場','東射撃区画','南西演習場','南射撃区画','南東演習場'],center:[[360,250,25],[600,420,25]],side:[[275,270,24],[685,400,24]],corner:[[480,335,29],[285,250,20],[675,420,20]]},
+ hill:{name:'天輪の聖域',sub:'中央の占領円へ四方から進入',shape:'rune',base:'#284547',shade:'#11292f',edge:'#b0e5da',accent:'#80f2d7',pattern:'ring',rooms:['北西の前庭','北門','北東の前庭','西門','天輪の占領広場','東門','南西の前庭','南門','南東の前庭'],center:[[292,250,24],[292,420,24],[668,250,24],[668,420,24]],side:[[310,270,22],[650,400,22]],corner:[[365,335,27],[610,260,22]]},
+ survival:{name:'終焉の要塞',sub:'遮蔽を使って敵の包囲を回避',shape:'bunker',base:'#303d36',shade:'#15261e',edge:'#c4e3b1',accent:'#9be9a4',pattern:'fort',rooms:['北西堡塁','北防衛線','北東堡塁','西防衛線','最後の砦','東防衛線','南西堡塁','南防衛線','南東堡塁'],center:[[330,250,32],[330,420,32],[630,250,32],[630,420,32]],side:[[320,335,30],[640,335,30]],corner:[[350,257,27],[600,415,30]]},
+ gigan:{name:'終末機神の格納庫',sub:'破壊可能な障害物と広い戦線',shape:'industrial',base:'#43343a',shade:'#21151d',edge:'#f0c0a0',accent:'#ff946d',pattern:'hazard',rooms:['北西整備庫','北搬入口','北東整備庫','西防衛区画','機神格納庫','東防衛区画','南西整備庫','南搬入口','南東整備庫'],center:[[365,245,25],[365,425,25],[595,245,25],[595,425,25]],side:[[335,250,25],[625,420,25]],corner:[[285,335,23],[650,260,25],[650,410,25]]}
+});
+function ft431Map(rule){return FT431_MAPS[rule]||FT431_MAPS.death;}
+function ft431Layout(rule,zone){
+ const m=ft431Map(rule),x=zone%3,y=Math.floor(zone/3),src=zone===4?m.center:x!==1&&y!==1?m.corner:m.side;
+ return src.map(([px,py,r],i)=>({x:zone!==4&&x===2?960-px:px,y:zone!==4&&y===2?670-py:py,r,stadium431:true,shape431:m.shape,slot431:i}));
+}
+function ft431Room(rule,zone){return ft431Map(rule).rooms[zone]||'決戦場';}
+function ft431Clear(point,obs,pad=24){return obs.every(o=>Math.hypot(point.x-o.x,point.y-o.y)>=o.r+pad);}
+function ft431Spawns(rule,count,gigan=null){
+ const corners=[{x:150,y:235},{x:810,y:435},{x:810,y:235},{x:150,y:435}],out=[];
+ if(rule==='gigan'&&Number.isInteger(gigan)){let j=0;const allies=[{x:150,y:210},{x:150,y:335},{x:150,y:460}];for(let i=0;i<count;i++)out.push(i===gigan?{x:810,y:335,face:Math.PI}:{...allies[j++],face:0});}
+ else for(let i=0;i<count;i++){const q=count===1?{x:150,y:335}:corners[i];out.push({...q,face:Math.atan2(335-q.y,480-q.x)});}
+ return out;
+}
+function ft431FreePoint(obs,avoid=[],random=Math.random){
+ const good=(p,gap)=>ft431Clear(p,obs,44)&&avoid.every(a=>Math.hypot(a.x-p.x,a.y-p.y)>=gap);
+ for(let i=0;i<64;i++){const q={x:105+random()*750,y:195+random()*280};if(good(q,64))return q;}
+ for(const gap of [64,0])for(let y=195;y<=475;y+=35)for(let x=105;x<=855;x+=35){const q={x,y};if(good(q,gap))return q;}
+ return {x:110,y:335}; // Clear edge corridor in every authored room.
+}
+function ft431Pads(length=4500){
+ const out=[];for(let j=0;j<15;j++)for(let lane=0;lane<4;lane++){const wx=210+j*285;if(wx>=length-60)continue;const offset=j%3===0?0:(j%3===1?1:-1)*(lane<2?12:-12);out.push({wx,x:wx+105,y:200+lane*85+offset,r:24,cd:0,use:{}});}return out;
+}
+function ft431Setup(f){
+ for(const z of f.zones){z.obs=ft431Layout(f.rule,z.id);z.terrain40=[];}
+ const points=ft431Spawns(f.rule,f.actors.length,f.gigan);
+ for(const a of f.actors){Object.assign(a,points[a.id]);a.zone=4;a.goal=a.nav40=a.plan40=a.aiRival=a.aiOrbit=a.aiBlock=null;a.aiT=0;a.steerX=a.steerY=0;}
+ const a=f.actors[0];Object.assign(p,{x:a.x,y:a.y,face:a.face,vx:0,vy:0});ft08Covers(f.zones[f.zone]);ftSyncRivals();
+ for(const b of f.actors.slice(1)){const e=ftRivalProxy(b);if(e)Object.assign(e,{x:b.x,y:b.y,face:b.face});}
+}
+const ft431PointBase=ftPoint;ftPoint=function(zone){
+ if(ft?.phase!=='final'||ft.rule==='race')return ft431PointBase(zone);
+ const z=ft.zones[zone];if(!z)return ft431PointBase(zone);
+ return ft431FreePoint(z.obs,ft.actors.filter(a=>!a.death&&a.zone===zone),Math.random);
+};
+function ft431Outline(points,c,width=1){g.save();g.strokeStyle=c;g.lineWidth=width;g.beginPath();for(let i=0;i<points.length;i++)i?g.lineTo(...points[i]):g.moveTo(...points[i]);g.closePath();g.stroke();g.restore();}
+function ft431FloorArt(m,zone){
+ const c=m.edge,pattern=m.pattern;g.save();g.beginPath();g.rect(55,149,850,371);g.clip();
+ g.globalAlpha=.13;
+ if(pattern==='ring'||pattern==='rune'||pattern==='star'){
+  for(const r of [110,150,212])arcStroke(480,335,r,0,TAU,c,1.5);
+  const n=pattern==='star'?10:8,pts=[];for(let i=0;i<n;i++){const t=i*TAU/n-Math.PI/2,r=pattern==='star'&&i%2?77:144;pts.push([480+Math.cos(t)*r,335+Math.sin(t)*r]);}ft431Outline(pts,c,2);
+  for(let i=0;i<8;i++){const a=i*TAU/8;line(480+Math.cos(a)*158,335+Math.sin(a)*158,480+Math.cos(a)*250,335+Math.sin(a)*250,c,2);}
+ }else if(pattern==='diamond'){
+  for(let y=184;y<520;y+=58)for(let x=84;x<906;x+=84)ft431Outline([[x,y-24],[x+38,y],[x,y+24],[x-38,y]],c,1.4);
+ }else if(pattern==='cross'||pattern==='fort'){
+  for(let y of [214,456]){line(56,y,904,y,c,4);line(56,y+8,904,y+8,c,1);}
+  for(let x of [230,730]){line(x,150,x,520,c,3);line(x+9,150,x+9,520,c,1);}
+  ft431Outline([[385,335],[480,242],[575,335],[480,428]],c,2);
+ }else{
+  for(let x=55;x<905;x+=55)line(x,150,x,520,c,1);
+  for(let y=150;y<520;y+=45)line(55,y,905,y,c,1);
+  if(pattern==='hazard')for(let x=60;x<900;x+=34){line(x,166,x+18,150,m.accent,6);line(x,520,x+18,504,m.accent,6);}
+ }
+ g.globalAlpha=.42;line(75,166,885,166,c,1.4);line(75,504,885,504,c,1.4);g.restore();
+}
+function ft431ArenaBG(f){
+ const m=ft431Map(f.rule),c=m.accent;g.save();const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,m.shade);bg.addColorStop(.6,m.base);bg.addColorStop(1,m.shade);g.fillStyle=bg;g.fillRect(-100,-100,W+200,H+200);
+ for(let i=0;i<13;i++){const x=i*80;poly([[x-35,148],[x-35,117],[x-18,98-(i%3)*10],[x+18,98-(i%3)*10],[x+35,117],[x+35,148]],m.shade,m.edge+'44',1);}
+ const floor=g.createLinearGradient(55,150,905,520);floor.addColorStop(0,m.base);floor.addColorStop(.55,m.shade);floor.addColorStop(1,m.base);g.fillStyle=floor;g.fillRect(54,148,852,373);ft431FloorArt(m,f.zone);
+ g.strokeStyle=m.edge;g.lineWidth=2.5;g.strokeRect(54,148,852,373);
+ for(const n of ftNeighbors(f.zone)){
+  const x=n.dx<0?62:n.dx>0?898:480,y=n.dy<0?156:n.dy>0?514:335;
+  g.fillStyle=m.shade+'e8';g.fillRect(x-22,y-9,44,18);g.strokeStyle=c;g.lineWidth=1.5;g.strokeRect(x-22,y-9,44,18);txt(n.dx<0?'←':n.dx>0?'→':n.dy<0?'↑':'↓',x,y+5,c,18,'center',900);
+  txt(ft431Room(f.rule,n.id),x+(n.dx<0?62:n.dx>0?-62:0),y+(n.dy>0?-22:24),m.edge,11,'center',800);
+ }
+ if(f.rule==='hill'&&f.zone===4){g.globalAlpha=.21;ellipse(480,335,80,80,c);g.globalAlpha=1;}
+ g.restore();
+}
+function ft431RaceBG(f){
+ const m=FT431_MAPS.race,off=f.race.offset;g.save();const grad=g.createLinearGradient(0,148,0,520);grad.addColorStop(0,'#193852');grad.addColorStop(.5,'#2a4b61');grad.addColorStop(1,'#142a40');g.fillStyle='#10263d';g.fillRect(-100,-100,1160,760);g.fillStyle=grad;g.fillRect(54,148,852,373);
+ g.beginPath();g.rect(54,148,852,373);g.clip();
+ const sectors=[{at:0,color:'#9fe9ff',name:'SKY START'},{at:1500,color:'#b6aaff',name:'NEBULA STRAIGHT'},{at:3000,color:'#ffe3aa',name:'STAR GATE'}];
+ for(let i=0;i<3;i++){const a=105+sectors[i].at-off,b=105+(sectors[i+1]?.at||4500)-off;if(b<54||a>906)continue;g.fillStyle=sectors[i].color+'13';g.fillRect(Math.max(54,a),150,Math.min(906,b)-Math.max(54,a),370);}
+ for(let lane=0;lane<5;lane++){const y=157+lane*85;line(55,y,905,y,'#bde9ff77',1.6);}
+ for(let d=Math.max(0,Math.floor((off-105)/100)*100);d<=Math.min(4500,off+900);d+=100){const x=105+d-off;line(x,151,x,519,d%500===0?'#cceeff70':'#cceeff23',d%500===0?2:1);if(d%500===0)txt(String(d),x,173,'#dff5ff',11,'center');if(d%300===0)for(let j=0;j<4;j++){const y=200+j*85;g.globalAlpha=.19;poly([[x-21,y-13],[x-7,y-13],[x+6,y],[x-7,y+13],[x-21,y+13],[x-9,y]],m.accent);g.globalAlpha=1;}}
+ for(const s of sectors){const x=105+s.at-off;if(x<60||x>900)continue;line(x,148,x,520,s.color+'88',4);txt(s.name,x+60,491,s.color,12,'center',900);}
+ for(const [value,name] of [[0,'START'],[4500,'GOAL']]){const x=105+value-off;if(x<42||x>918)continue;for(let i=0;i<19;i++){g.fillStyle=i%2?'#f5f8ff':'#203349';g.fillRect(x-7,148+i*20,14,20);}txt(name,x+36,190,'#ffe7ae',15,'center',900);}
+ g.restore();g.save();line(54,148,906,148,m.edge,3);line(54,521,906,521,m.edge,3);g.restore();
+}
+function ft431DrawCover(o,m){
+ const x=o.x,y=o.y,r=o.r,c=m.edge,s=m.shade,b=m.base,h=o.shape431==='crystal'?44:38;
+ g.save();ellipse(x,y+4,r+6,r*.43,'#090e1b99');g.translate(x,y);
+ if(o.shape431==='crystal'){
+  poly([[-r,0],[-r*.73,-h*.55],[0,-h],[r*.83,-h*.6],[r,0],[r*.3,8],[-r*.35,8]],b,c,2);
+  poly([[0,-h],[r*.23,-h*.42],[r*.3,8],[-r*.35,8],[-r*.5,-h*.45]],s,c,1);line(0,-h,r*.23,-h*.42,m.accent,1.5);
+ }else if(o.shape431==='vault'||o.shape431==='industrial'||o.shape431==='target'||o.shape431==='bunker'){
+  poly([[-r,0],[-r,-h+9],[r*.58,-h],[r,-h+11],[r,0],[r*.60,8],[-r*.60,8]],s,c,1.5);
+  poly([[-r,-h+9],[r*.58,-h],[r,-h+11],[-r*.58,-h+17]],b,c,1.5);
+  g.fillStyle=m.accent+'88';g.fillRect(-r*.65,-h+23,r*1.3,4);
+  for(let i=-1;i<=1;i++)line(i*r*.38,-h+30,i*r*.38,1,c+'80',1.2);
+ }else{
+  poly([[-r,0],[-r,-h+5],[-r*.6,-h],[r*.6,-h],[r,-h+5],[r,0],[r*.58,8],[-r*.58,8]],s,c,1.6);
+  ellipse(0,-h+5,r,r*.35,b,c,1.4);ellipse(0,-h+4,r*.65,r*.2,m.accent+'35');
+  line(-r*.62,-h+13,-r*.62,1,c+'90',1.5);line(r*.62,-h+13,r*.62,1,c+'80',1.5);
+ }
+ g.restore();
+}
+const ft431BG=drawScrollBackground;drawScrollBackground=function(){
+ if(ft?.phase!=='final')return ft431BG();
+ if(ft.rule==='race'&&ft.race)return ft431RaceBG(ft);
+ return ft431ArenaBG(ft);
+};
+function ft431Preview(f){
+ const m=ft431Map(f.rule),x=660,y=172,w=250,h=151;g.save();g.fillStyle='#0b1525ee';g.fillRect(x-12,y-14,w+24,h+46);g.strokeStyle=m.edge+'88';g.strokeRect(x-12,y-14,w+24,h+46);
+ txt(m.name,x+w/2,y+5,m.edge,19,'center',900);
+ if(f.rule==='race'){
+  for(let i=0;i<4;i++){const yy=y+34+i*24;line(x+12,yy,x+w-12,yy,m.edge+'77',2);for(let j=0;j<7;j++)ellipse(x+30+j*31,yy,3,3,m.accent);}
+  txt('START',x+13,y+143,'#dce9f9',11,'left',800);txt('GOAL',x+w-13,y+143,'#ffe1a0',11,'right',800);
+ }else{
+  const sx=x+34,sy=y+18,cw=61,ch=38;
+  for(let i=0;i<9;i++){const xx=sx+i%3*cw,yy=sy+Math.floor(i/3)*ch;g.fillStyle=i===4?m.accent+'44':m.base;g.fillRect(xx,yy,cw-4,ch-4);g.strokeStyle=i===4?m.accent:m.edge+'88';g.strokeRect(xx,yy,cw-4,ch-4);
+   for(const o of ft431Layout(f.rule,i))ellipse(xx+o.x/960*(cw-4),yy+(o.y-148)/373*(ch-4),Math.max(1.4,o.r/960*cw),Math.max(1.4,o.r/373*ch),m.edge);
+   if(f.rule==='boss'&&[0,4,8].includes(i))txt('◆',xx+(cw-4)/2,yy+22,m.accent,11,'center',900);
+   if(f.rule==='hill'&&i===4)arcStroke(xx+(cw-4)/2,yy+(ch-4)/2,7,0,TAU,m.accent,1.5);
+  }
+ }
+ txt(m.sub,x+w/2,y+h+16,'#d9e7f2',12,'center',800);g.restore();
+}
+const ft431StageBase=ft06Stadium;ft06Stadium=function(f){
+ if(!f?.intro?.title||f.phase!=='final')return ft431StageBase(f);
+ const m=ft431Map(f.rule),c=m.accent,rich=ft38Rich(),u=clamp((6-f.intro.left)/3,0,1);
+ g.save();const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,m.shade);bg.addColorStop(.6,m.base);bg.addColorStop(1,'#0a101e');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ for(let i=0;i<6;i++){g.globalAlpha=.12;const x=(i*178+(rich?u*120:0))%1100-100;line(x,95,x+170,500,m.edge,4);}g.globalAlpha=1;line(35,100,925,100,c,2);line(35,465,925,465,c,2);ft06Outlined('FINAL SHOWDOWN',480,75,'#e2f4ff',25);
+ const icon=ft430FinalStyle(f.rule)[0];ft430Icon(icon,310,192,43,c,0);arcStroke(310,192,62,rich?u*3:0,(rich?u*3:0)+TAU*.86,c,2);
+ const name=FT_RULES[f.rule]||'最終決戦',fit=ft29Fit(name,585,44,23);ft06Outlined(fit.text,310,307,c,fit.size);const hint=ft29Fit(FT04_RULE_HINT[f.rule]||m.sub,570,20,13);txt(hint.text,310,356,'#f2f6ff',hint.size,'center',800);
+ if(f.superBoss)txt('超強化ボス乱入！',310,401,'#ffb69d',19,'center',900);
+ ft431Preview(f);g.restore();
+};
+const ft431GuestHUD=sc09GuestHUD;sc09GuestHUD=function(f,me){
+ const r=ft431GuestHUD(f,me);if(f.phase==='final'&&f.rule!=='race'){
+  const m=ft431Map(f.rule);g.save();txt(ft431Room(f.rule,f.zone),480,101,m.edge,12,'center');
+  for(let i=0;i<9;i++){const x=576+i%3*27,y=54+Math.floor(i/3)*18;g.fillStyle=i===f.zone?m.accent:'#344f60';g.fillRect(x,y,24,15);for(const a of f.actors)if(a.zone===i&&!a.death)ellipse(x+4+a.id*5,y+7,2.2,2.2,ftColors[a.id]);}g.restore();
+ }return r;
+};
+const ft431Inspect=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const q=ft431Inspect();return q&&ft?.phase==='final'?{...q,stadium:{name:ft431Map(ft.rule).name,rooms:ft431Map(ft.rule).rooms.slice(),layout:ft.zones.map(z=>z.obs.map(o=>({...o})))}}:q;};
+window.__fieldTrial.stadiums=()=>Object.entries(FT431_MAPS).map(([rule,m])=>({rule,name:m.name,description:m.sub}));
 
 window.__fieldTrial.start=ftStart;
 
