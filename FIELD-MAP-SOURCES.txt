@@ -6,5 +6,7 @@ https://opendatacommons.org/licenses/odbl/1-0/
 https://nlftp.mlit.go.jp/ksj/
 https://creativecommons.org/licenses/by/4.0/
 See MAP-SOURCES-392.txt / MAP-SOURCES-396.txt and original source/license files. Generated polygons are simplified and game-projected; roads and buildings are fictional game design, not verified real-world road/building locations. Redistribution of ODbL-derived geographic data retains ODbL 1.0; MLIT-derived railway data CC BY 4.0. No navigation or actual maritime safety use.
-Build: node tools/field-map-builder.cjs --out starcore-map-pack.js --preview field-map-preview.html
+Build: node tools/field-map-builder.cjs --out starcore-map-pack.js --preview generated-field-preview.html
 Custom crop: node tools/field-map-builder.cjs --bounds 138.42,34.91,140.91,37.13 --density 8 --out custom-map.js --preview custom-preview.html
+
+Interactive workshop: field-map-preview.html. Generate, validate, edit, save and play local custom stages. Standard pack remains the online multiplayer source. Custom JSON is local and subject to the same map licenses.
