@@ -54,7 +54,7 @@
 #starGame .sc09-desk.sc09-return .sc09-plane{transform:translate(var(--sc09-x),var(--sc09-y)) scale(1.78) rotate(var(--sc09-r));filter:brightness(.78);transition:none!important;}
 #starGame .sc09-desk.sc09-return .sc09-center{opacity:.15;}
 #starGame .screen.sc09-arrive:not(.sc09-desk) .panel{box-shadow:0 12px 50px #0006,0 0 0 1px #b0d7dd22;}
-</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
+</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
 #starGame.touchMode{--ft-safe-l:max(8px,var(--sc-inset-left,env(safe-area-inset-left,0px)));--ft-safe-r:max(8px,var(--sc-inset-right,env(safe-area-inset-right,0px)));--ft-safe-t:max(6px,var(--sc-inset-top,env(safe-area-inset-top,0px)));--ft-safe-b:max(6px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 #starGame.touchMode .panel{scroll-padding:12px;padding-bottom:max(15px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 @media (orientation:landscape) and (pointer:coarse){
@@ -7123,7 +7123,7 @@ const ftOld={start,title,stageSelect,update,draw,enemyUpdate,spawn,hit,hurt,fini
 const ftRand=a=>a[Math.floor(Math.random()*a.length)], ftId=()=>++ft.serial;
 function ftAnnounce(s,seconds=2.8){if(!ft)return;ft.notice=s;ft.noticeTime=seconds;banner={s,life:Math.min(seconds,2.6),max:Math.min(seconds,2.6)};}
 function ftPoint(zone){const z=ft.zones[zone];for(let i=0;i<80;i++){const x=rng(105,855),y=rng(190,480);if(!z.obs.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+28))return {x,y};}return {x:480,y:335};}
-function ftZone(i){return {id:i,terrain40:ft40Terrain(i),obs:ft433Layout(i),items:[],boxes:[],pads:[],mobs:[],visited:false};}
+function ftZone(i){return {id:i,terrain40:ft436Terrain(i),obs:ft433Layout(i),items:[],boxes:[],pads:[],mobs:[],visited:false};}
 function ftItem(z,kind,x,y,extra={}){const a=x==null?ftPoint(z.id):{x,y};ft06Push(z,"items",{id:ftId(),kind,...a,...extra});}
 function ftBox(z,type,loot){const a=ftPoint(z.id);ft06Push(z,"boxes",{id:ftId(),type,loot,...a,r:22});}
 function ftSeedZone(z){ft433Seed(z);}
@@ -7710,7 +7710,7 @@ function sc09MobView(e){return {id:e.id??e.ft08id??0,type:e.type,x:e.x,y:e.y,r:e
 function sc09Offscreen(dt){if(!ft||!(ft.phase==='field'||ft.phase==='final'&&ft.rule!=='race'))return;for(const z of ft.zones){if(z.id===ft.zone)continue;const live=ft.actors.filter(a=>a.zone===z.id&&!a.death);if(!live.length)continue;for(const e of z.mobs){if(!e.ftMob||e.ftWild||e.ftGold||e.hp<=0||ft34Locked(e))continue;const a=live.slice().sort((a,b)=>dist(a,e)-dist(b,e))[0],d=dist(a,e);e.born=Math.max(0,(e.born||0)-dt);if(e.born)continue;e.sc09CD=Math.max(0,(e.sc09CD||0)-dt);e.hurt=Math.max(0,(e.hurt||0)-dt);if(e.sc09Tell>0){e.sc09Tell-=dt;e.phase='tell';e.timer=e.sc09Tell;e.wind=.45;if(e.sc09Tell<=0){if(d<105&&!ft05Inv(a))ftDamage(a,ft34MobPower(e,e.fieldBoss42?2.4:e.ftElite?1.5:.7),null);e.sc09CD=.9;e.phase='idle';}continue;}if(d<100&&e.sc09CD<=0){e.sc09Tell=.45;e.phase='tell';e.face=Math.atan2(a.y-e.y,a.x-e.x);continue;}if(d>76&&d<300){let angle=Math.atan2(a.y-e.y,a.x-e.x);e.face=angle;const speed=Math.min(120,e.speed||85)*ft34Speed(e);let nx=e.x+Math.cos(angle)*speed*dt,ny=e.y+Math.sin(angle)*speed*dt;if(!z.obs.some(o=>Math.hypot(nx-o.x,ny-o.y)<o.r+12)){e.x=clamp(nx,78,882);e.y=clamp(ny,174,496);e.moving=.8;e.walk=(e.walk||0)+dt*8;}else e.moving=0;}else e.moving=0;}}}
 const sc09Tick=ftTick;ftTick=function(dt){const live=ft&&state==='play'&&!ft.intro&&!ft.finishSeq;const r=sc09Tick(dt);if(live&&ft&&!ft.intro&&!ft.finishSeq)sc09Offscreen(dt);return r;};
 // Snapshot-based direct multiplayer. The host remains authoritative, each guest renders its own room.
-const SC09_PROTO=10;
+const SC09_PROTO=11;
 function sc09PlainActor(a){const r={};for(const k of ['id','zone','x','y','face','hp','max','death','protection','inv','air','jv','sword','built','parts','levels','pose','skin','local','remote','score','kills','mobs','damage','coins','hold','progress','high','rings','raceX','raceCombo','tank','pickCombo','ft07Pending','ft07Fx','pickup39','buffs','prophecy','koX','koY','koTime','sc09RevealUntil','name33'])if(a[k]!=null)r[k]=a[k];if(a.id===0){r.air=p.jumpZ||0;r.pose={...p.anim,swing:p.slash||0,swingMax:p.slashMax||.38};}return r;}
 function sc09Snapshot(slot){if(!ft||!ft.actors[slot])return null;const f=ft,a=f.actors[slot],z=f.zones[a.zone],race=f.rule==='race'&&f.phase==='final'&&f.race?{...f.race,offset:clamp((a.raceX||0)-260,0,f.race.length-650)}:null;return {type:'state',protocol:SC09_PROTO,slot,zone:a.zone,phase:f.phase,rule:f.rule,time:f.time,elapsed:f.elapsed,paused:state==='pause',event:f.event,eventTime:f.eventTime,eventZone:f.eventZone,eventCue:f.eventCue,allianceLives:f.allianceLives,gigan:f.gigan,superBoss:f.superBoss,intro:f.intro,finishSeq:f.finishSeq,goFlash:f.goFlash,winners:f.winners,actors:f.actors.map(sc09PlainActor),colors:ftColors.slice(),race,feed:(f.feed||[]).slice(0,6),announce29:f.announce29||null,meteors:(f.meteors||[]).filter(m=>m.zone===a.zone).slice(0,20),supply:f.supply,room:{id:z.id,terrain40:z.terrain40||[],obs:z.obs,boxes:z.boxes.filter(b=>!b.dead),items:z.items.filter(b=>!b.dead),pads:z.pads.map(q=>({x:race?105+q.wx-race.offset:q.x,y:q.y,r:q.r,cd:q.cd,wx:q.wx})),smoke:(z.smoke||[]).slice(-75),rubble:(z.rubble||[]).slice(-35)},mobs:(a.zone===f.zone?enemies:z.mobs).filter(e=>e.ftMob&&e.hp>0).slice(0,20).map(sc09MobView),cue:ft08CueFor(slot)};}
 function sc09Send(q){if(q.dc?.readyState!=='open'||q.dc.bufferedAmount>65000)return;const s=sc09Snapshot(q.slot);if(!s)return;try{let data=JSON.stringify(s);if(data.length>=60000&&s.near433){s.near433=s.near433.map(z=>({...z,items:[],mobs:[]}));data=JSON.stringify(s);}if(data.length<60000)q.dc.send(data);}catch(_){} }
@@ -7725,7 +7725,7 @@ const sc09Part=ftPart;ftPart=function(a,q){const before=a.sword,r=sc09Part(a,q);
 const sc09Input=ftInput;ftInput=function(a){if(a.remote&&a.sc09RevealUntil>ft.elapsed)return {x:0,y:0,attack:false,dash:false};return sc09Input(a);};
 function sc09GuestActor(a,me){if(a.death)return;if(a.sc09RevealUntil>ft.elapsed)return;const saved=p;const v=a.pose||{};p={x:a.x,y:a.y,face:a.face||0,anim:{walk:0,move:0,speedRatio:0,yaw:a.face,scarfYaw:a.face,hurt:0,land:0,swing:0,swingMax:.38,burst:0,attackYaw:a.face,swingSign:1,...v},ftPalette:a.skin,ftCritical:ft04Critical(a),charging:false,hold:0,ready:false,spinTime:0,slash:v.swing||0,slashMax:v.swingMax||.38,heavySlash:false,inv:a.inv||0,dash:0,element:null,elementTime:0,jumpZ:a.air||0,jumpV:a.jv||0,geoGround:0,fallT:0,reach:ftStats(a).reach,cutStyle:null,dodgeWindow:0,dodgeSlashTime:0,jumpStrike:false,rainbowSlash:false};try{if(a.sword==='gigan')ft08DrawTank(a);else{ftOld.drawPlayer();ftSwordShape(a);}ft04FighterMarks(a,a.air||0);ft05Flame(a,a.air||0);}finally{p=saved;}txt('P'+(a.id+1)+(a.id===me?' YOU':''),a.x,a.y-(a.air||0)-82,ftColors[a.id],13,'center',900);}
 function sc09GuestHUD(f,me){const a=f.actors.find(b=>b.id===me);g.fillStyle='#0a1727';g.fillRect(0,0,W,148);g.fillRect(0,530,W,30);txt(f.phase==='field'?'FIELD TRIAL / '+FT_NAMES[f.zone]:FT_RULES[f.rule]||'STADIUM',18,22,'#b4e9dc',17);txt('P'+(me+1)+' YOU',18,45,ftColors[me],14);txt('HP '+Math.ceil(a.hp*10)+' / '+Math.round(a.max*10),18,66,'#e7f5ed',18);g.fillStyle='#30485b';g.fillRect(18,73,286,22);g.fillStyle=a.hp/a.max<=.25?'#ff536e':'#78e7ad';g.fillRect(18,73,286*clamp(a.hp/a.max,0,1),22);txt(a.sword?FT_SWORDS[a.sword].name:'\u901a\u5e38\u5263',18,109,'#dceafb',13);const time=Math.max(0,Math.ceil(f.time));txt(Math.floor(time/60)+':'+String(time%60).padStart(2,'0'),480,42,'#fff0c9',36,'center',900);for(const b of f.actors){txt('P'+(b.id+1)+(b.id===me?' YOU':b.remote||b.local?'':' CPU'),680,16+b.id*16,ftColors[b.id],12);txt(f.phase==='field'?FT_NAMES[b.zone]:String(ftMetric(b)),944,16+b.id*16,'#e4edf7',12,'right');}if(f.phase==='field')for(let i=0;i<9;i++){const x=576+i%3*27,y=54+Math.floor(i/3)*17;g.fillStyle=i===f.zone?'#b4e9dc':'#3a5161';g.fillRect(x,y,23,14);if(f.eventZone===i&&f.eventTime>0){g.strokeStyle='#ffd975';g.strokeRect(x-1,y-1,25,16);}for(const b of f.actors)if(b.zone===i&&!b.death)ellipse(x+4+b.id*5,y+7,2.5,2.5,ftColors[b.id]);}for(let i=0;i<POWER_KEYS.length;i++){const k=POWER_KEYS[i],x=20+i*91;txt(powerKinds[k].short,x,124,powerKinds[k].color,10);txt(String(a.levels[k]),x,141,'#f3f7ff',15);}if(f.rule==='gigan')txt('\u9023\u5408\u8ecd \u5171\u6709\u6b8b\u6a5f '+f.allianceLives+' / 20',480,75,'#a5eaff',18,'center',900);if(f.rule==='race')txt(Math.floor(a.progress||0)+' / 13500  BOOST x'+(a.raceCombo||0),480,550,'#e1f7e8',14,'center');else txt('ONLINE  /  P'+(me+1)+'  /  '+(f.paused?'PAUSE':'LIVE'),480,550,'#d4e4ef',12,'center');const copy=f.actors;try{f.actors=[a,...copy.filter(b=>b!==a)];ft07LegendHUD();}finally{f.actors=copy;}}
-function sc09GuestRender(q){if(!q?.ctx)return;const realG=g,realFT=ft,realP=p,realColors=ftColors.slice();g=q.ctx;try{g.clearRect(0,0,W,H);const snap=q.snap;if(!snap){g.fillStyle='#091322';g.fillRect(0,0,W,H);txt('WAITING FOR HOST',480,275,'#a5dce6',28,'center',900);return;}const f={...snap,actors:snap.actors.map(a=>({...a})),zones:Array.from({length:9},(_,i)=>snap.phase==='field'?ft433GuestRoom(snap,i):i===snap.zone?snap.room:{id:i,obs:[],boxes:[],items:[],pads:[],smoke:[],rubble:[],mobs:[]})};ft=f;for(let i=0;i<snap.colors.length;i++)ftColors[i]=snap.colors[i];const me=f.actors[f.slot];const dt=clamp((performance.now()-(q.received||0))/85,0,1);if(q.prev?.zone===f.zone&&q.prev.phase===f.phase)for(const a of f.actors){const b=q.prev.actors[a.id];if(b&&b.zone===a.zone&&!b.death&&!a.death&&dist(a,b)<160){a.x=b.x+(a.x-b.x)*dt;a.y=b.y+(a.y-b.y)*dt;}}if(f.race)for(const a of f.actors)a.x=105+(a.raceX||0)-f.race.offset;p={x:me.x,y:me.y,face:me.face,jumpZ:me.air||0,energy:0};drawScrollBackground();g.save();g.beginPath();g.rect(0,148,W,382);g.clip();if(f.phase==='field')ft433Translate();drawTerrainFloor();drawToysFloor();drawPowerItems();const objects=snap.room.boxes.map(b=>({y:b.y,box:b})).concat(snap.mobs.map(e=>({y:e.y,mob:e})),f.actors.filter(a=>a.zone===f.zone).map(a=>({y:a.y,a})),f.phase==='field'?snap.room.obs.map(o=>({y:o.y,cover433:o})):[]).sort((a,b)=>a.y-b.y);for(const o of objects){if(o.cover433)ft433Cover(o.cover433,ft433Field(f.zone));else if(o.box)drawToy({ftCrate:o.box});else if(o.mob){if(o.mob.ftWild)ft35DrawWild(o.mob);else oldDrawEnemy(o.mob);}else sc09GuestActor(o.a,f.slot);}ft433WorldPass=false;g.restore();for(const a of f.actors)if(a.zone===f.zone){ft06PickDraw(a);ft07SpinDraw(a);}ft06FeedDraw(f);sc09GuestHUD(f,f.slot);if(f.intro?.title&&f.intro.left>6){const all=f.actors;f.actors=[me,...all.filter(a=>a!==me)];ft06Showcase(f);f.actors=all;}else if(f.intro?.title&&f.intro.left>3)ft06Stadium(f);else if(f.intro||f.goFlash>0||f.finishSeq||f.paused||f.phase==='result'||me.death||me.sc09RevealUntil>f.elapsed){g.fillStyle='#08111bc9';g.fillRect(0,148,W,382);let msg=f.phase==='result'?(f.winners?.includes(f.slot)?'VICTORY!':'RESULT'):f.paused?'PAUSED':f.finishSeq?'FINISH!':f.intro?String(Math.max(1,Math.ceil(f.intro.left))):me.death?'倒された！':me.sc09RevealUntil>f.elapsed?'完成させた！':'GO!';ft06Outlined(msg,480,320,'#fbe9b4',msg.length>9?44:85);if(f.phase==='result')txt('\u52dd\u8005: '+(f.winners||[]).map(i=>'P'+(i+1)).join(' / '),480,380,'#dcefff',23,'center');else if(me.death)txt(me.death>=900?'\u8131\u843d':Math.ceil(me.death)+' \u79d2\u5f8c\u306b\u5fa9\u6d3b',480,382,'#c9e5ed',22,'center');else if(me.sc09RevealUntil>f.elapsed)txt(FT_SWORDS[me.sword]?.name||'',480,380,'#ffeab8',24,'center');}else if(f.time<=5&&f.time>0)ft06Outlined(String(Math.ceil(f.time)),480,220,'#ffdc91',76);const el=root.querySelector('#ftNetStatus');if(el){const stalled=performance.now()-(q.received||0)>1800;const v=stalled?'\u901a\u4fe1\u5f85\u3061...':'P'+(f.slot+1)+' / '+FT_NAMES[f.zone]+' / \u63a5\u7d9a\u4e2d';if(el.textContent!==v)el.textContent=v;}}finally{g=realG;ft=realFT;p=realP;for(let i=0;i<realColors.length;i++)ftColors[i]=realColors[i];}}
+function sc09GuestRender(q){if(!q?.ctx)return;const realG=g,realFT=ft,realP=p,realColors=ftColors.slice(),realMap=ft436Active;g=q.ctx;try{g.clearRect(0,0,W,H);const snap=q.snap;if(!snap){g.fillStyle='#091322';g.fillRect(0,0,W,H);txt('WAITING FOR HOST',480,275,'#a5dce6',28,'center',900);return;}if(snap.phase==='field')ft436Activate(snap.map436);const f={...snap,actors:snap.actors.map(a=>({...a})),zones:Array.from({length:9},(_,i)=>snap.phase==='field'?ft433GuestRoom(snap,i):i===snap.zone?snap.room:{id:i,obs:[],boxes:[],items:[],pads:[],smoke:[],rubble:[],mobs:[]})};ft=f;for(let i=0;i<snap.colors.length;i++)ftColors[i]=snap.colors[i];const me=f.actors[f.slot];const dt=clamp((performance.now()-(q.received||0))/85,0,1);if(q.prev?.zone===f.zone&&q.prev.phase===f.phase)for(const a of f.actors){const b=q.prev.actors[a.id];if(b&&b.zone===a.zone&&!b.death&&!a.death&&dist(a,b)<160){a.x=b.x+(a.x-b.x)*dt;a.y=b.y+(a.y-b.y)*dt;}}if(f.race)for(const a of f.actors)a.x=105+(a.raceX||0)-f.race.offset;p={x:me.x,y:me.y,face:me.face,jumpZ:me.air||0,energy:0};drawScrollBackground();g.save();g.beginPath();g.rect(0,148,W,382);g.clip();if(f.phase==='field')ft433Translate();drawTerrainFloor();drawToysFloor();drawPowerItems();const objects=snap.room.boxes.map(b=>({y:b.y,box:b})).concat(snap.mobs.map(e=>({y:e.y,mob:e})),f.actors.filter(a=>a.zone===f.zone).map(a=>({y:a.y,a})),f.phase==='field'?snap.room.obs.map(o=>({y:o.y,cover433:o})):[]).sort((a,b)=>a.y-b.y);for(const o of objects){if(o.cover433)ft433Cover(o.cover433,ft433Field(f.zone));else if(o.box)drawToy({ftCrate:o.box});else if(o.mob){if(o.mob.ftWild)ft35DrawWild(o.mob);else oldDrawEnemy(o.mob);}else sc09GuestActor(o.a,f.slot);}ft433WorldPass=false;g.restore();for(const a of f.actors)if(a.zone===f.zone){ft06PickDraw(a);ft07SpinDraw(a);}ft06FeedDraw(f);sc09GuestHUD(f,f.slot);if(f.intro?.title&&f.intro.left>6){const all=f.actors;f.actors=[me,...all.filter(a=>a!==me)];ft06Showcase(f);f.actors=all;}else if(f.intro?.title&&f.intro.left>3)ft06Stadium(f);else if(f.intro||f.goFlash>0||f.finishSeq||f.paused||f.phase==='result'||me.death||me.sc09RevealUntil>f.elapsed){g.fillStyle='#08111bc9';g.fillRect(0,148,W,382);let msg=f.phase==='result'?(f.winners?.includes(f.slot)?'VICTORY!':'RESULT'):f.paused?'PAUSED':f.finishSeq?'FINISH!':f.intro?String(Math.max(1,Math.ceil(f.intro.left))):me.death?'倒された！':me.sc09RevealUntil>f.elapsed?'完成させた！':'GO!';ft06Outlined(msg,480,320,'#fbe9b4',msg.length>9?44:85);if(f.phase==='result')txt('\u52dd\u8005: '+(f.winners||[]).map(i=>'P'+(i+1)).join(' / '),480,380,'#dcefff',23,'center');else if(me.death)txt(me.death>=900?'\u8131\u843d':Math.ceil(me.death)+' \u79d2\u5f8c\u306b\u5fa9\u6d3b',480,382,'#c9e5ed',22,'center');else if(me.sc09RevealUntil>f.elapsed)txt(FT_SWORDS[me.sword]?.name||'',480,380,'#ffeab8',24,'center');}else if(f.time<=5&&f.time>0)ft06Outlined(String(Math.ceil(f.time)),480,220,'#ffdc91',76);const el=root.querySelector('#ftNetStatus');if(el){const stalled=performance.now()-(q.received||0)>1800;const v=stalled?'\u901a\u4fe1\u5f85\u3061...':'P'+(f.slot+1)+' / '+FT_NAMES[f.zone]+' / \u63a5\u7d9a\u4e2d';if(el.textContent!==v)el.textContent=v;}}finally{g=realG;ft=realFT;p=realP;ft436Activate(realMap.id);for(let i=0;i<realColors.length;i++)ftColors[i]=realColors[i];}}
 const sc09Draw=draw;draw=function(){if(ftGuest?.ctx){sc09GuestRender(ftGuest);return;}return sc09Draw();};
 // Populate rooms occupied by remote players or CPUs even before the host visits them.
 const sc09OffscreenBase=sc09Offscreen;sc09Offscreen=function(dt){if(ft?.phase==='field'){for(const z of ft.zones){if(z.id===ft.zone||!ft.actors.some(a=>a.zone===z.id&&!a.death))continue;z.mobs=z.mobs.filter(e=>e.hp>0);if(!z.visited){z.visited=true;for(let i=z.mobs.length;i<2;i++){const e=ftSpawnMob(z.id);if(e){enemies=enemies.filter(b=>b!==e);z.mobs.push(e);}}}}}return sc09OffscreenBase(dt);};
@@ -9549,84 +9549,52 @@ window.__fieldTrial.stadiums=()=>Object.entries(FT431_MAPS).map(([rule,m])=>({ru
 // 4.2.33 STARFALL CONTINENT. The world is continuous; districts are simulation partitions only.
 // 4.2.34: Starfall Kingdom. Every settlement follows the same material culture and trade network.
 // 4.2.35: Kanto-inspired geography, fictional places, compacted for a five-minute field trial.
-const FT433_FIELD=Object.freeze([
- {name:'上州の山里',theme:'mountain',model:'群馬・栃木北西部',hint:'山道・温泉宿・渓谷',base:'#73905c',shade:'#536e52',edge:'#d9dfb7',accent:'#b5d6a0',obs:[[210,240,31,'rock'],[360,240,28,'shrine'],[580,240,28,'tree'],[750,245,27,'ryokan'],[220,425,30,'tree'],[405,425,30,'rock'],[650,425,29,'house'],[780,425,25,'tree']],routes:[[[115,334],[480,334],[845,334]],[[480,195],[480,475]],[[135,205],[135,465]],[[830,205],[830,465]]]},
- {name:'北野平野',theme:'plain',model:'栃木南部・群馬東部',hint:'田畑・集落・利根川沿い',base:'#a3b574',shade:'#809457',edge:'#e5e5b4',accent:'#dce8a9',obs:[[210,240,25,'farmhouse'],[360,240,27,'barn'],[650,240,25,'farmhouse'],[780,240,23,'tree'],[230,425,25,'house'],[530,425,27,'barn'],[740,425,26,'tree']],routes:[[[110,334],[480,334],[850,334]],[[480,195],[480,475]],[[135,205],[135,475]],[[850,205],[850,475]]]},
- {name:'常陸水郷',theme:'lake',model:'茨城・霞ヶ浦周辺',hint:'湖畔・水田・城下集落',base:'#9db184',shade:'#73978b',edge:'#e4e6bc',accent:'#9fced0',obs:[[200,240,26,'house'],[350,240,29,'castle'],[660,240,26,'warehouse'],[200,425,25,'farmhouse'],[470,425,26,'shrine'],[660,425,25,'tree']],routes:[[[115,334],[480,334],[825,334]],[[480,195],[480,475]],[[125,205],[125,475]],[[620,205],[620,475]]]},
- {name:'武蔵西陵',theme:'woodland',model:'秩父・奥多摩',hint:'山林・渓谷・峠の集落',base:'#688c5d',shade:'#466950',edge:'#cde0b4',accent:'#9fd0a5',obs:[[215,240,29,'rock'],[390,240,31,'tree'],[590,240,28,'shrine'],[750,240,30,'tree'],[215,425,28,'tree'],[420,425,31,'rock'],[680,425,28,'ryokan'],[790,425,25,'tree']],routes:[[[115,334],[480,334],[845,334]],[[480,195],[480,475]],[[135,200],[135,465]],[[850,205],[850,465]]]},
- {name:'武蔵宿場',theme:'suburb',model:'埼玉・川越・大宮',hint:'蔵造り商店街・駅前・住宅街',base:'#b3ad8c',shade:'#92927a',edge:'#ece0be',accent:'#d3b990',obs:[[190,240,29,'kura'],[320,240,27,'shop'],[460,240,27,'station'],[645,240,28,'house'],[780,240,25,'apartment'],[190,425,28,'kura'],[380,425,27,'house'],[650,425,28,'shop'],[790,425,28,'apartment']],routes:[[[115,334],[480,334],[845,334]],[[480,195],[480,475]],[[120,205],[120,475]],[[850,205],[850,475]]]},
- {name:'下総台地',theme:'plateau',model:'千葉北部・松戸・成田',hint:'住宅地・寺社・台地の畑',base:'#a2af81',shade:'#81936d',edge:'#e6e3be',accent:'#d7cba4',obs:[[210,240,28,'house'],[375,240,29,'temple'],[640,240,27,'station'],[780,240,24,'house'],[210,425,27,'shop'],[400,425,28,'farmhouse'],[620,425,28,'apartment'],[760,425,26,'tree']],routes:[[[115,334],[480,334],[845,334]],[[480,195],[480,475]],[[135,205],[135,475]],[[650,205],[650,475]]]},
- {name:'相模港町',theme:'harbor',model:'神奈川・小田原・横浜',hint:'城下・港・丘陵からの街道',base:'#a9a58c',shade:'#82958b',edge:'#e8dcc2',accent:'#a0c7d3',obs:[[180,240,30,'castle'],[335,240,26,'kura'],[480,240,29,'station'],[680,240,27,'warehouse'],[180,425,27,'house'],[350,425,26,'warehouse'],[610,425,25,'lighthouse'],[765,240,27,'apartment']],routes:[[[115,334],[480,334],[845,334]],[[480,195],[480,455]],[[135,205],[135,475]],[[800,205],[800,445]]]},
- {name:'星環都心',theme:'capital',model:'東京都心・江戸城・湾岸',hint:'城郭・大通り・高層街・ターミナル駅',base:'#b1afa2',shade:'#7f8b8c',edge:'#ece8db',accent:'#bdc9d0',obs:[[165,230,28,'castle'],[285,230,27,'hall'],[445,230,29,'station'],[650,230,29,'office'],[790,230,27,'office'],[175,400,27,'shop'],[350,400,28,'apartment'],[590,400,28,'warehouse'],[780,400,27,'office']],routes:[[[115,334],[480,334],[845,334]],[[480,195],[480,390]],[[135,195],[135,475]],[[850,195],[850,475]],[[275,195],[275,390]]]},
- {name:'房総岬',theme:'peninsula',model:'房総半島・九十九里',hint:'海沿いの丘・漁港・灯台',base:'#92aa7b',shade:'#718f7c',edge:'#e6e2bb',accent:'#b0d5d7',obs:[[200,240,28,'tree'],[360,240,26,'house'],[520,240,29,'temple'],[680,240,26,'lighthouse'],[210,425,26,'warehouse'],[390,425,29,'tree'],[620,425,26,'house']],routes:[[[115,334],[480,334],[760,334]],[[480,195],[480,475]],[[135,195],[135,475]],[[650,195],[650,475]]]}
-]);
-// North and west mountains, Tone-like eastbound river, Ara-like bay-bound river, eastern coast and bay.
-const FT434_RIVER=[[320,0],[410,65],[540,105],[650,165],[830,212],[1050,235],[1270,278],[1500,293],[1660,315],[1900,355],[2120,365],[2320,420],[2490,430]];
-const FT435_ARA=[[0,423],[180,395],[330,440],[540,432],[720,472],[830,500],[1030,514],[1155,525],[1300,570],[1420,650],[1460,704],[1480,770],[1510,862]];
-const FT435_LAKE={x:2100,y:180,rx:130,ry:64};
-const FT435_SEAS=[
- [[2490,0],[2410,0],[2390,135],[2340,270],[2320,420],[2390,560],[2360,720],[2280,870],[2230,1056],[2490,1056]],
- [[1030,1056],[1030,1010],[1110,984],[1140,940],[1220,913],[1220,870],[1280,835],[1390,820],[1490,840],[1550,895],[1550,960],[1610,1056]],
- [[0,1056],[0,1035],[145,1005],[260,1010],[415,980],[570,995],[735,985],[850,1010],[970,1056]]
-];
-const FT434_BRIDGES=[
- {x:650,y:165,name:'上州の渡し',angle:1.05},{x:1270,y:278,name:'北野大橋',angle:1.45},{x:1900,y:355,name:'常陸大橋',angle:1.3},
- {x:330,y:440,name:'渓谷橋',angle:1.2},{x:1155,y:525,name:'武蔵大橋',angle:1.27},{x:1460,y:704,name:'都心北橋',angle:.45}
-];
-const FT434_ROADS=[
- {width:29,points:[[0,140],[290,138],[540,140],[650,165],[820,145],[1090,145],[1270,278],[1510,175],[1710,160],[1870,180],[1940,260],[1900,355],[2060,300],[2280,275]]},
- {width:34,points:[[0,335],[210,345],[330,440],[540,340],[760,375],[830,420],[1030,465],[1155,525],[1350,490],[1520,490],[1660,470],[1930,475],[2180,495],[2330,515]]},
- {width:28,points:[[0,850],[260,860],[520,865],[760,875],[830,862],[1050,805],[1240,790],[1460,704],[1640,780],[1840,845],[2100,860],[2270,880]]},
- {width:24,points:[[650,0],[620,105],[650,165],[690,275],[720,472],[830,500],[940,610],[1050,805],[1030,910]]},
- {width:36,points:[[1190,0],[1210,145],[1270,278],[1260,410],[1155,525],[1170,660],[1240,790],[1270,825]]},
- {width:25,points:[[1900,0],[1870,180],[1900,355],[1920,490],[1840,690],[1840,845],[1900,1056]]},
- {width:23,points:[[1460,704],[1430,790],[1390,810],[1270,825]]},
- {width:18,points:[[1640,780],[1720,900],[1820,985],[1900,1056]]},
- {width:19,points:[[2280,275],[2260,370],[2330,515],[2260,650],[2200,820],[2140,1000]]}
-];
-const FT435_RAILS=[[[230,125],[540,140],[650,165],[1090,145],[1270,278],[1300,420],[1155,525],[1170,680],[1240,790],[1050,805],[700,800],[420,810]],[[1240,790],[1460,704],[1650,610],[1930,475],[1900,355],[1870,180]],[[1460,704],[1640,780],[1840,845],[1900,985]]];
-const FT434_PATCHES=[
- [120,90,620,310,'#496d4c'],[400,140,550,280,'#6c8d58'],[860,75,500,240,'#81a16c'],[1250,140,560,290,'#a9be76'],[1990,150,550,330,'#9dbb89'],
- [200,510,560,350,'#496f51'],[700,570,350,290,'#80a16c'],[1220,530,570,320,'#b5af90'],[1960,535,540,300,'#a7b98d'],
- [380,870,580,290,'#9ca393'],[1120,760,470,290,'#b4b6b2'],[1680,750,450,230,'#b3afa0'],[2000,940,450,320,'#769c68']
-];
-function ft434SegmentDistance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);}
-function ft435LineDistance(x,y,points){let d=Infinity;for(let i=1;i<points.length;i++)d=Math.min(d,ft434SegmentDistance(x,y,points[i-1],points[i]));return d;}
-function ft434RiverDistance(x,y){return Math.min(ft435LineDistance(x,y,FT434_RIVER),ft435LineDistance(x,y,FT435_ARA));}
-function ft435BridgeLocal(b,x,y){const a=b.angle||0,dx=x-b.x,dy=y-b.y;return {x:dx*Math.cos(a)+dy*Math.sin(a),y:-dx*Math.sin(a)+dy*Math.cos(a)};}
-function ft434Bridge(x,y){return FT434_BRIDGES.find(b=>{const p=ft435BridgeLocal(b,x,y);return Math.abs(p.x)<=55&&Math.abs(p.y)<=21;});}
-function ft435Inside(x,y,points){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;}
-function ft435Sea(x,y){return FT435_SEAS.some(p=>ft435Inside(x,y,p));}
-function ft435Lake(x,y){const q=FT435_LAKE;return ((x-q.x)/q.rx)**2+((y-q.y)/q.ry)**2<1;}
-function ft434Water(x,y){return ft435Sea(x,y)||ft435Lake(x,y)||(!ft434Bridge(x,y)&&ft434RiverDistance(x,y)<18);}
+// 4.2.36: the offline atlas is the actual geographic source; every match selects a different area.
+const FT436_MAPS=window.OFFLINE_FIELD_MAPS;
+if(!Array.isArray(FT436_MAPS)||!FT436_MAPS.length)throw Error('STAR CORE map pack missing');
+const FT433_FIELD=FT436_MAPS[0].zones;
+let ft436Active=FT436_MAPS[0],ft436Bag=[],ft436Last=null;
+function ft436Next(bag,last,ids,random=Math.random){
+ let q=Array.isArray(bag)?bag.filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i):[];
+ if(!q.length){q=ids.slice();for(let i=q.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}}
+ if(q.length>1&&q[0]===last){const j=q.findIndex(id=>id!==last);[q[0],q[j]]=[q[j],q[0]];}
+ return {id:q.shift()||ids[0],bag:q};
+}
+function ft436Activate(id){const map=FT436_MAPS.find(m=>m.id===id)||FT436_MAPS[0];ft436Active=map;FT_NAMES.splice(0,FT_NAMES.length,...map.zones.map(z=>z.name));return map;}
+function ft436Choose(forced){
+ if(forced&&FT436_MAPS.some(m=>m.id===forced))return ft436Activate(forced);
+ const ids=FT436_MAPS.map(m=>m.id);try{const save=JSON.parse(localStorage.getItem('starcore-field-shuffle436')||'null');if(save&&Array.isArray(save.bag)){ft436Bag=save.bag;ft436Last=save.last;}}catch{}
+ const next=ft436Next(ft436Bag,ft436Last,ids);ft436Bag=next.bag;ft436Last=next.id;try{localStorage.setItem('starcore-field-shuffle436',JSON.stringify({bag:ft436Bag,last:ft436Last}));}catch{}return ft436Activate(next.id);
+}
+const ft436Clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function ft436Wet(map,x,y){const n=ft436Clamp(Math.floor(y/8),0,131)*312+ft436Clamp(Math.floor(x/8),0,311);return !!(parseInt(map.mask[Math.floor(n/4)],16)&(1<<(n%4)));}
+function ft434Bridge(x,y,map=ft436Active){return map.bridges.find(b=>{const dx=x-b.x,dy=y-b.y,c=Math.cos(b.angle),s=Math.sin(b.angle);return Math.abs(dx*c+dy*s)<=b.half&&Math.abs(-dx*s+dy*c)<=10;});}
+function ft434Water(x,y,map=ft436Active){return ft436Wet(map,x,y)&&!ft434Bridge(x,y,map);}
 function ft434Dry(id,p){const q=ft433World(id,p);return !ft434Water(q.x,q.y);}
-function ft434WaterFactor(z,x,y,air=0){if(!z||z.id==null||air>8)return 1;const p=ft433World(z.id,{x,y});return ft434Water(p.x,p.y)?.86:1;}
+function ft436BoatAt(zone,x,y,air=0){if(air>8)return false;const q=ft433World(zone,{x,y});return ft434Water(q.x,q.y);}
+function ft434WaterFactor(z,x,y,air=0){return z&&z.id!=null&&ft436BoatAt(z.id,x,y,air)?1.14:1;}
+function ft436Terrain(id){return ft433Field(id).theme==='plain'?[{kind:'wind',x:490,y:335,rx:135,ry:45,factor:1.12}]:[];}
 
 const FT433_W=830,FT433_H=352,FT433_L=65,FT433_T=158;
-function ft433Field(id){return FT433_FIELD[id]||FT433_FIELD[4];}
-function ft433Layout(id){const out=[];for(const [x,y,r,kind] of ft433Field(id).obs){const pts=[{x,y}];for(let d=25;d<=125;d+=25)for(let j=0;j<8;j++){const t=j*Math.PI/4;pts.push({x:x+Math.cos(t)*d,y:y+Math.sin(t)*d});}const q=pts.find(q=>q.x>=135&&q.x<=825&&q.y>=195&&q.y<=470&&ft434Dry(id,q)&&[0,1,2,3].every(i=>ft434Dry(id,{x:q.x+Math.cos(i*Math.PI/2)*r*.8,y:q.y+Math.sin(i*Math.PI/2)*r*.8}))&&out.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>o.r+r+22)&&[{x:65,y:334},{x:895,y:334},{x:480,y:158},{x:480,y:510}].every(e=>Math.hypot(e.x-q.x,e.y-q.y)>r+40));if(q)out.push({...q,r,kind,field433:true});}return out;}
+function ft433Field(id){return ft436Active.zones[id]||ft436Active.zones[4];}
+function ft433Layout(id){return ft433Field(id).obs.map(([x,y,r,kind])=>({x,y,r,kind,field433:true}));}
 function ft433Clear(p,obs,pad=44){return obs.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>=o.r+pad);}
-function ft433SeedPlan(id){
- const m=ft433Field(id),obs=ft433Layout(id),out=[],grid=[],want=[];
- for(let y=195;y<=475;y+=35)for(let x=115;x<=845;x+=35)if(ft433Clear({x,y},obs,44)&&ft434Dry(id,{x,y}))grid.push({x,y});
- for(let i=0;i<Math.max(...m.routes.map(r=>r.length));i++)for(const route of m.routes)if(route[i])want.push(route[i]);
- const types=['item','box','item','pad','box','item','box','item','box','pad','item','box','item'];
- for(let i=0;i<types.length;i++){const [x,y]=want[i%want.length],target={x,y},ok=q=>ft434Dry(id,q)&&ft433Clear(q,obs,44)&&out.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>=55);
-  const q=ok(target)?target:grid.filter(ok).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!q)throw Error('Invalid field supply layout '+id);out.push({...q,kind:types[i]});
- }return out;
-}
+function ft433SeedPlan(id){return ft433Field(id).supply.map(q=>({...q}));}
 function ft433FreePoint(z,random=Math.random){
- const used=[...(z.items||[]),...(z.boxes||[]),...(z.pads||[])].filter(q=>!q.dead),ok=(q,d)=>ft434Dry(z.id,q)&&ft433Clear(q,z.obs,38)&&used.every(v=>Math.hypot(q.x-v.x,q.y-v.y)>=d);
- for(let i=0;i<48;i++){const q={x:110+random()*740,y:195+random()*280};if(ok(q,48))return q;}
- for(const d of [48,22,0])for(let y=195;y<=475;y+=35)for(let x=110;x<=850;x+=35)if(ok({x,y},d))return {x,y};return {x:110,y:335};
+ const used=[...(z.items||[]),...(z.boxes||[]),...(z.pads||[])].filter(q=>!q.dead);
+ const safe=(q,d)=>ft433Clear(q,z.obs,38)&&used.every(v=>Math.hypot(q.x-v.x,q.y-v.y)>=d);
+ let best=null;for(let i=0;i<48;i++){const q={x:110+random()*740,y:195+random()*280};if(safe(q,48)){if(ft434Dry(z.id,q))return q;best??=q;}}
+ for(const d of [48,22,0])for(let y=195;y<=475;y+=28)for(let x=110;x<=850;x+=28){const q={x,y};if(safe(q,d)){if(ft434Dry(z.id,q))return q;best??=q;}}
+ if(best)return best;for(let y=195;y<=475;y+=28)for(let x=110;x<=850;x+=28)if(ft433Clear({x,y},z.obs,25))return {x,y};return {x:110,y:335};
 }
+
 function ft433World(zone,p){return {x:zone%3*FT433_W+p.x-FT433_L,y:Math.floor(zone/3)*FT433_H+p.y-FT433_T};}
 function ft433View(zone,p){const a=ft433World(zone,p);return {x:Math.max(0,Math.min(FT433_W*3-960,a.x-480)),y:Math.max(0,Math.min(FT433_H*3-382,a.y-191))};}
 function ft433Origin(zone,v){return {x:zone%3*FT433_W-FT433_L-v.x,y:Math.floor(zone/3)*FT433_H-FT433_T+148-v.y};}
 function ft433Visible(v,margin=72){const a=[];for(let z=0;z<9;z++){const x=z%3*FT433_W-v.x,y=Math.floor(z/3)*FT433_H-v.y;if(x<960+margin&&x+FT433_W>-margin&&y<382+margin&&y+FT433_H>-margin)a.push(z);}return a;}
 function ft433CrossPoint(a,n){const e=n.dx?(n.dx<0?65:895):(n.dy<0?158:510);return {x:n.dx?e-n.dx*FT433_W:Math.max(65,Math.min(895,a.x)),y:n.dy?e-n.dy*FT433_H:Math.max(158,Math.min(510,a.y))};}
 function ft433Edge(zone,a,dx,dy){return ftNeighbors(zone).find(n=>n.dx<0&&a.x<=65.01&&dx<-.3||n.dx>0&&a.x>=894.99&&dx>.3||n.dy<0&&a.y<=158.01&&dy<-.3||n.dy>0&&a.y>=509.99&&dy>.3);}
-function ft433Seed(z){let boxes=0;for(const q of ft433SeedPlan(z.id)){if(q.kind==='item')ftItem(z,ftRand(POWER_KEYS),q.x,q.y);else if(q.kind==='box')ft06Push(z,'boxes',{id:ftId(),type:boxes++===0?'green':ft42BoxType(Math.random(),true),x:q.x,y:q.y,r:22});else z.pads.push({x:q.x,y:q.y,r:23,cd:0});}}
+function ft433Seed(z){let boxes=0;for(const q of ft433SeedPlan(z.id)){if(q.kind==='item')ftItem(z,ftRand(POWER_KEYS),q.x,q.y,{floating436:q.floating});else if(q.kind==='box')ft06Push(z,'boxes',{id:ftId(),type:boxes++===0?'green':ft42BoxType(Math.random(),true),x:q.x,y:q.y,r:22,floating436:q.floating});else z.pads.push({x:q.x,y:q.y,r:23,cd:0,floating436:q.floating});}}
 function ft433Shift(list,dx,dy,from,to,stage){
  for(const a of list){for(const k of ['x','x2','tipX'])if(Number.isFinite(a[k]))a[k]-=dx;for(const k of ['y','y2','tipY'])if(Number.isFinite(a[k]))a[k]-=dy;
   if(a.zone===from){a.zone=to;if(a.stage!=null)a.stage=stage;}if(a.sc428Return?.zone===from){a.sc428Return.zone=to;a.sc428Return.stage=stage;}
@@ -9637,7 +9605,7 @@ function ft433Cross(n){
  // Keep momentum, airborne state, attack timers, buffs, and visual effects intact.
  z.mobs=enemies.filter(e=>e.ftMob&&e.hp>0);z.visited=true;f.zone=n.id;wave=[8,5,3,1,1,2,4,11,3][n.id];
  Object.assign(p,pos);Object.assign(a,pos,{zone:n.id});scrollCam=scrollCamY=0;
- for(const list of [shots,swordWaves,elementBolts,gems,flying,particles,rings,texts,debris,slashes,ghost,dust,shockFlashes,streaks,prisms,prismLabels,hitPictures,sc429Trace,sc429Bursts])ft433Shift(list,dx,dy,from,n.id,wave);
+ for(const list of [shots,swordWaves,typeof elementBolts==='undefined'?[]:elementBolts,gems,flying,particles,rings,texts,debris,slashes,ghost,dust,shockFlashes,streaks,prisms,prismLabels,hitPictures,sc429Trace,sc429Bursts])ft433Shift(list,dx,dy,from,n.id,wave);
  if(burstField)ft433Shift([burstField],dx,dy,from,n.id,wave);
  const reg=ftWorld.regionState();reg.extra=[];reg.controls=[];reg.hazards=[];reg.cfg={...reg.cfg,mode:'none'};reg.mobCount=0;ft08Covers(next);
  enemies=next.mobs.filter(e=>e.hp>0);next.visited=true;ftSyncRivals();f.fieldCross433=(f.fieldCross433||0)+1;
@@ -9686,42 +9654,53 @@ function ft435Building(k,r){
 }
 function ft434Stroke(points,width,col){for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j];line(a[0],a[1],b[0],b[1],col,width);if(j<points.length-1)ellipse(b[0],b[1],width/2,width/2,col);}}
 function ft434Patch(x,y,rx,ry,col){g.save();g.translate(x,y);g.scale(rx,ry);const a=g.createRadialGradient(0,0,.05,0,0,1);a.addColorStop(0,col);a.addColorStop(.6,col+'e0');a.addColorStop(1,col+'00');g.fillStyle=a;g.fillRect(-1,-1,2,2);g.restore();}
+function ft436Path(points,closed=false){for(let i=0;i<points.length;i++){const q=points[i];if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);}if(closed)g.closePath();}
+function ft436DrawPolys(list,col){g.beginPath();for(const q of list)ft436Path(q,true);g.fillStyle=col;g.fill('nonzero');}
+function ft436DrawLines(list,col,width){g.beginPath();for(const q of list)ft436Path(q);g.strokeStyle=col;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.stroke();}
+const ft436BoundsCache=new WeakMap();
+function ft436Nearby(list,ox,oy,w=830,h=352,pad=35){let bounds=ft436BoundsCache.get(list);if(!bounds){bounds=list.map(q=>{let x=Infinity,y=Infinity,xx=-Infinity,yy=-Infinity;for(const p of q){x=Math.min(x,p[0]);y=Math.min(y,p[1]);xx=Math.max(xx,p[0]);yy=Math.max(yy,p[1]);}return [x,y,xx,yy];});ft436BoundsCache.set(list,bounds);}return list.filter((_,i)=>{const b=bounds[i];return b[0]<=ox+w+pad&&b[2]>=ox-pad&&b[1]<=oy+h+pad&&b[3]>=oy-pad;});}
+function ft436Land(list,col){for(const q of list){g.beginPath();ft436Path(q,true);g.fillStyle=col;g.fill();}}
+function ft436RoadSegments(map,roads){const out=[];for(const r of roads)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/9));let line=[];for(let k=0;k<=n;k++){const t=k/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];if(!ft434Water(p[0],p[1],map))line.push(p);else{if(line.length>1)out.push(line);line=[];}}if(line.length>1)out.push(line);}return out;}
+function ft436DrawBoat(x,y,face=0,parked=false){
+ g.save();g.translate(x,y);g.rotate(face||0);ellipse(0,5,25,11,'#213b4e66');
+ if(!parked){line(-25,-6,-39,-13,'#e6f9ff88',2);line(-25,6,-39,13,'#e6f9ff88',2);}
+ poly([[-22,-13],[9,-13],[27,0],[9,13],[-22,13],[-28,0]],parked?'#dec69a':'#e6e3d0','#3b5d6f',1.6);
+ poly([[-20,-9],[8,-9],[20,0],[8,9],[-20,9]],'#779ca4','#344f63',1.2);
+ g.fillStyle='#c5d5d3';g.fillRect(-10,-6,14,12);g.fillStyle='#4c6e81';g.fillRect(-9,-5,8,10);line(-22,-12,-22,12,'#c36a42',3);g.restore();
+}
+function ft436Dock(d){line(d.land[0],d.land[1],d.x,d.y,'#6a6254',14);line(d.land[0],d.land[1],d.x,d.y,'#d3bb8f',10);ft436DrawBoat(d.x+Math.cos(d.angle)*12,d.y+Math.sin(d.angle)*12,d.angle,true);}
 function ft434Geography(id){
- const ox=id%3*830,oy=Math.floor(id/3)*352;g.save();g.translate(65-ox,158-oy);g.fillStyle='#9caf84';g.fillRect(ox,oy,831,353);
- for(const [x,y,rx,ry,c] of FT434_PATCHES)if(x+rx>ox&&x-rx<ox+830&&y+ry>oy&&y-ry<oy+352)ft434Patch(x,y,rx,ry,c);
- // Contour ridges are world-space curves, not repeated screen borders.
- for(let j=0;j<11;j++){const x=60+j*52,y=45+j*52,pts=[];for(let t=0;t<=24;t++){const a=t/24*Math.PI,rx=110+j*7,ry=65+j*4;pts.push([x+Math.cos(a)*rx,y+Math.sin(a)*ry]);}ft434Stroke(pts,1.3,'#476d4666');}
- for(let j=0;j<6;j++){const pts=[];for(let t=0;t<=18;t++){const a=t/18*Math.PI;pts.push([1970+Math.cos(a)*(90+j*18),930+Math.sin(a)*(40+j*10)]);}ft434Stroke(pts,1.2,'#64885877');}
- for(let yy=Math.floor(oy/20)*20;yy<oy+352;yy+=20)for(let xx=Math.floor(ox/41)*41;xx<ox+830;xx+=41){const v=(xx*13+yy*7)%29;line(xx+v*.2,yy,xx+v*.2+5,yy-3,'#536b3f20',1);}
- for(const r of FT434_ROADS){ft434Stroke(r.points,r.width+6,'#7c887259');ft434Stroke(r.points,r.width,'#cfd0c2');ft434Stroke(r.points,r.width-6,'#a9ada3');}
- for(const r of FT435_RAILS){ft434Stroke(r,10,'#777d77');ft434Stroke(r,5,'#d0c7a5');ft434Stroke(r,2,'#555e5f');}
- // Water is drawn after roads: only authored bridge decks cover the channels.
- for(const sea of FT435_SEAS){poly(sea,'#7fadb8');ft434Stroke(sea.slice(0,-1),3,'#d1d8c2');}
- const lake=FT435_LAKE;ellipse(lake.x,lake.y,lake.rx+6,lake.ry+6,'#b6c4a7');ellipse(lake.x,lake.y,lake.rx,lake.ry,'#82b1b9');ellipse(lake.x+15,lake.y+8,lake.rx*.72,lake.ry*.6,'#79a7b3');
- for(const river of [FT434_RIVER,FT435_ARA]){ft434Stroke(river,52,'#a9bd96');ft434Stroke(river,43,'#81b1bb');ft434Stroke(river,27,'#76a6b4');}
- for(const b of FT434_BRIDGES){g.save();g.translate(b.x,b.y);g.rotate(b.angle);g.fillStyle='#777e77';g.fillRect(-55,-21,110,42);g.fillStyle='#c9cdc2';g.fillRect(-55,-17,110,34);line(-55,-20,55,-20,'#eef1dd',2.5);line(-55,20,55,20,'#eef1dd',2.5);line(-50,0,50,0,'#f0ead7',1.8);g.restore();}
+ const map=ft436Active,ox=id%3*830,oy=Math.floor(id/3)*352;g.save();g.translate(65-ox,158-oy);g.fillStyle='#7caaba';g.fillRect(ox,oy,831,353);
+ const land=ft436Nearby(map.land,ox,oy),water=ft436Nearby(map.water,ox,oy),roads=ft436Nearby(map.roads,ox,oy),rail=ft436Nearby(map.rail,ox,oy);
+ const grad=g.createLinearGradient(0,0,2490,1056);grad.addColorStop(0,'#6d966a');grad.addColorStop(.46,'#a4b785');grad.addColorStop(1,'#9eb198');ft436Land(land,grad);
+ // Terrain textures are clipped by the true land mask. Urban patches follow real settlement positions.
+ g.save();g.beginPath();for(const p of land)ft436Path(p,true);g.clip('nonzero');
+ for(const c of map.cities){const [x,y]=c.p;if(x<ox-95||x>ox+925||y<oy-75||y>oy+427)continue;const dense=['千代田区','新宿区','横浜','川崎','さいたま','千葉','宇都宮','水戸','高崎'].includes(c.name);ft434Patch(x,y,dense?115:60,dense?52:32,dense?'#c0bfb0':'#b9b394');}
+ for(let y=Math.floor(oy/26)*26;y<oy+352;y+=26)for(let x=Math.floor(ox/45)*45;x<ox+830;x+=45)if(!ft436Wet(map,x,y))line(x,y,x+5,y-3,'#57764f33',1.2);
+ const dryRoad=ft436RoadSegments(map,roads);ft436DrawLines(dryRoad,'#d9d5ba',13);ft436DrawLines(dryRoad,'#a9ae9e',8);g.restore();
+ ft436Land(water,'#7caaba');ft436DrawLines(rail,'#697b7b',3.2);ft436DrawLines(rail,'#d3d3be',.9);
+ for(const b of map.bridges)if(b.x>ox-50&&b.x<ox+880&&b.y>oy-50&&b.y<oy+402){g.save();g.translate(b.x,b.y);g.rotate(b.angle);g.fillStyle='#77847e';g.fillRect(-b.half,-10,b.half*2,20);g.fillStyle='#dedbc5';g.fillRect(-b.half,-7,b.half*2,14);line(-b.half,-9,b.half,-9,'#f5ecce',1.5);line(-b.half,9,b.half,9,'#f5ecce',1.5);g.restore();}
+ for(const d of map.docks)if(d.x>ox-55&&d.x<ox+885&&d.y>oy-55&&d.y<oy+407)ft436Dock(d);
+ for(const c of map.stations){const [x,y]=c.p;if(x<ox||x>ox+830||y<oy||y>oy+352||ft436Wet(map,x,y))continue;g.fillStyle='#e4e0c9';g.fillRect(x-4,y-4,8,8);g.strokeStyle='#47646b';g.lineWidth=1;g.strokeRect(x-4,y-4,8,8);}
  g.restore();
 }
-function ft435RiceField(id,x,y,w,h){const p=ft433World(id,{x:x+w/2,y:y+h/2});if(ft434Water(p.x,p.y))return;g.fillStyle='#729c6a88';g.fillRect(x,y,w,h);g.strokeStyle='#b0c095';g.lineWidth=2;g.strokeRect(x,y,w,h);for(let j=8;j<h;j+=11)line(x+4,y+j,x+w-4,y+j,'#b9d49a',1.7);}
-function ft433Floor(id){
- const m=ft433Field(id),t=m.theme;g.save();g.beginPath();g.rect(65,158,830.25,352.25);g.clip();ft434Geography(id);
- if(t==='plain'||t==='lake'||t==='plateau')for(const [x,y,w,h] of [[100,193,90,53],[435,200,140,60],[490,420,128,45],[110,405,76,65],[760,390,74,66]])ft435RiceField(id,x,y,w,h);
- if(t==='capital'||t==='suburb'||t==='harbor'||t==='plateau'){for(const [x,y,w,h] of [[100,205,220,75],[345,205,180,75],[560,205,270,75],[100,380,220,70],[345,380,180,70],[560,380,270,70]]){const c=ft433World(id,{x:x+w/2,y:y+h/2});if(ft434Water(c.x,c.y))continue;g.fillStyle='#c5c6bc39';g.fillRect(x,y,w,h);for(let yy=y+12;yy<y+h;yy+=17)for(let xx=x+8;xx<x+w-8;xx+=30)line(xx,yy,xx+20,yy,'#eff0df44',1.2);}}
- if(t==='capital'||t==='suburb'){for(const xx of [280,475,675]){for(let j=0;j<5;j++){const q=ft433World(id,{x:xx+j*7,y:334});if(!ft434Water(q.x,q.y))line(xx+j*7,318,xx+j*7,346,'#f7f1d6aa',3.2);}}}
- if(t==='mountain'||t==='woodland'||t==='peninsula')for(let j=0;j<45;j++){const x=82+(j*137)%795,y=168+(j*91)%330;if(ft434Dry(id,{x,y}))ellipse(x,y,9+(j%3)*3,4,'#4f784c55');}
- if(t==='harbor'||t==='peninsula'){for(const x of [130,300,430,650]){let y=0;for(let v=465;v<=505;v+=5)if(!ft434Dry(id,{x,y:v})){y=v;break;}if(y){g.fillStyle='#8c8270';g.fillRect(x-13,y-19,26,38);for(let v=y-15;v<y+16;v+=7)line(x-12,v,x+12,v,'#d2c4a4',1);}}}
- g.restore();
-}
+function ft433Floor(id){g.save();g.beginPath();g.rect(65,158,830.25,352.25);g.clip();ft434Geography(id);g.restore();}
+function ft436FloatSupports(z){if(!z)return;for(const q of [...z.items,...z.boxes,...z.pads])if(!q.dead&&!ft434Dry(z.id,q)){const r=q.r||14;ellipse(q.x,q.y+5,r+6,Math.max(5,r*.42),'#2c637777');ellipse(q.x,q.y+2,r+3,Math.max(4,r*.36),'#c9d9c388','#e2f2edaa',1);}}
+function ft436ActorBoat(a,x,y,air){if(ft?.phase==='field'&&a&&!a.death&&a.sword!=='gigan'&&ft436BoatAt(a.zone,x,y,air||0))ft436DrawBoat(x,y,a.face||0);}
+const ft436DrawPlayerBase=drawPlayer;drawPlayer=function(){if(ft?.phase==='field'&&p)ft436ActorBoat(ft.actors[0],p.x,p.y,p.jumpZ);return ft436DrawPlayerBase();};
+const ft436DrawEnemyBase=drawEnemy;drawEnemy=function(e){if(ft?.phase==='field'&&e.ftActor){const a=ft.actors[e.ftActor];ft436ActorBoat(a,e.x,e.y,a?.air);}return ft436DrawEnemyBase(e);};
+const ft436GuestActorBase=sc09GuestActor;sc09GuestActor=function(a,me){ft436ActorBoat(a,a.x,a.y,a.air);return ft436GuestActorBase(a,me);};
+const ft436TerrainDrawBase=drawTerrainFloor;drawTerrainFloor=function(){const r=ft436TerrainDrawBase();if(ft?.phase==='field')ft436FloatSupports(ft.zones[ft.zone]);return r;};
 
 let ft433WorldPass=false;
-const ft434GroundCache=[];
-function ft434Ground(id){if(ft434GroundCache[id])return ft434GroundCache[id];const canvas=document.createElement('canvas');canvas.width=830;canvas.height=352;const ctx=canvas.getContext('2d');if(!ctx)return null;const real=g;g=ctx;try{g.translate(-65,-158);ft433Floor(id);ft434GroundCache[id]=canvas;}finally{g=real;}return canvas;}
+const ft434GroundCache=[];let ft436CacheId=null,ft436MiniCache=null;
+function ft434Ground(id){if(ft436CacheId!==ft436Active.id){ft436CacheId=ft436Active.id;ft434GroundCache.length=0;ft436MiniCache=null;}if(ft434GroundCache[id])return ft434GroundCache[id];const canvas=document.createElement('canvas');canvas.width=830;canvas.height=352;const ctx=canvas.getContext('2d');if(!ctx)return null;const real=g;g=ctx;try{g.translate(-65,-158);ft433Floor(id);ft434GroundCache[id]=canvas;}finally{g=real;}return canvas;}
 function ft434DrawGround(id){const c=ft434Ground(id);if(c)g.drawImage(c,65,158);else ft433Floor(id);}
-const ft434TerrainBase=ft40TerrainFactor;ft40TerrainFactor=function(z,x,y,air=0){const wet=ft434WaterFactor(z,x,y,air);return wet<1?wet:ft434TerrainBase(z,x,y,air);};
+const ft434TerrainBase=ft40TerrainFactor;ft40TerrainFactor=function(z,x,y,air=0){const wet=ft434WaterFactor(z,x,y,air);return wet!==1?wet:ft434TerrainBase(z,x,y,air);};
 function ft433ViewNow(){return ft433View(ft.zone,p||ft.actors[ft.slot??0]);}
 function ft433Translate(){const o=ft433Origin(ft.zone,ft433ViewNow());g.translate(o.x,o.y);ft433WorldPass=true;return o;}
 function ft433NearScene(f,z){const old=f.zone;f.zone=z.id;try{
- const m=ft433Field(z.id);ft433TerrainArt(z);drawToysFloor();drawPowerItems();
+ const m=ft433Field(z.id);ft433TerrainArt(z);ft436FloatSupports(z);drawToysFloor();drawPowerItems();
  const objs=z.boxes.filter(b=>!b.dead).map(b=>({y:b.y,b})).concat((z.mobs||[]).filter(e=>e.hp>0&&e.ftMob!==false).map(e=>({y:e.y,e})),f.actors.filter(a=>!a.death&&a.zone===z.id).map(a=>({y:a.y,a})),z.obs.map(o=>({y:o.y,cover433:o}))).sort((a,b)=>a.y-b.y);
  for(const q of objs){if(q.cover433)ft433Cover(q.cover433,m);else if(q.b)drawToy({ftCrate:q.b});else if(q.e){if(q.e.ftWild)ft35DrawWild(q.e);else oldDrawEnemy(q.e);}else sc09GuestActor(q.a,f.slot??0);}
  }finally{f.zone=old;}}
@@ -9729,23 +9708,25 @@ function ft433Background(f){const v=ft433ViewNow(),ids=ft433Visible(v);g.save();
  for(const id of ids){const o=ft433Origin(id,v);g.save();g.translate(o.x,o.y);ft434DrawGround(id);g.restore();}
  for(const id of ids){if(id===f.zone)continue;const o=ft433Origin(id,v);g.save();try{g.translate(o.x,o.y);ft433NearScene(f,f.zones[id]);}finally{g.restore();}}
  }finally{g.restore();}}
-function ft433Hint(f){return ft433Field(f.zone).hint+'　｜　コンテナ '+f.zones[f.zone].boxes.filter(b=>!b.dead).length;}
-function ft433Mini(f){const x=553,y=53,w=91,h=52,v=ft433View(f.zone,p||f.actors[f.slot??0]);g.save();g.fillStyle='#0c1827';g.fillRect(x-3,y-3,w+6,h+6);
- for(let id=0;id<9;id++){g.fillStyle=ft433Field(id).base;g.fillRect(x+id%3*w/3,y+Math.floor(id/3)*h/3,w/3,h/3);}
- for(const road of FT434_ROADS.slice(0,6))for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i];line(x+a[0]/2490*w,y+a[1]/1056*h,x+b[0]/2490*w,y+b[1]/1056*h,'#e6d6acbb',1);}for(const sea of FT435_SEAS)poly(sea.map(q=>[x+q[0]/2490*w,y+q[1]/1056*h]),'#73aebf');ellipse(x+FT435_LAKE.x/2490*w,y+FT435_LAKE.y/1056*h,FT435_LAKE.rx/2490*w,FT435_LAKE.ry/1056*h,'#73c4d4');for(const river of [FT434_RIVER,FT435_ARA])for(let i=1;i<river.length;i++){const a=river[i-1],b=river[i];line(x+a[0]/2490*w,y+a[1]/1056*h,x+b[0]/2490*w,y+b[1]/1056*h,'#73c4d4',1.5);}if(f.eventTime>0&&f.eventZone!=null){g.strokeStyle='#ffdc74';g.lineWidth=1.8;g.strokeRect(x+f.eventZone%3*w/3,y+Math.floor(f.eventZone/3)*h/3,w/3-1,h/3-1);}
+function ft433Hint(f){const a=f.actors[f.slot??0],q=p||a,boat=ft436BoatAt(f.zone,q.x,q.y,q.jumpZ??a.air??0);return ft436Active.name+' / '+ft433Field(f.zone).name+'　｜　'+(boat?'船で移動中　速度 +14%':ft433Field(f.zone).hint)+'　｜　箱 '+f.zones[f.zone].boxes.filter(b=>!b.dead).length;}
+function ft436MiniImage(){if(ft436MiniCache?.id===ft436Active.id)return ft436MiniCache.canvas;const canvas=document.createElement('canvas');canvas.width=182;canvas.height=104;const ctx=canvas.getContext('2d');if(!ctx)return null;const real=g;g=ctx;try{g.scale(182/2490,104/1056);g.fillStyle='#78a7bb';g.fillRect(0,0,2490,1056);ft436Land(ft436Active.land,'#97ac7a');ft436Land(ft436Active.water,'#78a7bb');ft436DrawLines(ft436Active.roads,'#e5d9b3',9);ft436DrawLines(ft436Active.rail,'#697a77',3);for(const d of ft436Active.docks){g.fillStyle='#edf7ed';g.fillRect(d.x-9,d.y-9,18,18);}ft436MiniCache={id:ft436Active.id,canvas};}finally{g=real;}return canvas;}
+function ft433Mini(f){const x=553,y=53,w=91,h=52,v=ft433View(f.zone,p||f.actors[f.slot??0]);g.save();g.fillStyle='#0c1827';g.fillRect(x-3,y-3,w+6,h+6);const c=ft436MiniImage();if(c)g.drawImage(c,x,y,w,h);else{g.fillStyle='#94b29e';g.fillRect(x,y,w,h);}
+ if(f.eventTime>0&&f.eventZone!=null){g.strokeStyle='#ffdc74';g.lineWidth=1.8;g.strokeRect(x+f.eventZone%3*w/3,y+Math.floor(f.eventZone/3)*h/3,w/3-1,h/3-1);}
  g.strokeStyle='#f4f8ffb0';g.lineWidth=1;g.strokeRect(x+v.x/(3*FT433_W)*w,y+v.y/(3*FT433_H)*h,960/(3*FT433_W)*w,382/(3*FT433_H)*h);
- for(const a of f.actors){if(a.death)continue;const q=ft433World(a.zone,a),r=a.id===(f.slot??0)?3.1:2.2;ellipse(x+q.x/(3*FT433_W)*w,y+q.y/(3*FT433_H)*h,r,r,ftColors[a.id]);}g.restore();
-}
+ for(const a of f.actors){if(a.death)continue;const q=ft433World(a.zone,a),r=a.id===(f.slot??0)?3.1:2.2;ellipse(x+q.x/(3*FT433_W)*w,y+q.y/(3*FT433_H)*h,r,r,ftColors[a.id]);}g.restore();}
+
 const ft433PointBase=ftPoint;ftPoint=function(zone){return ft?.phase==='field'?ft433FreePoint(ft.zones[zone]):ft433PointBase(zone);};
-const ft433StartBase=ftStart;ftStart=function(opts={}){const r=ft433StartBase(opts);if(ft?.phase==='field')ft433Preload(ft);if(ft?.phase==='field')for(let id=0;id<9;id++)ft434Ground(id);return r;};
+const ft433StartBase=ftStart;ftStart=function(opts={}){if(!opts.final)ft436Choose(opts.mapId);else ft436Activate(ft436Active.id);const r=ft433StartBase(opts);if(ft?.phase==='field'){ft.map436=ft436Active.id;ft433Preload(ft);for(let id=0;id<9;id++)ft434Ground(id);ft436MiniImage();ftAnnounce(ft436Active.name+' / FIELD TRIAL',3);}return r;};
 const ft433BGBase=drawScrollBackground;drawScrollBackground=function(){return ft?.phase==='field'?ft433Background(ft):ft433BGBase();};
 const ft433HudBase=hud;hud=function(){ft433HudBase();if(ft?.phase!=='field')return;ft433Mini(ft);g.fillStyle='#0b1929';g.fillRect(0,530,960,30);txt(ft433Hint(ft),480,550,'#e4f1ed',13,'center',800);};
 const ft433GuestHUDBase=sc09GuestHUD;sc09GuestHUD=function(f,me){ft433GuestHUDBase(f,me);if(f.phase!=='field')return;ft433Mini(f);g.fillStyle='#0b1929';g.fillRect(0,530,960,30);txt(ft433Hint(f),480,550,'#e4f1ed',13,'center',800);};
-const ft433SnapshotBase=sc09Snapshot;sc09Snapshot=function(slot){const s=ft433SnapshotBase(slot);if(s?.phase!=='field')return s;const f=ft,a=f.actors[slot];s.near433=ft433Visible(ft433View(a.zone,a),80).filter(id=>id!==a.zone).map(id=>{const z=f.zones[id];return {id,obs:z.obs,terrain40:z.terrain40,items:z.items.filter(q=>!q.dead).slice(0,24),boxes:z.boxes.filter(q=>!q.dead).slice(0,12),pads:z.pads.map(q=>({x:q.x,y:q.y,r:q.r,cd:q.cd})),mobs:(id===f.zone?enemies:z.mobs).filter(e=>e.ftMob&&e.hp>0).slice(0,6).map(sc09MobView)};});return s;};
-function ft433GuestRoom(s,id){return id===s.zone?s.room:s.near433?.find(z=>z.id===id)||{id,obs:ft433Layout(id),terrain40:ft40Terrain(id),boxes:[],items:[],pads:[],mobs:[],smoke:[],rubble:[]};}
-const ft433InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft433InspectBase();if(!r||ft.phase!=='field')return r;return {...r,field433:{name:'星環地方',size:[FT433_W*3,FT433_H*3],preloaded:ft.zones.filter(z=>z.visited).length,crossings:ft.fieldCross433||0,world:ft433World(ft.zone,p),camera:ft433ViewNow(),visible:ft433Visible(ft433ViewNow()),rooms:ft.zones.map(z=>({id:z.id,obstacles:z.obs.length,items:z.items.length,boxes:z.boxes.length,pads:z.pads.length}))}};};
-window.__fieldTrial.fieldMap=()=>FT433_FIELD.map((v,id)=>({id,name:v.name,theme:v.theme,model:v.model,description:v.hint,obstacles:ft433Layout(id),initialSupply:ft433SeedPlan(id)}));
-window.__fieldTrial.geography=()=>({name:'星環地方',inspiration:'関東地方の地形・都市・交通網をモチーフにした架空の地域',regions:FT433_FIELD.map(v=>({name:v.name,model:v.model})),river:FT434_RIVER,ara:FT435_ARA,lake:FT435_LAKE,seas:FT435_SEAS,roads:FT434_ROADS,railways:FT435_RAILS,bridges:FT434_BRIDGES});
+const ft433SnapshotBase=sc09Snapshot;sc09Snapshot=function(slot){const s=ft433SnapshotBase(slot);if(s?.phase!=='field')return s;const f=ft,a=f.actors[slot];s.map436=f.map436||ft436Active.id;s.near433=ft433Visible(ft433View(a.zone,a),80).filter(id=>id!==a.zone).map(id=>{const z=f.zones[id];return {id,obs:z.obs,terrain40:z.terrain40,items:z.items.filter(q=>!q.dead).slice(0,24),boxes:z.boxes.filter(q=>!q.dead).slice(0,12),pads:z.pads.map(q=>({x:q.x,y:q.y,r:q.r,cd:q.cd})),mobs:(id===f.zone?enemies:z.mobs).filter(e=>e.ftMob&&e.hp>0).slice(0,6).map(sc09MobView)};});return s;};
+function ft433GuestRoom(s,id){return id===s.zone?s.room:s.near433?.find(z=>z.id===id)||{id,obs:ft433Layout(id),terrain40:ft436Terrain(id),boxes:[],items:[],pads:[],mobs:[],smoke:[],rubble:[]};}
+const ft433InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft433InspectBase();if(!r||ft.phase!=='field')return r;return {...r,field433:{name:ft436Active.name,mapId:ft436Active.id,docks:ft436Active.docks.length,size:[FT433_W*3,FT433_H*3],preloaded:ft.zones.filter(z=>z.visited).length,crossings:ft.fieldCross433||0,world:ft433World(ft.zone,p),camera:ft433ViewNow(),visible:ft433Visible(ft433ViewNow()),rooms:ft.zones.map(z=>({id:z.id,obstacles:z.obs.length,items:z.items.length,boxes:z.boxes.length,pads:z.pads.length}))}};};
+window.__fieldTrial.fieldMap=()=>ft436Active.zones.map((v,id)=>({id,name:v.name,theme:v.theme,model:v.model,description:v.hint,obstacles:ft433Layout(id),initialSupply:ft433SeedPlan(id)}));
+window.__fieldTrial.geography=()=>({id:ft436Active.id,name:ft436Active.name,bounds:ft436Active.bounds,land:ft436Active.land,water:ft436Active.water,roads:ft436Active.roads,railways:ft436Active.rail,bridges:ft436Active.bridges,docks:ft436Active.docks,cities:ft436Active.cities});
+window.__fieldTrial.availableMaps=()=>FT436_MAPS.map(m=>({id:m.id,name:m.name,bounds:m.bounds,docks:m.docks.length}));
+ft436Activate(FT436_MAPS[0].id);
 
 window.__fieldTrial.start=ftStart;
 
