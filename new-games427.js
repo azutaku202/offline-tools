@@ -28,9 +28,17 @@ const MOVES=Object.freeze({
  star:{wind:.31,active:.14,recover:0.46,range:165,width:55,damage:29,kind:'mid',push:42,stun:0.78},
  elbow:{wind:.15,active:.08,recover:.22,range:92,width:42,damage:12,kind:'mid',push:11,stun:.40},
  backkick:{wind:.22,active:.085,recover:.29,range:132,width:38,damage:14,kind:'mid',push:25,stun:.46},
- sweep:{wind:.26,active:.10,recover:.33,range:130,width:66,damage:12,kind:'low',push:18,stun:.48}
+ sweep:{wind:.26,active:.10,recover:.33,range:130,width:66,damage:12,kind:'low',push:18,stun:.48},
+palm:{"wind":0.16,"active":0.08,"recover":0.22,"range":118,"width":38,"damage":13,"kind":"mid","push":22,"stun":0.39,"block":0.2,"limb":3,"step":70,"spin":0},
+hammerfist:{"wind":0.25,"active":0.09,"recover":0.3,"range":113,"width":37,"damage":18,"kind":"mid","push":26,"stun":0.49,"block":0.22,"limb":5,"step":0,"spin":0,"down":0.51,"guardScale":1.45},
+spinfist:{"wind":0.23,"active":0.12,"recover":0.29,"range":128,"width":86,"damage":14,"kind":"mid","push":22,"stun":0.48,"block":0.23,"limb":5,"step":0,"spin":1,"track":true},
+drillfist:{"wind":0.17,"active":0.14,"recover":0.27,"range":145,"width":35,"damage":15,"kind":"mid","push":20,"stun":0.47,"block":0.19,"limb":3,"step":150,"spin":0},
+skykick:{"wind":0.18,"active":0.12,"recover":0.26,"range":130,"width":38,"damage":13,"kind":"mid","push":12,"stun":0.49,"block":0.2,"limb":7,"step":38,"spin":0,"launch":true,"crushLow":true},
+slide:{"wind":0.2,"active":0.12,"recover":0.3,"range":153,"width":36,"damage":12,"kind":"low","push":21,"stun":0.48,"block":0.16,"limb":7,"step":130,"spin":0,"evadeHigh":true},
+heel:{"wind":0.24,"active":0.1,"recover":0.31,"range":145,"width":64,"damage":17,"kind":"mid","push":27,"stun":0.47,"block":0.22,"limb":9,"step":0,"spin":-1,"track":true,"down":0.45},
+axe:{"wind":0.28,"active":0.1,"recover":0.34,"range":133,"width":42,"damage":18,"kind":"mid","push":31,"stun":0.53,"block":0.23,"limb":7,"step":0,"spin":0,"down":0.55,"crushLow":true}
 });
-const MOVE_NAMES={jab:'パンチ',cross:'連撃',kick:'強キック',low:'下段蹴り',upper:'打ち上げ',rush:'踏み込みパンチ',hook:'横移動狩り',throw:'投げ',star:'星拳奥義',elbow:'肘打ち',backkick:'後ろ蹴り',sweep:'足払い'};
+const MOVE_NAMES={jab:'パンチ',cross:'連撃',kick:'強キック',low:'下段蹴り',upper:'打ち上げ',rush:'踏み込みパンチ',hook:'横移動狩り',throw:'投げ',star:'星拳奥義',elbow:'肘打ち',backkick:'後ろ蹴り',sweep:'足払い',palm:"疾風掌",hammerfist:"星砕き",spinfist:"旋風裏拳",drillfist:"彗星突き",skykick:"昇天脚",slide:"地走り蹴り",heel:"反転踵落とし",axe:"流星かかと落とし"};
 const REACTION=[.55,.34,.19,.11,.055,0];
 const HK_STYLES=Object.freeze({
  balanced:{name:'RIO',speed:1,reach:1,power:1,tempo:1,guard:1,shape:1,star:'流星拳',colors:['#d6f7fb','#65c8df','#2a578b','#142a4c','#ffcc85']},
@@ -39,12 +47,12 @@ const HK_STYLES=Object.freeze({
  technique:{name:'LUNA',speed:1.04,reach:1.03,power:.95,tempo:.94,guard:1.07,shape:.97,star:'月影掌',colors:['#f0e0ff','#bb94ec','#7053ab','#322651','#b8ffef']}
 });
 const HK_BLOCK={jab:.14,cross:.19,kick:.22,low:.16,upper:.17,rush:.19,hook:.23,throw:0,star:.32,elbow:.19,backkick:.24,sweep:.15};
-function hkSpec(f,n){const m=MOVES[n];if(!m)return null;const p=HK_STYLES[f?.style]||HK_STYLES.balanced;return {...m,style:f?.style||'balanced',wind:m.wind*p.tempo,recover:m.recover*p.tempo,range:m.range*p.reach,damage:Math.max(1,Math.round(m.damage*p.power)),block:HK_BLOCK[n]*p.tempo};}
+function hkSpec(f,n){const m=MOVES[n];if(!m)return null;const p=HK_STYLES[f?.style]||HK_STYLES.balanced;return {...m,style:f?.style||'balanced',wind:m.wind*p.tempo,recover:m.recover*p.tempo,range:m.range*p.reach,damage:Math.max(1,Math.round(m.damage*p.power)),block:(m.block??HK_BLOCK[n])*p.tempo};}
 function attackSpec(f){return f.attack?.spec||hkSpec(f,f.attack?.name)}
 function hkGesture(state,dir,time){const axis=Math.abs(dir.x)>=Math.abs(dir.z)?'x':'z',v=dir[axis],key=Math.abs(v)>.74?axis+(v>0?'+':'-'):'';let dash=null;if(key&&key!==state.key){if(key===state.last&&time-state.at<=.26&&time-state.at>=.055&&state.released)dash={x:axis==='x'?Math.sign(v):0,z:axis==='z'?Math.sign(v):0};state.last=key;state.at=time;state.released=false;}if(!key&&state.key)state.released=true;state.key=key;return dash;}
 function hkRecover(f,action){if(!(f.down>0)||f.hp<=0)return false;if(action==='guard'&&f.down<.27){f.down=0;f.stun=.10;f.invuln=.10;return true}if(action==='kick'&&f.down<.23){f.down=0;f.stun=0;f.invuln=.065;f.guard=false;f.lowGuard=false;return startMove(f,'low')}return false}
 function hkHurt(f){const r=hkRig(f),q=r.shape;return [{part:'head',x:r.head.x,z:r.head.z,h:r.head.h,r:20*q},{part:'body',x:(r.hip.x+r.chest.x)/2,z:(r.hip.z+r.chest.z)/2,h:(r.hip.h+r.chest.h)/2,r:25*q},{part:'leg',x:(r.legL[1].x+r.legR[1].x)/2,z:(r.legL[1].z+r.legR[1].z)/2,h:(r.legL[1].h+r.legR[1].h)/2,r:25*q}]}
-function hkLimbIndex(n,style){return n==='cross'?5:n==='backkick'?9:n==='star'&&style==='speed'||['kick','low','hook','sweep'].includes(n)?7:3;}
+function hkLimbIndex(n,style){if(MOVES[n]?.limb)return MOVES[n].limb;return n==='cross'?5:n==='backkick'?9:n==='star'&&style==='speed'||['kick','low','hook','sweep'].includes(n)?7:3;}
 
 const hkV=(x,h,z)=>[x,h,z],hkAdd=(a,b)=>a.map((v,i)=>v+b[i]),hkSub=(a,b)=>a.map((v,i)=>v-b[i]),hkMul=(a,k)=>a.map(v=>v*k),hkDot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),hkLen=a=>Math.hypot(...a),hkUnit=(a,fb=[1,0,0])=>hkLen(a)>1e-8?hkMul(a,1/hkLen(a)):fb;
 function hkIK(origin,target,l1,l2,pole){
@@ -69,7 +77,7 @@ function hkRig(f,enemy,time=0,age=f.attack?.age||0,victory=false){
   if(f.air>0){lean=-.50;lfx=13;rfx=-12;lfy=-26;rfy=-32;lx=-8;ly=-53;rx=-20;ry=-53;}
   if(victory){lx=10;ly=-111+Math.sin(time*5)*4;rx=-13;ry=-110;lean=0;hy=0}
  }
- const track=enemy&&['hook','sweep'].includes(name)?clamp(Math.atan2(enemy.z-f.z,Math.max(30,Math.abs(enemy.x-f.x))),-.57,.57):0;
+ const track=enemy&&(['hook','sweep'].includes(name)||m?.track)?clamp(Math.atan2(enemy.z-f.z,Math.max(30,Math.abs(enemy.x-f.x))),-.57,.57):0;
  // Bring shoulder/hip rotation into depth, rather than rotating the whole sprite.
  const hip=[hx,73-hy,0],chest=hkAdd(hip,[Math.sin(lean)*34,Math.cos(lean)*34,0]),head=hkAdd(chest,[Math.sin(lean)*10,18,0]);
  const shoulder=(side)=>hkAdd(chest,[side*Math.sin(twist)*14,-2,side*Math.cos(twist)*17]);
@@ -80,7 +88,7 @@ function hkRig(f,enemy,time=0,age=f.attack?.age||0,victory=false){
  let legL=hkIK(pelvis(1),footL,47,44,[1,.08,.22]),legR=hkIK(pelvis(-1),footR,47,44,[1,.08,-.22]);
  if(name==='star'&&f.style==='speed')legL=hkIK(pelvis(1),[lfx,8-lfy,12],47,44,[1,.12,.25]);
  const knock=f.throwT>0?Math.sin(Math.PI*(1-f.throwT/.32))*.95:f.hp<=0?clamp(1-(f.down||0)/Math.max(.01,f.downMax||.01)*.7,.3,1):f.down>0?Math.min(1,(f.downMax-f.down)*12,f.down*10):0;
- const spin=name==='backkick'?Math.sin(Math.PI*clamp(age/Math.max(.01,m.wind+m.active),0,1))*.58:0;
+ const spin=m?.spin?m.spin*2*Math.PI*clamp(age/m.wind,0,1):name==='backkick'?Math.sin(Math.PI*clamp(age/Math.max(.01,m.wind+m.active),0,1))*.58:0;
  const bodyAngle=track+spin;
  const c=Math.cos(bodyAngle),ss=Math.sin(bodyAngle),kc=Math.cos(knock*1.38),ks=Math.sin(knock*1.38);
  const transform=([x,h,z])=>{const xx=knock?x*kc-(h-7)*ks:x,hh=knock?7+x*ks+(h-7)*kc:h;return [xx*c-z*ss,hh,xx*ss+z*c]};
@@ -104,12 +112,12 @@ function hkVolume(a,b,m,age=a.attack?.age||0){
  if(!m||!a.attack)return null;
  const face=a.attack.face??a.face,dx=b?(b.x-a.x)*face:0,dz=b?b.z-a.z:0,point=hkActivePoint(a,b,Math.max(m.wind,Math.min(age,m.wind+m.active)));
  if(!point)return null;
- const reach=Math.max(0,point.forward),radius=['kick','low','hook','sweep','backkick'].includes(a.attack.name)?16:14,track=point.z-a.z;
+ const reach=Math.max(0,point.forward),radius=(m.limb===7||m.limb===9||['kick','low','hook','sweep','backkick'].includes(a.attack.name))?16:14,track=point.z-a.z;
  return {face,dx,dz,x:point.x,z:point.z,h:point.h,reach,radius,track,depthRadius:Math.max(22,m.width*.76)};
 }
 function hkContact(a,b,m,age=a.attack?.age||0){
  if(!m||!inRange(a,b,m)||b.down>0||b.invuln>0)return null;
- if(m.kind==='high'&&b.lowGuard||['low','throw'].includes(m.kind)&&b.air>12)return null;
+ if(m.kind==='high'&&(b.lowGuard||attackSpec(b)?.evadeHigh&&b.attack.age<attackSpec(b).wind+attackSpec(b).active)||['low','throw'].includes(m.kind)&&b.air>12||m.kind==='low'&&attackSpec(b)?.crushLow&&b.attack.age>=attackSpec(b).wind*.45&&b.attack.age<=attackSpec(b).wind+attackSpec(b).active)return null;
  const v=hkVolume(a,b,m,age);if(!v||Math.abs(v.dz-v.track)>v.depthRadius)return null;
  const near=Math.max(8,Math.min(v.reach,v.dx)),rig=hkRig(b,a);
  const parts=[{part:'head',h:rig.head.h,r:20*rig.shape},{part:'body',h:(rig.hip.h+rig.chest.h)/2,r:25*rig.shape},{part:'leg',h:Math.max(14,(rig.legL[1].h+rig.legR[1].h)*.5),r:25*rig.shape}];
@@ -133,7 +141,7 @@ function hitResult(a,b,move){
  if((move.kind==='low'||move.kind==='throw')&&b.air>12||move.kind==='high'&&b.lowGuard)return 'miss';
  const guarded=b.guard&&(!b.stun||b.guardStun>0)&&!b.air&&move.kind!=='throw'&&(move.kind==='low'?b.lowGuard:!b.lowGuard);
  if(guarded){
-  const precise=b.tech>.055&&!b.guardStun&&!b.blockLife;b.guardMeter=clamp(b.guardMeter-(move.damage*1.65+6)*(precise?.42:1)/(HK_STYLES[b.style]||HK_STYLES.balanced).guard,0,100);if(precise){b.tech=0;b.preciseGuard=.24;a.attack.precise=true;}addStar(b,9);addStar(a,5);
+  const precise=b.tech>.055&&!b.guardStun&&!b.blockLife;b.guardMeter=clamp(b.guardMeter-(move.damage*1.65+6)*(move.guardScale||1)*(precise?.42:1)/(HK_STYLES[b.style]||HK_STYLES.balanced).guard,0,100);if(precise){b.tech=0;b.preciseGuard=.24;a.attack.precise=true;}addStar(b,9);addStar(a,5);
   if(b.guardMeter<=0){b.guard=false;b.lowGuard=false;b.guardLock=1.0;b.guardStun=0;b.stun=.75;b.hp=Math.max(0,b.hp-5);b.damageShown=5;return 'break';}
   b.hp=Math.max(0,b.hp-(a.attack.name==='star'?3:0));b.stun=precise?Math.min(.075,move.block??HK_BLOCK[a.attack.name]):move.block??HK_BLOCK[a.attack.name];b.guardStun=b.stun;b.guardWindow=b.stun+.20;b.blockLife=.20;b.x=clamp(b.x+a.attack.face*Math.min(14,move.push*.50),70,730);a.x=clamp(a.x-a.attack.face*Math.min(5,move.push*.15),70,730);return 'block';
  }
@@ -147,7 +155,7 @@ function hitResult(a,b,move){
  if(move.launch&&b.air<3){b.air=1;b.airV=340;b.airHits=0;b.stun=.84;}
  else if(airborne&&b.airHits<=3){b.airV=Math.max(b.airV,85);b.stun=Math.max(b.stun,.36);}
  else if(airborne&&b.airHits>3)b.airV=-180;
- if(['kick','throw','star','sweep'].includes(a.attack.name)&&!airborne){b.down=b.downMax=a.attack.name==='star'?.78:a.attack.name==='throw'?.72:.48;b.stun=Math.max(b.stun,b.down);}if(a.attack.name==='throw'){b.throwT=.32;b.throwFrom=b.x;b.throwTo=clamp(a.x+a.attack.face*108,70,730);b.carryLift=0;}
+ if((move.down||['kick','throw','star','sweep'].includes(a.attack.name))&&!airborne){b.down=b.downMax=move.down||(a.attack.name==='star'?.78:a.attack.name==='throw'?.72:.48);b.stun=Math.max(b.stun,b.down);}if(a.attack.name==='throw'){b.throwT=.32;b.throwFrom=b.x;b.throwTo=clamp(a.x+a.attack.face*108,70,730);b.carryLift=0;}
  if((pos<70||pos>730)&&move.damage>=13&&b.airHits<4){b.stun=Math.max(b.stun,.52);b.wallT=.4;if(airborne&&b.airHits<3){b.airV=Math.max(b.airV,125);b.x=clamp(b.x-a.attack.face*13,70,730);}}
  a.combo=chain;a.comboTarget=b;a.comboT=airborne||move.launch?1.05:.80;a.chainT=.65;
  return counter?'counter':punish?'punish':'hit';
@@ -182,10 +190,11 @@ function tickFighter(a,dt){a.stun=Math.max(0,a.stun-dt);a.comboT=Math.max(0,a.co
 }
 function selectMove(a,action,dir,guard){
  if(action==='star')return 'star';
+ const x=dir.x*a.face,z=dir.z;if(!guard&&Math.abs(x)>.35&&Math.abs(z)>.35){const key=(x>0?'F':'B')+(z<0?'U':'D');const combo={FU:['palm','skykick'],FD:['drillfist','slide'],BU:['spinfist','heel'],BD:['hammerfist','axe']}[key];if(action==='punch'||action==='kick')return combo[action==='punch'?0:1];}
  if(action==='punch'){if(guard)return 'throw';if(dir.z<-.52)return 'upper';if(dir.x*a.face>.62)return 'rush';if(dir.x*a.face<-.62)return 'elbow';if(a.attack?.name==='jab'||a.chainT>0&&a.combo===1)return 'cross';return 'jab';}
  if(action==='kick'){if(dir.z>.52)return 'low';if(dir.z<-.52)return 'sweep';if(dir.x*a.face>.62)return 'hook';if(dir.x*a.face<-.62)return 'backkick';return 'kick';}return null;
 }
-function canChain(a,name){const q=a.attack,m=attackSpec(a);return !!(q&&['hit','counter','punish'].includes(q.result)&&q.age>=m.wind+m.active*.75&&a.combo<4&&({jab:['cross','upper','kick'],cross:['kick','upper'],upper:['jab','cross','kick'],rush:['cross','upper','kick'],elbow:['cross','upper','kick'],low:['jab']}[q.name]||[]).includes(name));}
+function canChain(a,name){const q=a.attack,m=attackSpec(a);return !!(q&&['hit','counter','punish'].includes(q.result)&&q.age>=m.wind+m.active*.75&&a.combo<4&&({jab:['cross','upper','kick','palm','drillfist'],cross:['kick','upper','skykick','hammerfist'],upper:['jab','cross','kick','heel'],rush:['cross','upper','kick','palm'],elbow:['cross','upper','kick','hammerfist'],low:['jab','slide'],palm:['cross','skykick'],drillfist:['cross','upper'],skykick:['jab','kick'],spinfist:['kick'],slide:['jab']}[q.name]||[]).includes(name));}
 function tryMove(a,name){if(!MOVES[name]||a.hp<=0||a.down>0||a.air>4||name==='star'&&a.star<100)return false;if(a.stun>0||a.attack&&!canChain(a,name))return false;if(a.attack)a.attack=null;a.guard=false;a.lowGuard=false;return startMove(a,name);}
 function queueMove(a,name){if(!MOVES[name]||name==='star'&&a.star<100)return false;if(tryMove(a,name)){a.buffer=null;return true;}a.buffer={name,left:.30};return false;}
 function consumeBuffer(a){if(!a.buffer)return false;const name=a.buffer.name;if(!tryMove(a,name))return false;a.buffer=null;return true;}
@@ -205,6 +214,7 @@ function cpuDecision(b,a,tier,rng=Math.random){
  if(tier>=3&&a.attack&&mA&&a.attack.age<mA.wind&&mA.width<40&&distance<140&&rng()<.20)return {x:0,z:b.z>=a.z?1:-1,guard:false,low:false};if(distance>133){if(tier<5&&b.aiStyle==='defensive'&&distance<172&&rng()<.28)return {x:0,z:Math.sign(dz)*.45,guard:true,low:false};return {x:dir,z:Math.sign(dz)*Math.min(.65,Math.abs(dz)/36),guard:false,low:false};}
  if(rng()>[.48,.68,.84,.94,.985,1][tier])return {x:dir*.6,z:0};
  const punish=a.attack&&a.attack.age>=mA.wind+mA.active;if(punish&&tier>=4){const left=mA.wind+mA.active+mA.recover-a.attack.age,choices=['jab','cross','elbow','low','rush','upper','kick','hook'].map(n=>[n,hkSpec(b,n)]).filter(([n,m])=>m.wind<=left+.008&&distance<=m.range&&Math.abs(dz)<=m.width).sort((u,v)=>v[1].damage-u[1].damage);if(choices.length)return {name:choices[0][0],x:0,z:0};}
+ if(tier>=2&&!a.guard&&distance<=150&&Math.abs(dz)<=35&&rng()<.22){const n=a.air>8?'skykick':distance>110?'drillfist':b.style==='power'?'hammerfist':b.style==='speed'?'palm':'spinfist';return {name:n,x:0,z:0};}
  if(distance<=98&&Math.abs(dz)<=28)return {name:punish?'jab':a.lowGuard?'cross':tier>=3&&a.stun>.22?'upper':b.combo===1&&b.chainT>0?'cross':b.style==='power'?'elbow':b.style==='speed'?'jab':rng()<.68?'jab':'upper',x:0,z:0};
  if(Math.abs(dz)<=34&&distance<=142)return {name:a.guard?'low':tier>=3&&rng()<.25?'sweep':'kick',x:0,z:0};
  return {name:'hook',x:0,z:0};
@@ -213,6 +223,14 @@ function cpuDecision(b,a,tier,rng=Math.random){
 const HK_BASE=[0,0,-.08,23,-63,13,-57,17,0,-20,0,0];
 // Hip x/y, torso angle, front/rear fist x/y, front/rear foot x/y, shoulder twist.
 const HK_KEYS={
+palm:[[-8,5,-0.25,8,-51,10,-69,15,0,-27,0,-0.28],[18,0,0.39,93,-57,15,-66,35,0,-10,0,0.43],[10,2,0.22,64,-60,13,-64,29,0,-15,0,0.21]],
+hammerfist:[[-8,4,-0.31,12,-62,-6,-109,12,0,-28,0,-0.5],[19,10,0.49,14,-49,76,-39,28,0,-13,0,0.57],[12,9,0.32,16,-52,53,-35,24,0,-18,0,0.3]],
+spinfist:[[-11,4,-0.21,9,-60,-28,-62,12,0,-25,0,-0.85],[13,0,0.27,9,-56,93,-72,30,0,-15,0,0.95],[8,0,0.14,15,-55,59,-60,24,0,-18,0,0.5]],
+drillfist:[[-15,8,-0.33,2,-55,0,-61,9,0,-29,0,-0.32],[23,1,0.49,105,-54,22,-60,39,0,-6,0,0.52],[17,4,0.31,73,-51,12,-59,32,0,-11,0,0.23]],
+skykick:[[-9,15,0.12,12,-55,6,-51,12,-24,-25,0,-0.25],[12,-12,-0.35,-9,-61,-14,-51,85,-106,-13,-12,0.45],[6,-3,-0.2,3,-54,-6,-50,63,-79,-18,-5,0.19]],
+slide:[[-12,21,0.33,8,-43,-6,-42,12,-10,-26,0,-0.2],[20,30,0.58,16,-32,-19,-35,105,-7,-17,0,0.35],[13,20,0.33,19,-41,-10,-39,77,-4,-19,0,0.13]],
+heel:[[-13,7,-0.33,7,-60,-9,-54,15,0,-18,-40,-0.6],[5,-5,0.27,-4,-60,-13,-48,12,0,94,-83,0.94],[2,2,0.17,6,-53,-5,-49,12,0,64,-48,0.45]],
+axe:[[-7,5,-0.3,9,-57,-7,-50,33,-100,-23,0,-0.25],[16,5,0.32,9,-48,-8,-43,96,-18,-13,0,0.33],[9,8,0.24,15,-46,-3,-43,72,-8,-18,0,0.18]],
  jab:[[-7,2,-.20,6,-61,12,-61,15,0,-23,0,-.12],[12,-1,.26,77,-65,16,-60,31,0,-17,0,.22],[11,0,.20,64,-64,15,-60,30,0,-17,0,.18]],
  cross:[[-11,3,-.36,17,-65,-8,-56,14,0,-27,0,-.42],[19,-2,.41,20,-60,94,-65,38,0,-9,0,.52],[15,0,.28,19,-60,70,-61,31,0,-13,0,.25]],
  kick:[[-8,7,-.33,14,-58,5,-58,11,-34,-21,0,-.20],[12,-3,-.35,-4,-55,-12,-49,102,-59,-17,0,.43],[7,2,-.24,6,-55,-7,-49,74,-39,-19,0,.20]],
@@ -338,8 +356,8 @@ function fightMount(c){
   a.guard=held.has('guard')&&!a.attack&&!a.down&&(!a.stun||a.guardStun>0)&&a.guardLock<=0&&a.air<=4;a.lowGuard=a.guard&&dir.z>.48;
   consumeBuffer(a);ai(dt);consumeBuffer(b);
   move(a,dir.x,a.lowGuard?0:dir.z,dt,225);move(b,aiDir,b.lowGuard?0:aiZ,dt,218);
-   for(const f of [a,b]){if(f.landed){f.landed=false;cue('hkLand',f,.8);}const q=f.attack;if(q&&!q.sounded&&q.age>=Math.max(0,attackSpec(f).wind-.06)){q.sounded=true;cue(q.name==='star'?'hkStarWind':['kick','hook','low','throw','sweep','backkick'].includes(q.name)?'hkHeavyWind':'hkWind',f,.65);}}
-  for(const f of [a,b])if(f.attack&&f.attack.age<attackSpec(f).wind){const n=f.attack.name,step=n==='rush'?125:n==='cross'?42:n==='star'?65:n==='backkick'?-38:0;f.x=clamp(f.x+f.attack.face*dt*step,70,730);}
+   for(const f of [a,b]){if(f.landed){f.landed=false;cue('hkLand',f,.8);}const q=f.attack;if(q&&!q.sounded&&q.age>=Math.max(0,attackSpec(f).wind-.06)){q.sounded=true;cue(q.name==='star'?'hkStarWind':(attackSpec(f).limb===7||attackSpec(f).limb===9||['kick','hook','low','throw','sweep','backkick'].includes(q.name))?'hkHeavyWind':'hkWind',f,.65);}}
+  for(const f of [a,b])if(f.attack&&f.attack.age<attackSpec(f).wind){const n=f.attack.name,step=attackSpec(f).step??(n==='rush'?125:n==='cross'?42:n==='star'?65:n==='backkick'?-38:0);f.x=clamp(f.x+f.attack.face*dt*step,70,730);}
   if(Math.abs(a.z-b.z)<23&&Math.abs(a.x-b.x)<65){const sign=a.x<=b.x?1:-1,mid=clamp((a.x+b.x)/2,102.5,697.5);a.x=mid-sign*32.5;b.x=mid+sign*32.5;}
   const ev=[];stepPair(a,b,dt,ev,(steps++&1)!==0);ev.forEach(effect);if((steps&1)===0&&!practice)capture();
   if(practice){if(a.hp<=0){a.hp=100;a.hpTrail=100;a.stun=a.down=0}if(b.hp<=0){b.hp=100;b.hpTrail=100;b.stun=b.down=b.air=b.airV=0}}else if(a.hp<=0||b.hp<=0||clock<=0)beginFinish(a.hp===b.hp?-1:a.hp>b.hp?0:1,a.hp<=0||b.hp<=0);

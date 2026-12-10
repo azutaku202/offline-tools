@@ -6929,41 +6929,71 @@ const scRoadSweepBase=sweepRoadCrates;sweepRoadCrates=function(x,y,x2,y2){const 
 const scFloorDraw=drawToysFloor;drawToysFloor=function(){scFloorDraw();if(!p||cinematic||state==='title')return;if(marching){for(const e of scPatrols){if(e.hp<=0)continue;if(e.phase==='tell'){g.save();g.globalAlpha=.55;arcStroke(e.x,e.y,42,e.a-1,e.a+1,'#ffbf85',2);g.restore();}g.save();g.translate(e.x,e.y);ellipse(0,4,20,8,'#101e29aa');poly([[-19,-13],[0,-29],[19,-13],[13,7],[-13,7]],'#35444f',e.color,2);ellipse(0,-13,10,7,e.color);line(-7,-13,7,-13,'#293441',3);g.fillStyle='#101925';g.fillRect(-18,-37,36,4);g.fillStyle=e.color;g.fillRect(-18,-37,36*e.hp/e.max,4);g.restore();}}
  if(!marching&&scCP?.stage===wave&&scCP.room===round&&!practiceMode){const {x,y}=scCP;g.save();ellipse(x,y,26,12,'#2a4a43');arcStroke(x,y,23,0,TAU,'#b5ebca',2);line(x,y,x,y-38,'#e7d5a0',3);poly([[x,y-38],[x+22,y-31],[x,y-22]],'#f5d18a','#ffe9bd',1);txt('補給',x,y-43,'#ffe3a8',12,'center');g.restore();}};
 // Deliberate sword arts: one dedicated command, one action, one shared cooldown.
-const scArts=[["rise","昇星斬","上昇しながら敵を打ち上げる",0.72,1.2],["crescent","天月二連","跳躍し、前後を半月状に斬る",0.82,1.4],["cross","十字燕返し","斜めに踏み込み、二方向へ交差斬り",0.6,1.2],["vault","飛燕斬り","前へ跳躍し、空中で斬る",0.78,1.2],["spiral","螺旋昇刃","上昇しながら三段の回転斬り",0.85,1.8],["meteor","流星落とし","高く跳び、着地斬り",0.82,1.7],["quake","星砕き","溜めて地面を斬り、広い衝撃を放つ",0.64,1.65],["sweep","地走り斬り","低い姿勢で滑り込み、広く薙ぎ払う",0.52,1.2],["moonfall","月影落とし","後方宙返りから前方への降下斬り",0.94,1.7],["rebound","飛星返し","横へ跳び、逆方向へ切り返す",0.78,1.35],["backflip","月返し","後方に宙返り、反転斬り",0.72,1.2],["phantom","残影突き","一度退いてから高速で踏み込む",0.68,1.4],["comet","彗星連突","高速の突きから斬り上げる",0.62,1.45],["cyclone","双輪旋風","その場で二段の回転斬り",0.68,1.6],["reverse","逆刃返し","背後を斬ってから正面へ切り返す",0.62,1.25],["pierce","流星突き","直線へ踏み込み、貫く",0.36,1.1]];
-function scCanArt(id){if(!p||state!=='play'||cinematic||p.fallT>0||p.dash>0||p.spinTime>0||p.atk>0||p.charging||p.heavyLock>0||scArt||scArtCd>0)return false;if(p.jumpZ>0||p.jumpV>0)return id==='meteor';return true;}
+const scArts=[["rise","昇星斬","上昇しながら敵を打ち上げる",0.72,1.2],["crescent","天月二連","跳躍し、前後を半月状に斬る",0.82,1.4],["cross","十字燕返し","斜めに踏み込み、二方向へ交差斬り",0.6,1.2],["vault","飛燕斬り","前へ跳躍し、空中で斬る",0.78,1.2],["spiral","螺旋昇刃","上昇しながら三段の回転斬り",0.85,1.8],["meteor","流星落とし","高く跳び、着地斬り",0.82,1.7],["quake","星砕き","溜めて地面を斬り、広い衝撃を放つ",0.64,1.65],["sweep","地走り斬り","低い姿勢で滑り込み、広く薙ぎ払う",0.52,1.2],["moonfall","月影落とし","後方宙返りから前方への降下斬り",0.94,1.7],["rebound","飛星返し","横へ跳び、逆方向へ切り返す",0.78,1.35],["backflip","月返し","後方に宙返り、反転斬り",0.72,1.2],["phantom","残影突き","一度退いてから高速で踏み込む",0.68,1.4],["comet","彗星連突","高速の突きから斬り上げる",0.62,1.45],["cyclone","双輪旋風","その場で二段の回転斬り",0.68,1.6],["reverse","逆刃返し","背後を斬ってから正面へ切り返す",0.62,1.25],["pierce","流星突き","直線へ踏み込み、貫く",0.36,1.1],["cutterflurry","カッターめった斬り","近距離で3連斬り。追加入力でファイナルカッター",0.66,0.14],["finalcutter","ファイナルカッター","上昇斬り・縦回転・着地斬り・飛刃",1.12,0.35],["windwheel","旋風車輪","移動しながら3回転、連続斬り",0.78,0.25],["skywheel","天空竜巻","上昇しながら3回転し打ち上げる",0.95,0.3],["drillblade","ドリル突進","直線に回転突進、3段突き",0.72,0.24],["hammerfall","星砕き落下斬","宙返りから地面を強打",0.92,0.3],["starfan","三日月飛刃","三方向に飛ぶ斬撃",0.52,0.24],["reversewheel","逆旋風返し","後退から反転して回転斬り",0.8,0.24]];
+const SC_ART_PLANS=Object.freeze({"rise":{"jump":475,"move":[[0,0.24,100,0]],"hits":[[0.13,18,1.28,"air",-0.12,0]],"launch":true,"spin":1},"crescent":{"jump":480,"move":[[0,0.3,150,0]],"hits":[[0.18,17,0.85,"air",-0.35,0],[0.49,22,1,"finisher",-0.3,3.141592653589793]],"flip":1},"cross":{"move":[[0,0.23,160,135],[0.23,0.44,80,-130]],"hits":[[0.16,15,0.85,"normal",-0.1,-0.55],[0.38,20,1.05,"finisher",-0.1,0.55]]},"vault":{"jump":430,"move":[[0,0.43,280,0]],"hits":[[0.29,25,1.3,"air",-0.35,0]],"flip":1},"spiral":{"jump":525,"move":[[0,0.24,95,0]],"hits":[[0.13,10,0.55,"spin",-1,0],[0.34,14,0.65,"spin",-1,0],[0.61,22,1,"air",-1,0]],"launch":true,"spin":3},"meteor":{"jump":500,"move":[[0,0.25,155,0]],"dive":0.26,"land":[35,1.65,"air",-1,0],"flip":2},"quake":{"hits":[[0.43,42,1.8,"heavy",-1,0]]},"sweep":{"move":[[0,0.3,310,0]],"hits":[[0.19,28,1.25,"heavy",-0.5,0]],"spin":1},"moonfall":{"jump":510,"move":[[0,0.26,-185,0],[0.26,0.61,265,0]],"hits":[[0.15,12,0.75,"dodge",-0.25,0]],"dive":0.49,"land":[32,1.4,"air",-0.8,0],"flip":-2},"rebound":{"jump":435,"move":[[0,0.25,35,230],[0.25,0.57,35,-220]],"hits":[[0.17,12,0.78,"air",-0.4,1.5707963267948966],[0.47,23,1.1,"finisher",-0.45,-1.5707963267948966]],"flip":1},"backflip":{"jump":410,"move":[[0,0.36,-210,0]],"hits":[[0.16,18,1.2,"dodge",-0.18,0]],"flip":-1},"phantom":{"move":[[0,0.2,-255,0],[0.2,0.46,505,0]],"hits":[[0.36,42,1.65,"heavy",0.56,0]]},"comet":{"move":[[0,0.31,350,0]],"hits":[[0.12,30,0.7,"normal",0.67,0],[0.29,20,0.65,"normal",0.65,0],[0.46,22,1.02,"finisher",-0.25,0]]},"cyclone":{"hits":[[0.12,20,0.85,"spin",-1,0],[0.4,32,1.12,"finisher",-1,0]],"spin":2},"reverse":{"move":[[0,0.18,-90,0],[0.18,0.42,135,0]],"hits":[[0.15,15,0.85,"dodge",-0.22,3.141592653589793],[0.39,24,1.05,"finisher",-0.2,0]],"spin":-1},"pierce":{"move":[[0,0.23,490,0]],"hits":[[0.13,38,1.5,"heavy",0.72,0]]},"cutterflurry":{"move":[[0,0.12,100,0]],"hits":[[0.1,15,0.6,"normal",0,-0.32],[0.27,17,0.6,"normal",0,0.32],[0.44,20,0.72,"finisher",-0.1,0]],"spin":1},"finalcutter":{"jump":480,"move":[[0,0.19,120,0],[0.4,0.62,105,0]],"hits":[[0.12,22,0.85,"air",-0.1,0]],"launch":true,"dive":0.4,"land":[40,1.5,"air",-0.65,0],"wave":true,"flip":2,"spin":1},"windwheel":{"move":[[0,0.59,210,0]],"hits":[[0.13,18,0.7,"spin",-1,0],[0.34,22,0.7,"spin",-1,0],[0.56,30,1.1,"finisher",-1,0]],"spin":3},"skywheel":{"jump":505,"move":[[0,0.35,120,0]],"hits":[[0.14,15,0.6,"spin",-1,0],[0.35,20,0.7,"spin",-1,0],[0.63,28,1.1,"air",-1,0]],"launch":true,"spin":3,"flip":1},"drillblade":{"move":[[0,0.49,365,0]],"hits":[[0.12,35,0.65,"normal",0.6,0],[0.29,38,0.65,"normal",0.6,0],[0.49,40,1.15,"finisher",0.55,0]],"spin":2},"hammerfall":{"jump":465,"dive":0.35,"land":[52,1.95,"heavy",-1,0],"flip":2},"starfan":{"fan":0.18},"reversewheel":{"move":[[0,0.2,-200,0],[0.2,0.58,230,0]],"hits":[[0.2,24,0.8,"spin",-1,3.141592653589793],[0.39,20,0.8,"spin",-1,0],[0.58,30,1.12,"finisher",-1,0]],"spin":-3}});
+let scArtPending=null,scCombo44=null;
+function scArtAllowed(){const a=ft?.actors[0];return !!(p&&state==='play'&&!cinematic&&!p.fallT&&(!ft||ft34Combat(ft)&&a&&!a.death&&!ft34Locked(a)&&!ft34Weapon(a)&&a.sword!=='gigan'));}
+function scCanArt(id){if(!scArtAllowed()||!SC_ART_PLANS[id]||p.dash>0||p.spinTime>0||p.atk>.025||p.charging||p.heavyLock>0||scArt||scArtCd>.025)return false;if(p.jumpZ>1||p.jumpV>0)return !!SC_ART_PLANS[id].dive;return true;}
 function scArtMenu(){}
-function scArtStart(id,aim=null){const def=scArts.find(a=>a[0]===id);if(!def||!scCanArt(id))return false;const [mx,my]=move();const a=Number.isFinite(aim)?aim:(Math.hypot(mx,my)>.20?Math.atan2(my,mx):p.face);p.face=a;p.anim.attackYaw=a;p.anim.swingSign=1;cancelCharge();p.buffer=0;p.needRelease=keys.has('KeyJ')||keys.has('KeyZ');const q=scArt={id,a,age:0,duration:def[3],fired:0,owner:p,stage:wave,room:round};scArtCd=def[4]+q.duration;
- if(['backflip','vault','rise','meteor','crescent','spiral','moonfall','rebound'].includes(id)&&!(p.jumpZ>0||p.jumpV>0)){jump(id==='meteor'||id==='spiral',true);const h={backflip:410,vault:430,rise:475,crescent:480,spiral:525,moonfall:510,rebound:435};if(h[id])p.jumpV=h[id];}
- p.atk=q.duration+.08;p.heavyLock=0;p.slash=0;p.cutStyle=null;label(p.x,p.y-73,def[1],scSwordTint('#d3f9ff'),.8,21);cameraKick(a,4,.004,.01);sfx('slash',{x:p.x});return true;}
+function scArtStart(id,aim=null){
+ const def=scArts.find(a=>a[0]===id),plan=SC_ART_PLANS[id];if(!def||!scCanArt(id))return false;
+ const [mx,my]=move(),a=Number.isFinite(aim)?aim:Math.hypot(mx,my)>.2?Math.atan2(my,mx):p.face;
+ p.face=a;p.anim.attackYaw=a;p.anim.swingSign=1;cancelCharge();p.buffer=0;p.needRelease=keys.has('KeyJ')||keys.has('KeyZ');
+ const q=scArt={id,a,age:0,duration:def[3],owner:p,stage:wave,room:round,zone:ft?.zone,hits:0,follow:false,landed:false,done:new Set(),plan};
+ scArtCd=q.duration+Math.min(.32,def[4]*.18);
+ if(plan.jump&&p.jumpZ<=1&&p.jumpV<=0&&ft?.actors[0]?.sword!=='leo'){if(jump(false,true))p.jumpV=plan.jump;}
+ p.jumpStrike=false;p.atk=q.duration+.04;p.heavyLock=0;p.slash=0;p.cutStyle=null;
+ label(p.x,p.y-73,def[1],scSwordTint('#d3f9ff'),.75,19);cameraKick(a,4,.004,.01);sfx('slash',{x:p.x});return true;
+}
 const scMoveBase=move;move=function(){return scArt&&scArt.owner===p?[0,0]:scMoveBase();};
-const scPressBase=press;press=function(k){if(scArt&&(attackKey(k)||dodgeKey(k)))return;return scPressBase(k);};
-function scArtStrike(q,r,m,kind='heavy',spread=1,offset=0){const a=q.a+offset;let count=0;for(const e of [...enemies]){if(e.hp<=0||e.born>0||dist(p,e)>r+e.r||Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-a)<spread)continue;if(scWorld()?.blockedSegment(p.x,p.y,e.x,e.y,4,(p.jumpZ||0)+15))continue;const hp=e.hp;hit(e,p.damage*m+1,kind==='air'?30:14,kind,a);if(e.hp<hp){count++;if(['rise','spiral'].includes(q.id)&&e.type!=='boss'&&e.hp>0){e.air=Math.max(e.air||0,55);e.duelAir=Math.max(e.duelAir||0,40);}}}
- if(marching)strikeRoadCrates(a,r,spread<-.9);else{strikeToys(a,r,spread<-.9);strikeTerrain(a,r,kind==='heavy');}p.anim.attackYaw=a;p.anim.swing=p.anim.swingMax=.24;p.anim.swingHeavy=true;p.slash=p.slashMax=.23;p.heavySlash=true;if(!marching&&p.jumpZ<=0&&['heavy','finisher'].includes(kind)&&playerCombatElement()&&!(p.playerSpecialCd>0)){playerElementCast(playerCombatElement(),a,kind==='heavy');p.playerSpecialCd=.35;}ring(p.x,p.y-(p.jumpZ||0)*.3,r*.85,scSwordTint('#d8f5ff'),.3);speedLines(p.x,p.y-(p.jumpZ||0),9,scSwordTint('#e2f6ff'),a);if(count){cameraKick(a,8,.006,.012);scVibrate('heavy');}sfx('heavy',{x:p.x});}
-function scArtTick(dt){let q=scArt;if(!q||q.owner!==p||q.stage!==wave||q.room!==round||p.fallT>0){scArt=null;return;}const old=q.age;q.age+=dt;let speed=0,side=0;
- switch(q.id){case 'pierce':speed=q.age<.22?460:0;break;case 'vault':speed=q.age<.42?245:0;break;case 'backflip':speed=q.age<.38?-205:0;break;case 'meteor':speed=q.age<.28?175:0;break;case 'crescent':speed=q.age<.30?150:0;break;case 'cross':speed=q.age<.23?155:0;side=q.age<.20?135:q.age<.43?-135:0;break;case 'spiral':speed=q.age<.24?95:0;break;case 'moonfall':speed=q.age<.26?-185:q.age<.60?255:0;break;case 'rebound':side=q.age<.25?235:q.age<.57?-210:0;break;case 'phantom':speed=q.age<.20?-245:q.age<.46?490:0;break;case 'comet':speed=q.age<.30?345:0;break;case 'reverse':speed=q.age<.18?-90:q.age<.42?125:0;break;case 'sweep':speed=q.age<.28?285:0;break;}
- if(speed||side){const dx=(Math.cos(q.a)*speed-Math.sin(q.a)*side)*dt,dy=(Math.sin(q.a)*speed+Math.cos(q.a)*side)*dt;if(marching){p.x+=dx;p.y+=dy;}else scWorld()?.moveEntity(p,dx,dy,17);clampPlayer();if(effectsLevel&&Math.floor(q.age*45)!==Math.floor(old*45))speedLines(p.x,p.y-p.jumpZ,3,scSwordTint(),q.a);}
- function once(at,fn){if(old<at&&q.age>=at)fn();}const strike=(at,r,m,k,spread,offset=0)=>once(at,()=>scArtStrike(q,r,m,k,spread,offset));
- switch(q.id){
- case 'pierce':strike(.12,p.reach+38,1.4,'heavy',.70);break;
- case 'backflip':strike(.15,p.reach+10,1.0,'dodge',-.1);break;
- case 'vault':strike(.27,p.reach+22,1.18,'air',-.4);break;
- case 'rise':strike(.12,p.reach,1.25,'air',-.1);break;
- case 'cyclone':strike(.12,p.reach+18,.75,'spin',-1);strike(.40,p.reach+28,.90,'finisher',-1);break;
- case 'meteor':once(.22,()=>{if(p.jumpZ>0||p.jumpV>0){p.jumpV=-Math.max(480,Math.abs(p.jumpV||0));airSlash();}else scArtStrike(q,AIR_RADIUS,1.5,'air',-1);});break;
- case 'crescent':strike(.18,p.reach+14,.82,'air',-.35);strike(.48,p.reach+18,.80,'finisher',-.25,Math.PI);break;
- case 'cross':strike(.16,p.reach+12,.73,'normal',-.05,-.55);strike(.36,p.reach+16,.93,'finisher',-.05,.55);break;
- case 'spiral':strike(.12,p.reach+6,.44,'spin',-1);strike(.34,p.reach+12,.48,'spin',-1);strike(.61,p.reach+18,.78,'air',-1);break;
- case 'quake':once(.20,()=>{ring(p.x,p.y,47,scSwordTint('#fff0c0'),.32);dustBurst(p.x,p.y,10,scSwordTint());});strike(.43,p.reach+33,1.60,'heavy',-1);break;
- case 'sweep':strike(.18,p.reach+21,1.10,'heavy',-.50);break;
- case 'moonfall':strike(.14,p.reach+6,.68,'dodge',-.25);once(.48,()=>{if(p.jumpZ>0)p.jumpV=-Math.max(450,Math.abs(p.jumpV||0));});strike(.70,p.reach+26,1.15,'air',-.8);break;
- case 'rebound':strike(.17,p.reach+8,.64,'air',-.40,Math.PI/2);strike(.47,p.reach+18,.96,'finisher',-.45,-Math.PI/2);break;
- case 'phantom':strike(.36,p.reach+36,1.50,'heavy',.56);break;
- case 'comet':strike(.12,p.reach+28,.72,'heavy',.67);strike(.39,p.reach+15,.92,'finisher',-.25);break;
- case 'reverse':strike(.15,p.reach+12,.78,'dodge',-.22,Math.PI);strike(.39,p.reach+19,.92,'finisher',-.20);break;
+const scPressBase=press;press=function(k){if(scArt&&(attackKey(k)||dodgeKey(k))){if(attackKey(k)&&scArt.id==='cutterflurry'&&!keys.has(k)){scArt.follow=true;keys.add(k);p.needRelease=true;}return;}return scPressBase(k);};
+function scArtStrike(q,r,m,kind='heavy',spread=1,offset=0){
+ const a=q.a+offset;let count=0;
+ for(const e of [...enemies]){
+  const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(e.hp<=0||e.born>0||d>r+e.r||d>10&&Math.cos(Math.atan2(dy,dx)-a)<spread)continue;
+  if(ft&&e.ftActor&&(!ft34CanHit(ft.actors[e.ftActor])||!ft05Enemy(ft.actors[0],ft.actors[e.ftActor])))continue;
+  if(playerCombatBlocked(p.x,p.y,e.x,e.y,4,(p.jumpZ||0)+15))continue;
+  const hp=e.hp,light=q.id==='cutterflurry'||q.id==='drillblade'||q.id==='comet'||q.id==='windwheel';
+  hit(e,p.damage*m+(light?.30:1),kind==='air'?20:light?3:kind==='spin'?7:14,kind,a);
+  if(e.hp<hp){count++;q.hits++;if(q.plan.launch&&e.type!=='boss'&&e.hp>0){const b=ft&&e.ftActor?ft.actors[e.ftActor]:null;if(b&&b.sword!=='gigan'){b.air=Math.max(b.air||0,18);b.jv=Math.max(b.jv||0,240);}else if(!b){e.air=Math.max(e.air||0,55);e.duelAir=Math.max(e.duelAir||0,40);}}}
  }
- if(q.age>=q.duration){scArt=null;p.atk=Math.min(p.atk,.12);}}
-const scPose=motionPose;motionPose=function(){const v=scPose();if(!scArt)return v;const q=scArt,f=clamp(q.age/q.duration,0,1);if(['backflip','vault','rise','crescent','moonfall','rebound','spiral'].includes(q.id)){v.lean+=(['backflip','moonfall'].includes(q.id)?-1:1)*Math.sin(f*TAU)*.8;v.sy*=1+.19*Math.sin(f*Math.PI);v.sx*=1-.12*Math.sin(f*Math.PI);}if(['cyclone','spiral'].includes(q.id)){v.yaw=q.a+f*TAU*2;v.fx=Math.cos(v.yaw);v.fy=Math.sin(v.yaw);}if(['pierce','phantom','comet','sweep'].includes(q.id)){v.lean+=Math.cos(q.a)*.38;v.sx*=1.19;v.sy*=.85;}return v;};
-const scRig=drawDirectionalRig;drawDirectionalRig=function(v){if(scArt&&['backflip','vault','moonfall','crescent','rebound'].includes(scArt.id)&&p.jumpZ>1){const f=clamp(scArt.age/scArt.duration,0,1);g.save();g.translate(p.x,p.y-p.jumpZ-27);g.rotate((['backflip','moonfall'].includes(scArt.id)?-1:1)*Math.min(1,f*1.24)*TAU);g.translate(-p.x,-p.y+p.jumpZ+27);try{return scRig(v);}finally{g.restore();}}return scRig(v);};
+ if(marching)strikeRoadCrates(a,r,spread<-.9);else{strikeToys(a,r,spread<-.9);strikeTerrain(a,r,kind==='heavy');}
+ p.anim.attackYaw=a;p.anim.swing=p.anim.swingMax=kind==='spin'?.18:.24;p.anim.swingHeavy=kind!=='normal';p.slash=p.slashMax=.20;p.heavySlash=kind!=='normal';
+ if(count&&q.id==='cutterflurry'){label(p.x,p.y-55,q.hits+' HIT','#fce6a0',.35,16);if(q.hits===count)label(p.x,p.y-94,'もう一度斬撃 → ファイナルカッター','#d8f9ff',.66,14);}
+ ring(p.x,p.y-(p.jumpZ||0)*.3,r*.85,scSwordTint('#d8f5ff'),.25);speedLines(p.x,p.y-(p.jumpZ||0),kind==='spin'?12:7,scSwordTint('#e2f6ff'),a);
+ if(count){cameraKick(a,kind==='spin'?4:8,.006,.012);scVibrate(kind==='normal'?'hit':'heavy');}
+ sfx(kind==='heavy'||kind==='air'?'heavy':'slash',{x:p.x,finisher:kind==='finisher',combo:q.hits%3});
+ return count;
+}
+function scArtDue(plan,from,to){const out=[];for(const [i,h] of (plan.hits||[]).entries())if(from<h[0]&&to>=h[0])out.push(i);return out;}
+function scArtTick(dt){
+ const valid=q=>q&&q.owner===p&&q.stage===wave&&q.room===round&&q.zone===ft?.zone;
+ if(scArtPending){const q=scArtPending;q.left-=dt;if(!valid(q)||!scArtAllowed()||q.left<=0)scArtPending=null;else if(scCanArt(q.id)){scArtPending=null;scArtStart(q.id,q.a);}}
+ const q=scArt;if(!q)return;
+ if(!valid(q)||!scArtAllowed()){scArt=null;return;}
+ const old=q.age,plan=q.plan;q.age+=dt;
+ for(const [from,to,speed,side] of plan.move||[]){const span=Math.max(0,Math.min(to,q.age)-Math.max(from,old));if(!span)continue;let forward=speed*span;
+ if(forward>0&&['comet','drillblade','cutterflurry'].includes(q.id)){
+  const c=Math.cos(q.a),si=Math.sin(q.a);
+  for(const e of enemies){if(e.hp<=0||e.born>0||ft&&e.ftActor&&!ft05Enemy(ft.actors[0],ft.actors[e.ftActor]))continue;
+   const x=e.x-p.x,y=e.y-p.y,ahead=x*c+y*si,lateral=Math.abs(-x*si+y*c);
+   if(ahead>=0&&ahead<p.reach+55&&lateral<(e.r||22)+18&&!playerCombatBlocked(p.x,p.y,e.x,e.y,4))forward=Math.min(forward,Math.max(0,ahead-Math.max(32,(e.r||22)+14)));
+  }
+ }
+ const dx=Math.cos(q.a)*forward-Math.sin(q.a)*side*span,dy=Math.sin(q.a)*forward+Math.cos(q.a)*side*span;if(marching){p.x+=dx;p.y+=dy;}else playerCombatMove(p,dx,dy,17);clampPlayer();}
+ for(const i of scArtDue(plan,old,q.age)){const [,reach,m,kind,spread,offset]=plan.hits[i];scArtStrike(q,p.reach+reach,m,kind,spread,offset);}
+ if(plan.dive&&old<plan.dive&&q.age>=plan.dive&&p.jumpZ>0){p.jumpV=-Math.max(590,Math.abs(p.jumpV||0));p.jumpStrike=false;speedLines(p.x,p.y-p.jumpZ,12,'#fef1c0',Math.PI/2);}
+ if(plan.land&&!q.landed&&q.age>=(plan.dive||.25)&&p.jumpZ<=1&&p.jumpV<=0){
+  q.landed=true;const [reach,m,k,spread,offset]=plan.land;scArtStrike(q,p.reach+reach,m,k,spread,offset);dustBurst(p.x,p.y,15,'#ffe3ad');screenPulse('#ffe3a0',.21,.48);
+  if(plan.wave)launchSwordWave(q.a);
+ }
+ if(plan.fan&&old<plan.fan&&q.age>=plan.fan){for(const off of [-.28,0,.28]){launchSwordWave(q.a+off);const b=swordWaves.at(-1);if(b)b.damage=Math.max(.7,p.damage*.58);}}
+ if(q.id==='cutterflurry'&&q.follow&&q.hits>0&&q.age>=.48&&p.jumpZ<=1){scArt=null;scArtCd=0;p.atk=0;p.heavyLock=0;scArtStart('finalcutter',q.a);return;}
+ if(q.age>=q.duration&&(!plan.land||q.landed||q.age>=q.duration+.60)){scArt=null;p.atk=Math.min(p.atk,.10);}
+ else p.atk=Math.max(p.atk,.06);
+}
+const scPose=motionPose;motionPose=function(){const v=scPose();const q=scArt;if(!q||q.owner!==p)return v;const f=clamp(q.age/q.duration,0,1);if(q.plan.spin){v.yaw=q.a+f*TAU*q.plan.spin;v.fx=Math.cos(v.yaw);v.fy=Math.sin(v.yaw);v.lean+=Math.sin(f*TAU*q.plan.spin)*.24;}if(q.plan.flip&&p.jumpZ>0){v.sy*=1+.10*Math.sin(f*Math.PI);v.sx*=1-.08*Math.sin(f*Math.PI);}if(q.plan.move?.some(x=>x[2]>250)){v.lean+=Math.cos(q.a)*.35;v.sx*=1.10;}return v;};
+const scRig=drawDirectionalRig;drawDirectionalRig=function(v){const q=scArt;if(q&&q.owner===p&&q.plan.flip&&p.jumpZ>1){const end=q.plan.dive?Math.min(q.duration,q.plan.dive+.22):q.duration*.86,f=clamp(q.age/end,0,1);g.save();g.translate(p.x,p.y-p.jumpZ-27);g.rotate(f*TAU*q.plan.flip);g.translate(-p.x,-p.y+p.jumpZ+27);try{return scRig(v);}finally{g.restore();}}return scRig(v);};
 // Radio fragments are authored per stage, from the fictional memory-guard network.
 const scStory=[
 ['観測員','星門の記憶が逆流しています。守衛の声が、消えた村人の声と一致します。','司令','記録を閉じるな。あの子が見つけるまでは。'],
@@ -6986,7 +7016,7 @@ function scRadioTick(dt){if(!p||practiceMode||cinematic||state!=='play')return;i
 // Apply narrative discoveries in existing dialogue without falsifying historical fact descriptions.
 for(let i=0;i<16;i++){const q=bossStories[i],a=scStory[i];if(!q)continue;const line=['リオ',i<8?'星核が守っていたのは、光だけじゃなかった。誰かの失われた記憶だ。':i<15?'勝った者の記録だけでは、ここにいた人たちのことは分からない。':'忘れないことと、時間を止めることは違う。もう、先へ進もう。'];if(q.intro?.length>=3)q.intro[1]=[a[2],a[3]];if(q.outro?.length>=4)q.outro[1]=line;}
 const scUpdateBase=update;update=function(dt){const active=p&&state==='play'&&!cinematic&&!practiceMode;const owner=p,w=wave,r=round;const before=active?roadLoot.filter(o=>!o.taken).length:0;const sideBefore=active?frontierRoad.filter(o=>!o.taken).length:0;if(active){if(scCP?.room===round&&!marching&&(Math.hypot(p.x-scCP.x,p.y-scCP.y)>105||killCount!==scCP.killCount||score!==scCP.score))scCP.shopOpen=false;if(state==='play')scPatrolTick(dt);}if(p&&state==='play'&&!cinematic){scArtCd=Math.max(0,scArtCd-dt);scArtTick(dt);}const res=scUpdateBase(dt);if(active&&p===owner&&state==='play'&&!cinematic&&w===wave&&r===round){if(marching){const collected=before-roadLoot.filter(o=>!o.taken).length;if(collected>0)scEarn(collected*2);const extra=sideBefore-frontierRoad.filter(o=>!o.taken).length;if(extra>0)scEarn(extra*2);}scRadioTick(dt);}return res;};
-const scClearBase=clearBattle;clearBattle=function(){scPatrols=[];scArt=null;scRadio=null;return scClearBase();};
+const scClearBase=clearBattle;clearBattle=function(){scPatrols=[];scArt=null;scArtPending=null;scCombo44=null;scArtCd=0;scRadio=null;return scClearBase();};
 const scObjectiveBase=roomObjective;roomObjective=function(){if(p&&!marching&&ascentEncounter?.scExplore&&state==='play')return '巡回兵は無視して進める・'+geoDirectionName(routeDir())+'の出口へ';return scObjectiveBase();};
 const scHudBase=drawRushHUD;drawRushHUD=function(){scHudBase();if(!p||state!=='play'||cinematic||practiceMode)return;g.save();g.fillStyle='#0b1929eb';g.fillRect(12,153,171,27);txt('残機 '+scLives+'　◆ '+scGold()+' G',22,172,'#ffe5a8',16,'left',800);if(scArtCd>0){g.fillStyle='#102434';g.fillRect(17,182,128,4);g.fillStyle='#88c8df';g.fillRect(17,182,128*(1-clamp(scArtCd/2.52,0,1)),4);}if(scRadio){const wide=touchMode?520:550,x=(W-wide)/2,ry=(p.y-scrollCamY)<245?456:154;g.fillStyle='#101b2ee8';g.fillRect(x,ry,wide,51);g.strokeStyle='#718f9d';g.lineWidth=1;g.strokeRect(x,ry,wide,51);txt('通信 / '+scRadio.who,x+10,ry+16,'#dfcba1',12);let t=scRadio.text;g.font='700 14px system-ui';if(g.measureText(t).width>wide-22){let k=t.length;while(k>1&&g.measureText(t.slice(0,k)).width>wide-22)k--;txt(t.slice(0,k),x+10,ry+31,'#eef5e9',14);txt(t.slice(k),x+10,ry+46,'#eef5e9',13);}else txt(t,x+10,ry+37,'#eef5e9',14);}g.restore();};
 // Both keyboard and touch use explicit, opt-in skill commands.
@@ -7000,33 +7030,66 @@ window.__starCoreExpedition={version:3,inspect:()=>({coins:scGold(),lives:scLive
 
 
 // Neutral Z sword arts: no alternate attack key or numeric selector needed.
-const scCommandMap={"UU":"rise","UD":"crescent","UL":"cross","UR":"vault","DU":"spiral","DD":"meteor","DL":"quake","DR":"sweep","LU":"moonfall","LD":"rebound","LL":"backflip","LR":"phantom","RU":"comet","RD":"cyclone","RL":"reverse","RR":"pierce"},scArrow={U:'↑',D:'↓',L:'←',R:'→'};
+const scCommandMap={"UU":"rise","UD":"crescent","UL":"cross","UR":"vault","DU":"spiral","DD":"meteor","DL":"quake","DR":"sweep","LU":"moonfall","LD":"rebound","LL":"backflip","LR":"phantom","RU":"comet","RD":"cyclone","RL":"reverse","RR":"pierce","9":"windwheel","7":"skywheel","3":"drillblade","1":"hammerfall","R9":"cutterflurry","D3":"finalcutter","U7":"starfan","L1":"reversewheel"},scArrow={U:'↑',D:'↓',L:'←',R:'→',9:'↗',7:'↖',3:'↘',1:'↙'};
 let scCommand=null;
-function scRawDirection(){let [x,y]=scMoveBase();if(Math.hypot(x,y)<.72)return null;if(Math.abs(x)>Math.abs(y)*1.15)return x>0?'R':'L';if(Math.abs(y)>Math.abs(x)*1.15)return y>0?'D':'U';return null;}
-function scCommandValid(q=scCommand){return !!(q&&p&&q.owner===p&&q.stage===wave&&q.room===round&&state==='play'&&!cinematic&&!scArt&&!p.fallT&&performance.now()<=q.deadline);}
+function scDirectionCode(x,y){if(Math.hypot(x,y)<.53)return null;if(Math.abs(x)>.30&&Math.abs(y)>.30&&Math.min(Math.abs(x),Math.abs(y))/Math.max(Math.abs(x),Math.abs(y))>.46)return y<0?x>0?'9':'7':x>0?'3':'1';return Math.abs(x)>=Math.abs(y)?x>0?'R':'L':y>0?'D':'U';}
+function scRawDirection(){return scDirectionCode(...scMoveBase());}
+function scCommandValid(q=scCommand){return !!(q&&p&&q.owner===p&&q.stage===wave&&q.room===round&&q.zone===ft?.zone&&scArtAllowed()&&!scArt&&performance.now()<=q.deadline);}
 function scCommandReady(){return scCommandValid()&&!!scCommand.selected;}
-function scCommandSample(){let q=scCommand;if(!scCommandValid(q)||!keys.has(q?.key)){scCommand=null;return;}let [x,y]=scMoveBase();if(Math.hypot(x,y)<.30){q.neutral=true;return;}if(!q.neutral)return;const d=scRawDirection();if(!d)return;q.neutral=false;if(q.selected){scCommand=null;return;}q.seq+=d;q.deadline=performance.now()+1050;if(q.seq.length===2){q.selected=scCommandMap[q.seq]||null;q.deadline=performance.now()+850;}}
+function scReadGesture(q,d,now,map=scCommandMap){
+ if(q.selected)return q.selected;
+ if(!d){q.neutral=true;q.last=null;return null;}
+ if(q.seq.length===1&&'UDLR'.includes(q.seq)&&'9731'.includes(d)&&!q.neutral&&now-q.lastAt<65&&({9:'UR',7:'UL',3:'DR',1:'DL'}[d]||'').includes(q.seq)){q.seq=d;q.last=d;q.lastAt=now;q.selected=map[d]||null;q.deadline=now+1150;return q.selected;}
+ if(d===q.last||!q.neutral&&now-q.lastAt<50)return null;
+ q.last=d;q.lastAt=now;q.neutral=false;q.seq+=d;q.deadline=now+1150;
+ if(map[q.seq])q.selected=map[q.seq];else if(q.seq.length>=2)q.invalid=true;
+ return q.selected||null;
+}
+function scCommandSample(){const q=scCommand;if(!scCommandValid(q)||!keys.has(q?.key)){scCommand=null;return;}scReadGesture(q,scRawDirection(),performance.now());if(q.invalid)scCommand=null;}
 const scNeutralPress=press,scNeutralRelease=release;
-press=function(k){if(dodgeKey(k)&&scCommand)scCommand=null;if(attackKey(k)){const neutral=Math.hypot(...scMoveBase())<.30,valid=scCanArt('pierce')&&!p?.dodgeWindow&&neutral&&!keys.has('KeyZ')&&!keys.has('KeyJ')&&!p?.needRelease;scCommand=null;const result=scNeutralPress(k);if(valid&&p.charging&&keys.has(k))scCommand={owner:p,stage:wave,room:round,key:k,aim:p.face,seq:'',neutral:true,selected:null,deadline:performance.now()+1800};return result;}const result=scNeutralPress(k);if(scCommand)scCommandSample();return result;};
-release=function(k,aborted=false){if(attackKey(k)){const q=scCommand;scCommand=null;if(!aborted&&q?.key===k&&scCommandValid(q)&&q.selected){keys.delete(k);cancelCharge();p.buffer=0;p.needRelease=false;queuedTouch=null;const ok=scArtStart(q.selected,q.aim);if(!ok)label(p.x,p.y-60,'剣技：再使用待ち','#c4dce6',.45,14);return;}return scNeutralRelease(k,aborted);}const result=scNeutralRelease(k,aborted);if(scCommand)scCommandSample();return result;};
+press=function(k){
+ if(dodgeKey(k)&&scCommand)scCommand=null;
+ if(attackKey(k)){
+  if(keys.has(k))return;
+  const valid=scArtAllowed()&&!p?.dodgeWindow&&!p?.dash&&!p?.spinTime&&!scArt&&!keys.has('KeyZ')&&!keys.has('KeyJ');
+  scCommand=null;const prior=scRawDirection(),result=scNeutralPress(k);
+  if(valid&&keys.has(k))scCommand={owner:p,stage:wave,room:round,zone:ft?.zone,key:k,aim:p.face,seq:'',neutral:!prior,last:prior,lastAt:performance.now(),selected:null,deadline:performance.now()+2200};
+  return result;
+ }
+ const result=scNeutralPress(k);if(scCommand)scCommandSample();return result;
+};
+release=function(k,aborted=false){
+ if(attackKey(k)){
+  const q=scCommand;scCommand=null;
+  if(!aborted&&q?.key===k&&scCommandValid(q)&&q.selected){
+   keys.delete(k);cancelCharge();p.buffer=0;p.needRelease=false;queuedTouch=null;
+   if(scArtStart(q.selected,q.aim))return;
+   if(scArtAllowed()&&!p.dash&&!p.spinTime&&(p.atk||0)<.55&&scArtCd<.65){scArtPending={...q,id:q.selected,a:q.aim,left:.7};return;}
+   // Do not eat the normal attack if a command cannot be used.
+   if(!p.atk&&!p.dash&&!p.spinTime)attack(false);else p.buffer=Math.max(p.buffer||0,.36);return;
+  }
+  if(aborted)scArtPending=null;return scNeutralRelease(k,aborted);
+ }
+ const result=scNeutralRelease(k,aborted);if(scCommand)scCommandSample();return result;
+};
 const scNeutralStick=stickSet;stickSet=function(e){scNeutralStick(e);if(scCommand)scCommandSample();};
 const scNeutralResetStick=resetStick;resetStick=function(){scNeutralResetStick();if(scCommand)scCommandSample();};
 const scNeutralReset=mobileReset;mobileReset=function(){scCommand=null;return scNeutralReset();};
 window.addEventListener('blur',()=>{scCommand=null;});
 const scNeutralHurt=hurt;hurt=function(x,y,n=1){const owner=p,hp=p?.hp;const r=scNeutralHurt(x,y,n);if(p!==owner||p?.hp<hp)scCommand=null;return r;};
-const scNeutralUpdate=update;update=function(dt){if(scCommand&&!scCommandValid())scCommand=null;if(scCommand&&state==='play'&&p?.charging===false)scCommand=null;return scNeutralUpdate(dt);};
-const scNeutralMove=move;move=function(){return scCommandReady()?[0,0]:scNeutralMove();};
+const scNeutralUpdate=update;update=function(dt){if(scCommand&&!scCommandValid())scCommand=null;if(scCommand&&state==='play')scCommandSample();return scNeutralUpdate(dt);};
+const scNeutralMove=move;move=function(){return scCommandValid()&&scCommand.seq?[0,0]:scNeutralMove();};
 // The in-game move list is a reference only; it never fires an art.
 let scArtHelpReturn='play';
-scArtMenu=function(){if(!['play','pause','title'].includes(state)||cinematic||scArt)return;scArtHelpReturn=state;const rows=Object.entries(scCommandMap).map(([cmd,id])=>{const a=scArts.find(v=>v[0]===id);return `<tr><td style="white-space:nowrap;color:#f5dfa1;font-weight:800">${[...cmd].map(v=>scArrow[v]).join('・')}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;}).join('');menu(`<div class="eyebrow">NEUTRAL Z / 剣技一覧</div><h2>剣技16種類</h2><p>① 移動入力を離して Z（J／斬撃ボタン）を押し続ける。<br>② 方向を入力 → 一度中央に戻す → もう一度方向を入力。<br>③ Zを離すと技が発動。攻撃方向はZを押した時の向き。<br>通常のタップ・長押し・移動斬り・回避斬り・ジャンプ斬りはそのまま。</p><div style="max-height:46vh;overflow:auto"><table style="width:100%;font-size:14px;text-align:left;border-spacing:5px 6px"><tr><th>方向2回</th><th>技名</th><th>動作</th></tr>${rows}</table></div><button class="primary" data-sc="help-back">戻る</button>`,'sc-arts');};
+scArtMenu=function(){if(!['play','pause','title'].includes(state)||cinematic||scArt)return;scArtHelpReturn=state;const rows=Object.entries(scCommandMap).map(([cmd,id])=>{const a=scArts.find(v=>v[0]===id);return `<tr><td style="white-space:nowrap;color:#f5dfa1;font-weight:800">${[...cmd].map(v=>scArrow[v]).join('・')}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;}).join('');menu(`<div class="eyebrow">NEUTRAL Z / 剣技一覧</div><h2>剣技24種類</h2><p>斬撃ボタン（Z／J）を押したまま方向を入力し、離すと発動。斜め1回の技もあり、違う方向なら中央に戻さず入力可能。<br>同じ方向を2回入力する場合だけ中央に戻す。<br><b>近距離で通常斬りを2回当ててさらに連打：めった斬り。めった斬り中に追加入力：ファイナルカッター。</b><br>攻撃方向はボタンを押した時の向き。通常攻撃・溜め・回避斬りは維持。</p><div style="max-height:46vh;overflow:auto"><table style="width:100%;font-size:14px;text-align:left;border-spacing:5px 6px"><tr><th>方向入力</th><th>技名</th><th>動作</th></tr>${rows}</table></div><button class="primary" data-sc="help-back">戻る</button>`,'sc-arts');};
 function scArtHelpBack(){if(scArtHelpReturn==='title'){title();return;}scMenuResume();if(scArtHelpReturn==='pause')pause();}
 root.addEventListener('click',e=>{if(e.target.closest('[data-sc="help-back"]'))scArtHelpBack();});
 const scNeutralPause=pause;pause=function(){const r=scNeutralPause();if(state==='pause'&&!panel.querySelector('[data-sc="arts"]')){const b=document.createElement('button');b.dataset.sc='arts';b.textContent='Z剣技一覧';panel.append(b);}return r;};
 const scNeutralTitle=title;title=function(){const r=scNeutralTitle();if(state==='title'&&!panel.querySelector('[data-sc="arts"]')){const b=document.createElement('button');b.dataset.sc='arts';b.textContent='Z剣技一覧';panel.append(b);}return r;};
 scSkillBtn.innerHTML='<span>技表</span><small>Zコマンド</small>';
-const scNeutralUI=syncTouchUi;syncTouchUi=function(){scNeutralUI();scSkillBtn.disabled=false;scSkillBtn.hidden=!(state==='play'&&!cinematic);if(touchMode&&scCommandValid()&&scCommand.seq){const a=scArts.find(v=>v[0]===scCommand.selected);mobileHint.textContent=a?`${a[1]}：斬撃ボタンを離す`:`${scArrow[scCommand.seq[0]]} → 中央 → 次の方向`;lastHint='__neutral_command__';}};
-const scNeutralHUD=drawRushHUD;drawRushHUD=function(){scNeutralHUD();if(!scCommandValid()||!scCommand.seq||cinematic)return;const a=scArts.find(v=>v[0]===scCommand.selected);const msg=a?`${a[1]}：Zを離す`:`${scArrow[scCommand.seq[0]]} → 中央 → 次の方向`;g.save();g.fillStyle='#0c1c2bed';g.fillRect(337,98,286,25);txt(msg,480,116,'#ffe3a0',15,'center',800);g.restore();};
-window.__starCoreNeutralZ={version:1,commands:()=>({...scCommandMap}),inspect:()=>({sequence:scCommand?.seq||'',selected:scCommand?.selected||null,active:scArt?.id||null,cooldown:scArtCd})};
+const scNeutralUI=syncTouchUi;syncTouchUi=function(){scNeutralUI();scSkillBtn.disabled=false;scSkillBtn.hidden=!(state==='play'&&!cinematic);if(touchMode&&scCommandValid()&&scCommand.seq){const a=scArts.find(v=>v[0]===scCommand.selected);mobileHint.textContent=a?`${a[1]}：斬撃ボタンを離す`:`${scArrow[scCommand.seq[0]]} → 次の方向`;lastHint='__neutral_command__';}};
+const scNeutralHUD=drawRushHUD;drawRushHUD=function(){scNeutralHUD();if(!scCommandValid()||!scCommand.seq||cinematic)return;const a=scArts.find(v=>v[0]===scCommand.selected);const msg=a?`${a[1]}：Zを離す`:`${scArrow[scCommand.seq[0]]} → 次の方向`;g.save();g.fillStyle='#0c1c2bed';g.fillRect(337,98,286,25);txt(msg,480,116,'#ffe3a0',15,'center',800);g.restore();};
+window.__starCoreNeutralZ={version:2,commands:()=>({...scCommandMap}),inspect:()=>({sequence:scCommand?.seq||'',selected:scCommand?.selected||null,active:scArt?.id||null,cooldown:scArtCd})};
 
 // FIELD TRIAL expansion: original player engine, enemy combat and audio remain intact.
 let ft=null;
@@ -8754,6 +8817,18 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   return ft43PlayerHitBase(e,n,push,kind,...args);
  };
  const ft43InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft43InspectBase();return r&&ft?{...r,windups43:ft.actors.map(a=>a.wind43||null),bounty43:ft.actors.map(a=>a.bounty43||0)}:r;};
+
+ // Ordinary hit-confirm chain: existing normal attacks remain the entrance to the new finisher.
+ let scNormalHits44=0,scNormalTrack44=false;
+ const scHit44=hit;hit=function(e,...args){const before=e.hp,r=scHit44(e,...args);if(scNormalTrack44&&e.hp<before)scNormalHits44++;return r;};
+ const scAttack44=attack;attack=function(heavy=false){
+  if(!p||!scArtAllowed()||heavy||p.atk>0||p.dash>0||p.spinTime>0||scArt){if(heavy)scCombo44=null;return scAttack44(heavy);}
+  const now=performance.now(),q=scCombo44,near=enemies.some(e=>e.hp>0&&e.born<=0&&dist(p,e)<p.reach+35&&Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-p.face)>-.2&&!playerCombatBlocked(p.x,p.y,e.x,e.y,4));
+  if(q&&q.owner===p&&q.zone===ft?.zone&&q.room===round&&q.until>=now&&q.count>=2&&near&&scArtCd<=.025){cancelCharge();if(scArtStart('cutterflurry',p.face)){scCombo44=null;return;}}
+  scNormalHits44=0;scNormalTrack44=true;let r;try{r=scAttack44(heavy);}finally{scNormalTrack44=false;}
+  scCombo44=scNormalHits44?{owner:p,zone:ft?.zone,room:round,until:now+1500,count:q&&q.owner===p&&q.zone===ft?.zone&&q.room===round&&q.until>=now?q.count+1:1}:null;return r;
+ };
+ const scHurt44=hurt;hurt=function(...args){const before=p?.hp,r=scHurt44(...args);if(p&&p.hp<before){scCombo44=null;scArtPending=null;if(scArt){scArt=null;p.atk=0;p.jumpStrike=false;}}return r;};
 
 window.__fieldTrial.start=ftStart;
 

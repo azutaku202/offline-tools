@@ -111,3 +111,5 @@ require('./hoshiken4223.cjs');
 require('./hoshiken4224.cjs');
 
 require('./combat4225.cjs');
+
+require('./combat4226.cjs');
