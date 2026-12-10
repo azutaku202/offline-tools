@@ -18,3 +18,11 @@ body.emergency33 #deskAccess32,body.emergency33 #status,body.emergency33 #offlin
 #d33result,#d33added{background:var(--soft);padding:10px 12px;border-radius:10px}
 #x463editStatus:empty,#x463goalStatus:empty,#d463calendarStatus:empty{display:none}
 @media(max-width:350px){.work463-button-grid,.work463-metrics{grid-template-columns:1fr}.work33-inline:has(#r463sort),.work33-inline:has(#d33from){flex-direction:column;align-items:stretch}}
+
+/* 4.2.65 measurement workspace */
+.m465-card{overflow-wrap:anywhere}
+.m465-chart{display:block;width:100%;max-height:230px;color:var(--ink);background:var(--soft);border-radius:12px;margin:8px 0}
+.m465-directions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.m465-directions .action{min-width:0;margin:0;padding:10px 4px;min-height:44px}
+.m465-card #m465heading{font-size:clamp(19px,5vw,28px);letter-spacing:0;line-height:1.45}
+.m465-card #m465status{min-height:0;margin-bottom:0}
