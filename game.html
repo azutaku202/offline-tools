@@ -54,7 +54,7 @@
 #starGame .sc09-desk.sc09-return .sc09-plane{transform:translate(var(--sc09-x),var(--sc09-y)) scale(1.78) rotate(var(--sc09-r));filter:brightness(.78);transition:none!important;}
 #starGame .sc09-desk.sc09-return .sc09-center{opacity:.15;}
 #starGame .screen.sc09-arrive:not(.sc09-desk) .panel{box-shadow:0 12px 50px #0006,0 0 0 1px #b0d7dd22;}
-</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
+</style><link rel="stylesheet" href="lobby.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-map-pack.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><style id="ft29-safe-layout">
 #starGame.touchMode{--ft-safe-l:max(8px,var(--sc-inset-left,env(safe-area-inset-left,0px)));--ft-safe-r:max(8px,var(--sc-inset-right,env(safe-area-inset-right,0px)));--ft-safe-t:max(6px,var(--sc-inset-top,env(safe-area-inset-top,0px)));--ft-safe-b:max(6px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 #starGame.touchMode .panel{scroll-padding:12px;padding-bottom:max(15px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));}
 @media (orientation:landscape) and (pointer:coarse){
@@ -8396,7 +8396,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft36SnapshotBase=sc09Snapshot;sc09Snapshot=function(slot){const q=ft36SnapshotBase(slot);if(q){const m=ft36Active();if(m)q.mission36={name:m.name,kind:m.kind,goal:m.goal,point:m.point,progress:{...m.progress},winner:m.winner};}return q;};
  const ft36GuestDrawBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft36GuestDrawBase(q);if(q?.ctx&&q.snap&&!q.snap.paused){const saved=g;g=q.ctx;try{ft36Draw(q.snap,q.snap.slot);}finally{g=saved;}}return r;};
  const ft36InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft36InspectBase();return r&&ft?{...r,mission36:ft.mission36?JSON.parse(JSON.stringify(ft.mission36)):null}:r;};
- const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションは6種類：流星群・レアコンテナ・金色の敵の追跡・野生の伝説剣・エリア踏破・陣地占領。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
+ const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションはオフライン12種類：流星群・レアコンテナ・金色の敵・野生の伝説剣・エリア踏破・陣地占領に加え、星貨物輸送・光門・木箱破壊・討伐・加速台・空中リング。通信対戦は従来6種類。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
 
  // FIELD TRIAL 4.2.20: one mission per distinct activity.
  const FT37_CATALOG=Object.freeze([
@@ -9733,6 +9733,105 @@ window.__fieldTrial.availableMaps=()=>[...FT436_MAPS,...FT437_CUSTOM].map(m=>({i
 window.__fieldTrial.autoStage=()=>ft438LastResult?{seed:ft438LastResult.seed,source:ft438LastResult.source,fallback:ft438LastResult.fallback,attempts:ft438LastResult.attempts,quality:ft438LastResult.quality,error:ft438LastResult.error}:null;
 const ft437Menu=ftMenu;ftMenu=function(){const r=ft437Menu();const form=panel.querySelector('.ft-form');if(form){const label=document.createElement('label'),sel=document.createElement('select');label.textContent='ステージ';sel.id='ftStage437';sel.add(new Option('毎回自動生成（推奨）',''));sel.add(new Option('保存済み・標準をランダム選択','library-random'));for(const m of [...FT436_MAPS,...FT437_CUSTOM])sel.add(new Option(m.name,m.id));const id=new URLSearchParams(location.search).get('stage');if(id&&[...FT436_MAPS,...FT437_CUSTOM].some(m=>m.id===id))sel.value=id;label.append(sel);form.append(label);const b=document.createElement('button');b.textContent='ステージ工房';b.type='button';b.onclick=()=>location.href='field-map-preview.html';panel.append(b);}return r;};
 const ft437Options=ftOptions;ftOptions=function(final=false){return {...ft437Options(final),mapId:root.querySelector('#ftStage437')?.value||undefined};};
+
+// 4.2.39: six new, distinct local missions. Use actual movement, opening, kills and pad activation.
+const FT439_EVENTS=window.OfflineFieldEvents439;
+for(const d of FT439_EVENTS.CATALOG){
+ FT_EVENTS[d.id]=d.name;FT38_COL[d.id]=d.color;
+ FT430_EVENT[d.id]={icon:d.icon,color:d.color,title:d.name,sub:d.desc,sounds:d.kind==='cargo'?[['guard',.20,.92],['gem',.20,1.12,.15]]:d.kind==='relay'||d.kind==='boost'?[['wave',.22,1.12],['full',.19,1.18,.12]]:d.kind==='air'?[['ready',.20,.95],['gem',.22,1.3,.15]]:d.kind==='hunt'?[['heavy',.24,.88],['ready',.18,1.1,.14]]:[['crate',.21,1],['gem',.19,1.2,.12]]};
+}
+function ft439Mobs(f,z){return z.id===f.zone?enemies:z.mobs;}
+function ft439Ready(f,d){
+ if(d.kind==='wood')return f.zones.reduce((n,z)=>n+z.boxes.filter(FT439_EVENTS.validWood).length,0)>=d.goal;
+ if(d.kind==='hunt')return f.zones.reduce((n,z)=>n+ft439Mobs(f,z).filter(FT439_EVENTS.validMob).length,0)>=d.goal;
+ if(d.kind==='boost')return f.zones.reduce((n,z)=>n+z.pads.length,0)>=d.goal;
+ return f.zones.every(z=>FT439_EVENTS.points(z).length>=6);
+}
+function ft439Active(f=ft){const m=f?.mission439;return f?.phase==='field'&&f.eventTime>0&&m&&m.serial===f.eventCount&&m.index===f.event&&m.winner===null?m:null;}
+function ft439Finish(a,m){
+ if(!a||!m||m.winner!==a.id||ft?.mission439!==m)return;
+ ft.mission439=null;ft36Reward(a,m);
+}
+function ft439Gain(a,kind,key=null){
+ const m=ft439Active();if(!m)return false;
+ const old=m.progress[a.id];const won=FT439_EVENTS.gain(m,a,kind,key);
+ if(won){ft439Finish(a,m);return true;}
+ if(m.progress[a.id]>old&&a.id===0){sfx('pickup',{x:a.x});ring(a.x,a.y,48,m.color,.35);}
+ return false;
+}
+const ft439NextBase=ftNextEvent;ftNextEvent=function(){
+ const f=ft;if(!f||f.opts?.network)return ft439NextBase();
+ const legacy=FT37_CATALOG.map(q=>({...q,ready:q.id!==14||ft05WildKinds().length>0}));
+ return FT439_EVENTS.select(f.time,f.event,f.usedMissions37||[],legacy,d=>ft439Ready(f,d),Math.random);
+};
+const ft439EventBase=ftEvent;ftEvent=function(i){
+ const f=ft,d=FT439_EVENTS.CATALOG.find(q=>q.id===i);if(!d)return ft439EventBase(i);
+ if(!f||f.opts?.network||f.phase!=='field'||f.eventTime>0||f.time<d.min||(f.usedMissions37||[]).includes(i)||!ft439Ready(f,d))return;
+ let m;try{m=FT439_EVENTS.build(i,f,Math.random);}catch{return;}
+ f.mission439=m;f.event=i;f.eventCount=m.serial;f.eventTime=Math.min(f.time,d.seconds);f.eventStart38=f.elapsed;f.eventSpan38=f.eventTime;f.eventRewardPulse=0;
+ f.eventZone=m.points[0]?.zone??null;f.mission36=null;f.mission33=null;f.rain42=null;f.supply=null;f.hazards29=[];f.missionText29='';
+ (f.usedMissions37??=[]).push(i);f.eventMessage=d.name+' / '+d.desc;
+ ftAnnounce(f.eventMessage,3.5);ft06Feed(f.eventMessage,6,d.color,'event');ft05SetCue(i);ft08MusicSync();sfx('start',{x:p.x});
+};
+const ft439BoxBase=ftOpenBox;ftOpenBox=function(a,b,z){
+ const m=ft439Active(),eligible=m?.kind==='wood'&&FT439_EVENTS.validWood(b),r=ft439BoxBase(a,b,z);
+ if(eligible&&b.dead&&ft439Active()===m)ft439Gain(a,'wood');return r;
+};
+const ft439MobBase=ftMobReward;ftMobReward=function(a,e){
+ const m=ft439Active(),eligible=m?.kind==='hunt'&&e.ftMob&&!e.ftActor&&!e.ftRewarded&&!e.ftWild&&!e.ftGold&&!e.ftBounty&&!e.ft29Guardian&&e.type!=='boss'&&e.hp<=0,r=ft439MobBase(a,e);
+ if(eligible&&e.ftRewarded&&ft439Active()===m)ft439Gain(a,'hunt');return r;
+};
+const ft439CollectBase=ftCollect;ftCollect=function(a,z){
+ const m=ft439Active(),before=m?.kind==='boost'?z.pads.map(q=>q.use?.[a.id]):null,r=ft439CollectBase(a,z);
+ if(before&&ft439Active()===m)for(let j=0;j<z.pads.length;j++){const q=z.pads[j],used=q.use?.[a.id];if(Number.isFinite(used)&&used!==before[j]&&used>ft.elapsed){ft439Gain(a,'boost',z.id+':'+j);if(ft439Active()!==m)break;}}return r;
+};
+const ft439TickBase=ftTick;ftTick=function(dt){
+ const f=ft,r=ft439TickBase(dt);if(f!==ft||!f)return r;
+ const m=ft439Active(f);if(!m){f.mission439=null;return r;}if(!ft34InPlay(f))return r;
+ const actors=f.actors.map(a=>a.id===0?{...a,x:p.x,y:p.y,air:p.jumpZ||0}:a),old=m.carrier,me=f.actors[0],progress=m.progress[me.id],winner=FT439_EVENTS.step(m,actors);
+ if(winner!==null){ft439Finish(f.actors.find(a=>a.id===winner),m);return r;}
+ if(m.carrier!==old){ft06Feed(m.carrier===null?'貨物が出発地点に戻った':'P'+(m.carrier+1)+' が星貨物を確保！',3,m.color,'event');if(m.carrier===0)sfx('ready',{x:p.x});}
+ if(m.progress[me.id]>progress){sfx('pickup',{x:p.x});ring(p.x,p.y,50,m.color,.35);}
+ const target=FT439_EVENTS.target(m,me,f.actors);f.eventZone=target?.zone??null;
+ return r;
+};
+function ft439CpuTarget(a,z,m){
+ const f=ft,targets=[];
+ if(m.kind==='wood')for(const v of f.zones)for(const b of v.boxes)if(FT439_EVENTS.validWood(b))targets.push({zone:v.id,x:b.x,y:b.y,box:b});
+ if(m.kind==='hunt')for(const v of f.zones)for(const e of ft439Mobs(f,v))if(FT439_EVENTS.validMob(e)&&!e.born)targets.push({zone:v.id,x:e.x,y:e.y,mob:e});
+ if(m.kind==='boost')for(const v of f.zones)for(let j=0;j<v.pads.length;j++){const q=v.pads[j];if(!m.seen[a.id].includes(v.id+':'+j))targets.push({zone:v.id,x:q.x,y:q.y,pad:q});}
+ if(targets.length)return targets.sort((b,c)=>FT439_EVENTS.grid(a.zone,b.zone)*380+Math.hypot(a.x-b.x,a.y-b.y)-FT439_EVENTS.grid(a.zone,c.zone)*380-Math.hypot(a.x-c.x,a.y-c.y))[0];
+ return FT439_EVENTS.target(m,a,f.actors);
+}
+const ft439ThinkBase=ft05Think;ft05Think=function(a,z,st,dt){
+ const m=ft439Active();if(!m||a.local||a.remote||a.death||a.sword==='gigan'||ftLevel69(ft.opts?.cpuDifficulty)<2||a.hp/Math.max(1,a.max)<.36||ft08Busy(a)||ft34Locked(a)||a.wind43||!ft34InPlay())return ft439ThinkBase(a,z,st,dt);
+ if(m.kind==='air'&&a.sword==='leo')return ft439ThinkBase(a,z,st,dt);
+ const threat=ft.actors.find(v=>ft05Enemy(a,v)&&!ft05Inv(v)&&dist(a,v)<st.reach*.85);
+ if(threat&&m.kind!=='cargo'&&a.hp/a.max<.64)return ft439ThinkBase(a,z,st,dt);
+ const q=ft439CpuTarget(a,z,m);if(!q)return ft439ThinkBase(a,z,st,dt);
+ if(q.zone!==z.id)return ft40Exit(a,z,q.zone)||ft439ThinkBase(a,z,st,dt);
+ if(q.mob)return ft40CombatTarget(a,z,st,q.mob,ftLevel69(ft.opts?.cpuDifficulty),dt);
+ if(q.actor!=null){const foe=ft.actors.find(v=>v.id===q.actor);if(foe&&dist(a,foe)<st.reach+45)return ft40CombatTarget(a,z,st,foe,ftLevel69(ft.opts?.cpuDifficulty),dt);}
+ const distance=dist(a,q),dir=ft40Direction(a,q,z);a.aiMode='mission-'+m.kind;
+ if(q.box){a.aiAim=Math.atan2(q.y-a.y,q.x-a.x);return {dx:distance<st.reach*.74?0:dir[0],dy:distance<st.reach*.74?0:dir[1],attackNow:a.cd<=0&&distance<st.reach+14,dashNow:false};}
+ return {dx:dir[0],dy:dir[1],attackNow:false,dashNow:m.kind==='air'&&distance<100&&(a.air||0)<8&&a.jumpCD<=0};
+};
+function ft439Draw(f){
+ const m=ft439Active(f);if(!m||!ft34InPlay(f))return;const me=f.actors[0],o=ft433Origin(f.zone,ft433ViewNow()),target=FT439_EVENTS.target(m,me,f.actors);
+ function mark(q,label,air=false){if(q.zone!==f.zone)return;const x=q.x+o.x,y=q.y+o.y,h=air?30:0,phase=.65+.35*Math.sin(f.elapsed*5);ellipse(x,y,35,16,m.color+'28',m.color,1.5);g.save();g.globalAlpha=.65+.35*phase;arcStroke(x,y-h,31,0,TAU,m.color,3);g.globalAlpha=1;txt(label,x,y-h-37,m.color,13,'center',900);if(air)line(x,y-h+25,x,y,m.color+'90',1.5);g.restore();}
+ g.save();g.beginPath();g.rect(0,148,W,382);g.clip();
+ if(m.kind==='cargo'){if(m.carrier===null)mark(m.cargo,'星貨物');mark(m.points[1],'搬送先');const a=f.actors.find(v=>v.id===m.carrier);if(a&&a.zone===f.zone&&!a.death){const x=a.x+o.x,y=a.y+o.y;poly([[x,y-77],[x+9,y-66],[x,y-55],[x-9,y-66]],m.color,'#fff4d4',1.5);}}
+ if(m.kind==='relay'&&target)mark(target,'光門 '+(m.progress[me.id]+1)+'/3');
+ if(m.kind==='air')m.points.forEach((q,j)=>{if(!m.seen[me.id].includes(j))mark(q,'ジャンプ',true);});
+ if(m.kind==='boost')for(let j=0;j<f.zones[f.zone].pads.length;j++){const q=f.zones[f.zone].pads[j];if(!m.seen[me.id].includes(f.zone+':'+j))arcStroke(q.x+o.x,q.y+o.y,31,0,TAU,m.color,2);}
+ g.restore();g.save();g.fillStyle='#102638e8';g.fillRect(280,122,400,25);const sub=m.kind==='cargo'?(m.carrier===me.id?'搬送先へ':m.carrier===null?'貨物を探せ':'P'+(m.carrier+1)+' を追え'):m.progress[me.id]+'/'+m.goal;
+ const fit=ft29Fit(m.name+'  '+sub,390,15,11);txt(fit.text,480,140,m.color,fit.size,'center',900);g.restore();
+}
+const ft439DrawBase=draw;draw=function(){const r=ft439DrawBase();if(ft&&!ftGuest&&ft.phase==='field')ft439Draw(ft);return r;};
+const ft439FinalBase=ftFinal;ftFinal=function(...args){if(ft)ft.mission439=null;return ft439FinalBase(...args);};
+const ft439InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft439InspectBase();return r&&ft?{...r,mission439:ft.mission439?JSON.parse(JSON.stringify(ft.mission439)):null,activeMissionIds:ft.opts?.network?[...FT37_IDS]:[...FT37_IDS,...FT439_EVENTS.CATALOG.map(d=>d.id)]}:r;};
+const ft439ListBase=window.__fieldTrial.missions;window.__fieldTrial.missions=()=>ft439ListBase().concat(FT439_EVENTS.CATALOG.map(d=>({...d,offline:true})));
+
 ft436Activate(FT436_MAPS[0].id);
 
 window.__fieldTrial.start=ftStart;
