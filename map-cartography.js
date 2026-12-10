@@ -25,7 +25,62 @@ function clearMask(){for(const id of ['pref-fill','terrain-layer'])document.getE
 function decodePolyline(s){let i=0,lat=0,lon=0,points=[];function read(){let n=0,shift=0;while(i<s.length&&shift<=30){const b=s.charCodeAt(i++)-63;if(b<0||b>63)throw Error('ferry polyline');n+=(b&31)*2**shift;if(b<32)return n%2?-(n+1)/2:n/2;shift+=5}throw Error('ferry polyline truncated')}while(i<s.length){lat+=read();lon+=read();const p=[lon/1e5,lat/1e5];if(p[0]<120||p[0]>156||p[1]<19||p[1]>49)throw Error('ferry coordinate');points.push(merc(p))}return points}
 let ferries;
 function ferryRecords(){if(ferries)return ferries;ferries=[];for(const [service,lines] of window.MAP_FERRY_OVERVIEW||[]){try{const paths=lines.map(decodePolyline).filter(p=>p.length>1),b=[Infinity,Infinity,-Infinity,-Infinity];let length=0;for(const path of paths)for(let i=0;i<path.length;i++){const [x,y]=path[i];b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);if(i)length+=Math.hypot(x-path[i-1][0],y-path[i-1][1])}if(paths.length)ferries.push({service,paths,b,length})}catch(e){console.warn('Ferry shape skipped',e)}}return ferries}
-function drawFerries(ctx,v){const wide=isOverview(v);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(const r of ferryRecords()){if(r.b[2]<v.a[0]||r.b[0]>v.b[0]||r.b[3]<v.a[1]||r.b[1]>v.b[1])continue;if(wide&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<35000))continue;if(!wide&&v.res>450&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<10000))continue;ctx.strokeStyle=r.service==='longferry'?'#447da3':'#729fba';ctx.globalAlpha=wide?.85:.94;ctx.lineWidth=r.service==='longferry'?1.55:wide?1:1.2;ctx.beginPath();for(const path of r.paths){for(let i=0;i<path.length;i++){const p=v.screen(path[i]);i?ctx.lineTo(...p):ctx.moveTo(...p)}}ctx.stroke()}ctx.restore()}
+/* Verified ferry geometry only. Never invent a connection through land. */
+function ferryPathKey(path){const points=path.map(p=>Math.round(p[0]*10)+','+Math.round(p[1]*10));const a=points.join(';'),b=points.reverse().join(';');return a<b?a:b}
+function visibleFerries(v){const wide=isOverview(v);return ferryRecords().filter(r=>{
+ if(r.b[2]<v.a[0]||r.b[0]>v.b[0]||r.b[3]<v.a[1]||r.b[1]>v.b[1])return false;
+ if(wide&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<35000))return false;
+ if(!wide&&v.res>450&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<10000))return false;
+ return true
+})}
+function strokeFerries(ctx,v,records){
+ const wide=isOverview(v),seen=new Set(),groups=[[],[]];
+ // Prefer the long-distance style if identical geometry appears twice.
+ for(const long of [true,false])for(const r of records){
+  if((r.service==='longferry')!==long)continue;
+  r.keys ||= r.paths.map(ferryPathKey);
+  for(let i=0;i<r.paths.length;i++){const k=r.keys[i];if(seen.has(k))continue;seen.add(k);groups[long?1:0].push(r.paths[i])}
+ }
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=0;i<groups.length;i++){if(!groups[i].length)continue;ctx.strokeStyle=i?'#447da3':'#729fba';ctx.globalAlpha=wide?.85:.94;ctx.lineWidth=i?1.55:wide?1:1.2;ctx.beginPath();
+  for(const path of groups[i])for(let j=0;j<path.length;j++){const p=v.screen(path[j]);j?ctx.lineTo(...p):ctx.moveTo(...p)}
+  ctx.stroke()
+ }ctx.restore()
+}
+function drawFerryWaterMask(ctx,v,items=select(v),detailMask){
+ // Opaque = water. Missing tiles are unknown; do not infer new land.
+ // Match base-map polygon winding so lake islands and holes remain intact.
+ ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,v.w,v.h);
+ for(const {x,y,size,k,xx,yy,t} of items){
+  const p=v.screen([x*size-HALF,HALF-y*size]),w=size/v.res,step=W/2**k,q=v.screen([xx*step-HALF,HALF-yy*step]),s=step/v.res/EXT;
+  ctx.save();ctx.beginPath();ctx.rect(p[0],p[1],w,w);ctx.clip();ctx.translate(...q);ctx.scale(s,s);
+  ctx.globalCompositeOperation='destination-out';if(t.g[0].length)ctx.fill(t.paths[0],'nonzero');
+  ctx.globalCompositeOperation='source-over';for(const i of [1,2])if(t.g[i].length)ctx.fill(t.paths[i],'nonzero');
+  ctx.restore()
+ }
+ if(typeof detailMask==='function')detailMask(ctx);
+ ctx.restore()
+}
+const ferryCanvases=[];
+function ferrySurface(i,v,ctx){
+ const tr=ctx.getTransform?.(),ratio=Math.max(1,Math.abs(tr?.a||1),Math.abs(tr?.d||1));
+ const scale=Math.min(2,ratio,2048/v.w,2048/v.h);
+ const w=Math.max(1,Math.ceil(v.w*scale)),h=Math.max(1,Math.ceil(v.h*scale));
+ const canvas=ferryCanvases[i]||(ferryCanvases[i]=document.createElement('canvas'));
+ if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
+ const c=canvas.getContext('2d');if(!c)return null;
+ c.setTransform(w/v.w,0,0,h/v.h,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,v.w,v.h);
+ return {canvas,ctx:c}
+}
+function drawFerries(ctx,v,detailMask){
+ const records=visibleFerries(v);if(!records.length||!(v.w>0&&v.h>0))return;
+ if(typeof document==='undefined'||typeof ctx.drawImage!=='function'){strokeFerries(ctx,v,records);return}
+ const ink=ferrySurface(0,v,ctx),mask=ferrySurface(1,v,ctx);if(!ink||!mask)return;
+ strokeFerries(ink.ctx,v,records);
+ drawFerryWaterMask(mask.ctx,v,undefined,detailMask);
+ ink.ctx.globalCompositeOperation='destination-in';ink.ctx.globalAlpha=1;ink.ctx.drawImage(mask.canvas,0,0,v.w,v.h);ink.ctx.globalCompositeOperation='source-over';
+ ctx.save();ctx.globalAlpha=1;ctx.drawImage(ink.canvas,0,0,v.w,v.h);ctx.restore()
+}
 function majorLabels(ctx,v,avoid=[]){if(!isOverview(v))return;ctx.save();ctx.font='600 13px '+font;ctx.textAlign='center';ctx.textBaseline='alphabetic';const used=[];for(const [name,lon,lat] of major){const [x,y]=v.screen(merc([lon,lat])),w=ctx.measureText(name).width;if(x<4||x>v.w-4||y<5||y>v.h-5)continue;const options=[[x,y-8],[x,y+18],[x+20,y-5],[x-20,y-5]],valid=([a,b])=>{const box=[a-w/2-3,b-14,a+w/2+3,b+3];return box[0]>=0&&box[2]<=v.w&&box[1]>=0&&box[3]<=v.h&&!used.some(q=>box[0]<q[2]&&box[2]>q[0]&&box[1]<q[3]&&box[3]>q[1])&&!avoid.some(p=>box[0]<p[0]+9&&box[2]>p[0]-9&&box[1]<p[1]+9&&box[3]>p[1]-9)};const pos=options.find(valid);if(!pos)continue;const [a,b]=pos;used.push([a-w/2-3,b-14,a+w/2+3,b+3]);ctx.fillStyle='#536777';ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.strokeText(name,a,b);ctx.fillStyle='#30424b';ctx.fillText(name,a,b)}ctx.restore()}
 // Japan display policy: GSI-derived prefectural lines are the only administrative
 // outlines. Third-party administrative overlays use different jurisdiction
@@ -35,7 +90,7 @@ function allowAdministrativeLayer(layer,region='jp'){
  return region!=='jp'||!(/^(?:boundary|boundaries)(?:_|$)/.test(String(layer||'')));
 }
 
-window.MAP_CARTOGRAPHY={allowAdministrativeLayer,W,merc,zoom,isOverview,cityAllowed,cleanName,decode,select,draw,svgMask,clearMask,decodePolyline,ferryRecords,drawFerries,majorLabels,font};
+window.MAP_CARTOGRAPHY={allowAdministrativeLayer,W,merc,zoom,isOverview,cityAllowed,cleanName,decode,select,draw,svgMask,clearMask,decodePolyline,ferryRecords,drawFerries,drawFerryWaterMask,strokeFerries,majorLabels,font};
 })();
 
 // ODbL 1.0: Lake Hamana water polygon extracted from bundled source tile z9/451/203, clipped at two measured intersections with the original GSI administrative shoreline. No estimated points.

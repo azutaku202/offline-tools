@@ -91,3 +91,22 @@ if(global.MAPBASE392){
  assert(main.includes("borderPath('pref')"),'official prefectural layer retained');
 }
 console.log(JSON.stringify({japanBoundaryPolicy:true,northernLandChecks:northernChecks,prefecturalLayerRetained:true}));
+
+
+ // Ferry mask operation order, detailed tile override and duplicate geometry.
+ {
+  const mxmy=H.merc([136.10,35.25]),res=H.W/(256*512),v={a:[mxmy[0]-5000,mxmy[1]-5000],b:[mxmy[0]+5000,mxmy[1]+5000],res,w:10000/res,h:10000/res,screen:p=>[(p[0]-mxmy[0]+5000)/res,(mxmy[1]+5000-p[1])/res]};
+  const events=[],stack=[],mask={globalCompositeOperation:'source-over',save(){stack.push(this.globalCompositeOperation)},restore(){this.globalCompositeOperation=stack.pop()},fillRect(){events.push(['rect',this.globalCompositeOperation])},beginPath(){},rect(){},clip(){events.push(['clip'])},translate(){},scale(){},fill(p,rule){events.push(['fill',this.globalCompositeOperation,rule])}};
+  H.drawFerryWaterMask(mask,v,undefined,()=>events.push(['detail']));
+  assert(events.some(e=>e[0]==='fill'&&e[1]==='destination-out'&&e[2]==='nonzero'),'land erased');
+  assert(events.some(e=>e[0]==='fill'&&e[1]==='source-over'&&e[2]==='nonzero'),'lake water restored');
+  assert.equal(events.at(-1)[0],'detail','detailed water overrides overview');
+  assert.equal(stack.length,0,'balanced canvas state');
+  let paths=0,strokes=0;
+  const ctx={save(){},restore(){},beginPath(){},moveTo(){paths++},lineTo(){},stroke(){strokes++}};
+  const points=[[1,2],[3,4],[5,6]];
+  H.strokeFerries(ctx,{...v,screen:p=>p},[{service:'ferry',paths:[points]},{service:'longferry',paths:[points.slice().reverse()]},{service:'passenger',paths:[points]}]);
+  assert.equal(paths,1,'same geometry drawn once');assert.equal(strokes,1,'prefer long-distance geometry');
+  assert(renderer.includes('paintFerryWater'),'detail water mask wired');
+  console.log('PASS: ferry land/water mask and reverse-path deduplication');
+ }
