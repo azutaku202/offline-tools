@@ -20,5 +20,45 @@ function routeGPX(records){const head='<?xml version="1.0" encoding="UTF-8"?>\n<
 function rouletteEntries(raw){const rows=String(raw).split(/\r\n|\r|\n/).map(x=>x.trim()).filter(Boolean);if(rows.length>100)throw Error('候補は100行までです。');const entries=new Map();for(const row of rows){const cut=row.lastIndexOf('|'),name=(cut<0?row:row.slice(0,cut)).trim(),w=cut<0?1:Number(row.slice(cut+1));if(!name||name.length>120||cut>=0&&(!row.slice(cut+1).trim()||!/^\d+(?:\.\d+)?$/.test(row.slice(cut+1).trim()))||!Number.isFinite(w)||w<=0||w>100000)throw Error('候補名と重み（0より大きく100000以下）を確認してください：'+row.slice(0,60));const sum=(entries.get(name)||0)+w;entries.set(name,sum)}return Array.from(entries,([name,w])=>({name,w}))}
 function pick(entries,u){if(!Number.isFinite(u)||u<0||u>=1)throw Error('乱数の範囲が不正です。');const total=entries.reduce((s,e)=>s+e.w,0);if(!Number.isFinite(total)||total<=0)throw Error('抽選できる候補がありません。');let start=0;for(let i=0;i<entries.length;i++){const e=entries[i],end=start+e.w;if(u*total<end||i===entries.length-1)return {entry:e,index:i,start,total,probability:e.w/total};start=end}}
 function sampleMany(entries,count,unique,rng){if(!Number.isInteger(count)||count<1||count>100)throw Error('抽選回数は1〜100回です。');if(unique&&count>entries.length)throw Error('残り候補数以下にしてください。');let pool=entries.slice(),out=[];for(let i=0;i<count;i++){const x=pick(pool,rng());out.push(x);if(unique)pool.splice(x.index,1)}return out}
-return Object.freeze({day,dateString,weekdays,dateSummary,addDays,monthGrid,shiftMonth,counts,editText,literalReplace,routeValid,routeStats,routeGPX,rouletteEntries,pick,sampleMany});
+const media=(function mediaCore(){
+ const finite=(x,min,max,label)=>{if(!Number.isFinite(x)||x<min||x>max)throw Error(label+'の範囲を確認してください。');return x};
+ const clean=(s,label,max=500)=>{s=String(s??'').trim();if(!s||s.length>max||/[\u0000-\u001f\u007f]/.test(s))throw Error(label+'を確認してください。');return s};
+ const tel=s=>{const x=clean(s,'電話番号',40).replace(/[ ()-]/g,'');if(!/^\+?\d{3,20}$/.test(x))throw Error('電話番号を確認してください。');return x};
+ const email=s=>{const x=clean(s,'メールアドレス',254);if(!/^[^@\s,;<>?&#]+@[^@\s,;<>?&#]+\.[^@\s,;<>?&#]+$/.test(x))throw Error('メールアドレスを確認してください。');return x.split('@').map(encodeURIComponent).join('@')};
+ const wifiEscape=s=>String(s).replace(/[\\;,":]/g,'\\$&');
+ const vcEscape=s=>String(s).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,'\\$&');
+ const bytes=s=>{let n=0;for(const c of s){let x=c.codePointAt(0);n+=x<128?1:x<2048?2:x<65536?3:4}return n};
+ function qrPayload(type,f){
+  let s;
+  switch(type){
+   case 'text':s=String(f.text??'');break;
+   case 'url':{const u=new URL(clean(f.url,'URL',1500));if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error('http:// または https:// のURLを指定してください。');s=u.href;break}
+   case 'wifi':{const ssid=String(f.ssid??''),auth=f.auth,p=String(f.password??'');if(!ssid||bytes(ssid)>32||/[\u0000-\u001f\u007f]/.test(ssid))throw Error('SSIDはUTF-8で1〜32バイトです。');if(!['WPA','WEP','nopass'].includes(auth))throw Error('暗号化方式を確認してください。');if(auth!=='nopass'&&(!p||p.length>128||/[\u0000-\u001f\u007f]/.test(p)))throw Error('パスワードを確認してください。');s='WIFI:T:'+auth+';S:'+wifiEscape(ssid)+';'+(auth==='nopass'?'':'P:'+wifiEscape(p)+';')+(f.hidden?'H:true;':'')+';';break}
+   case 'tel':s='tel:'+tel(f.phone);break;
+   case 'sms':s='sms:'+tel(f.phone)+(f.body?'?body='+encodeURIComponent(String(f.body)):'');break;
+   case 'email':{const q=[];if(f.subject)q.push('subject='+encodeURIComponent(String(f.subject)));if(f.body)q.push('body='+encodeURIComponent(String(f.body)));s='mailto:'+email(f.email)+(q.length?'?'+q.join('&'):'');break}
+   case 'contact':{const name=clean(f.name,'名前',120),p=f.phone?tel(f.phone):'',e=f.email?email(f.email):'';s=['BEGIN:VCARD','VERSION:3.0','N:'+vcEscape(name)+';;;;','FN:'+vcEscape(name),p?'TEL;TYPE=CELL:'+p:'',e?'EMAIL;TYPE=INTERNET:'+vcEscape(decodeURIComponent(e)):'','END:VCARD'].filter(Boolean).join('\r\n');break}
+   default:throw Error('QRコードの種類を確認してください。');
+  }
+  const n=bytes(s);if(!n||n>1500)throw Error('QRコードの内容は1〜1500 UTF-8バイトです。');return {payload:s,bytes:n}
+ }
+ function qrLayout(n,size){if(!Number.isInteger(n)||n<21||n>177||(n-21)%4!==0||![320,640,1024].includes(size))throw Error('QRコードのサイズが不正です。');const quiet=4,scale=Math.max(2,Math.floor(size/(n+quiet*2)));return {scale,quiet,width:(n+quiet*2)*scale}}
+ function imageGeometry(w,h,options={}){
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>40000000)throw Error('画像の解像度が大きすぎるか無効です。');
+  const crop=options.crop||'original',ratios={square:1,landscape:4/3,wide:16/9,portrait:3/4,tall:9/16};let x=0,y=0,cw=w,ch=h;
+  if(crop==='custom'){const a=options.rect||{};const l=finite(a.left,0,99,'左'),t=finite(a.top,0,99,'上'),r=finite(a.right,0,99,'右'),b=finite(a.bottom,0,99,'下');if(l+r>=100||t+b>=100)throw Error('切り抜き範囲が残っていません。');x=Math.floor(w*l/100);y=Math.floor(h*t/100);cw=Math.max(1,Math.ceil(w*(100-r)/100)-x);ch=Math.max(1,Math.ceil(h*(100-b)/100)-y)}
+  else if(Object.prototype.hasOwnProperty.call(ratios,crop)){const ratio=ratios[crop];if(w/h>ratio){cw=Math.max(1,Math.round(h*ratio));x=Math.floor((w-cw)/2)}else{ch=Math.max(1,Math.round(w/ratio));y=Math.floor((h-ch)/2)}}else if(crop!=='original')throw Error('切り抜き方法を確認してください。');
+  const angle=options.angle??0;if(![0,90,180,270].includes(angle))throw Error('回転角度が不正です。');
+  const swapped=angle===90||angle===270,ow=swapped?ch:cw,oh=swapped?cw:ch,width=options.width??ow;
+  if(!Number.isInteger(width)||width<1||width>4096)throw Error('出力幅は1〜4096pxの整数です。');
+  const height=Math.max(1,Math.round(width*oh/ow));if(height>4096||width*height>12000000)throw Error('出力は縦横4096px以下、1200万画素以下にしてください。');
+  return {x,y,cw,ch,width,height,angle,swapped,sourceWidth:ow,sourceHeight:oh}
+ }
+ function imageFitWidth(w,h,limit=1280){return Math.max(1,Math.min(w,limit,Math.floor(4096*w/h),Math.floor(Math.sqrt(12000000*w/h))))}
+ function adjustPixels(data,settings){const b=finite(settings.brightness,50,150,'明るさ')/100,c=finite(settings.contrast,50,150,'コントラスト')/100,s=finite(settings.saturation,0,200,'彩度')/100;if(b===1&&c===1&&s===1)return data;
+  for(let i=0;i<data.length;i+=4){if(!data[i+3])continue;const r=data[i],g=data[i+1],bl=data[i+2],gray=.2126*r+.7152*g+.0722*bl;data[i]=((gray+(r-gray)*s)*b-128)*c+128;data[i+1]=((gray+(g-gray)*s)*b-128)*c+128;data[i+2]=((gray+(bl-gray)*s)*b-128)*c+128}return data
+ }
+ return {qrPayload,qrLayout,imageGeometry,imageFitWidth,adjustPixels}
+})();
+return Object.freeze({day,dateString,weekdays,dateSummary,addDays,monthGrid,shiftMonth,counts,editText,literalReplace,routeValid,routeStats,routeGPX,rouletteEntries,pick,sampleMany,...media});
 })();if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineUtility463=api;})(typeof window!=='undefined'?window:globalThis);
