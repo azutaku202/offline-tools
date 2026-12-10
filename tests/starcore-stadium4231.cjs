@@ -22,17 +22,17 @@ test('all real arena exits remain connected and all spawn sites clear of obstacl
  }
  assert.ok(A.ft431Clear({x:480,y:335},A.ft431Layout('hill',4),80));assert.equal(A.ft431Layout('race',4).length,0);
 });
-test('equal distance boost opportunities in all four lanes of the 4500m course',()=>{
- const pads=A.ft431Pads();assert.equal(pads.length,60);
- for(let j=0;j<15;j++){const row=pads.slice(j*4,j*4+4);assert.equal(new Set(row.map(p=>p.wx)).size,1);for(let i=0;i<4;i++)assert.ok(Math.abs(row[i].y-(200+i*85))<=12);assert.equal(row[0].wx,210+j*285);}
- assert.ok(game.includes('z.pads=ft431Pads(f.race.length)'));assert.ok(game.includes('ft431RaceBG(ft)'));
+test('equal distance boost opportunities in all four lanes of the 13500m course',()=>{
+ const pads=A.ft431Pads();assert.equal(pads.length,188);
+ for(let j=0;j<47;j++){const row=pads.slice(j*4,j*4+4);assert.equal(new Set(row.map(p=>p.wx)).size,1);for(let i=0;i<4;i++)assert.ok(Math.abs(row[i].y-(200+i*85))<=12);assert.equal(row[0].wx,210+j*285);}
+ assert.ok(pads.every(p=>p.wx<13500-60));assert.equal(A.ft431Pads(4500).length,60);assert.equal(A.ft431Pads(200).length,0);assert.ok(game.includes("f.time=f.rule==='race'?100:75"));assert.ok(game.includes('length:13500,offset:0'));assert.ok(game.includes('z.pads=ft431Pads(f.race.length)'));assert.ok(game.includes('ft431RaceBG(ft)'));
 });
 test('stadium floor, race and cover art use valid canvas operations and balanced transforms',()=>{
  const g={globalAlpha:1,save(){depth++;},restore(){assert.ok(depth>0);depth--;},createLinearGradient(){return {addColorStop(){}};}};let depth=0,calls=0;
  for(const k of ['beginPath','closePath','moveTo','lineTo','arc','fill','stroke','translate','rotate','scale','rect','clip','strokeRect','fillRect'])g[k]=()=>{calls++};
  const noop=()=>{calls++},TAU=Math.PI*2,ftNeighbors=i=>[{dx:-1,dy:0,id:0},{dx:1,dy:0,id:2},{dx:0,dy:-1,id:1},{dx:0,dy:1,id:7}];
  const R=new Function('g','TAU','W','H','poly','line','ellipse','arcStroke','txt','ftNeighbors',part('const FT431_MAPS=','function ft431Setup(')+part('function ft431Outline(','const ft431BG=')+';return {ft431ArenaBG,ft431RaceBG,ft431DrawCover,ft431Map,ft431Layout}')(g,TAU,960,560,noop,noop,noop,noop,noop,ftNeighbors);
- for(const rule of Object.keys(A.FT431_MAPS)){if(rule==='race'){for(const off of [0,450,1450,3100,3850])R.ft431RaceBG({race:{offset:off}});}else for(let zone=0;zone<9;zone++){R.ft431ArenaBG({rule,zone});for(const o of R.ft431Layout(rule,zone))R.ft431DrawCover(o,R.ft431Map(rule));}}
+ for(const rule of Object.keys(A.FT431_MAPS)){if(rule==='race'){for(const off of [0,450,4400,9000,12850])R.ft431RaceBG({race:{length:13500,offset:off}});}else for(let zone=0;zone<9;zone++){R.ft431ArenaBG({rule,zone});for(const o of R.ft431Layout(rule,zone))R.ft431DrawCover(o,R.ft431Map(rule));}}
  assert.equal(depth,0);assert.ok(calls>1000);
  for(const m of game.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
 });
