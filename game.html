@@ -7454,7 +7454,7 @@ const ft05Inspect=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{c
 // FIELD TRIAL 0.6 - presentation, bounded field inventory and stable AI.
 const FT06_CAP={items:24,boxes:12,pads:6};
 const FT06_NAMES={charge:'チャージ',speed:'サイコウソク',accel:'カソク',attack:'アタック',dash:'リカバリー',star:'シュウチュウ',hp:'HPアップ',drain:'ドレイン',defense:'ボウギョ',turn:'センカイ'};
-function ft06Push(z,key,q){const list=z[key];if(ft?.phase!=='field'){list.push(q);return q;}const cap=FT06_CAP[key];if(list.filter(x=>!x.dead).length<cap){list.push(q);return q;}const earned=key==='items'&&(q.boxReward42||q.mobReward42),critical=q.kind==='part'||q.scatter||q.loot?.sword||q.ftCrystal||earned||q.rewardCrate42,priority=(critical&&!q.rewardCrate42)||q.ftCluster;if(priority&&key==='boxes'){const i=list.findIndex(x=>!x.dead&&!x.loot&&!x.ftCrystal&&!x.ftCluster&&(x.type==='wood'||x.type==='fake'));if(i>=0){list.splice(i,1);list.push(q);return q;}}
+function ft06Push(z,key,q){const list=z[key];if(ft?.phase!=='field'){list.push(q);return q;}const cap=FT06_CAP[key];if(list.filter(x=>!x.dead).length<cap){list.push(q);return q;}const earned=key==='items'&&(q.boxReward42||q.mobReward42),critical=q.kind==='part'||q.scatter||q.loot?.sword||q.ftCrystal||earned||q.rewardCrate42,priority=(critical&&!q.rewardCrate42)||q.ftCluster;if(priority&&key==='boxes'){const i=list.findIndex(x=>!x.dead&&!x.ft440Locked&&!x.loot&&!x.ftCrystal&&!x.ftCluster&&(x.type==='wood'||x.type==='fake'));if(i>=0){list.splice(i,1);list.push(q);return q;}}
  const queue=z[key+'Pending']??=[];if(critical||queue.length<32)queue.push(q);return q;}
 function ft06Fill(){if(!ft||ft.phase!=='field')return;for(const z of ft.zones){for(const key of ['items','boxes']){z[key]=z[key].filter(q=>!q.dead);const waiting=z[key+'Pending']||[];while(z[key].length<FT06_CAP[key]&&waiting.length){const criticalIndex=key==='items'?waiting.findIndex(v=>v.kind==='part'||v.scatter):-1,earnedIndex=waiting.findIndex(v=>v.boxReward42||v.mobReward42||v.rewardCrate42),q=waiting.splice(criticalIndex>=0?criticalIndex:earnedIndex>=0?earnedIndex:0,1)[0];if(q.scatter){q.scatter.ready=ft.elapsed+.35;q.scatter.ownerReady=ft.elapsed+1.25;}z[key].push(q);}}if(z.pads.length>FT06_CAP.pads)z.pads.splice(FT06_CAP.pads);}}
 // A single, dedicated announcement channel; battle feed remains independent.
@@ -9848,7 +9848,7 @@ const ft440OpenBase=ftOpenBox;ftOpenBox=function(a,b,z){
  return ft440OpenBase(a,b,z);
 };
 const ft440PickupBase=ft40PickupValue;ft40PickupValue=function(a,q,field,rule){return field&&q.ft440Locked?-Infinity:ft440PickupBase(a,q,field,rule);};
-const ft440TerrainBase=ft40TerrainFactor;ft40TerrainFactor=function(z,x,y,air=0){return Math.max(ft440TerrainBase(z,x,y,air),FT440.factor(ft440List(),z.id,x,y,air));};
+const ft440TerrainBase=ft40TerrainFactor;ft40TerrainFactor=function(z,x,y,air=0){const base=ft440TerrainBase(z,x,y,air),bonus=z?FT440.factor(ft440List(),z.id,x,y,air):1;return bonus>1?Math.max(base,bonus):base;};
 function ft440Apply(a,result){
  const f=ft,q=result.feature,me=a.id===0,local=a.zone===f.zone;
  if(result.kind==='vault'){const b=f.zones[q.zone].boxes.find(b=>b.id===q.boxId&&!b.dead);if(b){b.ft440Locked=false;b.type='rare';}ft06Feed('P'+(a.id+1)+' 封印を解除！ 黄金箱を奪え',3.5,'#ffe09a','event');}
