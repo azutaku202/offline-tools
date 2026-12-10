@@ -20,7 +20,7 @@ test('field crossing keeps momentum and combat effects; final stadium remains se
  for(const q of game.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(q[1].trim())new vm.Script(q[1]);
 });
 test('all floor and cover artwork has balanced transforms and valid canvas calls',()=>{
- let depth=0,calls=0;const g={save(){depth++},restore(){assert.ok(depth>0);depth--},createLinearGradient(){return {addColorStop(){}}}};for(const k of ['beginPath','rect','clip','fillRect','stroke','ellipse','translate'])g[k]=()=>calls++;
+ let depth=0,calls=0;const g={save(){depth++},restore(){assert.ok(depth>0);depth--},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}}};for(const k of ['beginPath','rect','clip','fillRect','stroke','ellipse','translate','scale'])g[k]=()=>calls++;
  const noop=()=>calls++;const R=new Function('g','TAU','ellipse','poly','line','arcStroke','txt','ftNeighbors',part('const FT433_FIELD=','function ft433Edge(')+part('function ft433Cover(','let ft433WorldPass=')+';return {ft433Floor,ft433Cover,ft433Layout,ft433Field}')(g,Math.PI*2,noop,noop,noop,noop,noop,neighbors);
  for(let i=0;i<9;i++){R.ft433Floor(i);for(const o of R.ft433Layout(i))R.ft433Cover(o,R.ft433Field(i));}assert.equal(depth,0);assert.ok(calls>500);
 });

@@ -125,3 +125,5 @@ require('./starcore-field4230.cjs');
 require('./starcore-stadium4231.cjs');
 
 require('./field-continent4233.cjs');
+
+require('./field-kingdom4234.cjs');
