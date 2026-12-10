@@ -355,6 +355,36 @@ html[data-sc-layout="portrait"] #starGame.sc457-wide .foot{position:absolute!imp
 #starGame.sc457-wide[data-sc457-narrow="1"] .sc456-map{display:none}
 #starGame.sc457-wide[data-sc457-narrow="1"] .sc456-hp{font-size:14px}
 #starGame.sc457-wide[data-sc457-narrow="1"] .sc456-event-title,#starGame.sc457-wide[data-sc457-narrow="1"] .sc456-event-time{font-size:16px}
+
+/* Focus HUD: keep navigation visible; put inventory and settings behind intentional controls. */
+#starGame .sc456-layer[data-field="1"] .sc456-hud{background:#101f2c;box-shadow:none;border-color:#435b70;box-sizing:border-box;padding:5px 8px;gap:7px}
+#starGame .sc456-layer[data-field="1"] .sc456-main{grid-template-columns:minmax(0,1fr) minmax(0,auto);grid-template-areas:"title clock" "hp status" "meter meter";align-items:center;gap:3px 7px}
+#starGame .sc456-layer[data-field="1"] .sc456-main>.sc456-row{display:contents}
+#starGame .sc456-layer[data-field="1"] .sc456-title{grid-area:title;font-size:14px;color:#c7dae8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#starGame .sc456-layer[data-field="1"] .sc456-hp{grid-area:hp;font-size:15px;white-space:nowrap}
+#starGame .sc456-layer[data-field="1"] .sc456-clock{grid-area:clock;font-size:23px;line-height:1;text-align:right}
+#starGame .sc456-layer[data-field="1"] .sc456-meter{grid-area:meter;height:7px}
+#starGame .sc456-layer[data-field="1"] .sc456-status{grid-area:status;min-width:0;font-size:14px;color:#f0f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#starGame .sc456-layer canvas.sc456-map{display:block;width:78px!important;height:auto!important;aspect-ratio:4150/1760;max-width:none!important;max-height:none!important;border:1px solid #8194a4;border-radius:4px;box-shadow:none!important;background:#6b9cb4}
+#starGame .sc456-layer[data-narrow="1"] canvas.sc456-map{display:none!important}
+#starGame .sc456-layer .sc456-toggle{font-size:14px!important;min-width:48px!important;min-height:44px!important}
+#starGame .sc456-layer[data-field="1"] .sc456-event{background:#101f2c;box-shadow:none;box-sizing:border-box;border-top-width:2px;padding:5px 8px;gap:3px}
+#starGame .sc456-layer[data-field="1"] .sc456-event>.sc456-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:5px}
+#starGame .sc456-layer[data-field="1"] .sc456-event-title{font-size:17px!important;line-height:1.2}
+#starGame .sc456-layer[data-field="1"] .sc456-event-time{font-size:17px!important}
+#starGame .sc456-layer[data-field="1"] .sc456-event-route{font-size:16px;line-height:1.25}
+#starGame .sc456-layer[data-field="1"] .sc456-notice{font-size:15px;line-height:1.3}
+#starGame .sc456-detail{box-sizing:border-box;max-width:640px;border-color:#7993a8;background:#102333;box-shadow:0 3px 18px #0009}
+#starGame .sc459-tabs{display:flex;gap:4px;margin:0 0 9px;flex-wrap:wrap}
+#starGame .sc459-tabs button{background:#233b4e;color:#e4eef6;border:1px solid #658095;font:700 14px system-ui,sans-serif;border-radius:5px;min-height:44px;flex:1;pointer-events:auto;padding:6px;touch-action:manipulation}
+#starGame .sc459-tabs button[aria-selected="true"]{background:#e0eeed;color:#122b38;border-color:#e0eeed}
+#starGame .sc459-panel{font-size:15px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+#starGame .sc459-map-large{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:4150/1760;border:1px solid #7290a2;border-radius:4px;box-shadow:none!important;margin-bottom:6px}
+#starGame .sc459-advanced{grid-column:1/-1;text-align:left;border:1px solid #526b7d;border-radius:8px;padding:8px 10px}
+#starGame .sc459-advanced summary{cursor:pointer;font-size:15px;font-weight:800;color:#d8e9ed;min-height:34px;display:flex;align-items:center}
+#starGame .sc459-advanced summary::before{content:"+";margin-right:8px}
+#starGame .sc459-advanced[open] summary::before{content:"−"}
+#starGame .sc459-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 </style><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
 (()=>{
  const doc=document.documentElement, root=document.getElementById('starGame');
@@ -7651,9 +7681,9 @@ function ft455Log(f){
  if(mission&&mission.kind!=='cargo'&&Number.isFinite(mission.progress?.[slot]))progress='  '+(mission.kind==='hold'?mission.progress[slot].toFixed(1):mission.progress[slot])+'/'+mission.goal+(mission.kind==='hold'?'秒':'');
  g.save();try{
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(!sc456Native(f)){g.fillStyle='#081522f5';g.fillRect(0,470,960,60);g.fillStyle=color;g.fillRect(0,470,960,3);
-  const title=ft29Fit((FT_EVENTS[f.event]||'イベント')+progress,730,27,20);txt(title.text,18,495,color,title.size,'left',900);txt('残り '+Math.ceil(f.eventTime)+'秒',942,495,'#ffffff',26,'right',900);
+  const compact=sc459Event(f,me,target,info,target?FT_NAMES[target.zone]:'',FT_EVENTS,slot),title=ft29Fit(compact?.title||'イベント',730,27,20);txt(title.text,18,495,color,title.size,'left',900);txt(compact?.time||'',942,495,'#ffffff',26,'right',900);
   const dest=target&&info?(target.area&&target.zone===me.zone?'開催地区に到着':(info.here?'目標付近':info.arrow+' '+Math.ceil(info.d/10)*10+' pt')+'  '+target.label+' / '+(FT_NAMES[target.zone]||'地区 '+(target.zone+1))):a.death?'復活後にイベント案内を再開':f.mission439||f.mission36?'次の目標を探しています':'全エリアで開催中';
-  const detail=ft29Fit(dest,924,23,19);txt(detail.text,18,521,'#f7f9ff',detail.size,'left',850);}
+  const detail=ft29Fit(compact?.route||dest,924,23,19);txt(detail.text,18,521,'#f7f9ff',detail.size,'left',850);}
   if(!target||!info||a.death||f.intro||f.finishSeq||f.reveal||f.defeat31)return;
   const v=ft433View(me.zone,me),o=ft433Origin(me.zone,v),local={x:me.x+info.dx,y:me.y+info.dy},matrix=worldMatrices451.get(g);
   function project(q){return matrix?{x:matrix.a*q.x+matrix.c*q.y+matrix.e,y:matrix.b*q.x+matrix.d*q.y+matrix.f}:ft457Project(me.zone,q,v);}
@@ -8005,7 +8035,7 @@ const ft29ShapeBase=ftSwordShape;ftSwordShape=function(a){if(ft29RigSword&&ft29R
 const ft29DrawPlayerBase=drawPlayer;drawPlayer=function(){const a=ft?.actors[0];if(a&&a.sc09RevealUntil>ft.elapsed&&!ft.reveal)return;const old=ft29RigSword;ft29RigSword=a?.sword||null;try{return ft29DrawPlayerBase();}finally{ft29RigSword=old;}};
 const ft29DrawEnemyBase=drawEnemy;drawEnemy=function(e){const a=ft&&e.ftActor?ft.actors[e.ftActor]:null;if(a&&a.sc09RevealUntil>ft.elapsed)return;const old=ft29RigSword;ft29RigSword=a?.sword||null;try{return ft29DrawEnemyBase(e);}finally{ft29RigSword=old;}};
 function ft29Head(a){
- if(!ft39Visible(a))return;
+ if(!ft39Visible(a)||ft.phase==='field')return;
  const parts=ft29Parts(a);if(!parts.length)return;const ui=ft39UI(a),rows=Math.ceil(parts.length/6);
  g.save();g.beginPath();g.rect(0,148,W,354);g.clip();
  try{for(let i=0;i<parts.length;i++){const q=parts[i],row=Math.floor(i/6),n=Math.min(6,parts.length-row*6),x=ui.x+(i%6-(n-1)/2)*22,y=ui.partY-row*20,c=FT_SWORDS[q.sword].col;
@@ -8718,7 +8748,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   return out.concat(special).slice(0,3);
  }
  function ft39UI(a){
-  const now=ft.elapsed,icons=(a.ft07Pending||[]).concat(a.ft07Fx||[]).filter(v=>v.until>now).slice(-5),lines=ft39Lines(a,now),parts=ft29Parts(a).length;
+  const now=ft.elapsed,field=ft.phase==='field',own=a.id===(ft.slot??0),pending=(a.ft07Pending||[]).concat(a.ft07Fx||[]).filter(v=>v.until>now),important=pending.filter(v=>v.q?.kind==='part'||v.q?.kind==='sword'),icons=field?(important.length?important:pending).slice(own?-2:-1):pending.slice(-5),lines=field?sc459Pickup(a,now,own):ft39Lines(a,now),parts=field?0:ft29Parts(a).length;
   const v=ft?.phase==='field'?ft433ViewNow():null,project=q=>v?ft457Project(a.zone,q,v):{x:q.x,y:q.y},q=project(a);return {...ft39Layout(q.x,q.y,(a.id===0?(p?.jumpZ||0):(a.air||0))*(v?.scale||1),icons.length,lines.length,parts),icons,lines,project,actorX:q.x};
  }
  function ft39ItemAcquired(a,q){
@@ -9508,10 +9538,10 @@ const ft430Floor=drawTerrainFloor;drawTerrainFloor=function(){
 const ft430Update=update;update=function(dt){
  const r=ft430Update(dt);sc430StoryPickup();if(ft&&!ftGuest&&state==='play')ft430Audio(ft,ft.audio430??={});return r;
 };
-const ft430Draw=draw;draw=function(){const r=ft430Draw();if(ft&&!ftGuest&&state==='play'&&!cinematic){ft430EventBanner(ft);ft430FinalOverlay(ft);}return r;};
+const ft430Draw=draw;draw=function(){const r=ft430Draw();if(ft&&!ftGuest&&state==='play'&&!cinematic){ft430FinalOverlay(ft);}return r;};
 const ft430Snapshot=sc09Snapshot;sc09Snapshot=function(slot){const q=ft430Snapshot(slot);if(q){q.eventCount=ft.eventCount||0;q.eventStart38=ft.eventStart38;q.guide455=ft455Target(ft,slot);}return q;};
 const ft430Guest=sc09GuestRender;sc09GuestRender=function(q){
- const r=ft430Guest(q);if(q?.ctx&&q.snap&&!q.snap.paused){const saved=g;g=q.ctx;try{ft430EventBanner(q.snap);ft430FinalOverlay(q.snap);}finally{g=saved;}ft430Audio(q.snap,q.audio430??={});ft430GuestFx(q.snap,q.audio430);}return r;
+ const r=ft430Guest(q);if(q?.ctx&&q.snap&&!q.snap.paused){const saved=g;g=q.ctx;try{ft430FinalOverlay(q.snap);}finally{g=saved;}ft430Audio(q.snap,q.audio430??={});ft430GuestFx(q.snap,q.audio430);}return r;
 };
 window.__starCore430={story:()=>p?.storyElement430||null,events:()=>ft?{used:[...(ft.usedMissions37||[])],rareLimit:FT42_RAIN.total,rareActive:FT42_RAIN.active}:null};
 
@@ -10715,6 +10745,45 @@ const plain452=sc09PlainActor;sc09PlainActor=function(a){const r=plain452(a),h=a
 const commands452=window.__fieldTrial.weaponCommands;window.__fieldTrial.weaponCommands=()=>commands452().map(k=>({...k,close:C445.kits[k.id].close?.map(v=>v.name)||[],chargeLevels:k.id==='gearHammer'?['hammer1','hammer2','heavy'].map(v=>C445.kits[k.id][v].name):[]}));
 
 // 4.2.56: real CSS-pixel HUD geometry, independent of canvas resolution and device pixel ratio.
+// 4.2.59: compact display, with full underlying game information retained.
+function sc459Event(f,a,guide,dir,zoneName,names,slot=0){
+ if(!f||f.phase!=='field'||!(f.eventTime>0)||f.event<0)return null;
+ const aliases={0:'流星群',2:'金色の敵',3:'レア箱降下',14:'野生の伝説剣',26:'エリア踏破',27:'陣地占領',28:'星貨物争奪',29:'三つの光門',30:'木箱破壊',31:'魔物討伐',32:'加速台ラリー',33:'天空の星環'};
+ const verbs={0:'着弾を避け、強化を回収',2:'金色の敵を倒す',3:'レア箱を破壊',14:'伝説剣を倒す',26:'未訪問地区へ',27:'陣地を単独占領',28:'貨物を運ぶ',29:'次の光門へ',30:'木箱を破壊',31:'魔物を倒す',32:'加速台を踏む',33:'跳んで星環を通る'};
+ const mission=f.mission439||f.mission36,remaining=f.missionLeft33??(f.mission33?f.mission33.targets.filter(e=>e.hp>0&&!e.ftRewarded).length:null);
+ let progress=remaining!=null?' 残'+remaining+'体':'';
+ if(mission&&mission.kind!=='cargo'&&Number.isFinite(mission.progress?.[slot]))progress=' '+(mission.kind==='hold'?Math.floor(mission.progress[slot]):mission.progress[slot])+'/'+mission.goal+(mission.kind==='hold'?'秒':'');
+ const title=(aliases[f.event]||names[f.event]||'イベント')+progress,time=Math.ceil(f.eventTime)+'秒';
+ let route=verbs[f.event]||'目標を探そう';
+ if(a.death)route='復活後に案内を再開';
+ else if(guide&&dir){
+  if(guide.area&&guide.zone===a.zone)route='開催地区に到着';
+  else{const action=guide.label||route;route=(dir.here?'目標付近':dir.arrow+' '+Math.max(10,Math.ceil(dir.d/10)*10)+' pt')+'　'+action+(guide.zone!==a.zone&&zoneName?' / '+zoneName:'');}
+ }
+ return {title,time,route,description:names[f.event]||title};
+}
+function sc459Pickup(a,now,own){
+ const special=(a.pickup39||[]).filter(v=>v.until>now).at(-1),combo=a.pickCombo;
+ if(special&&(own||/パーツ|伝説/.test(special.text)))return [special];
+ if(!own||!combo||combo.until<=now)return [];
+ if(combo.count>=8)return [{text:combo.count+' COMBO!',col:'#fff1a1',until:combo.until,combo:true}];
+ if(combo.count>=2)return [{text:'強化 +'+combo.count,col:'#e3f5d9',until:combo.until,combo:false}];
+ return (combo.lines||[]).filter(q=>q.until>now).slice(0,1);
+}
+function sc459Notice(f,slot,event){
+ const n=f?.notice33||f?.notices33?.[slot];
+ return n&&n.until>f.elapsed&&!event?n:null;
+}
+function sc459Score(f,a){
+ if(!f||f.phase!=='final')return '';
+ switch(f.rule){case 'race':return Math.floor(a.progress||0)+'/13500';case 'hill':return (a.hold||0).toFixed(1)+'秒';case 'death':return (a.kills||0)+'撃破';case 'royale':return (a.mobs||0)+'体';case 'boss':return Math.round((a.damage||0)*10)+'ダメージ';case 'jump':return Math.floor(a.high||0)+'高さ';case 'survival':return Math.round((a.alive31||0))+'秒生存';case 'gigan':return a.id===f.gigan?'巨剣':'共有残機 '+(f.allianceLives??'—');default:return (a.score||0)+'点';}
+}
+function sc459DesktopGeometry(cw,ch,cx,cy,rw,rh){
+ if(![cw,ch,cx,cy,rw,rh].every(Number.isFinite)||cw<=0||ch<=0||rw<=0||rh<=0)return null;
+ const w=Math.min(cw,ch*960/560);if(w<=820)return null;const h=w*560/960,x=Math.max(0,Math.min(rw-w,cx-w/2)),y=Math.max(0,Math.min(rh-h,cy-h/2));
+ return {x,y,w,h,head:Math.max(66,Math.round(h*148/560)),event:Math.max(62,Math.round(h*60/560)),bottom:y+h,scale:w/960};
+}
+
 function sc456Geometry(cw,ch,centerX,centerY,rw,rh,field){
  if(![cw,ch,centerX,centerY,rw,rh].every(Number.isFinite)||cw<=0||ch<=0||rw<=0||rh<=0)return null;
  const w=Math.min(cw,ch*960/560),h=w*560/960;
@@ -10751,14 +10820,35 @@ function sc456Native(f){return !!sc456ActiveCanvas&&!!sc456Layer&&!sc456Layer.hi
 function sc456Init(){
  if(sc456Layer)return;
  const layer=document.createElement('div');layer.className='sc456-layer';layer.hidden=true;
- layer.innerHTML='<div class="sc456-hud"><div class="sc456-main"><div class="sc456-title"></div><div class="sc456-row"><span class="sc456-hp"></span><span class="sc456-clock"></span></div><div class="sc456-meter"><i></i></div><div class="sc456-status"></div></div><div class="sc456-side"><div class="sc456-map" aria-label="地区マップ"></div><button class="sc456-toggle" type="button" aria-label="強化値と対戦状況の詳細" aria-expanded="false">詳細</button></div></div><div class="sc456-event" hidden><div class="sc456-row"><span class="sc456-event-title"></span><span class="sc456-event-time"></span></div><div class="sc456-event-route"></div><div class="sc456-event-desc" hidden></div><div class="sc456-notice" hidden></div></div><div class="sc456-detail" hidden><h3>現在の状態</h3><div class="sc456-detail-grid"></div><div class="sc456-detail-extra"></div></div>';
+ layer.innerHTML='<div class="sc456-hud"><div class="sc456-main"><div class="sc456-title"></div><div class="sc456-row"><span class="sc456-hp"></span><span class="sc456-clock"></span></div><div class="sc456-meter"><i></i></div><div class="sc456-status"></div></div><div class="sc456-side"><canvas class="sc456-map" width="156" height="66" aria-label="現在地とイベント目標の地図"></canvas><button class="sc456-toggle" type="button" aria-label="強化値と対戦状況の詳細" aria-expanded="false">詳細</button></div></div><div class="sc456-event" hidden><div class="sc456-row"><span class="sc456-event-title"></span><span class="sc456-event-time"></span></div><div class="sc456-event-route"></div><div class="sc456-event-desc" hidden></div><div class="sc456-notice" hidden></div></div><div class="sc456-detail" hidden><div class="sc459-tabs" role="tablist" aria-label="詳細情報"><button type="button" data-info="growth" role="tab" aria-selected="true">強化</button><button type="button" data-info="map" role="tab" aria-selected="false">地図</button><button type="button" data-info="match" role="tab" aria-selected="false">対戦</button><button type="button" data-info="close" aria-label="詳細を閉じる">閉じる</button></div><div class="sc459-panel" data-info-panel="growth"><div class="sc456-detail-grid"></div><div class="sc456-detail-extra"></div></div><div class="sc459-panel" data-info-panel="map" hidden><canvas class="sc459-map-large" width="500" height="212" aria-label="フィールド全体地図"></canvas><div class="sc459-map-text"></div></div><div class="sc459-panel" data-info-panel="match" hidden><div class="sc459-match-text"></div></div></div>';
  root.append(layer);sc456Layer=layer;
  const nodes={};for(const k of ['hud','title','hp','clock','meter','status','map','toggle','event','event-title','event-time','event-route','event-desc','notice','detail','detail-grid','detail-extra'])nodes[k]=layer.querySelector('.sc456-'+k);
- nodes.bar=nodes.meter.firstElementChild;nodes.tiles=Array.from({length:25},()=>document.createElement('i'));nodes.map.append(...nodes.tiles);
+ nodes.bar=nodes.meter.firstElementChild;nodes.tab='growth';nodes.tabs=[...layer.querySelectorAll('.sc459-tabs [data-info]')];nodes.panels=[...layer.querySelectorAll('[data-info-panel]')];nodes.mapLarge=layer.querySelector('.sc459-map-large');nodes.mapText=layer.querySelector('.sc459-map-text');nodes.matchText=layer.querySelector('.sc459-match-text');for(const b of nodes.tabs)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(b.dataset.info==='close'){sc456Open=false;nodes.detail.hidden=true;nodes.toggle.setAttribute('aria-expanded','false');}else{nodes.tab=b.dataset.info;sc459SelectTab(nodes);sc456Last=0;}});
  nodes.power=POWER_KEYS.map(k=>{const el=document.createElement('span');nodes['detail-grid'].append(el);return {el,k};});
  nodes.toggle.addEventListener('pointerdown',e=>e.stopPropagation());nodes.toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sc456Open=!sc456Open;nodes.detail.hidden=!sc456Open;nodes.toggle.setAttribute('aria-expanded',String(sc456Open));sc456Last=0;});
  nodes.detail.addEventListener('pointerdown',e=>e.stopPropagation());nodes.detail.addEventListener('click',e=>e.stopPropagation());sc456Nodes=nodes;
 }
+
+function sc459SelectTab(n){for(const b of n.tabs)if(b.dataset.info!=='close')b.setAttribute('aria-selected',String(b.dataset.info===n.tab));for(const p of n.panels)p.hidden=p.dataset.infoPanel!==n.tab;}
+let sc459MapCache=null;
+function sc459MapSource(f){if(!f||f.phase!=='field')return null;if(!f.map436||ft436Active?.id===f.map436)return ft436Active;const source=FT436_MAPS.find(m=>m.id===f.map436);return source?SC444.compileExpanded(source):null;}
+function sc459DrawMap(canvas,f,a,guide,all=false){
+ const map=sc459MapSource(f);if(!map||!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height,[mw,mh]=map.world;
+ if(!sc459MapCache||sc459MapCache.map!==map){
+  const c=document.createElement('canvas');c.width=500;c.height=212;const x=c.getContext('2d');if(!x)return;
+  x.fillStyle='#608da8';x.fillRect(0,0,c.width,c.height);x.save();x.scale(c.width/mw,c.height/mh);
+  const shape=(list,color)=>{x.fillStyle=color;for(const p of list||[]){if(!p.length)continue;x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.fill();}};
+  shape(map.land,'#86a27b');shape(map.water,'#608da8');x.lineWidth=8;x.lineJoin='round';x.strokeStyle='#d9d4b0';for(const p of map.roads||[]){if(p.length<2)continue;x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.stroke();}
+  x.restore();sc459MapCache={map,canvas:c};
+ }
+ ctx.clearRect(0,0,w,h);ctx.drawImage(sc459MapCache.canvas,0,0,w,h);
+ const n=map.grid||3,pos=q=>({x:(q.zone%n*830+q.x-65)/mw*w,y:(Math.floor(q.zone/n)*352+q.y-158)/mh*h});
+ function marker(q,r,color,diamond=false){const v=pos(q);if(!Number.isFinite(v.x)||!Number.isFinite(v.y))return;const x=Math.max(r,Math.min(w-r,v.x)),y=Math.max(r,Math.min(h-r,v.y));ctx.beginPath();if(diamond){ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();}else ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#172331';ctx.stroke();}
+ if(all)for(const b of f.actors||[])if(!b.death&&b.id!==a.id)marker(b,4,'#f2b9ad');
+ if(guide)marker(guide,all?7:5,'#ffe173',true);marker(a,all?6:4.5,'#e4f9ff');
+}
+
 function sc456ZoneName(f,id){
  if(f?.map436&&ft436Active?.id!==f.map436){const source=FT436_MAPS.find(m=>m.id===f.map436);if(source){try{return SC444.compileExpanded(source).zones[id]?.name||'地区 '+(id+1);}catch{}}}
  return FT_NAMES[id]||'地区 '+(id+1);
@@ -10786,9 +10876,9 @@ function sc456Update(){
  if(!a||!target?.isConnected||(!guest&&(state!=='play'||!screen.hidden||cinematic||util.classList.contains('configOpen')))||f&&(f.phase==='result'||f.intro||f.finishSeq||f.reveal||f.defeat31||f.paused)){sc456Hide();return;}
  const wide=sc457Arrange(f,guest);if(!wide)sc457Clear();
  const cr=target.getBoundingClientRect(),rr=root.getBoundingClientRect(),delta=window.__scOrientation?.localVector(cr.left+cr.width/2-rr.left-rr.width/2,cr.top+cr.height/2-rr.top-rr.height/2)||[cr.left+cr.width/2-rr.left-rr.width/2,cr.top+cr.height/2-rr.top-rr.height/2];
- const field=!!f,geo=wide||sc456Geometry(target.clientWidth,target.clientHeight,root.offsetWidth/2+delta[0],root.offsetHeight/2+delta[1],root.offsetWidth,root.offsetHeight,field);
+ const field=!!f,centerX=root.offsetWidth/2+delta[0],centerY=root.offsetHeight/2+delta[1],geo=wide||sc456Geometry(target.clientWidth,target.clientHeight,centerX,centerY,root.offsetWidth,root.offsetHeight,field)||(f?.phase==='field'?sc459DesktopGeometry(target.clientWidth,target.clientHeight,centerX,centerY,root.offsetWidth,root.offsetHeight):null);
  if(!geo){sc456Hide();return;}
- sc456Init();const n=sc456Nodes;sc456Layer.hidden=false;sc456ActiveCanvas=target;
+ sc456Init();const n=sc456Nodes;sc456Layer.hidden=false;sc456ActiveCanvas=target;sc456Layer.dataset.field=f?.phase==='field'?'1':'0';sc456Layer.dataset.narrow=geo.w<390?'1':'0';
  for(const el of [n.hud,n.event,n.detail]){sc456Style(el,'left',Math.round(geo.x)+'px');sc456Style(el,'width',Math.round(geo.w)+'px');}
  sc456Style(n.hud,'top',Math.round(wide?wide.hudY:geo.y)+'px');sc456Style(n.hud,'minHeight',Math.round(geo.head)+'px');sc456Style(n.hud,'maxHeight',wide?wide.head+'px':'');
  const slot=f?.slot??0,zone=f?.zone,me=f&&!guest&&p?{...a,x:p.x,y:p.y}:a;
@@ -10803,34 +10893,41 @@ function sc456Update(){
  let weapon=gear?gear.name:sword||'通常剣';if(elementName)weapon+=' / '+elementName+'属性';
  if(!guest&&p?.ready)weapon+='　溜め完了';
  if(!f){const boss=enemies.find(e=>e.type==='boss'&&e.hp>0);if(boss)weapon+='　ボスHP '+Math.ceil(boss.hp);}
- if(f?.phase==='field'&&a.boat458)weapon='乗船中 / '+weapon;sc456Set(n.status,weapon);
- n.map.hidden=!f||f.phase!=='field';for(let i=0;i<n.tiles.length;i++){n.tiles[i].dataset.here=zone===i?'1':'0';n.tiles[i].dataset.target=guide?.zone===i?'1':'0';}
- const event=!!(f&&f.phase==='field'&&f.eventTime>0&&f.event>=0),notice=f&&(f.notice33||f.notices33?.[slot]),showNotice=!!(notice&&notice.until>f.elapsed);
- n.event.hidden=!event&&!showNotice&&!(f?.phase==='final');if(wide&&!event&&!showNotice){n.event.hidden=false;}
+ if(f?.phase==='field'&&a.boat458)weapon='乗船中 / '+weapon;const score=sc459Score(f,a);sc456Set(n.status,score?score+' / '+weapon:weapon);n.status.title=weapon;
+ n.map.hidden=f?.phase!=='field'||geo.w<390;if(!n.map.hidden)sc459DrawMap(n.map,f,me,guide);
+ const compact=sc459Event(f,me,guide,info,guide?sc456ZoneName(f,guide.zone):'',FT_EVENTS,slot),notice=sc459Notice(f,slot,!!compact),final=f?.phase==='final';
+ n.event.hidden=!compact&&!notice&&!final;
  if(!n.event.hidden){
-  n.event.style.setProperty('--event-color',event?(FT38_COL[f.event]||'#ffe19a'):'#b9e9e7');
-  const mission=f.mission439||f.mission36,remain=f.missionLeft33??(f.mission33?f.mission33.targets.filter(e=>e.hp>0&&!e.ftRewarded).length:null);
-  let progress=remain!=null?' 残り'+remain+'体':'';
-  if(mission&&mission.kind!=='cargo'&&Number.isFinite(mission.progress?.[slot]))progress=' '+(mission.kind==='hold'?mission.progress[slot].toFixed(1):mission.progress[slot])+'/'+mission.goal+(mission.kind==='hold'?'秒':'');
-  sc456Set(n['event-title'],event?(FT_EVENTS[f.event]||'イベント')+progress:f.phase==='final'?'最終決戦':showNotice?'戦況':'探索中');
-  sc456Set(n['event-time'],event?'残り '+Math.ceil(f.eventTime)+'秒':'');n['event-time'].hidden=!event;
-  sc456Set(n['event-route'],event?sc456Route(me,guide,guide?sc456ZoneName(f,guide.zone):'',info):f.phase==='final'?(FT04_RULE_HINT[f.rule]||''):wide?'強化アイテムや伝説パーツを探そう':'');n['event-route'].hidden=!event&&f.phase!=='final'&&!wide;
-  const age=f.elapsed-(f.eventStart38??f.elapsed),desc=!wide&&event&&age>=0&&age<4?FT430_EVENT[f.event]?.sub||'':'';
-  sc456Set(n['event-desc'],desc);n['event-desc'].hidden=!desc;
-  sc456Set(n.notice,showNotice?notice.text:'');n.notice.hidden=!showNotice||(!!wide&&event);if(wide&&event&&showNotice)sc456Set(n.status,notice.text);
-  sc456Style(n.event,'minHeight',Math.round(geo.event)+'px');sc456Style(n.event,'maxHeight',wide?wide.event+'px':'');
-  // Keep it inside the rendered canvas, even when the text wraps on a small phone.
+  n.event.style.setProperty('--event-color',compact?(FT38_COL[f.event]||'#ffe19a'):'#b9e9e7');
+  n['event-title'].parentElement.hidden=!compact&&!final;
+  sc456Set(n['event-title'],compact?.title||(final?FT_RULES[f.rule]||'最終決戦':''));
+  sc456Set(n['event-time'],compact?.time||'');n['event-time'].hidden=!compact;
+  sc456Set(n['event-route'],compact?.route||(final?FT04_RULE_HINT[f.rule]||'':''));
+  n['event-route'].hidden=!compact&&!final;
+  n['event-desc'].hidden=true;sc456Set(n.notice,notice?.text||'');n.notice.hidden=!notice;
+  sc456Style(n.event,'minHeight',compact||final?Math.round(geo.event)+'px':'0px');sc456Style(n.event,'maxHeight','');
   const height=n.event.offsetHeight,top=wide?wide.eventY:Math.max(geo.y+geo.head,geo.bottom-height);
   sc456Style(n.event,'top',Math.round(top)+'px');
  }
  n.detail.hidden=!sc456Open;n.toggle.setAttribute('aria-expanded',String(sc456Open));
  if(sc456Open){
-  const levels=f?a.levels:p?.roadLevels;
-  for(const {el,k} of n.power)sc456Set(el,(FT06_NAMES[k]||powerKinds[k]?.short||k)+' '+(levels?.[k]??0));
-  const others=f?f.actors.map(b=>'P'+(b.id+1)+(b.id===slot?' あなた':'')+'　'+(b.death?'K.O.':Math.ceil(b.hp*10)+' HP')+(f.phase==='field'?'　'+sc456ZoneName(f,b.zone):'')).join('\n'):'';
-  const parts=f?Object.keys(FT07_SHORT).map(k=>FT07_SHORT[k]+' '+(a.parts?.[k]?.length||0)+'/3').join('　'):'';
-  sc456Set(n['detail-extra'],[weapon,parts,others,event?FT430_EVENT[f.event]?.sub:''].filter(Boolean).join('\n'));
-  const detailTop=wide?geo.y:geo.y+n.hud.offsetHeight+4;sc456Style(n.detail,'top',Math.round(detailTop)+'px');sc456Style(n.detail,'maxHeight',Math.max(68,Math.round(root.offsetHeight-detailTop-10))+'px');
+  sc459SelectTab(n);const levels=f?a.levels:p?.roadLevels;
+  if(n.tab==='growth'){
+   for(const {el,k} of n.power)sc456Set(el,(FT06_NAMES[k]||powerKinds[k]?.short||k)+' '+(levels?.[k]??0));
+   const parts=f?Object.keys(FT07_SHORT).map(k=>FT07_SHORT[k]+' '+(a.built?.includes(k)?'完成':(a.parts?.[k]?.length||0)+'/3')).join('\n'):'';
+   const buffs=f?Object.entries(a.buffs||{}).filter(([k,v])=>v>0).map(([k,v])=>(FT04_ITEMS[k]?.name||k)+' '+Math.ceil(v)+'秒').join('\n'):'';
+   sc456Set(n['detail-extra'],[weapon,f?'伝説パーツ\n'+parts:'',buffs?'発動中\n'+buffs:'',a.protection>0?'無敵 '+Math.ceil(a.protection)+'秒':''].filter(Boolean).join('\n\n'));
+  }else if(n.tab==='map'){
+   n.mapLarge.hidden=f?.phase!=='field';if(!n.mapLarge.hidden)sc459DrawMap(n.mapLarge,f,me,guide,true);
+   const map=sc459MapSource(f);
+   sc456Set(n.mapText,f?.phase==='field'?[map?.name||'フィールド','現在地：'+title,compact?'目標：'+compact.route:'開催中のイベントなし','白＝自分　黄色＝目標　赤＝相手'].join('\n'):'フィールド育成中に全体地図を確認できます。');
+  }else{
+   const others=f?f.actors.map(b=>'P'+(b.id+1)+(b.id===slot?' あなた':'')+'　'+(b.death?'K.O.':'HP '+Math.ceil(b.hp*10))+(f.phase==='field'?'　'+sc456ZoneName(f,b.zone):'　'+sc459Score(f,b))).join('\n'):'';
+   const desc=compact?(FT430_EVENT[f.event]?.sub||f.mission439?.desc||f.mission36?.desc||compact.description):'';
+   sc456Set(n.matchText,[others,compact?compact.title+'\n'+compact.route+'\n'+desc:'',notice?.text||''].filter(Boolean).join('\n\n')||'ストーリーモード');
+  }
+  const detailTop=wide?geo.y:geo.y+n.hud.offsetHeight+4,detailW=Math.min(geo.w,640);
+  sc456Style(n.detail,'left',Math.round(geo.x+(geo.w-detailW)/2)+'px');sc456Style(n.detail,'width',Math.round(detailW)+'px');sc456Style(n.detail,'top',Math.round(detailTop)+'px');sc456Style(n.detail,'maxHeight',Math.max(68,Math.round(Math.min(root.offsetHeight-10,geo.bottom)-detailTop))+'px');
  }
 }
 const sc456DrawBase=draw;draw=function(){const r=sc456DrawBase();if(!sc456Failed){try{sc456Update();}catch(e){sc456Hide();sc456Failed=true;console.warn('STAR CORE native HUD fallback',e);}}return r;};
@@ -10846,6 +10943,21 @@ const rival458=ftRivalTick;ftRivalTick=function(a,dt){const f=ft,old=f?.phase===
 const update458=update;update=function(dt){const f=ft,out=update458(dt);if(f&&ft===f&&f.phase==='field'&&p&&!f.actors[0].death)ft458Player();return out;};
 const plain458=sc09PlainActor;sc09PlainActor=function(a){const v=plain458(a);v.boat458=!!a.boat458;return v;};
 const inspect458=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const v=inspect458();if(v&&ft?.phase==='field')v.transport458={boat:!!ft.actors[0].boat458,grid:ft458Grid(),areaScale:3,landZones:ft.zones.filter(z=>!z.sea458).length};return v;};
+
+
+// Native focus HUD replaces (rather than stacks on) the original field dashboard.
+// Keep the previous canvas dashboard as a functional fallback if the native layer cannot mount.
+function sc459ClearCanvasHUD(){g.save();try{g.fillStyle='#101f2c';g.fillRect(0,0,960,148);g.fillRect(0,530,960,30);}finally{g.restore();}}
+const sc459FieldHUD=hud;hud=function(){if(ft?.phase==='field'&&sc456Native(ft)){sc459ClearCanvasHUD();return;}return sc459FieldHUD();};
+const sc459GuestHUD=sc09GuestHUD;sc09GuestHUD=function(f,me){if(f?.phase==='field'&&sc456Native(f)){sc459ClearCanvasHUD();return;}return sc459GuestHUD(f,me);};
+const sc459MenuBase=ftMenu;ftMenu=function(){const result=sc459MenuBase(),form=panel.querySelector('.ft-form');if(!form||form.querySelector('.sc459-advanced'))return result;
+ const advanced=document.createElement('details');advanced.className='sc459-advanced';const summary=document.createElement('summary');summary.textContent='詳細設定';const grid=document.createElement('div');grid.className='sc459-settings-grid';advanced.append(summary,grid);
+ const basic=new Set(['ftCount','ftTime','ftCpu69','ftStage437']);
+ for(const label of [...form.children]){if(label.tagName!=='LABEL')continue;const input=label.querySelector('select,input');if(input&&!basic.has(input.id))grid.append(label);}
+ if(grid.childElementCount)form.append(advanced);
+ const ps=[...panel.querySelectorAll(':scope > p')];if(ps[0])ps[0].textContent='広いフィールドで強化を集め、最後の決戦に挑戦。1〜4人で遊べます。';
+ if(ps.length>1){const help=document.createElement('details');help.className='sc459-advanced';const h=document.createElement('summary');h.textContent='ルール・操作方法';help.append(h);for(const el of ps.slice(1))help.append(el);panel.append(help);}
+ return result;};
 
 ft436Activate(FT436_MAPS[0].id);
 
