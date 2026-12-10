@@ -110,3 +110,26 @@ console.log(JSON.stringify({japanBoundaryPolicy:true,northernLandChecks:northern
   assert(renderer.includes('paintFerryWater'),'detail water mask wired');
   console.log('PASS: ferry land/water mask and reverse-path deduplication');
  }
+
+// Lake Biwa: exact source port connections and operational status at each zoom.
+ {
+  const lake=H.ferryRecords().filter(r=>r.meta?.lake==='biwa');
+  assert.equal(lake.length,5);
+  assert.equal(lake.filter(r=>r.meta.status==='active').length,3);
+  assert.equal(lake.filter(r=>r.meta.status==='suspended').length,2);
+  const n=lake.find(r=>r.meta.id==='biwa-nagahama'),i=lake.find(r=>r.meta.id==='biwa-imazu');
+  assert.deepEqual(n.paths[0].at(-1),i.paths[0][0],'Chikubushima transfer uses the same source port');
+  for(const r of lake)for(const [j,port] of r.meta.ports.entries()){
+   const p=j?r.paths[0].at(-1):r.paths[0][0],q=H.merc([port[2],port[1]]);
+   assert(Math.hypot(p[0]-q[0],p[1]-q[1])<150,'source terminal: '+r.meta.id+' '+port[0])
+  }
+  const center=H.merc([136.10,35.27]),view=res=>({res,w:390,h:844,a:[center[0]-195*res,center[1]-422*res],b:[center[0]+195*res,center[1]+422*res],screen:p=>p});
+  assert.equal(H.visibleFerries(view(500)).filter(r=>r.meta?.lake==='biwa').length,3,'active lake services at regional scale');
+  assert.equal(H.visibleFerries(view(100)).filter(r=>r.meta?.lake==='biwa').length,5,'local zoom includes distinct suspended services');
+  assert.equal(H.visibleFerries(view(3000)).filter(r=>r.meta?.lake==='biwa').length,0,'no national-scale clutter');
+  const dash=[],ctx={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},setLineDash(d){dash.push(d)}};
+  H.strokeFerries(ctx,view(100),lake);
+  assert(dash.some(d=>d.length===2),'suspended services are dashed');
+  assert(dash.some(d=>d.length===0),'active services remain solid');
+  console.log('PASS: Lake Biwa 3 active legs, 2 suspended routes, exact port connections and zoom visibility');
+ }

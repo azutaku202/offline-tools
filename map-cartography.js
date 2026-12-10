@@ -24,28 +24,41 @@ mask.setAttribute('x',0);mask.setAttribute('y',0);mask.setAttribute('width',v.w)
 function clearMask(){for(const id of ['pref-fill','terrain-layer'])document.getElementById('precise-mask-'+id)?.removeAttribute('mask')}
 function decodePolyline(s){let i=0,lat=0,lon=0,points=[];function read(){let n=0,shift=0;while(i<s.length&&shift<=30){const b=s.charCodeAt(i++)-63;if(b<0||b>63)throw Error('ferry polyline');n+=(b&31)*2**shift;if(b<32)return n%2?-(n+1)/2:n/2;shift+=5}throw Error('ferry polyline truncated')}while(i<s.length){lat+=read();lon+=read();const p=[lon/1e5,lat/1e5];if(p[0]<120||p[0]>156||p[1]<19||p[1]>49)throw Error('ferry coordinate');points.push(merc(p))}return points}
 let ferries;
-function ferryRecords(){if(ferries)return ferries;ferries=[];for(const [service,lines] of window.MAP_FERRY_OVERVIEW||[]){try{const paths=lines.map(decodePolyline).filter(p=>p.length>1),b=[Infinity,Infinity,-Infinity,-Infinity];let length=0;for(const path of paths)for(let i=0;i<path.length;i++){const [x,y]=path[i];b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);if(i)length+=Math.hypot(x-path[i-1][0],y-path[i-1][1])}if(paths.length)ferries.push({service,paths,b,length})}catch(e){console.warn('Ferry shape skipped',e)}}return ferries}
+function ferryRecords(){if(ferries)return ferries;ferries=[];for(const [service,lines,meta] of window.MAP_FERRY_OVERVIEW||[]){try{const paths=lines.map(decodePolyline).filter(p=>p.length>1),b=[Infinity,Infinity,-Infinity,-Infinity];let length=0;for(const path of paths)for(let i=0;i<path.length;i++){const [x,y]=path[i];b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);if(i)length+=Math.hypot(x-path[i-1][0],y-path[i-1][1])}if(paths.length)ferries.push({service,paths,b,length,meta:meta||null})}catch(e){console.warn('Ferry shape skipped',e)}}return ferries}
 /* Verified ferry geometry only. Never invent a connection through land. */
 function ferryPathKey(path){const points=path.map(p=>Math.round(p[0]*10)+','+Math.round(p[1]*10));const a=points.join(';'),b=points.reverse().join(';');return a<b?a:b}
 function visibleFerries(v){const wide=isOverview(v);return ferryRecords().filter(r=>{
  if(r.b[2]<v.a[0]||r.b[0]>v.b[0]||r.b[3]<v.a[1]||r.b[1]>v.b[1])return false;
+ // Lake services are useful at regional zooms even when classified as sightseeing.
+ if(r.meta?.water==='lake')return !wide&&v.res<=900&&(r.length/v.res>=4||v.res<=120)&&(r.meta.status!=='suspended'||v.res<=200);
  if(wide&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<35000))return false;
  if(!wide&&v.res>450&&r.service!=='longferry'&&(!['ferry','passenger'].includes(r.service)||r.length<10000))return false;
  return true
 })}
 function strokeFerries(ctx,v,records){
- const wide=isOverview(v),seen=new Set(),groups=[[],[]];
- // Prefer the long-distance style if identical geometry appears twice.
- for(const long of [true,false])for(const r of records){
-  if((r.service==='longferry')!==long)continue;
+ const wide=isOverview(v),seen=new Set(),groups=[[],[],[]];
+ // Active routes take precedence over identical suspended geometry.
+ for(const group of [1,0,2])for(const r of records){
+  const kind=r.meta?.status==='suspended'?2:r.service==='longferry'?1:0;
+  if(kind!==group)continue;
   r.keys ||= r.paths.map(ferryPathKey);
-  for(let i=0;i<r.paths.length;i++){const k=r.keys[i];if(seen.has(k))continue;seen.add(k);groups[long?1:0].push(r.paths[i])}
+  for(let i=0;i<r.paths.length;i++){const k=r.keys[i];if(seen.has(k))continue;seen.add(k);groups[group].push(r.paths[i])}
  }
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- for(let i=0;i<groups.length;i++){if(!groups[i].length)continue;ctx.strokeStyle=i?'#447da3':'#729fba';ctx.globalAlpha=wide?.85:.94;ctx.lineWidth=i?1.55:wide?1:1.2;ctx.beginPath();
+ for(let i=0;i<groups.length;i++){if(!groups[i].length)continue;ctx.strokeStyle=['#729fba','#447da3','#757d85'][i];ctx.globalAlpha=i===2?.8:wide?.85:.94;ctx.lineWidth=i===1?1.55:wide?1:1.2;ctx.setLineDash?.(i===2?[4,4]:[]);ctx.beginPath();
   for(const path of groups[i])for(let j=0;j<path.length;j++){const p=v.screen(path[j]);j?ctx.lineTo(...p):ctx.moveTo(...p)}
   ctx.stroke()
  }ctx.restore()
+}
+function drawLakeAnnotations(ctx,v,records){
+ if(v.res>200||typeof ctx.fillText!=='function')return;
+ const used=new Set(),activePorts=new Map(),ports=new Map();
+ for(const r of records){if(r.meta?.water!=='lake')continue;for(const port of r.meta.ports||[]){const key=port.join('|');ports.set(key,port);if(r.meta.status==='active')activePorts.set(key,port)}}
+ ctx.save();ctx.globalAlpha=1;ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='11px '+font;ctx.lineWidth=3;ctx.strokeStyle='#fff';
+ const label=(text,x,y,color)=>{if(x<0||y<0||x>v.w||y>v.h)return;const k=Math.floor(x/44)+':'+Math.floor(y/15);if(used.has(k))return;used.add(k);ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y)};
+ for(const r of records){if(r.meta?.status!=='suspended')continue;for(const p of r.paths){let len=0;const lengths=[];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);lengths.push(d);len+=d}let rem=len/2;for(let i=0;i<lengths.length;i++){const d=lengths[i];if(rem<=d&&d>0){const t=rem/d,q=[p[i][0]+(p[i+1][0]-p[i][0])*t,p[i][1]+(p[i+1][1]-p[i][1])*t],xy=v.screen(q);label('運休中',xy[0]+4,xy[1]-8,'#59626c');break}rem-=d}}}
+ if(v.res<=160)for(const [key,[name,lat,lon]] of ports){const [x,y]=v.screen(merc([lon,lat]));if(x<0||y<0||x>v.w||y>v.h)continue;const color=activePorts.has(key)?'#447da3':'#757d85';ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;if(v.res<=100)label(name,x+5,y-6,color)}
+ ctx.restore()
 }
 function drawFerryWaterMask(ctx,v,items=select(v),detailMask){
  // Opaque = water. Missing tiles are unknown; do not infer new land.
@@ -79,7 +92,7 @@ function drawFerries(ctx,v,detailMask){
  strokeFerries(ink.ctx,v,records);
  drawFerryWaterMask(mask.ctx,v,undefined,detailMask);
  ink.ctx.globalCompositeOperation='destination-in';ink.ctx.globalAlpha=1;ink.ctx.drawImage(mask.canvas,0,0,v.w,v.h);ink.ctx.globalCompositeOperation='source-over';
- ctx.save();ctx.globalAlpha=1;ctx.drawImage(ink.canvas,0,0,v.w,v.h);ctx.restore()
+ ctx.save();ctx.globalAlpha=1;ctx.drawImage(ink.canvas,0,0,v.w,v.h);ctx.restore();drawLakeAnnotations(ctx,v,records)
 }
 function majorLabels(ctx,v,avoid=[]){if(!isOverview(v))return;ctx.save();ctx.font='600 13px '+font;ctx.textAlign='center';ctx.textBaseline='alphabetic';const used=[];for(const [name,lon,lat] of major){const [x,y]=v.screen(merc([lon,lat])),w=ctx.measureText(name).width;if(x<4||x>v.w-4||y<5||y>v.h-5)continue;const options=[[x,y-8],[x,y+18],[x+20,y-5],[x-20,y-5]],valid=([a,b])=>{const box=[a-w/2-3,b-14,a+w/2+3,b+3];return box[0]>=0&&box[2]<=v.w&&box[1]>=0&&box[3]<=v.h&&!used.some(q=>box[0]<q[2]&&box[2]>q[0]&&box[1]<q[3]&&box[3]>q[1])&&!avoid.some(p=>box[0]<p[0]+9&&box[2]>p[0]-9&&box[1]<p[1]+9&&box[3]>p[1]-9)};const pos=options.find(valid);if(!pos)continue;const [a,b]=pos;used.push([a-w/2-3,b-14,a+w/2+3,b+3]);ctx.fillStyle='#536777';ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.strokeText(name,a,b);ctx.fillStyle='#30424b';ctx.fillText(name,a,b)}ctx.restore()}
 // Japan display policy: GSI-derived prefectural lines are the only administrative
@@ -90,7 +103,7 @@ function allowAdministrativeLayer(layer,region='jp'){
  return region!=='jp'||!(/^(?:boundary|boundaries)(?:_|$)/.test(String(layer||'')));
 }
 
-window.MAP_CARTOGRAPHY={allowAdministrativeLayer,W,merc,zoom,isOverview,cityAllowed,cleanName,decode,select,draw,svgMask,clearMask,decodePolyline,ferryRecords,drawFerries,drawFerryWaterMask,strokeFerries,majorLabels,font};
+window.MAP_CARTOGRAPHY={allowAdministrativeLayer,W,merc,zoom,isOverview,cityAllowed,cleanName,decode,select,draw,svgMask,clearMask,decodePolyline,ferryRecords,drawFerries,drawFerryWaterMask,strokeFerries,visibleFerries,drawLakeAnnotations,majorLabels,font};
 })();
 
 // ODbL 1.0: Lake Hamana water polygon extracted from bundled source tile z9/451/203, clipped at two measured intersections with the original GSI administrative shoreline. No estimated points.
