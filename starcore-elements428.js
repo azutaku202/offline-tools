@@ -131,6 +131,70 @@ const ids=k=>kits[k]?.arts.map((_,i)=>'el428_'+k+'_'+i)||[];
 function commandMap(k,base){if(!kits[k])return {...base};const out={},a=ids(k),other=compatible[k].split(' ');let j=0;for(const key of Object.keys(base)){const i=commands.indexOf(key);out[key]=i>=0?a[2+i%6]:other[j++%other.length];}return out;}
 const names={"fire":"焔牙斬|紅蓮焔龍・獄炎突破|炎獄昇龍|焔天爆界|灼滅紅蓮輪|三叉獄炎刃|焔翼落星|逆焔滅斬","ice":"氷華閃|絶零奥義・銀晶氷陣|凍牙穿刃|氷獄天墜|白銀氷輪|永久氷華壁|氷燕散華|絶零砕界","thunder":"紫電一閃|雷帝奥義・天雷奔流|閃雷昇天|迅雷双閃|天罰雷陣|三叉雷牙|轟雷輪舞|影雷疾駆","wind":"風牙旋刃|風神奥義・滅空大旋風|蒼天竜巻|逆嵐天輪|真空三日月|虚空風獄|天翼滑空|烈風燕返し","water":"蒼波閃|海皇奥義・蒼龍奔流|蒼龍昇天|深淵逆潮|大海渦獄|水鏡双刃|天瀑墜斬|潮龍交叉","stone":"岩王砕牙|地皇奥義・天崩地裂|岩柱昇撃|大地断層|震界双輪|三重地鳴|巨岩墜星|不動鉄壁斬","blast":"爆牙閃|爆皇奥義・終焉三連爆|爆翼昇天|紅星大爆界|轟爆連鎖|爆影退避|爆滅螺旋|爆裂星刃","blade":"銀月帰刃|銀翼奥義・三重月輪|月影乱斬|双燕帰刃|五芒月刃|双月交叉|空転銀月斬|月光貫穿","leaf":"翠蔓牙|翠皇奥義・千葉刃庭|翠蔓翔斬|茨獄結界|翠葉旋刃|万葉刃雨|翠蔓引斬|根刃地走","light":"聖光穿牙|天照奥義・日輪神光剣|黎明光柱|天光裁き|極光五芒輪|閃光天渡|陽光反界|星芒三連","shadow":"黒影一閃|冥王奥義・暗黒断界|幻影天翔|虚無影界|黒月螺旋|双影帰刃|冥月墜星|無影貫牙"};
 for(const [key,list] of Object.entries(names))list.split('|').forEach((name,i)=>{kits[key].arts[i].name=name;});
+// 4.2.43: three-beat elemental chains, distinct charged attacks and bounded passives.
+const follow443={
+ fire:[A('紅焔返し','踏み込み返し斬り',.32,{move:[M(0,.13,105)],hits:[H(.12,12,.90,'normal',-.3)]}),A('焔牙爆裂','最後に火柱',.43,{hits:[H(.13,16,.65,'finisher',-.35)],fx:[E(.27,'blast',48,52,.75)]})],
+ ice:[A('銀晶返し','滑走逆斬り',.32,{move:[M(0,.15,80,75)],hits:[H(.13,14,.83,'normal',-.5)]}),A('氷華砕閃','氷晶粉砕',.44,{hits:[H(.16,19,.85,'finisher',-.5)],fx:[E(.29,'blast',46,60,.65)]})],
+ thunder:[A('紫電二牙','二連突き',.29,{hits:[H(.08,12,.45,'normal',.30),H(.21,16,.52,'normal',.40)]}),A('轟雷穿閃','稲妻追撃',.40,{hits:[H(.12,14,.65,'finisher',.25)],fx:[E(.25,'beam',135,16,.78)]})],
+ wind:[A('旋風返し','逆回転',.33,{hits:[H(.14,13,.82,'spin',-1)],spin:-1}),A('双嵐輪','二段風輪',.45,{hits:[H(.10,12,.45,'spin',-1),H(.30,22,.92,'finisher',-1)],spin:2})],
+ water:[A('蒼波返し','横滑り水刃',.33,{move:[M(0,.18,80,-90)],hits:[H(.14,14,.89,'normal',-.4)]}),A('潮龍一閃','波刃',.43,{hits:[H(.13,12,.62,'finisher',-.4)],fx:[E(.27,'wave',0,.78,390)]})],
+ stone:[A('岩牙返し','重い返し斬り',.39,{hits:[H(.20,10,1.06,'heavy',-.25)]}),A('断岩砕撃','岩片',.49,{hits:[H(.19,22,1.05,'finisher',-.4)],fx:[E(.32,'blast',38,45,.50)]})],
+ blast:[A('火花返し','小爆発',.34,{hits:[H(.12,7,.67,'normal')],fx:[E(.23,'blast',38,42,.48)]}),A('紅星爆閃','時間差爆発',.47,{fx:[E(.10,'mark',45,56),E(.32,'detonate',1.12)],hits:[H(.18,13,.45,'finisher')]})],
+ blade:[A('返月刃','左右月刃',.33,{hits:[H(.13,12,.72,'normal',-.4,-.45)],fx:[E(.18,'wave',.30,.43,455)]}),A('双月帰刃','二本の帰還刃',.44,{fx:[E(.12,'return',-.25,.64,500),E(.23,'return',.25,.65,500)]})],
+ leaf:[A('翠葉返し','葉刃と蔓',.34,{hits:[H(.14,12,.76,'normal',-.4)],fx:[E(.22,'pull',48,58,.36)]}),A('翠輪開花','引き寄せて薙ぐ',.45,{fx:[E(.10,'pull',0,82,.34)],hits:[H(.29,20,1.0,'finisher',-1)],spin:1})],
+ light:[A('閃光返し','交差光刃',.32,{fx:[E(.10,'beam',115,12,.56,-.22),E(.22,'beam',115,12,.50,.22)]}),A('日輪穿牙','集中光線',.43,{hits:[H(.13,10,.43,'finisher',.2)],fx:[E(.25,'beam',175,18,.99)]})],
+ shadow:[A('影牙返し','横へ抜ける逆斬り',.33,{move:[M(0,.14,75,-100)],hits:[H(.15,13,.89,'normal',-.4)]}),A('黒月断斬','引力から交差斬り',.45,{fx:[E(.10,'pull',0,80,.36)],hits:[H(.26,23,1.05,'finisher',-.55)],spin:-1})]
+};
+const charged443={
+ fire:['三段突進と連鎖炎柱',[E(.47,'blast',45,60,.42),E(.67,'blast',0,105,1.23)]],
+ ice:['氷柱・氷刃・砕氷',[E(.12,'blast',65,54,.52),E(.24,'blast',40,56,.48),E(.37,'fan',1.15,.58,350,3),E(.62,'blast',0,120,1.13)]],
+ thunder:['交差紫電と集中雷撃',[E(.12,'beam',240,18,.55,-.20),E(.26,'beam',270,19,.57,.20),E(.48,'beam',300,24,1.10)]],
+ wind:['吸引回転と風刃',[E(.08,'pull',0,125,.22),E(.87,'fan',.45,.42,490,3)]],
+ water:['水龍突進・波刃・水柱',[E(.52,'wave',0,.48,430),E(.69,'fan',.48,.74,450,3),E(.81,'blast',0,90,.55)]],
+ stone:['大地粉砕と地割れ',[E(.17,'mark',0,92),E(.70,'detonate',.65),E(.90,'beam',165,25,.58)]],
+ blast:['三つの時限爆弾と爆風',[E(.13,'mark',100,70,-.48),E(.25,'mark',145,82,0),E(.37,'mark',100,70,.48),E(.73,'detonate',1.03),E(.89,'blast',0,92,.58)]],
+ blade:['帰還刃と交差月光刃',[E(.15,'return',-.36,.65,515),E(.25,'return',0,.75,570),E(.35,'return',.36,.65,515),E(.59,'fan',.30,.42,540,2)]],
+ leaf:['蔓で集め葉刃の嵐',[E(.14,'pull',0,150,.35),E(.39,'pull',0,128,.39),E(.53,'fan',.65,.45,400,3),E(.77,'blast',0,123,1.15)]],
+ light:['交差光線と集中神光線',[E(.12,'beam',245,15,.51,-.32),E(.28,'beam',245,15,.53,.32),E(.43,'beam',225,15,.44,-.12),E(.65,'beam',315,25,1.15)]],
+ shadow:['引力と交差斬り・黒月崩壊',[E(.15,'pull',0,150,.42),E(.40,'pull',45,110,.45),E(.78,'blast',0,95,.52)]]
+};
+const passive443={
+ fire:['燃焼・攻撃力低下','scorch',.36],ice:['凍結・砕氷・水氷連携','chill',.38],thunder:['連鎖・感電・水雷連携','shock443',.48],
+ wind:['突風で吹き飛ばす','gust',1.05],water:['水濡れで鈍化、氷・雷と連携','wet',.65],stone:['装甲破砕で被ダメージ増加','crack',.90],
+ blast:['時間差で周囲も巻き込む爆発','fuse',1.80],blade:['裂傷の継続ダメージ','bleed',.70],leaf:['蔓による鈍化・小回復','root443',.70],
+ light:['光印で次の一撃を強化・浄化','mark443',.90],shadow:['呪いで攻撃力と移動速度低下','curse',.85]
+};
+for(const [k,[desc,fx]] of Object.entries(charged443)){kits[k].arts[1].desc=desc;kits[k].arts[1].plan.fx=fx;}
+for(const [k,d] of Object.entries(passive443))kits[k].description=d[0]+'。';
+function quick443(k,step){return follow443[k]?.[step-1]||null;}
+function proc443(k,v,now,strong=false,owner=0,power=2){
+ const d=passive443[k];if(!d||!v||!Number.isFinite(now)||v['cd443_'+k]>now)return null;
+ v['cd443_'+k]=now+d[2];const before=v[d[1]]||0,ret={key:k,tag:d[0].split('・')[0]};
+ switch(k){
+ case 'fire':v.scorchStacks443=Math.min(3,(before>now?v.scorchStacks443||0:0)+(strong?2:1));v.scorch=now+2.4;ret.tag='燃焼';break;
+ case 'ice':if(v.wet>now){v.wet=0;v.chill=now+2;ret.tag='水氷連携';}else{v.chill=now+1;ret.tag='冷却';}break;
+ case 'thunder':if(v.wet>now){v.wet=0;v.shock443=now+2;ret.tag='水雷連携';}else{v.shock443=now+.85;ret.tag='感電';}break;
+ case 'wind':v.gust=now+.25;ret.push=strong?50:26;ret.tag='突風';break;
+ case 'water':v.wet=now+2.6;ret.tag='水濡れ';break;
+ case 'stone':v.crack=now+1.8;ret.tag='装甲破砕';break;
+ case 'blast':if(v.fuseAt443>now)return null;v.fuse=now+.65;v.fuseAt443=now+.65;v.fuseOwner443=owner;v.fusePower443=Math.min(1.6,Math.max(.55,power*.30));ret.tag='起爆印';break;
+ case 'blade':if(!(v.bleed>now))v.bleedNext443=now+.55;v.bleed=now+1.8;v.bleedOwner443=owner;v.bleedPower443=Math.min(.45,Math.max(.18,power*.08));ret.tag='裂傷';break;
+ case 'leaf':v.root443=now+1.25;ret.heal=.16;ret.tag='蔓縛り';break;
+ case 'light':v.mark443=now+1.4;ret.cleanse=true;ret.tag='光印';break;
+ case 'shadow':v.curse=now+2.25;ret.tag='呪い';break;
+ }return ret;
+}
+function bonus443(v,now){return !v?1:v.mark443>now?1.18:v.crack>now?1.12:1;}
+function consume443(v,now){if(v?.mark443>now)v.mark443=0;}
+function speed443(v,now){if(!v)return 1;return Math.min(v.wet>now?.78:1,v.root443>now?.72:1,v.curse>now?.86:1,v.shock443>now?.80:1,v.chill>now?.86:1);}
+function power443(v,now,field=false){if(!v)return 1;return Math.min(v.curse>now?.80:1,!field&&v.scorch>now?.82:1);}
+function ticks443(v,now){const out=[];if(!v)return out;if(v.fuseAt443>0&&v.fuseAt443<=now){out.push({kind:'fuse',owner:v.fuseOwner443,power:v.fusePower443});v.fuseAt443=0;v.fuse=0;}if(v.bleed>now&&v.bleedNext443<=now){out.push({kind:'bleed',owner:v.bleedOwner443,power:v.bleedPower443});v.bleedNext443=now+.55;}return out;}
+function active443(v,now){return Object.entries(passive443).filter(([k,d])=>v?.[d[1]]>now).map(([k])=>k);}
+function mobility443(q){return !q?1:q.quick?.84:q.plan?.land?.length?.22:q.plan?.fx?.some(e=>e[1]==='mark')?.32:.40;}
+function motion443(charging,heavy,attacking,spin){return spin?.95:charging?.80:heavy?.58:attacking?.96:1;}
+function dodge443(x,y){return Math.hypot(x,y)<.16?'jump':'dash';}
+function commandGate443(q,d,now){if(q.travelGate){if(d===null){q.travelGate=false;q.last=null;q.neutral=true;}return false;}return now-(q.startedAt??-Infinity)>=115;}
+
 // 4.2.30: preserve attack identity while limiting elemental range creep.
 function tuneReach(key,plan){
  const ranged=['light','blade'].includes(key),cap=ranged?245:210;
@@ -147,5 +211,6 @@ for(const [k,kit] of Object.entries(kits)){
  for(const art of kit.arts)tuneReach(k,art.plan);
  kit.rival[0]=Math.min(['light','blade'].includes(k)?205:175,kit.rival[0]);
 }
-const api={kits,ids,commandMap};if(typeof module==='object'&&module.exports)module.exports=api;else root.StarCoreElements428=api;
+for(const [k,arts] of Object.entries(follow443))for(const a of arts)tuneReach(k,a.plan);
+const api={kits,ids,commandMap,quick443,passive443,proc443,bonus443,consume443,speed443,power443,ticks443,active443,mobility443,motion443,dodge443,commandGate443};if(typeof module==='object'&&module.exports)module.exports=api;else root.StarCoreElements428=api;
 })(typeof globalThis==='object'?globalThis:this);

@@ -137,3 +137,5 @@ require('./field-events4239.cjs');
 require('./field-gimmicks4240.cjs');
 
 require('./story-field4242.cjs');
+
+require('./starcore-combat4243.cjs');

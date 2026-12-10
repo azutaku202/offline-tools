@@ -25,10 +25,10 @@ test('all elemental action families have a runtime handler; return flight and ge
  assert.ok(game.includes('sc428Events(q,from,q.age)'));assert.ok(game.includes('v.turned=true;b.seen.clear()'));
  for(const m of game.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
 });
-test('Dragoon flight: over 3x airtime, 2.6x airborne speed, intentional rapid dive, bounded descent',()=>{
+test('Dragoon flight: over 3x airtime, moderated airborne speed, intentional rapid dive, bounded descent',()=>{
  const F=new Function('const JUMP_GRAVITY=1150;'+part('function scFlightSword','function sc428Drag()')+';return {scFlightFactor,scFlightVelocity}')();
  const sim=(s,dive=false)=>{let z=1,v=430,n=0;while(z>0&&n<2400){if(dive&&n===75)v=-720;v=F.scFlightVelocity(s,v,1/120,dive&&n>=75);z+=v/120;n++;}return n/120};
  assert.ok(sim('drag')>sim(null)*3);assert.ok(sim('drag',true)<sim('drag')/2);
- assert.equal(F.scFlightFactor('drag',10,0),2.6);assert.equal(F.scFlightFactor('drag',0,0),1);assert.equal(F.scFlightFactor('fusion',10,0),2.25);assert.equal(F.scFlightVelocity('drag',-38,.1),-38);
+ assert.equal(F.scFlightFactor('drag',10,0),1.42);assert.equal(F.scFlightFactor('drag',0,0),1);assert.equal(F.scFlightFactor('fusion',10,0),1.26);assert.equal(F.scFlightVelocity('drag',-38,.1),-38);
  assert.ok(game.includes("dy>.62?'dive':dy<-.62"));assert.ok(game.includes('p.dragDive428=true;p.jumpV=-720'));
 });
