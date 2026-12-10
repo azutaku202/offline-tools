@@ -1,8 +1,10 @@
 (()=>{'use strict';
- const CURRENT='4.2.64', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
+ const CURRENT='4.2.65', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
  const button=document.getElementById('updateCheck'),status=document.getElementById('updateStatus'),download=document.getElementById('updateDownload36');
  if(!button||!status||!download)return;
  const setup=document.body.dataset.setup36==='1', scope=new URL('./',location.href), path=f=>new URL(f,scope).href;
+ const repairMode=setup&&new URL(location.href).searchParams.get('repair')==='1';
+ function canInstallRelease(latest,installed,hasActive,repair){const diff=cmp(latest,installed);return diff>0||diff===0&&(!hasActive||repair)}
  const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
  const wifi=()=>navigator.onLine!==false&&conn?.type==='wifi', unknown=()=>!conn?.type||['unknown','other'].includes(conn.type);
  const later=document.getElementById('updateLater391'),autoButton=document.getElementById('updateAuto391');
@@ -32,7 +34,7 @@
  async function request(file,param,value,g){g.assert();const u=new URL(file,scope);u.searchParams.set(param,value);const r=await fetch(u,{cache:'no-store',credentials:'same-origin',signal:g.signal,redirect:'error'});g.assert();if(!r.ok||r.status!==200)throw Error('取得できません：'+file);return r}
  async function check(manual=false){if(busy||(!manual&&(!autoAllowed()||document.hidden||emergency()||Date.now()-lastCheck<30000)))return;
   if(!metadataAllowed(navigator.onLine,autoOpt(),manual)){if(manual)say('オフラインです。');return}busy=true;button.disabled=true;lastCheck=Date.now();const g=networkGuard(false,true,manual);const timer=setTimeout(()=>g.abort(),manual?12000:6000);const waiting=manual?window.OFFLINE_WAIT?.start({kind:'download',title:'更新情報を確認',message:'最新バージョンを確認しています',network:true,cancel:()=>g.abort()}):null;
-  try{const r=await request('latest.json','offline-notice',String(Date.now()),g);const raw=await r.text();if(raw.length>4096)throw Error('更新情報が大きすぎます');const latest=JSON.parse(raw);g.assert();if(!validVersion(latest.version)||!hashOk(latest.manifestHash))throw Error('更新情報が不正です');const a=await active();const installed=a?.version||(!setup?CURRENT:'0.0');available=cmp(latest.version,installed)>0||(!a&&cmp(latest.version,installed)>=0)?latest:null;showAvailable(installed,!!a,manual);if(available&&navigator.locks?.request&&(await caches.keys()).includes(stageName(available.version,available.manifestHash,true,''))){if(!download.hidden){download.textContent='更新を再開する';say('中断した更新があります。保存済みのファイルを検証し、続きから更新できます。')}}if(manual&&!available)say('更新データはありません。');waiting?.finish('success',available?'新しいバージョンがあります。':'最新版です。');}
+  try{const r=await request('latest.json','offline-notice',String(Date.now()),g);const raw=await r.text();if(raw.length>4096)throw Error('更新情報が大きすぎます');const latest=JSON.parse(raw);g.assert();if(!validVersion(latest.version)||!hashOk(latest.manifestHash))throw Error('更新情報が不正です');const a=await active();const installed=a?.version||(!setup?CURRENT:'0.0');available=canInstallRelease(latest.version,installed,!!a,repairMode&&manual)?latest:null;showAvailable(installed,!!a,manual);if(available&&repairMode){download.textContent='保存ファイルを照合して復旧';say('Ver.'+available.version+' の正常なファイルを再利用し、不足・破損分を取得します。個人記録は削除しません。')}if(available&&!repairMode&&navigator.locks?.request&&(await caches.keys()).includes(stageName(available.version,available.manifestHash,true,''))){if(!download.hidden){download.textContent='更新を再開する';say('中断した更新があります。保存済みのファイルを検証し、続きから更新できます。')}}if(manual&&!available)say('更新データはありません。');waiting?.finish('success',available?'新しいバージョンがあります。':'最新版です。');}
   catch(e){if(manual)say(e.message||'更新情報を確認できません。');waiting?.finish('error',e.message||'確認できませんでした。');}
   finally{clearTimeout(timer);g.close();busy=false;button.disabled=false;updateAutoButton()}
  }
@@ -41,7 +43,7 @@
  async function ensureWorker(g){g.assert();if(!navigator.serviceWorker||!window.isSecureContext)throw Error('HTTPSとサービスワーカーが必要です。');if(await workerProtocol(navigator.serviceWorker.controller))return;
   g.assert();const reg=await navigator.serviceWorker.register(path('sw.js'),{scope:scope.href,updateViaCache:'none'});g.assert();if(!await workerProtocol(navigator.serviceWorker.controller)){g.assert();await reg.update();for(let n=0;n<60;n++){g.assert();if(await workerProtocol(navigator.serviceWorker.controller))return;await new Promise(r=>setTimeout(r,250))}}if(!await workerProtocol(navigator.serviceWorker.controller))throw Error('更新システムの移行に失敗しました。');}
  function validate(m,v){if(m.version!==v||!Array.isArray(m.files)||m.files.length<5||m.files.length>500||new Set(m.files).size!==m.files.length||!m.files.includes('./')||!m.files.includes('./index.html')||!m.files.includes('./version.json')||!m.files.includes('./sw.js'))throw Error('更新ファイル一覧が不正です。');for(const f of m.files){if(f==='./'||f==='./version.json')continue;if(!/^\.\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(f)||!hashOk(m.sha256?.[f]))throw Error('更新ファイルの検証情報が不正です。')}}
- async function install(){if(busy||!available)return;if(navigator.locks?.request){try{await navigator.locks.request('offline-release-install:'+scope.href,{ifAvailable:true},lock=>lock?installLocked(true):say('別の画面で更新中です。'));}catch(e){say('更新を開始できません：'+e.message)}return}return installLocked(false)}
+ async function install(){if(busy||!available)return;if(navigator.locks?.request){try{await navigator.locks.request('offline-release-install:'+scope.href,{ifAvailable:true},lock=>lock?installLocked(!repairMode):say('別の画面で更新中です。'));}catch(e){say('更新を開始できません：'+e.message)}return}return installLocked(false)}
 // BEGIN UPDATE SUPPORT 461
 function stageName(v,hash,locked,token){return 'offline-release-v'+v+'-'+(locked?hash:token)}
 async function runBounded(files,limit,work,stop){
@@ -92,6 +94,7 @@ async function checkedCache(cache,key,expected,digest){
    const previous=await active(),prev=previous?await caches.open(previous.cache):null;
    const token=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
    stage=stageName(m.version,next.manifestHash,resumable,token);
+   if(stage===previous?.cache||stage===previous?.previous){resumable=false;stage=stageName(m.version,next.manifestHash,false,token);if(stage===previous?.cache||stage===previous?.previous)throw Error('保存領域の識別子が重複しました。');}
    if(resumable&&previous)await prunePending(stage,previous);
    g.assert();const c=await caches.open(stage),files=m.files.filter(f=>f!=='./'&&f!=='./version.json'),total=files.length;
    const progress=()=>{const details='再開 '+resumed+'・再利用 '+reused+'・新規 '+fetched;say('更新データ保存中 '+verified+' / '+total+'（'+details+'）');waiting?.update({loaded:verified,total,count:verified+' / '+total+' ファイル',meta:details+' / ファイル数基準'})};
