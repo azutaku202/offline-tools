@@ -124,7 +124,7 @@ async function checkedCache(cache,key,expected,digest){
    const previous=await active(),prev=previous?await caches.open(previous.cache):null;
    const token=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
    stage=stageName(m.version,next.manifestHash,resumable,token);
-   if(stage===previous?.cache||stage===previous?.previous){resumable=false;stage=stageName(m.version,next.manifestHash,false,token);if(stage===previous?.cache||stage===previous?.previous)throw Error('保存領域の識別子が重複しました。');}
+   if(stage===previous?.cache||stage===previous?.previous){resumable=false;stage=stageName(m.version,next.manifestHash,false,token);if(stage===previous?.cache||stage===previous?.previous){stage=null;throw Error('保存領域の識別子が重複しました。');}}
    if(resumable&&previous)await prunePending(stage,previous);
    g.assert();const c=await caches.open(stage),files=m.files.filter(f=>f!=='./'&&f!=='./version.json'),total=files.length;
    const progress=()=>{const details='再開 '+resumed+'・再利用 '+reused+'・新規 '+fetched;say('更新データ保存中 '+verified+' / '+total+'（'+details+'）');waiting?.update({loaded:verified,total,count:verified+' / '+total+' ファイル',meta:details+' / ファイル数基準'})};
