@@ -9,7 +9,7 @@ const CATALOG=Object.freeze([
  {id:32,kind:'boost',name:'疾風パネルラリー',desc:'異なる加速パネルを4か所踏め',goal:4,seconds:36,min:40,color:'#8ceaff',icon:'survey'},
  {id:33,kind:'air',name:'天空の星環',desc:'ジャンプして3つの星環をくぐれ',goal:3,seconds:38,min:42,color:'#d9b7ff',icon:'hold'}
 ]);
-const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),grid=(a,b)=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3)),live=a=>a&&!a.death&&a.sword!=='gigan',near=(a,p,r)=>a.zone===p.zone&&d(a,p)<=r;
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),grid=(a,b,n=3)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n)),live=a=>a&&!a.death&&a.sword!=='gigan',near=(a,p,r)=>a.zone===p.zone&&d(a,p)<=r;
 const choose=(a,r)=>a[Math.min(a.length-1,Math.max(0,Math.floor(r()*a.length)))];
 const validWood=b=>b&&!b.dead&&b.type==='wood'&&!b.ft440Locked&&!b.loot&&!b.ftCrystal&&!b.ftCluster&&!b.rewardCrate42;
 const validMob=e=>e&&e.ftMob&&!e.ftActor&&!e.ftRewarded&&e.hp>0&&!e.ftWild&&!e.ftGold&&!e.ftBounty&&!e.ft29Guardian&&e.type!=='boss';
@@ -19,14 +19,14 @@ function select(time,previous,used,legacy,newReady,random=Math.random){
  // Rare crate rain is deliberately less likely than other activities.
  const total=pool.reduce((s,q)=>s+(q.id===3?.40:1),0);let n=random()*total;for(const q of pool){n-=q.id===3?.40:1;if(n<0)return q.id;}return pool.at(-1).id;
 }
-function points(z){const out=[];for(let y=212;y<=458;y+=41)for(let x=138;x<=822;x+=57){const q={zone:z.id,x,y};if((z.obs||[]).every(o=>d(o,q)>o.r+36))out.push(q);}return out;}
+function points(z){if(Array.isArray(z.eventPoints458))return z.eventPoints458.filter(q=>(z.obs||[]).every(o=>d(o,q)>o.r+36));const out=[];for(let y=212;y<=458;y+=41)for(let x=138;x<=822;x+=57){const q={zone:z.id,x,y};if((z.obs||[]).every(o=>d(o,q)>o.r+36))out.push(q);}return out;}
 function pickPoint(z,used,random){const pool=points(z).filter(q=>used.every(v=>v.zone!==q.zone||d(q,v)>=115));if(!pool.length)throw Error('No safe event location');return choose(pool,random);}
-function home(f,random){const actors=f.actors.filter(live);if(!actors.length)return f.zone;const score=i=>Math.max(...actors.map(a=>grid(a.zone,i)))*3+actors.reduce((n,a)=>n+grid(a.zone,i),0)/actors.length;const ranked=f.zones.map(z=>({id:z.id,v:score(z.id)})).sort((a,b)=>a.v-b.v);return choose(ranked.filter(q=>q.v<=ranked[0].v+.75),random).id;}
+function home(f,random){const actors=f.actors.filter(live);if(!actors.length)return f.zones.find(z=>points(z).length>=6)?.id??f.zone;const n=Math.round(Math.sqrt(f.zones.length)),score=i=>Math.max(...actors.map(a=>grid(a.zone,i,n)))*3+actors.reduce((s,a)=>s+grid(a.zone,i,n),0)/actors.length;const ranked=f.zones.filter(z=>points(z).length>=6).map(z=>({id:z.id,v:score(z.id)})).sort((a,b)=>a.v-b.v);return choose(ranked.filter(q=>q.v<=ranked[0].v+.75),random).id;}
 function build(id,f,random=Math.random){
  const meta=CATALOG.find(q=>q.id===id);if(!meta)throw Error('Unknown event');
  const m={...meta,index:id,serial:(f.eventCount||0)+1,progress:Object.fromEntries(f.actors.map(a=>[a.id,0])),seen:Object.fromEntries(f.actors.map(a=>[a.id,[]])),winner:null,points:[],carrier:null,cargo:null};
  if(meta.kind==='cargo'||meta.kind==='relay'||meta.kind==='air'){
-  const start=home(f,random),ids=[start];if(meta.kind!=='air'){const neighbors=f.zones.filter(z=>grid(z.id,start)===1);ids.push(choose(neighbors,random).id);if(meta.kind==='relay'){const next=f.zones.filter(z=>z.id!==start&&grid(z.id,ids[1])===1);ids.push(choose(next,random).id);}}
+  const start=home(f,random),ids=[start];if(meta.kind!=='air'){const n=Math.round(Math.sqrt(f.zones.length)),nearby=(from,exclude)=>{const zs=f.zones.filter(z=>!exclude.includes(z.id)&&points(z).length>=6).sort((a,b)=>grid(a.id,from,n)-grid(b.id,from,n));return zs.filter(z=>grid(z.id,from,n)===grid(zs[0]?.id,from,n));};const neighbors=nearby(start,[start]);if(!neighbors.length)throw Error('No dry relay district');ids.push(choose(neighbors,random).id);if(meta.kind==='relay'){const next=nearby(ids[1],ids);if(!next.length)throw Error('No third district');ids.push(choose(next,random).id);}}
   else ids.push(start,start);
   for(const i of ids)m.points.push(pickPoint(f.zones[i],m.points,random));if(meta.kind==='cargo')m.cargo={...m.points[0]};
  }

@@ -9,8 +9,8 @@ function rnd(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;ret
 function sourceWet(src,x,y){const n=clamp(Math.floor(y/8),0,MH-1)*MW+clamp(Math.floor(x/8),0,MW-1);return !!(parseInt(src.mask[n>>2],16)&(1<<(n&3)));}
 function terrain(src){let cells=Array(COLS*ROWS).fill(0);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){let n=0;for(let j=0;j<4;j++)for(let i=0;i<4;i++)n+=+sourceWet(src,x*CELL+i*8+4,y*CELL+j*8+4);cells[y*COLS+x]=n>=9?1:0;}
  for(let pass=0;pass<2;pass++){const next=cells.slice();for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)n+=cells[(y+dy)*COLS+x+dx];if(n>=6)next[y*COLS+x]=1;else if(n<=2)next[y*COLS+x]=0;}cells=next;}if(cells.every(Boolean))for(let y=13;y<=19;y++)for(let x=32;x<=44;x++)cells[y*COLS+x]=0;return cells;}
-function wet(m,x,y){return !!m.combatModel444.cells[clamp(Math.floor(y/CELL),0,ROWS-1)*COLS+clamp(Math.floor(x/CELL),0,COLS-1)];}
-function bridge(m,x,y){return m.bridges.some(b=>{const dx=x-b.x,dy=y-b.y,c=Math.cos(b.angle),s=Math.sin(b.angle);return Math.abs(dx*c+dy*s)<=b.half&&Math.abs(-dx*s+dy*c)<=10;});}
+function wet(m,x,y){if(m.expanded458)return wet(m.expanded458.base,x/m.expanded458.scale+1e-8,y/m.expanded458.scale+1e-8);return !!m.combatModel444.cells[clamp(Math.floor(y/CELL),0,ROWS-1)*COLS+clamp(Math.floor(x/CELL),0,COLS-1)];}
+function bridge(m,x,y){return m.bridges.some(b=>{const dx=x-b.x,dy=y-b.y,c=Math.cos(b.angle),s=Math.sin(b.angle);return Math.abs(dx*c+dy*s)<=b.half&&Math.abs(-dx*s+dy*c)<=(b.width||10);});}
 function water(m,x,y){return wet(m,x,y)&&!bridge(m,x,y);}
 function mask(cells){let out='';for(let y=0;y<MH;y++)for(let x=0;x<MW;x+=4){let n=0;for(let i=0;i<4;i++)n|=cells[Math.floor(y/4)*COLS+Math.floor((x+i)/4)]<<i;out+=n.toString(16);}return out;}
 function polygons(cells,value){const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;){if(cells[y*COLS+x]!==value){x++;continue;}let b=x+1;while(b<COLS&&cells[y*COLS+b]===value)b++;const l=x*CELL,r=Math.min(W,b*CELL),t=y*CELL,d=Math.min(H,(y+1)*CELL);out.push([[l,t],[r,t],[r,d],[l,d]]);x=b;}return out;}
@@ -46,7 +46,7 @@ function dryRoads(m){const lines=[];for(const [a,b] of m.roads){const n=Math.cei
 function compile(src){if(src?.combatModel444?.schema===1)return src;if(cache.has(src))return cache.get(src);if(!src||typeof src.mask!=='string'||src.mask.length!==10296||src.zones?.length!==9)throw Error('Invalid stage atlas');
  const cells=terrain(src),m={id:src.id,name:src.name,bounds:src.bounds.slice(),world:[W,H],mask:mask(cells),land:polygons(cells,0),water:polygons(cells,1),roads:roads(),rail:[],cities:[],stations:[],bridges:[],docks:[],zones:[],combatModel444:{schema:1,source:src.id,cellSize:CELL,cells}};
  bridges(m);for(let id=0;id<9;id++)m.zones.push(zone(m,src,id));m.combatModel444.dryRoads=dryRoads(m);m.combatModel444.landmarks=m.zones.flatMap((z,id)=>z.obs.map(([x,y,r,kind])=>({kind,sector:id,position:world(id,x,y),radius:r})));cache.set(src,m);return m;}
-function drawGround(m,id,g){const ox=id%3*CW,oy=Math.floor(id/3)*CH,cells=m.combatModel444.cells;g.save();try{g.translate(65-ox,158-oy);g.fillStyle='#5d94b2';g.fillRect(ox,oy,831,353);
+function drawGround(m,id,g){if(m.expanded458)return drawExpanded458(m,id,g);const ox=id%3*CW,oy=Math.floor(id/3)*CH,cells=m.combatModel444.cells;g.save();try{g.translate(65-ox,158-oy);g.fillStyle='#5d94b2';g.fillRect(ox,oy,831,353);
  for(let y=Math.max(0,Math.floor(oy/CELL));y<Math.min(ROWS,Math.ceil((oy+CH)/CELL));y++)for(let x=Math.max(0,Math.floor(ox/CELL));x<Math.min(COLS,Math.ceil((ox+CW)/CELL));x++){const xx=x*CELL,yy=y*CELL,i=y*COLS+x,n=hash(x+':'+y+':'+m.id),z=m.zones[sector(xx+16,yy+16)],d=themes[z.theme];g.fillStyle=cells[i]?['#5b97b8','#629fbb','#6ba9c3'][n%3]:d[4][n%3];g.fillRect(xx,yy,CELL+.25,CELL+.25);if(cells[i]){g.fillStyle='#d0eaf22a';g.fillRect(xx+5+n%9,yy+10,12,1.5);g.fillRect(xx+15,yy+23,8,1);}else{g.fillStyle='#d8cda0';if(x>0&&cells[i-1])g.fillRect(xx,yy,5,CELL);if(x<COLS-1&&cells[i+1])g.fillRect(xx+27,yy,5,CELL);if(y>0&&cells[i-COLS])g.fillRect(xx,yy,CELL,5);if(y<ROWS-1&&cells[i+COLS])g.fillRect(xx,yy+27,CELL,5);if(z.theme==='capital'){g.fillStyle='#d9e2d328';g.fillRect(xx+3,yy+3,26,26);}else if(z.theme==='plain'&&n%5===0){g.fillStyle='#5c84512a';for(let j=0;j<4;j++)g.fillRect(xx+3,yy+5+j*6,26,2);}else if(n%3===0){g.fillStyle='#4c755a48';g.fillRect(xx+9,yy+12,4,2);g.fillRect(xx+21,yy+21,3,2);}}}
  function path(p,col,width){g.beginPath();p.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.strokeStyle=col;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.stroke();}
  for(const p of m.combatModel444.dryRoads){path(p,'#53695f',28);path(p,'#d7d2b4',24);path(p,'#b0b5a5',17);}
@@ -57,5 +57,49 @@ function jumpWindow(v,gravity=1150){return Math.max(0,Number.isFinite(v)?v/(2*gr
 function arm(t,v){t.jumpGuard444=jumpWindow(v);t.jumpGuardPending444=true;}
 function tick(t,dt,z,v){if(t.jumpGuardPending444){t.jumpGuard444=jumpWindow(v);t.jumpGuardPending444=false;}t.jumpGuard444=z>0&&v>0?Math.max(0,(t.jumpGuard444||0)-dt):0;}
 function guard(z,v,left){return z>0&&v>0&&left>0;}
-return {compile,drawGround,wet,water,reachable,jumpWindow,arm,tick,guard};
+
+// Wide field: scale the existing geography uniformly, without any coastline editing.
+const FACTOR458=5/3,METRIC458=Math.sqrt(3)/FACTOR458,WW458=CW*5,HH458=CH*5,expandedCache458=new WeakMap();
+function world458(id,x,y){return [id%5*CW+x-65,Math.floor(id/5)*CH+y-158];}
+const scalePoly458=list=>list.map(p=>p.map(([x,y])=>[x*FACTOR458,y*FACTOR458]));
+function dry458(m,id,x,y,pad=0){return [[0,0],[pad,0],[-pad,0],[0,pad],[0,-pad]].every(([dx,dy])=>!water(m,...world458(id,x+dx,y+dy)));}
+function zone458(m,base,id){
+ const ox=id%5*CW,oy=Math.floor(id/5)*CH,source=sector((ox+CW/2)/FACTOR458,(oy+CH/2)/FACTOR458),old=base.zones[source],random=rnd(hash(base.id+':wide:'+id)),obs=[],supply=[],grid=[];
+ for(let y=178;y<=494;y+=16)for(let x=81;x<=879;x+=16)if(dry458(m,id,x,y,14))grid.push([x,y]);
+ const ratio=Math.min(100,Math.round(grid.length/10)),theme=ratio<6?'sea':ratio<70?'harbor':old.theme==='sea'?'plain':old.theme,k=themes[theme]||themes.plain;
+ for(const kind of k[3].slice(0,theme==='capital'?5:4)){
+  const r=kind==='office'?29:kind==='tree'?22:24,points=grid.filter(p=>p[0]>125&&p[0]<835&&p[1]>205&&p[1]<465&&Math.abs(p[0]-480)>90&&Math.abs(p[1]-334)>65&&dry458(m,id,...p,r+16)&&obs.every(o=>dist(o,p)>o[2]+r+45)&&m.docks.every(d=>dist([d.x,d.y],world458(id,...p))>100));
+  if(points.length)obs.push([...points[Math.floor(random()*points.length)],r,kind]);
+ }
+ const clean=grid.filter(q=>obs.every(o=>dist(o,q)>o[2]+30)),targetCount=Math.min(13,Math.floor(clean.length/9));
+ for(let i=0;i<targetCount;i++){const target=[125+i%5*174+(random()-.5)*60,212+Math.floor(i/5)*120+(random()-.5)*30],q=clean.filter(v=>supply.every(o=>dist([o.x,o.y],v)>42)).sort((a,b)=>dist(a,target)-dist(b,target))[0];if(!q)break;supply.push({x:q[0],y:q[1],kind:kinds[i],floating:false});}
+ const eventPoints=clean.filter(p=>p[0]>=130&&p[0]<=830&&p[1]>=210&&p[1]<=460&&dry458(m,id,...p,32)).map(([x,y])=>({zone:id,x,y}));
+ return {...old,name:ratio<3?'沖合 '+(id+1):old.name+' '+(id+1),theme,model:k[0],hint:ratio<3?'船専用の海域':'陸上探索・海岸で乗船',base:k[2][0],shade:k[2][1],obs,supply,landRatio:ratio,spawnPoints458:clean.map(([x,y])=>({x,y})),eventPoints458:eventPoints};
+}
+function compileExpanded(src){
+ if(src?.expanded458)return src;if(expandedCache458.has(src))return expandedCache458.get(src);
+ const base=compile(src),scale=FACTOR458,m={...base,grid:5,world:[WW458,HH458],physicalWorld:[WW458*METRIC458,HH458*METRIC458],unit458:METRIC458,expanded458:{base,scale},land:scalePoly458(base.land),water:scalePoly458(base.water),roads:scalePoly458(base.combatModel444.dryRoads),rail:[],bridges:base.bridges.map(b=>({...b,x:b.x*scale,y:b.y*scale,half:b.half*scale,width:10*scale})),docks:base.docks.map(d=>({...d,x:d.x*scale,y:d.y*scale,land:d.land.map(v=>v*scale)})),zones:[]};
+ for(let i=0;i<25;i++)m.zones.push(zone458(m,base,i));
+ m.start458=m.zones.map((z,id)=>({id,z,score:Math.abs(id%5-2)+Math.abs(Math.floor(id/5)-2)+(100-z.landRatio)/40})).filter(q=>q.z.spawnPoints458.length>=20).sort((a,b)=>a.score-b.score)[0]?.id??12;
+ expandedCache458.set(src,m);return m;
+}
+function sweep458(m,from,to,boat=false,grounded=true,allowBoat=true){
+ if(![...from,...to].every(Number.isFinite))return {x:from[0],y:from[1],boat:!!boat,blocked:true};
+ const dx=to[0]-from[0],dy=to[1]-from[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));let x=from[0],y=from[1],aboard=!!boat;
+ if(water(m,x,y)&&!aboard)return {x,y,boat:false,blocked:true,invalid:true};
+ if(!water(m,x,y))aboard=false;
+ for(let i=1;i<=n;i++){const a=from[0]+dx*i/n,b=from[1]+dy*i/n,open=water(m,a,b);if(open&&!aboard){if(!grounded||!allowBoat)return {x,y,boat:aboard,blocked:true};aboard=true;}else if(!open)aboard=false;x=a;y=b;}
+ return {x,y,boat:aboard,blocked:false};
+}
+function dryLine458(m,a,b){const n=Math.max(1,Math.ceil(dist(a,b)/4));for(let i=0;i<=n;i++){const t=i/n;if(water(m,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false;}return true;}
+function drawExpanded458(m,id,g){
+ const ox=id%5*CW,oy=Math.floor(id/5)*CH,z=m.zones[id],theme=themes[z.theme]||themes.plain,scale=m.expanded458.scale,cells=m.expanded458.base.combatModel444.cells,cell=CELL*scale;
+ g.save();try{g.translate(65-ox,158-oy);g.fillStyle='#5d94b2';g.fillRect(ox,oy,CW+.5,CH+.5);
+ for(let y=Math.max(0,Math.floor(oy/cell));y<Math.min(ROWS,Math.ceil((oy+CH)/cell));y++)for(let x=Math.max(0,Math.floor(ox/cell));x<Math.min(COLS,Math.ceil((ox+CW)/cell));x++){const xx=x*cell,yy=y*cell,i=y*COLS+x,n=hash(x+':'+y+':'+m.id);g.fillStyle=cells[i]?['#5b97b8','#629fbb','#6ba9c3'][n%3]:theme[4][n%3];g.fillRect(xx,yy,cell+.2,cell+.2);if(cells[i]){g.fillStyle='#d0eaf23a';g.fillRect(xx+6+n%12,yy+12,15,1.5);g.fillRect(xx+20,yy+32,11,1);}else{g.fillStyle='#d8cda0';if(x>0&&cells[i-1])g.fillRect(xx,yy,5,cell);if(x<COLS-1&&cells[i+1])g.fillRect(xx+cell-5,yy,5,cell);if(y>0&&cells[i-COLS])g.fillRect(xx,yy,cell,5);if(y<ROWS-1&&cells[i+COLS])g.fillRect(xx,yy+cell-5,cell,5);}}
+ for(const p of m.roads){if(p.length<2)continue;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.strokeStyle='#53695f';g.lineWidth=30;g.lineCap='round';g.lineJoin='round';g.stroke();g.strokeStyle='#d7d2b4';g.lineWidth=24;g.stroke();g.strokeStyle='#b0b5a5';g.lineWidth=17;g.stroke();}
+ for(const b of m.bridges)if(b.x>=ox-110&&b.x<=ox+CW+110&&b.y>=oy-110&&b.y<=oy+CH+110){g.save();g.translate(b.x,b.y);g.rotate(b.angle);g.fillStyle='#52636b';g.fillRect(-b.half,-b.width,b.half*2,b.width*2);g.fillStyle='#e7dabb';g.fillRect(-b.half,-b.width+4,b.half*2,b.width*2-8);g.restore();}
+ }finally{g.restore();}
+}
+
+return {compile,compileExpanded,drawGround,wet,water,reachable,jumpWindow,arm,tick,guard,sweep458,dryLine458,world458};
 });
