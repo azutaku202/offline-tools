@@ -1,5 +1,5 @@
 (()=>{'use strict';
- const CURRENT='4.2.24', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
+ const CURRENT='4.2.25', META='offline-release-control-v1', PTR=new URL('__offline_active__',location.href).href;
  const button=document.getElementById('updateCheck'),status=document.getElementById('updateStatus'),download=document.getElementById('updateDownload36');
  if(!button||!status||!download)return;
  const setup=document.body.dataset.setup36==='1', scope=new URL('./',location.href), path=f=>new URL(f,scope).href;

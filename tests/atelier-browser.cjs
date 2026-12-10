@@ -119,5 +119,23 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
    console.log('Hoshiken real Chromium '+width+'x'+height+': pass');await hc.close();
   }
 
+
+  // STAR CORE production FIELD TRIAL and final match, both through the actual host loop.
+  const sc=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block',reducedMotion:'no-preference'});
+  await sc.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  const sp=await sc.newPage(),serr=[];sp.on('pageerror',e=>serr.push(e.message));
+  await sp.goto(origin+'/game.html',{waitUntil:'domcontentloaded'});await sp.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});
+  await sp.evaluate(()=>window.__fieldTrial.start({duration:60,count:4,cpuDifficulty:'normal',rule:'death'}));
+  await sp.waitForFunction(()=>{const s=window.__fieldTrial.inspect();return s?.phase==='field'&&!s.intro&&s.time<59.8},{timeout:20000});
+  const start=await sp.evaluate(()=>window.__fieldTrial.inspect());assert.equal(start.players.length,4);
+  await sp.keyboard.down('d');await sp.waitForTimeout(380);await sp.keyboard.up('d');await sp.keyboard.press('j');await sp.keyboard.press('k');await sp.waitForTimeout(1100);
+  const field=await sp.evaluate(()=>window.__fieldTrial.inspect());assert.ok(field.time<start.time);assert.ok(field.players.every(a=>Number.isFinite(a.hp)&&Number.isFinite(a.x)&&Number.isFinite(a.y)));assert.ok(Array.isArray(field.windups43));
+  await sp.screenshot({path:'atelier-starcore-field.png'});
+  await sp.evaluate(()=>window.__fieldTrial.start({final:true,count:4,cpuDifficulty:'hard',rule:'death'}));
+  await sp.waitForFunction(()=>{const s=window.__fieldTrial.inspect();return s?.phase==='final'&&!s.intro&&s.time<74.8},{timeout:22000});
+  await sp.keyboard.down('d');await sp.waitForTimeout(300);await sp.keyboard.up('d');for(let i=0;i<3;i++){await sp.keyboard.press('j');await sp.waitForTimeout(250)}await sp.waitForTimeout(1500);
+  const final=await sp.evaluate(()=>window.__fieldTrial.inspect());assert.ok(final.players.every(a=>Number.isFinite(a.hp)&&Number.isFinite(a.x)&&Number.isFinite(a.y)));assert.equal(serr.length,0,serr.join('\n'));await sp.screenshot({path:'atelier-starcore-final.png'});
+  console.log('STAR CORE production field and final simulation: pass');await sc.close();
+
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
