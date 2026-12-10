@@ -62,11 +62,30 @@ for(const [k,v] of Object.entries(extra450))Object.assign(kits[k],v);
 function inputMode(hold,magnitude,air){const heavy=hold>=.36;if(air>3)return heavy?'airheavy':'air';if(magnitude>=.38)return heavy?'dashheavy':'dash';return heavy?'heavy':'normal';}
 function damageMode(mode){return mode==='air'||mode==='airheavy'?'air':mode==='heavy'||mode==='dashheavy'?'heavy':'normal';}
 
+
+// Alternate close-range Cutter chain; separate projectile, whip and aerial behavior.
+kits.gearCutter.close=[
+ m('カッターめった斬り',.30,e(.06,'arc',65,.48,{cos:-.30}),e(.18,'arc',72,.56,{cos:-.30})),
+ m('月刃追撃',.32,e(.08,'arc',73,.55,{cos:-.35}),e(.21,'arc',78,.66,{cos:-.25})),
+ m('ファイナルカッター',.76,e(.05,'arc',70,.45),e(.16,'lift',0,0,{speed:250}),e(.30,'arc',82,.60,{cos:-.4}),e(.37,'drop',0,0),e(.55,'burst',87,1.02,{push:24}),e(.57,'shot',148,.63,{radius:14,speed:420}))
+];
+kits.gearCutter.normal[2]=m('円月回収',.44,e(.12,'return',158,.91,{radius:15,speed:430}));
+kits.gearCutter.heavy=m('溜め月輪',.66,e(.21,'return',180,1.42,{radius:19,speed:435}),e(.43,'arc',72,.66,{cos:-.25}));
+kits.gearBeam.normal[0]=m('ビームウィップ',.36,e(.12,'arc',103,.61,{cos:.18,off:-.32}),e(.20,'arc',107,.55,{cos:.18,off:.32}));
+kits.gearBeam.heavy=m('波動ビーム',.72,e(.30,'shot',195,1.65,{radius:24,speed:380,pierce:true}));
+kits.gearBeam.air=m('ビームマシンガン',.53,e(.10,'shot',120,.42,{off:-.30,radius:10,speed:360}),e(.16,'shot',127,.42,{off:-.10,radius:10,speed:360}),e(.22,'shot',127,.42,{off:.10,radius:10,speed:360}),e(.28,'shot',120,.42,{off:.30,radius:10,speed:360}));
+kits.gearBeam.normal[2]=m('キャプチャービーム',.49,e(.15,'grab',73,1.28,{push:95}));
+kits.gearYoyo.dash=m('ブレイクスピン',.59,e(.03,'lunge',45,0),e(.12,'burst',65,.39),e(.26,'burst',77,.44),e(.43,'burst',91,.88,{push:22}));
+kits.gearYoyo.airheavy=m('ゲイザースパイラル',.84,e(.05,'lift',0,0,{speed:210}),e(.15,'burst',67,.47),e(.33,'burst',83,.55),e(.56,'burst',104,1.05));
+kits.gearWhip.normal[0]=m('ウィップ',.34,e(.11,'line',137,1.0,{radius:17}),e(.12,'gather',108,0));
+kits.gearWhip.normal[1]=m('巻き取り投げ',.46,e(.17,'grab',137,.78,{pull:true}),e(.32,'grab',73,.64,{push:80,throwBurst:true}));
+kits.gearParasol.air=m('パラソルダイブ',.62,e(.04,'float',0,0,{seconds:.20}),e(.22,'drop',0,0),e(.42,'burst',86,1.27,{push:25}));
+
 const ids=Object.keys(kits);
 function get(w,now){return w&&kits[w.kind]&&w.until>now?w:null;}
 function equip(kind,now){return kits[kind]?{kind,until:now+kits[kind].seconds,uses:-1,next:now,chain:0,chainUntil:0,action:null,guardUntil:0}:null;}
-function select(w,now,mode){const k=kits[w.kind];if(!k)return null;if(mode==='airheavy')return k.airheavy||k.air;if(mode==='dashheavy')return k.dashheavy||k.heavy;if(mode==='dash')return k.dash||k.normal[0];if(mode==='air')return k.air;if(mode==='heavy')return k.heavy;return k.normal[now<=w.chainUntil?w.chain%3:0];}
-function start(w,now,mode,angle,zone){if(!get(w,now)||w.next>now+1e-8||w.action)return null;const move=select(w,now,mode);if(mode==='normal'){w.chain=(now<=w.chainUntil?w.chain+1:1)%3;w.chainUntil=now+move.time+.65;}else{w.chain=0;w.chainUntil=0;}w.next=now+move.time;w.action={name:move.name,mode,angle,zone,start:now,end:w.next,index:0,events:move.events};return w.action;}
+function select(w,now,mode){const k=kits[w.kind];if(!k)return null;if(mode==='close'&&k.close)return k.close[now<=w.chainUntil&&w.chainType==='close'?w.chain%3:0];if(mode==='airheavy')return k.airheavy||k.air;if(mode==='dashheavy')return k.dashheavy||k.heavy;if(mode==='dash')return k.dash||k.normal[0];if(mode==='air')return k.air;if(mode==='heavy')return k.heavy;return k.normal[now<=w.chainUntil&&w.chainType!=='close'?w.chain%3:0];}
+function start(w,now,mode,angle,zone){if(!get(w,now)||w.next>now+1e-8||w.action)return null;const move=select(w,now,mode);if(mode==='normal'||mode==='close'){w.chain=(now<=w.chainUntil&&w.chainType===mode?w.chain+1:1)%3;w.chainType=mode;w.chainUntil=now+move.time+.65;}else{w.chain=0;w.chainUntil=0;w.chainType=null;}w.next=now+move.time;w.action={name:move.name,mode,angle,zone,start:now,end:w.next,index:0,events:move.events};return w.action;}
 function due(w,now,zone){const a=w?.action;if(!a)return [];if(a.zone!==zone||!get(w,now)){w.action=null;return [];}const out=[];while(a.index<a.events.length&&a.events[a.index].t<=now-a.start+1e-8)out.push({...a.events[a.index++],angle:a.angle,mode:a.mode});if(now>=a.end-1e-8)w.action=null;return out;}
 function contains(a,b,angle,ev){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),r=b.r||14;if(ev.kind==='burst')return d<=ev.r+r;if(d>ev.r+r)return false;const x=dx*Math.cos(angle)+dy*Math.sin(angle),y=-dx*Math.sin(angle)+dy*Math.cos(angle);if(ev.kind==='line')return x>=-r&&x<=ev.r+r&&Math.abs(y)<=ev.radius+r;return d<r||x/d>=(ev.cos??.08);}
 function destructible(o){return !!o&&!o.dead&&['rock','tree','wall','ruin','hay','crystal','rubble'].includes(o.kind);}
