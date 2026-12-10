@@ -1,6 +1,6 @@
 {
-  "version": "4.2.64",
-  "cache": "offline-v4.2.64",
+  "version": "4.2.65",
+  "cache": "offline-v4.2.65",
   "files": [
     "./",
     "./index.html",
@@ -219,11 +219,12 @@
     "./story-field442.js",
     "./starcore-combat-model444.js",
     "./starcore-copy-gear445.js",
-    "./offline-utility463.js"
+    "./offline-utility463.js",
+    "./measurement465.js"
   ],
   "sha256": {
-    "./index.html": "510bdb05e9e9a80f8b8f6d9d2721e150ce060c2b66cb0134c1df52329d50d855",
-    "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
+    "./index.html": "71c6fbb520d571bc053fc21dafaca9db42cf2d38e44a32124643c785d5c8480e",
+    "./app.js": "013007aaf786c089e3f1be4d3a40d63cdbe626c54054e09e7f9b136f3a3da145",
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
@@ -232,7 +233,7 @@
     "./tools.html": "9ce6c9c3ede97ef9fe958a82aca6457217f9cb54daec272d00fca7543cb209f6",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "2a9c959c8d785ec178ee6330650bfc5ed5e429bd5795d8e2737869e88153b787",
-    "./update.js": "99e283ec23c69e684d31456053e61ed7092300ea769403a5a0f342479898791d",
+    "./update.js": "600d059ed6ae1d74d3091e6fb4ba6360d7c3faa14d4a8145d42b1bddf9bb3505",
     "./connect.html": "cc4d83e060be7fe00076c4fbda6e0fdecdf9ffcbb9797112075f8cd8db28b64d",
     "./versus.html": "990db0492319531969f4e7cfbe74838764c48e425103b0b7df0c54c495ecbfaf",
     "./privacy.html": "f56c96ef51d81fdeed4d09f0b02f2ba173049af2f5c5707fdda3819c742f3322",
@@ -268,12 +269,12 @@
     "./desk-page.mp3": "2e51275006f3c5e824b5d142f146af40ca2bc8296c63dd472e6e6b74fce1603b",
     "./desk-card.mp3": "6dc8862469f01c844b733cd2dd3b392929084af2e9c1ef4dfcdc092effcc700e",
     "./mascot.svg": "f783541b19fe330886778cb7800237d5ae9eafb30fb6a38971bfa66cb89f422e",
-    "./workshop33.js": "27a46f20cdeda99ea93259acdaa9ce86536c360d8bccce7e9d8f6c600c7e233b",
-    "./workshop33.css": "cf26a2eb4b54f0592f6b5920db4fd138c5a27c7d2003d565fbb91655f33b9447",
+    "./workshop33.js": "a90b85180799f525a5620c3c401074028244a5692a0d2f2f1e38ab9f7b87af29",
+    "./workshop33.css": "c12a60444b08b0148d4cefcd86b9500dd0bbb09adfbe112cdd765ddd8d4687a4",
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
-    "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "f0645f345e88d7dcf3e53f8bdbcc53aa08888433be7011882db57dc03603e6cf",
+    "./desk35.js": "f62fe3221e05496054ba7db244a9eb1c1730afb35129395512a8c76771dadfec",
+    "./install.html": "525e4ea9dd2c58c2ab86b1494dd651b3bbbbf42963fe8409239193e5d9279bbf",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -437,6 +438,7 @@
     "./story-field442.js": "4fbcf4559a993072b6736289a495e61e4d8c2c360f619d40fe32c8adbc716221",
     "./starcore-combat-model444.js": "37b65a8635a4dff02e7cbcdbc282a4acd6092ba98840613f00995daa1fce0fa4",
     "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2",
-    "./offline-utility463.js": "e3846802d5a633439d1051ad2d7988492019782924ad1de3d1d100f3cffa142e"
+    "./offline-utility463.js": "0eb26c25a08a1bbfc31d3a76cda5a2d691f7022739c1a677fe8808d4a77daa8b",
+    "./measurement465.js": "f9cb20de357ea09254d56c220206eae6b6b0ce12d253872fe8523e11d95da99e"
   }
 }
