@@ -170,3 +170,105 @@ html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not
 @media(min-width:520px){html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(min-width:850px){html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:360px){html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden]){grid-template-columns:40px minmax(0,1fr)!important;gap:4px 9px!important;padding:9px 10px!important}html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden])>.ol-icon,html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden])>.d50-game-art,html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden])>.shelf-symbol38{width:38px!important}html[data-at-page=games]:has(#nav37:not([hidden])) body.arcade37 #collection38:not([hidden]) :is(.rank73-link,.battle-profile-link){font-size:12px!important;padding:6px!important}}
+
+/* 4.2.62: legacy task screen clarity. Scoped away from home, maps and gameplay. */
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]){--u462-ink:#20352b;--u462-muted:#475c50;--u462-paper:#fffdf7;--u462-line:#a9b7a6;--u462-soft:#e7eddf;--u462-accent:#30573d;--at-p-ink:var(--u462-ink);--at-p-muted:var(--u462-muted);--at-p-accent:var(--u462-accent);--at-p-line:var(--u462-line)}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body{box-sizing:border-box;overflow-wrap:anywhere;line-height:1.65!important;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))!important;padding-bottom:max(24px,env(safe-area-inset-bottom))!important}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body h1{font-size:clamp(26px,6vw,34px)!important;line-height:1.3;font-weight:800;margin:12px 0 6px!important}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body h2{font-size:clamp(19px,4.7vw,23px)!important;line-height:1.4;font-weight:750}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-lead{color:var(--u462-muted)!important;font-size:15px!important;line-height:1.55;margin:0 0 16px!important}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-step{font-size:14px;font-weight:750;color:var(--u462-muted);margin:18px 0 4px;line-height:1.45}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:start}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-fields>*{min-width:0;margin:4px 0!important}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-fields :is(input,select){display:block;width:100%!important;min-width:0;max-width:100%;box-sizing:border-box;margin-top:5px}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-actions>button{width:100%;min-width:0;margin:0!important;white-space:normal}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-main:not([hidden]){display:flex;align-items:center;justify-content:center;width:100%;max-width:100%;box-sizing:border-box;min-height:48px!important;white-space:normal;text-align:center;font-weight:750!important;font-size:16px!important;margin:10px 0!important}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) :is(.u462-card,.u462-manage,.u462-update){box-sizing:border-box;background:var(--u462-paper);color:var(--u462-ink);border:1px solid var(--u462-line);border-radius:14px;padding:14px;margin:12px 0}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-manage>summary{font-weight:750;cursor:pointer;min-height:44px;padding:10px 0;box-sizing:border-box}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-manage:not([open]){padding-block:3px}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) :is(button,a,input,select,textarea,summary,#rankRows):focus-visible{outline:3px solid #165c91!important;outline-offset:3px!important}
+html[data-at-page=tools].ol-native-page body>nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:6px!important}
+html[data-at-page=tools].ol-native-page body>nav button{min-height:64px!important;font-size:16px!important;padding:9px 5px!important;margin:0!important;white-space:normal!important}
+html[data-at-page=tools].ol-native-page body>nav button small{display:block;color:inherit!important;font-size:13px!important;font-weight:500;margin-top:3px;line-height:1.25}
+html[data-at-page=tools].ol-native-page body>section .u462-main:not(:disabled):not([hidden]){background:var(--u462-accent)!important;color:#fff!important;border:1px solid var(--u462-accent)!important;border-radius:12px!important}
+html[data-at-page=tools].ol-native-page body>section :is(input[type=file],textarea){width:100%;max-width:100%;box-sizing:border-box;display:block;margin-top:6px}
+html[data-at-page=tools].ol-native-page body>section output{font-size:15px!important;line-height:1.55;padding:10px 12px!important}
+html[data-at-page=tools].ol-native-page body>section output:empty{display:none!important}
+html[data-at-page=tools].ol-native-page #winner:not(:empty){font-size:24px!important;font-weight:750;text-align:center}
+html[data-at-page=tools] .u462-range{display:grid!important;grid-template-columns:1fr auto;gap:4px 12px}
+html[data-at-page=tools] .u462-range input{grid-column:1/-1;width:100%;min-height:38px}
+html[data-at-page=vault].ol-native-page body main{max-width:850px!important;padding-inline:0!important}
+html[data-at-page=vault] .u462-vault{padding:14px!important}
+html[data-at-page=vault] #status:empty{display:none}
+html[data-at-page=vault] #status:not(:empty){padding:10px;background:var(--u462-soft);border-radius:10px}
+html[data-at-page=vault] .u462-search .searchgrid{gap:8px 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-at-page=vault] .u462-search label{min-width:0;font-weight:650}
+html[data-at-page=vault] #query{min-height:50px!important;font-size:16px!important}
+html[data-at-page=vault] #results .entry{padding-block:14px;border-color:var(--u462-line)}
+html[data-at-page=connect] #share{min-height:150px}
+html[data-at-page=connect] .u462-destinations{display:grid;gap:8px}
+html[data-at-page=connect] .u462-destinations a,html[data-at-page=privacy] .u462-policy-nav a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--u462-line);border-radius:10px;background:var(--u462-soft);color:var(--u462-ink)!important;font-weight:700;text-decoration:none}
+html[data-at-page=privacy] .u462-policy-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 20px}
+html[data-at-page=privacy] .u462-card{scroll-margin-top:14px}
+html[data-at-page=privacy] .u462-card p{font-size:16px;line-height:1.8;margin:0 0 12px}
+html[data-at-page=privacy] .u462-danger{border-color:#ba7668}
+html[data-at-page=privacy] #clear{min-height:48px!important;background:#fff5f1!important;color:#8e342a!important;border:1px solid #a65346!important;border-radius:10px;padding:10px 12px;font-weight:700;max-width:100%;white-space:normal}
+html[data-at-page=profile].ol-native-page body>main.battle-profile-page{width:100%!important;max-width:680px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;gap:12px!important}
+html[data-at-page=profile] .rank73-card{margin:0!important;min-width:0;padding:16px!important}
+html[data-at-page=profile] .u462-player{padding:12px;background:var(--u462-soft);border:1px solid var(--u462-line);border-radius:12px;margin-bottom:12px}
+html[data-at-page=profile] #localName{font-size:20px;overflow-wrap:anywhere}
+html[data-at-page=profile] #deleteProfile{padding:8px 12px;background:var(--u462-paper);border:1px solid var(--u462-line);border-radius:10px}
+html[data-at-page=profile] #deleteProfile summary{min-height:44px;padding-block:8px;font-weight:650;box-sizing:border-box}
+html[data-at-page=profile] #profileStatus:empty{display:none}
+html[data-at-page=profile] .rank73-public>.rank73-row>button:not([hidden]){flex:1 1 140px;min-height:48px;white-space:normal}
+html[data-at-page=ranking] .rank73-page{padding-inline:0!important;max-width:760px}
+html[data-at-page=ranking] .rank73-page>nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html[data-at-page=ranking] .rank73-page>nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;white-space:normal;padding:6px!important;font-size:14px!important}
+html[data-at-page=ranking] .rank-tabs75 button{min-height:48px;font-size:16px!important}
+html[data-at-page=ranking] #loadRank{width:100%;min-height:48px;font-weight:750}
+html[data-at-page=ranking] #rankRows{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain;border-radius:10px}
+html[data-at-page=ranking] #rankRows table{width:100%;min-width:310px;table-layout:auto;font-size:15px!important}
+html[data-at-page=ranking] #rankRows :is(td,th){padding:10px 5px!important;border-bottom:1px solid var(--u462-line);overflow-wrap:anywhere}
+html[data-at-page=ranking] #rankRows th{font-size:13px!important;background:var(--u462-soft);color:var(--u462-muted)}
+html[data-at-page=ranking] #rankRows td:first-child{color:var(--u462-accent);font-weight:800;white-space:nowrap}
+html[data-at-page=ranking] #rankRows tr:nth-child(even) td{background:#f4f6ee}
+html[data-at-page=ranking] #rankRows td a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--u462-accent)!important}
+html[data-at-page=ranking] #rankStatus:not(:empty){background:var(--u462-soft);border:1px solid var(--u462-line);padding:10px 12px;border-radius:10px}
+html[data-at-page=trophies] body main{max-width:820px!important;margin:auto}
+html[data-at-page=trophies] .tc-count{font-size:30px;font-weight:800;color:var(--u462-accent)}
+html[data-at-page=trophies] .tc-shelf{padding:14px!important;gap:14px}
+html[data-at-page=trophies] .tc-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html[data-at-page=trophies] .tc-filters button{min-height:46px;font-size:15px!important;white-space:normal}
+html[data-at-page=trophies].ol-native-page .tc-shelf .tc-filters button[aria-pressed=true]{background:var(--u462-accent)!important;color:white!important}
+html[data-at-page=trophies] .tc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+html[data-at-page=trophies] .tc-grid .tc-tile{min-height:140px;justify-content:flex-start;padding:12px 7px}
+html[data-at-page=trophies] .tc-grid .tc-tile strong{font-size:15px!important;line-height:1.4}
+html[data-at-page=trophies] .tc-grid .tc-tile small{font-size:13px!important;line-height:1.4}
+html[data-at-page=trophies] .tc-feature-row{gap:5px}
+html[data-at-page=trophies] .tc-feature-row .tc-art{width:54px}
+html[data-at-page=versus]:has(#battleSelection:not([hidden])){background:#f2eee4!important;color-scheme:light}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])){background:transparent!important;color:#20352b!important;box-sizing:border-box;max-width:720px!important;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) .battle-heading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) .battle-heading h1{grid-column:1/-1;color:#20352b!important;font-size:30px;text-shadow:none!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden]))>a:first-of-type,html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) .battle-heading a{color:#30573d!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) .battle-heading a{display:flex;justify-content:center;min-height:44px;background:#fffdf7;border:1px solid #a9b7a6;border-radius:10px;font-size:15px;text-decoration:none}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #battleSelection:not([hidden]){background:#fffdf7!important;color:#20352b!important;border:1px solid #a9b7a6!important;border-radius:14px!important;padding:14px!important;gap:8px}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #battleSelection h2{font-size:20px;color:#20352b;margin:0}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #game{background:white!important;color:#20352b!important;border-color:#a9b7a6!important;font-size:16px;min-height:48px}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) .u462-star{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;background:#e7eddf;color:#20352b!important;border:1px solid #a9b7a6;border-radius:10px;padding:12px!important;min-height:44px;text-decoration:none}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #battleSelection small{color:#475c50!important;font-size:13px!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #lobby .match-lobby{background:#fffdf7!important;color:#20352b!important;border-color:#a9b7a6!important;padding:14px!important;gap:12px}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #lobby .match-lobby :is(h3,h4,p,small,label,summary){color:#20352b!important;text-shadow:none!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #lobby .match-lobby input{background:white!important;color:#20352b!important;border-color:#a9b7a6!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #lobby .match-lobby button:not(.battle-primary):not([type=submit]){background:#e7eddf!important;color:#20352b!important;border-color:#a9b7a6!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) #lobby .match-lobby .battle-primary{background:#30573d!important;color:white!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) :is(#net,#msg,#rankMatchStatus,.battle-sound){color:#20352b!important;text-shadow:none!important}
+html[data-at-page=versus] body.battle-plaza:has(#battleSelection:not([hidden])) .battle-sound{background:#fffdf7;border:1px solid #a9b7a6;padding:10px;border-radius:12px}
+html[data-at-page]:is([data-at-page=update],[data-at-page=install]) .u462-update{max-width:540px;padding:20px!important;margin:10px auto}
+html[data-at-page]:is([data-at-page=update],[data-at-page=install]) :is(#updateCheck,#updateDownload36):not([hidden]){width:100%;box-sizing:border-box;min-height:50px;font-size:16px!important;font-weight:750}
+html[data-at-page]:is([data-at-page=update],[data-at-page=install]) #updateStatus:not(:empty){background:var(--u462-soft);border:1px solid var(--u462-line);color:var(--u462-ink);padding:12px;border-radius:10px;line-height:1.65;overflow-wrap:anywhere}
+html[data-at-page]:is([data-at-page=update],[data-at-page=install]) #updateStatus:empty{display:none}
+@media(min-width:640px){html[data-at-page=tools].ol-native-page body>nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}html[data-at-page=trophies] .tc-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html[data-at-page=trophies] .tc-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:850px){html[data-at-page=trophies] .tc-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:350px){html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-fields{gap:6px}html[data-at-page=connect] .u462-actions,html[data-at-page=vault] .u462-search .searchgrid{grid-template-columns:1fr}html[data-at-page=trophies] .tc-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
