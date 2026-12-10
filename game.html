@@ -7908,7 +7908,7 @@ function sc09MobView(e){return {id:e.id??e.ft08id??0,type:e.type,x:e.x,y:e.y,r:e
 function sc09Offscreen(dt){if(!ft||!(ft.phase==='field'||ft.phase==='final'&&ft.rule!=='race'))return;for(const z of ft.zones){if(z.id===ft.zone)continue;const live=ft.actors.filter(a=>a.zone===z.id&&!a.death);if(!live.length)continue;for(const e of z.mobs){if(!e.ftMob||e.ftWild||e.ftGold||e.hp<=0||ft34Locked(e))continue;const a=live.slice().sort((a,b)=>dist(a,e)-dist(b,e))[0],d=dist(a,e);e.born=Math.max(0,(e.born||0)-dt);if(e.born)continue;e.sc09CD=Math.max(0,(e.sc09CD||0)-dt);e.hurt=Math.max(0,(e.hurt||0)-dt);if(e.sc09Tell>0){e.sc09Tell-=dt;e.phase='tell';e.timer=e.sc09Tell;e.wind=.45;if(e.sc09Tell<=0){if(d<105&&!ft05Inv(a))ftDamage(a,ft34MobPower(e,e.fieldBoss42?2.4:e.ftElite?1.5:.7),null);e.sc09CD=.9;e.phase='idle';}continue;}if(d<100&&e.sc09CD<=0){e.sc09Tell=.45;e.phase='tell';e.face=Math.atan2(a.y-e.y,a.x-e.x);continue;}if(d>76&&d<300){let angle=Math.atan2(a.y-e.y,a.x-e.x);e.face=angle;const speed=Math.min(120,e.speed||85)*ft34Speed(e);let nx=e.x+Math.cos(angle)*speed*dt,ny=e.y+Math.sin(angle)*speed*dt;if(!z.obs.some(o=>Math.hypot(nx-o.x,ny-o.y)<o.r+12)){e.x=clamp(nx,78,882);e.y=clamp(ny,174,496);e.moving=.8;e.walk=(e.walk||0)+dt*8;}else e.moving=0;}else e.moving=0;}}}
 const sc09Tick=ftTick;ftTick=function(dt){const live=ft&&state==='play'&&!ft.intro&&!ft.finishSeq;const r=sc09Tick(dt);if(live&&ft&&!ft.intro&&!ft.finishSeq)sc09Offscreen(dt);return r;};
 // Snapshot-based direct multiplayer. The host remains authoritative, each guest renders its own room.
-const SC09_PROTO=19;
+const SC09_PROTO=20;
 function sc09PlainActor(a){const r={};for(const k of ['id','zone','x','y','face','hp','max','death','protection','inv','air','jv','sword','built','parts','levels','pose','skin','local','remote','score','kills','mobs','damage','coins','hold','progress','high','rings','raceX','raceCombo','tank','pickCombo','ft07Pending','ft07Fx','pickup39','buffs','prophecy','koX','koY','koTime','sc09RevealUntil','name33','jumpGuard444'])if(a[k]!=null)r[k]=a[k];if(a.id===0){r.air=p.jumpZ||0;r.jv=p.jumpV||0;r.jumpGuard444=p.jumpGuard444||0;r.pose={...p.anim,swing:p.slash||0,swingMax:p.slashMax||.38};}return r;}
 function sc09Snapshot(slot){if(!ft||!ft.actors[slot])return null;const f=ft,a=f.actors[slot],z=f.zones[a.zone],race=f.rule==='race'&&f.phase==='final'&&f.race?{...f.race,offset:clamp((a.raceX||0)-260,0,f.race.length-650)}:null;return {type:'state',protocol:SC09_PROTO,slot,zone:a.zone,phase:f.phase,rule:f.rule,time:f.time,elapsed:f.elapsed,paused:state==='pause',event:f.event,eventTime:f.eventTime,eventZone:f.eventZone,eventCue:f.eventCue,allianceLives:f.allianceLives,gigan:f.gigan,superBoss:f.superBoss,intro:f.intro,finishSeq:f.finishSeq,goFlash:f.goFlash,winners:f.winners,actors:f.actors.map(sc09PlainActor),colors:ftColors.slice(),race,feed:(f.feed||[]).slice(0,6),announce29:f.announce29||null,meteors:(f.meteors||[]).filter(m=>m.zone===a.zone).slice(0,20),supply:f.supply,room:{id:z.id,terrain40:z.terrain40||[],obs:z.obs,boxes:z.boxes.filter(b=>!b.dead),items:z.items.filter(b=>!b.dead),pads:z.pads.map(q=>({x:race?105+q.wx-race.offset:q.x,y:q.y,r:q.r,cd:q.cd,wx:q.wx})),smoke:(z.smoke||[]).slice(-75),rubble:(z.rubble||[]).slice(-35)},mobs:(a.zone===f.zone?enemies:z.mobs).filter(e=>e.ftMob&&e.hp>0).slice(0,20).map(sc09MobView),cue:ft08CueFor(slot)};}
 function sc09Send(q){if(q.dc?.readyState!=='open'||q.dc.bufferedAmount>65000)return;const s=sc09Snapshot(q.slot);if(!s)return;try{let data=JSON.stringify(s);if(data.length>=60000&&s.near433){s.near433=s.near433.map(z=>({...z,items:[],mobs:[]}));data=JSON.stringify(s);}if(data.length<60000)q.dc.send(data);}catch(_){} }
@@ -9765,12 +9765,17 @@ function ft436Next(bag,last,ids,random=Math.random){
 }
 function ft436Activate(id){const source=(ft438Current?.id===id?ft438Current:null)||[...FT436_MAPS,...FT437_CUSTOM].find(m=>m.id===id)||FT436_MAPS[0];const map=typeof window!=='undefined'&&window.OfflineCombatModel444?window.OfflineCombatModel444.compileExpanded(source):source;ft436Active=map;FT_NAMES.splice(0,FT_NAMES.length,...map.zones.map(z=>z.name));return map;}
 function ft436Choose(forced,network=false){
- if(!network&&!forced&&typeof window!=='undefined'&&window.OfflineAutoField){try{const result=window.OfflineAutoField.next(FT436_MAPS,localStorage);ft438LastResult=result;ft438Current=result.fallback?null:result.map;return ft436Activate(result.map.id);}catch(e){ft438LastResult={fallback:true,error:String(e.message||e)};ft438Current=null;}}
- const pool=network?FT436_MAPS:[...FT436_MAPS,...FT437_CUSTOM];
- if(forced&&pool.some(m=>m.id===forced))return ft436Activate(forced);
- const key=network?'starcore-field-shuffle436':'starcore-field-shuffle437';ft436Bag=[];ft436Last=null;
- const ids=pool.map(m=>m.id);try{const save=JSON.parse(localStorage.getItem(key)||'null');if(save&&Array.isArray(save.bag)){ft436Bag=save.bag;ft436Last=save.last;}}catch{}
- const next=ft436Next(ft436Bag,ft436Last,ids);ft436Bag=next.bag;ft436Last=next.id;try{localStorage.setItem(key,JSON.stringify({bag:ft436Bag,last:ft436Last}));}catch{}return ft436Activate(next.id);
+ // The default match chooses a complete stored atlas, never a recropped/generated coastline.
+ ft438Current=null;ft438LastResult=null;
+ const library=network?FT436_MAPS:[...FT436_MAPS,...FT437_CUSTOM],pool=forced==='library-random'?library:FT436_MAPS;
+ if(forced&&library.some(m=>m.id===forced))return ft436Activate(forced);
+ const key=network?'starcore-field-shuffle436':forced==='library-random'?'starcore-field-shuffle437':'starcore-direct-atlas460';
+ ft436Bag=[];ft436Last=null;
+ const ids=pool.map(m=>m.id);
+ try{const save=JSON.parse(localStorage.getItem(key)||'null');if(save&&Array.isArray(save.bag)){ft436Bag=save.bag;ft436Last=save.last;}}catch{}
+ const next=ft436Next(ft436Bag,ft436Last,ids);ft436Bag=next.bag;ft436Last=next.id;
+ try{localStorage.setItem(key,JSON.stringify({bag:ft436Bag,last:ft436Last}));}catch{}
+ return ft436Activate(next.id);
 }
 const ft436Clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function ft436Wet(map,x,y){if(map.expanded458)return SC444.wet(map,x,y);const n=ft436Clamp(Math.floor(y/8),0,131)*312+ft436Clamp(Math.floor(x/8),0,311);return !!(parseInt(map.mask[Math.floor(n/4)],16)&(1<<(n%4)));}
@@ -9949,8 +9954,14 @@ function ft433Background(f){const v=ft433ViewNow(),ids=ft433Visible(v,20);g.save
  for(const id of ids){if(id===f.zone)continue;g.save();try{ft457Apply(id,v);ft433NearScene(f,f.zones[id],v);}finally{g.restore();}}
  }finally{g.restore();}}
 function ft433Hint(f){const a=f.actors[f.slot??0],q=p||a,boat=!!a.boat458;return ft436Active.name+' / '+ft433Field(f.zone).name+'　｜　'+(boat?'船で移動中　速度 +25%':ft433Field(f.zone).hint)+'　｜　箱 '+f.zones[f.zone].boxes.filter(b=>!b.dead).length;}
-function ft436MiniImage(){if(ft436MiniCache?.map===ft436Active)return ft436MiniCache.canvas;const canvas=document.createElement('canvas');canvas.width=182;canvas.height=104;const ctx=canvas.getContext('2d');if(!ctx)return null;const real=g;g=ctx;try{const [mw,mh]=ft436Active.world;g.scale(182/mw,104/mh);g.fillStyle='#78a7bb';g.fillRect(0,0,mw,mh);ft436Land(ft436Active.land,'#97ac7a');ft436Land(ft436Active.water,'#78a7bb');ft436DrawLines(ft436Active.roads,'#e5d9b3',9);ft436DrawLines(ft436Active.rail,'#697a77',3);for(const d of ft436Active.docks){g.fillStyle='#edf7ed';g.fillRect(d.x-9,d.y-9,18,18);}ft436MiniCache={map:ft436Active,canvas};}finally{g=real;}return canvas;}
-function ft433Mini(f){const x=553,y=53,w=91,h=52,v=ft433View(f.zone,p||f.actors[f.slot??0]);g.save();g.fillStyle='#0c1827';g.fillRect(x-3,y-3,w+6,h+6);const c=ft436MiniImage();if(c)g.drawImage(c,x,y,w,h);else{g.fillStyle='#94b29e';g.fillRect(x,y,w,h);}
+function ft436MiniImage(){
+ if(ft436MiniCache?.map===ft436Active)return ft436MiniCache.canvas;
+ const canvas=document.createElement('canvas'),[mw,mh]=ft436Active.world;canvas.width=182;canvas.height=Math.round(182*mh/mw);
+ const ctx=canvas.getContext('2d');if(!ctx)return null;
+ ctx.save();try{ctx.scale(canvas.width/mw,canvas.height/mh);SC444.drawAtlas460(ft436Active,ctx,0,0,mw,mh,false);}finally{ctx.restore();}
+ ft436MiniCache={map:ft436Active,canvas};return canvas;
+}
+function ft433Mini(f){const x=553,y=53,w=91,h=91*ft436Active.world[1]/ft436Active.world[0],v=ft433View(f.zone,p||f.actors[f.slot??0]);g.save();g.fillStyle='#0c1827';g.fillRect(x-3,y-3,w+6,h+6);const c=ft436MiniImage();if(c)g.drawImage(c,x,y,w,h);else{g.fillStyle='#94b29e';g.fillRect(x,y,w,h);}
  for(const q of ft440List(f)){if(q.kind==='vault'&&q.open||q.kind==='spring'&&!q.charges)continue;const wx=ft433World(q.zone,q);g.fillStyle=FT440.INFO[q.kind].color;g.fillRect(x+wx.x/ft436Active.world[0]*w-1.5,y+wx.y/ft436Active.world[1]*h-1.5,3,3);}
  if(f.eventTime>0&&f.eventZone!=null){g.strokeStyle='#ffdc74';g.lineWidth=1.8;g.strokeRect(x+f.eventZone%ft458Grid()*w/ft458Grid(),y+Math.floor(f.eventZone/ft458Grid())*h/ft458Grid(),w/ft458Grid()-1,h/ft458Grid()-1);}
  g.strokeStyle='#f4f8ffb0';g.lineWidth=1;g.strokeRect(x+v.x/(ft458Grid()*FT433_W)*w,y+v.y/(ft458Grid()*FT433_H)*h,v.width/(ft458Grid()*FT433_W)*w,v.height/(ft458Grid()*FT433_H)*h);
@@ -9965,10 +9976,10 @@ const ft433SnapshotBase=sc09Snapshot;sc09Snapshot=function(slot){const s=ft433Sn
 function ft433GuestRoom(s,id){return id===s.zone?s.room:s.near433?.find(z=>z.id===id)||{id,obs:ft433Layout(id),terrain40:ft436Terrain(id),boxes:[],items:[],pads:[],mobs:[],smoke:[],rubble:[]};}
 const ft433InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft433InspectBase();if(!r||ft.phase!=='field')return r;return {...r,field433:{name:ft436Active.name,mapId:ft436Active.id,docks:ft436Active.docks.length,size:ft436Active.physicalWorld||ft436Active.world,simulationSize:ft436Active.world,areaScale:ft436Active.expanded458?3:1,preloaded:ft.zones.filter(z=>z.visited).length,crossings:ft.fieldCross433||0,world:ft433World(ft.zone,p),camera:ft433ViewNow(),visible:ft433Visible(ft433ViewNow()),rooms:ft.zones.map(z=>({id:z.id,obstacles:z.obs.length,items:z.items.length,boxes:z.boxes.length,pads:z.pads.length}))}};};
 window.__fieldTrial.fieldMap=()=>ft436Active.zones.map((v,id)=>({id,name:v.name,theme:v.theme,model:v.model,description:v.hint,obstacles:ft433Layout(id),initialSupply:ft433SeedPlan(id)}));
-window.__fieldTrial.geography=()=>({modelSchema:ft436Active.combatModel444?.schema||0,id:ft436Active.id,name:ft436Active.name,bounds:ft436Active.bounds,land:ft436Active.land,water:ft436Active.water,roads:ft436Active.roads,railways:ft436Active.rail,bridges:ft436Active.bridges,docks:ft436Active.docks,cities:ft436Active.cities});
+window.__fieldTrial.geography=()=>({modelSchema:ft436Active.combatModel444?.schema||0,sourceTerrain:!!ft436Active.atlasDirect460,sourceBounds:ft436Active.expanded458?.base.bounds||ft436Active.bounds,id:ft436Active.id,name:ft436Active.name,bounds:ft436Active.bounds,land:ft436Active.land,water:ft436Active.water,roads:ft436Active.roads,railways:ft436Active.rail,bridges:ft436Active.bridges,docks:ft436Active.docks,cities:ft436Active.cities});
 window.__fieldTrial.availableMaps=()=>[...FT436_MAPS,...FT437_CUSTOM].map(m=>({id:m.id,name:m.name,bounds:m.bounds,docks:m.docks.length}));
 window.__fieldTrial.autoStage=()=>ft438LastResult?{seed:ft438LastResult.seed,source:ft438LastResult.source,fallback:ft438LastResult.fallback,attempts:ft438LastResult.attempts,quality:ft438LastResult.quality,error:ft438LastResult.error}:null;
-const ft437Menu=ftMenu;ftMenu=function(){const r=ft437Menu();const form=panel.querySelector('.ft-form');if(form){const label=document.createElement('label'),sel=document.createElement('select');label.textContent='ステージ';sel.id='ftStage437';sel.add(new Option('毎回戦闘モデルを自動生成（推奨）',''));sel.add(new Option('保存済み・標準をランダム選択','library-random'));for(const m of [...FT436_MAPS,...FT437_CUSTOM])sel.add(new Option(m.name,m.id));const id=new URLSearchParams(location.search).get('stage');if(id&&[...FT436_MAPS,...FT437_CUSTOM].some(m=>m.id===id))sel.value=id;label.append(sel);form.append(label);const b=document.createElement('button');b.textContent='ステージ工房';b.type='button';b.onclick=()=>location.href='field-map-preview.html';panel.append(b);}return r;};
+const ft437Menu=ftMenu;ftMenu=function(){const r=ft437Menu();const form=panel.querySelector('.ft-form');if(form){const label=document.createElement('label'),sel=document.createElement('select');label.textContent='ステージ';sel.id='ftStage437';sel.add(new Option('標準地形をそのまま読み込む（ランダム）',''));if(FT437_CUSTOM.length)sel.add(new Option('保存済みも含めてランダム','library-random'));for(const m of [...FT436_MAPS,...FT437_CUSTOM])sel.add(new Option(m.name,m.id));const id=new URLSearchParams(location.search).get('stage');if(id&&[...FT436_MAPS,...FT437_CUSTOM].some(m=>m.id===id))sel.value=id;label.append(sel);form.append(label);const b=document.createElement('button');b.textContent='ステージ工房';b.type='button';b.onclick=()=>location.href='field-map-preview.html';panel.append(b);}return r;};
 const ft437Options=ftOptions;ftOptions=function(final=false){return {...ft437Options(final),mapId:root.querySelector('#ftStage437')?.value||undefined};};
 
 // 4.2.39: six new, distinct local missions. Use actual movement, opening, kills and pad activation.
@@ -10837,9 +10848,7 @@ function sc459DrawMap(canvas,f,a,guide,all=false){
  const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height,[mw,mh]=map.world;
  if(!sc459MapCache||sc459MapCache.map!==map){
   const c=document.createElement('canvas');c.width=500;c.height=212;const x=c.getContext('2d');if(!x)return;
-  x.fillStyle='#608da8';x.fillRect(0,0,c.width,c.height);x.save();x.scale(c.width/mw,c.height/mh);
-  const shape=(list,color)=>{x.fillStyle=color;for(const p of list||[]){if(!p.length)continue;x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.fill();}};
-  shape(map.land,'#86a27b');shape(map.water,'#608da8');x.lineWidth=8;x.lineJoin='round';x.strokeStyle='#d9d4b0';for(const p of map.roads||[]){if(p.length<2)continue;x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.stroke();}
+  x.save();x.scale(c.width/mw,c.height/mh);SC444.drawAtlas460(map,x,0,0,mw,mh,false);
   x.restore();sc459MapCache={map,canvas:c};
  }
  ctx.clearRect(0,0,w,h);ctx.drawImage(sc459MapCache.canvas,0,0,w,h);

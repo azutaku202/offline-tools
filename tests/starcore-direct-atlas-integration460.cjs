@@ -1,0 +1,7 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const s=fs.readFileSync(path.join(__dirname,'../game.html'),'utf8');
+const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+const chooseSource=part('function ft436Choose(','\nconst ft436Clamp=');
+const setup=new Function('const FT436_MAPS=[{id:"kanto"},{id:"north"},{id:"bay"}],FT437_CUSTOM=[{id:"custom-1"}];let ft438Current={id:"old"},ft438LastResult={},ft436Bag=[],ft436Last=null;const store={},localStorage={getItem:k=>store[k],setItem:(k,v)=>store[k]=v};const ft436Activate=id=>id;const ft436Next=(bag,last,ids)=>({id:ids.find(id=>id!==last)||ids[0],bag:ids});'+chooseSource+';return {choose:ft436Choose,old:()=>[ft438Current,ft438LastResult],store};')();
+assert.equal(setup.choose('bay'),'bay');assert.deepEqual(setup.old(),[null,null]);assert.equal(setup.choose('custom-1'),'custom-1');assert.equal(setup.choose('custom-1',true),'kanto');assert.equal(setup.choose(),'kanto');assert.equal(setup.choose(),'north');assert.ok(setup.store['starcore-direct-atlas460']);assert.equal(setup.choose('library-random'),'kanto');assert.ok(setup.store['starcore-field-shuffle437']);assert.ok(!chooseSource.includes('OfflineAutoField.next'));assert.ok(s.includes('SC444.drawAtlas460(ft436Active,ctx'));assert.ok(s.includes('SC444.drawAtlas460(map,x'));assert.ok(s.includes('const SC09_PROTO=20;'));console.log('Direct stage selection and shared minimap terrain checks passed');
