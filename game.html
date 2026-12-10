@@ -7651,7 +7651,7 @@ function ft455Center(zone,label){return {zone,x:480,y:334,label,area:true};}
 function ft455Select(f,a,mobs,events){
  if(!f||f.phase!=='field'||f.eventTime<=0||!ft455Valid(a)||a.death)return null;
  const all=f.zones||[],m=f.mission439,s=f.mission36,candidates=[];
- const add=(q,z,label)=>{if(!q)return;const p={zone:z,x:q.x,y:q.y,label};if(ft455Valid(p))candidates.push(p);};
+ const add=(q,z,label,hazard=false)=>{if(!q)return;const p={zone:z,x:q.x,y:q.y,label,hazard};if(ft455Valid(p))candidates.push(p);};
  if(m&&m.winner===null){
   if(m.kind==='wood')for(const z of all)for(const b of z.boxes||[])if(events.validWood(b))add(b,z.id,'木箱');
   if(m.kind==='hunt')for(const z of all)for(const e of mobs(z))if(events.validMob(e)&&!e.born)add(e,z.id,'討伐対象');
@@ -7663,7 +7663,7 @@ function ft455Select(f,a,mobs,events){
  if(s?.kind==='hold'&&s.point){add(s.point,s.point.zone,'占領地点');return ft455Nearest(a,candidates);}
  if(f.event===2||f.event===14){for(const z of all)for(const e of mobs(z))if(e.hp>0&&!e.ftRewarded&&(f.event===2?e.ftGold:e.ftWild))add(e,z.id,f.event===2?'金色の敵':'野生の伝説剣');}
  if(f.event===3){for(const z of all)for(const b of z.boxes||[])if(!b.dead&&b.event38===f.eventCount)add(b,z.id,'レアコンテナ');if(!candidates.length&&f.rain42)for(const b of f.rain42.falling||[])add(b,f.rain42.zone,'落下予定のレア箱');}
- if(f.event===0){for(const q of f.meteors||[])if(!q.done&&q.due>=f.elapsed)add(q,q.zone,'流星の予告地点・注意');}
+ if(f.event===0){for(const q of f.meteors||[])if(!q.done&&q.due>=f.elapsed)add(q,q.zone,'流星の予告地点・注意',true);}
  return ft455Nearest(a,candidates)||(Number.isInteger(f.eventZone)&&f.eventZone>=0&&f.eventZone<(typeof ft458Count==='function'?ft458Count():9)?ft455Center(f.eventZone,'開催地区'):null);
 }
 function ft455Edge(from,to,rect){const dx=to.x-from.x,dy=to.y-from.y;if(Math.hypot(dx,dy)<1e-6)return null;const x=Math.max(rect.l,Math.min(rect.r,from.x)),y=Math.max(rect.t,Math.min(rect.b,from.y));const sx=dx>0?(rect.r-x)/dx:dx<0?(rect.l-x)/dx:Infinity,sy=dy>0?(rect.b-y)/dy:dy<0?(rect.t-y)/dy:Infinity,k=Math.max(0,Math.min(sx,sy));return {x:x+dx*k,y:y+dy*k,angle:Math.atan2(dy,dx)};}
@@ -8639,7 +8639,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  const ft36SnapshotBase=sc09Snapshot;sc09Snapshot=function(slot){const q=ft36SnapshotBase(slot);if(q){const m=ft36Active();if(m)q.mission36={name:m.name,kind:m.kind,goal:m.goal,point:m.point,progress:{...m.progress},winner:m.winner};}return q;};
  const ft36GuestDrawBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft36GuestDrawBase(q);if(q?.ctx&&q.snap&&!q.snap.paused){const saved=g;g=q.ctx;try{ft36Draw(q.snap,q.snap.slot);}finally{g=saved;}}return r;};
  const ft36InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft36InspectBase();return r&&ft?{...r,mission36:ft.mission36?JSON.parse(JSON.stringify(ft.mission36)):null}:r;};
- const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションはオフライン12種類：流星群・レアコンテナ・金色の敵・野生の伝説剣・エリア踏破・陣地占領に加え、星貨物輸送・光門・木箱破壊・討伐・加速台・空中リング。通信対戦は従来6種類。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
+ const ft36MenuBase=ftMenu;ftMenu=function(){ft36MenuBase();const info=document.createElement('p');info.style.cssText='font-size:12px;text-align:left;line-height:1.6';info.textContent='ミッションは全12種類：流星群・レアコンテナ・金色の敵・野生の伝説剣・エリア踏破・陣地占領に加え、星貨物輸送・光門・木箱破壊・討伐・加速台・空中リング。通信対戦も12種類。緑コンテナから生命の結晶、闘志の紋章、結束の護符、氷結・衝撃の宝珠、浄化の鈴、虹の強化石が出現。';panel.appendChild(info);};
 
  // FIELD TRIAL 4.2.20: one mission per distinct activity.
  const FT37_CATALOG=Object.freeze([
@@ -10053,13 +10053,13 @@ function ft439Gain(a,kind,key=null){
  return false;
 }
 const ft439NextBase=ftNextEvent;ftNextEvent=function(){
- const f=ft;if(!f||f.opts?.network)return ft439NextBase();
+ const f=ft;if(!f)return ft439NextBase();
  const legacy=FT37_CATALOG.map(q=>({...q,ready:q.id!==14||ft05WildKinds().length>0}));
  return FT439_EVENTS.select(f.time,f.event,f.usedMissions37||[],legacy,d=>ft439Ready(f,d),Math.random);
 };
 const ft439EventBase=ftEvent;ftEvent=function(i){
  const f=ft,d=FT439_EVENTS.CATALOG.find(q=>q.id===i);if(!d)return ft439EventBase(i);
- if(!f||f.opts?.network||f.phase!=='field'||f.eventTime>0||f.time<d.min||(f.usedMissions37||[]).includes(i)||!ft439Ready(f,d))return;
+ if(!f||f.phase!=='field'||f.eventTime>0||f.time<d.min||(f.usedMissions37||[]).includes(i)||!ft439Ready(f,d))return;
  let m;try{m=FT439_EVENTS.build(i,f,Math.random);}catch{return;}
  f.mission439=m;f.event=i;f.eventCount=m.serial;f.eventTime=Math.min(f.time,d.seconds);f.eventStart38=f.elapsed;f.eventSpan38=f.eventTime;f.eventRewardPulse=0;
  f.eventZone=m.points[0]?.zone??null;f.mission36=null;f.mission33=null;f.rain42=null;f.supply=null;f.hazards29=[];f.missionText29='';
@@ -10109,21 +10109,27 @@ const ft439ThinkBase=ft05Think;ft05Think=function(a,z,st,dt){
  if(q.box){a.aiAim=Math.atan2(q.y-a.y,q.x-a.x);return {dx:distance<st.reach*.74?0:dir[0],dy:distance<st.reach*.74?0:dir[1],attackNow:a.cd<=0&&distance<st.reach+14,dashNow:false};}
  return {dx:dir[0],dy:dir[1],attackNow:false,dashNow:m.kind==='air'&&distance<100&&(a.air||0)<8&&a.jumpCD<=0};
 };
-function ft439Draw(f){
- const m=ft439Active(f);if(!m||!ft34InPlay(f))return;const me=f.actors[0],target=FT439_EVENTS.target(m,me,f.actors);
+function ft439Draw(f,guest=false){
+ const m=ft439Active(f);if(!m||(!guest&&!ft34InPlay(f))||f.paused||f.intro||f.finishSeq||f.defeat31||f.reveal)return;const me=f.actors[f.slot??0];if(!me||me.death)return;const target=FT439_EVENTS.target(m,me,f.actors);
  function mark(q,label,air=false){if(q.zone!==f.zone)return;const x=q.x,y=q.y,h=air?30:0,phase=.65+.35*Math.sin(f.elapsed*5);ellipse(x,y,35,16,m.color+'28',m.color,1.5);g.save();g.globalAlpha=.65+.35*phase;arcStroke(x,y-h,31,0,TAU,m.color,3);g.globalAlpha=1;txt(label,x,y-h-37,m.color,13,'center',900);if(air)line(x,y-h+25,x,y,m.color+'90',1.5);g.restore();}
  g.save();g.beginPath();g.rect(0,148,W,382);g.clip();applyWorld451(f,f.zone);
  if(m.kind==='cargo'){if(m.carrier===null)mark(m.cargo,'星貨物');mark(m.points[1],'搬送先');const a=f.actors.find(v=>v.id===m.carrier);if(a&&a.zone===f.zone&&!a.death){const x=a.x,y=a.y;poly([[x,y-77],[x+9,y-66],[x,y-55],[x-9,y-66]],m.color,'#fff4d4',1.5);}}
  if(m.kind==='relay'&&target)mark(target,'光門 '+(m.progress[me.id]+1)+'/3');
  if(m.kind==='air')m.points.forEach((q,j)=>{if(!m.seen[me.id].includes(j))mark(q,'ジャンプ',true);});
- if(m.kind==='boost')for(let j=0;j<f.zones[f.zone].pads.length;j++){const q=f.zones[f.zone].pads[j];if(!m.seen[me.id].includes(f.zone+':'+j))arcStroke(q.x,q.y,31,0,TAU,m.color,2);}
+ if(m.kind==='boost'){const pads=(guest?f.room?.pads:f.zones[f.zone]?.pads)||[];for(let j=0;j<pads.length;j++){const q=pads[j];if(!m.seen[me.id].includes(f.zone+':'+j))arcStroke(q.x,q.y,31,0,TAU,m.color,2);}}
  g.restore();g.save();g.fillStyle='#102638e8';g.fillRect(280,122,400,25);const sub=m.kind==='cargo'?(m.carrier===me.id?'搬送先へ':m.carrier===null?'貨物を探せ':'P'+(m.carrier+1)+' を追え'):m.progress[me.id]+'/'+m.goal;
  const fit=ft29Fit(m.name+'  '+sub,390,15,11);txt(fit.text,480,140,m.color,fit.size,'center',900);g.restore();
 }
 const ft439DrawBase=draw;draw=function(){const r=ft439DrawBase();if(ft&&!ftGuest&&ft.phase==='field')ft439Draw(ft);return r;};
+// The host owns mission progress; guests get the same objectives and world markers.
+function sc462MissionSnapshot(m){
+ return m?{...m,progress:{...m.progress},seen:Object.fromEntries(Object.entries(m.seen).map(([id,seen])=>[id,seen.slice()])),points:m.points.map(q=>({...q})),cargo:m.cargo?{...m.cargo}:null}:null;
+}
+const ft439Snapshot462=sc09Snapshot;sc09Snapshot=function(slot){const q=ft439Snapshot462(slot);if(q)q.mission439=sc462MissionSnapshot(ft439Active());return q;};
+const ft439Guest462=sc09GuestRender;sc09GuestRender=function(q){const r=ft439Guest462(q);if(q?.ctx&&q.snap?.mission439){const old=g;g=q.ctx;try{ft439Draw(q.snap,true);}finally{g=old;}}return r;};
 const ft439FinalBase=ftFinal;ftFinal=function(...args){if(ft)ft.mission439=null;return ft439FinalBase(...args);};
-const ft439InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft439InspectBase();return r&&ft?{...r,mission439:ft.mission439?JSON.parse(JSON.stringify(ft.mission439)):null,activeMissionIds:ft.opts?.network?[...FT37_IDS]:[...FT37_IDS,...FT439_EVENTS.CATALOG.map(d=>d.id)]}:r;};
-const ft439ListBase=window.__fieldTrial.missions;window.__fieldTrial.missions=()=>ft439ListBase().concat(FT439_EVENTS.CATALOG.map(d=>({...d,offline:true})));
+const ft439InspectBase=window.__fieldTrial.inspect;window.__fieldTrial.inspect=()=>{const r=ft439InspectBase();return r&&ft?{...r,mission439:ft.mission439?JSON.parse(JSON.stringify(ft.mission439)):null,activeMissionIds:[...FT37_IDS,...FT439_EVENTS.CATALOG.map(d=>d.id)]}:r;};
+const ft439ListBase=window.__fieldTrial.missions;window.__fieldTrial.missions=()=>ft439ListBase().concat(FT439_EVENTS.CATALOG.map(d=>({...d,offline:true,online:true})));
 
 
 // 4.2.40 - persistent terrain interactions: no timers or extra inventory caps required.
@@ -10813,7 +10819,8 @@ function sc459Event(f,a,guide,dir,zoneName,names,slot=0){
  let route=verbs[f.event]||'目標を探そう';
  if(a.death)route='復活後に案内を再開';
  else if(guide&&dir){
-  if(guide.area&&guide.zone===a.zone)route='開催地区に到着';
+  if(guide.hazard)route=(dir.here?'危険範囲から離れよう':'着弾注意 '+dir.arrow+' '+Math.max(10,Math.ceil(dir.d/10)*10)+' pt')+'　流星';
+   else if(guide.area&&guide.zone===a.zone)route='開催地区に到着';
   else{const action=guide.label||route;route=(dir.here?'目標付近':dir.arrow+' '+Math.max(10,Math.ceil(dir.d/10)*10)+' pt')+'　'+action+(guide.zone!==a.zone&&zoneName?' / '+zoneName:'');}
  }
  return {title,time,route,description:names[f.event]||title};
@@ -10900,7 +10907,7 @@ function sc459DrawMap(canvas,f,a,guide,all=false){
  const n=map.grid||3,pos=q=>({x:(q.zone%n*830+q.x-65)/mw*w,y:(Math.floor(q.zone/n)*352+q.y-158)/mh*h});
  function marker(q,r,color,diamond=false){const v=pos(q);if(!Number.isFinite(v.x)||!Number.isFinite(v.y))return;const x=Math.max(r,Math.min(w-r,v.x)),y=Math.max(r,Math.min(h-r,v.y));ctx.beginPath();if(diamond){ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();}else ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#172331';ctx.stroke();}
  if(all)for(const b of f.actors||[])if(!b.death&&b.id!==a.id)marker(b,4,'#f2b9ad');
- if(guide)marker(guide,all?7:5,'#ffe173',true);marker(a,all?6:4.5,'#e4f9ff');
+ if(guide)marker(guide,all?7:5,guide.hazard?'#ff754f':'#ffe173',true);marker(a,all?6:4.5,'#e4f9ff');
 }
 
 function sc456ZoneName(f,id){
@@ -10949,7 +10956,7 @@ function sc456Update(){
  if(!f){const boss=enemies.find(e=>e.type==='boss'&&e.hp>0);if(boss)weapon+='　ボスHP '+Math.ceil(boss.hp);}
  if(f?.phase==='field'&&a.boat458)weapon='乗船中 / '+weapon;const score=sc459Score(f,a);sc456Set(n.status,score?score+' / '+weapon:weapon);n.status.title=weapon;
  n.map.hidden=f?.phase!=='field'||geo.w<390;if(!n.map.hidden)sc459DrawMap(n.map,f,me,guide);
- const compact=sc459Event(f,me,guide,info,guide?sc456ZoneName(f,guide.zone):'',FT_EVENTS,slot),notice=sc459Notice(f,slot,!!compact),final=f?.phase==='final';
+ const compact=sc459Event(f,me,guide,info,guide?sc456ZoneName(f,guide.zone):'',FT_EVENTS,slot),notice=sc459Notice(f,slot,!!compact),detailNotice=sc459Notice(f,slot,false),final=f?.phase==='final';
  n.event.hidden=!compact&&!notice&&!final;
  if(!n.event.hidden){
   n.event.style.setProperty('--event-color',compact?(FT38_COL[f.event]||'#ffe19a'):'#b9e9e7');
@@ -10974,11 +10981,11 @@ function sc456Update(){
   }else if(n.tab==='map'){
    n.mapLarge.hidden=f?.phase!=='field';if(!n.mapLarge.hidden)sc459DrawMap(n.mapLarge,f,me,guide,true);
    const map=sc459MapSource(f);
-   sc456Set(n.mapText,f?.phase==='field'?[map?.name||'フィールド','現在地：'+title,compact?'目標：'+compact.route:'開催中のイベントなし','白＝自分　黄色＝目標　赤＝相手'].join('\n'):'フィールド育成中に全体地図を確認できます。');
+   sc456Set(n.mapText,f?.phase==='field'?[map?.name||'フィールド','現在地：'+title,compact?'目標：'+compact.route:'開催中のイベントなし','白＝自分　黄◆＝目標　橙◆＝危険　赤●＝相手'].join('\n'):'フィールド育成中に全体地図を確認できます。');
   }else{
    const others=f?f.actors.map(b=>'P'+(b.id+1)+(b.id===slot?' あなた':'')+'　'+(b.death?'K.O.':'HP '+Math.ceil(b.hp*10))+(f.phase==='field'?'　'+sc456ZoneName(f,b.zone):'　'+sc459Score(f,b))).join('\n'):'';
    const desc=compact?(FT430_EVENT[f.event]?.sub||f.mission439?.desc||f.mission36?.desc||compact.description):'';
-   sc456Set(n.matchText,[others,compact?compact.title+'\n'+compact.route+'\n'+desc:'',notice?.text||''].filter(Boolean).join('\n\n')||'ストーリーモード');
+   sc456Set(n.matchText,[others,compact?compact.title+'\n'+compact.route+'\n'+desc:'',detailNotice?.text||''].filter(Boolean).join('\n\n')||'ストーリーモード');
   }
   const detailTop=wide?geo.y:geo.y+n.hud.offsetHeight+4,detailW=Math.min(geo.w,640);
   sc456Style(n.detail,'left',Math.round(geo.x+(geo.w-detailW)/2)+'px');sc456Style(n.detail,'width',Math.round(detailW)+'px');sc456Style(n.detail,'top',Math.round(detailTop)+'px');sc456Style(n.detail,'maxHeight',Math.max(68,Math.round(Math.min(root.offsetHeight-10,geo.bottom)-detailTop))+'px');
@@ -11018,6 +11025,44 @@ const sc459MenuBase=ftMenu;ftMenu=function(){const result=sc459MenuBase(),form=p
  const ps=[...panel.querySelectorAll(':scope > p')];if(ps[0])ps[0].textContent='広いフィールドで強化を集め、最後の決戦に挑戦。1〜4人で遊べます。';
  if(ps.length>1){const help=document.createElement('details');help.className='sc459-advanced';const h=document.createElement('summary');h.textContent='ルール・操作方法';help.append(h);for(const el of ps.slice(1))help.append(el);panel.append(help);}
  return result;};
+
+// Confirmed damaging hits can transfer cargo; all authority stays on the host.
+const cargoDamage462=ftDamage;ftDamage=function(a,n,by){
+ const m=ft439Active(),hp=a?.hp,r=cargoDamage462(a,n,by);
+ if(m&&m.kind==='cargo'&&ft439Active()===m&&a?.hp<hp&&Number.isInteger(by)){
+  const attacker=ft.actors[by];if(FT439_EVENTS.steal(m,a,attacker,ft.elapsed)){
+   ft33SetNotice(ft,a.id,'星貨物を奪われた！',m.color,2);
+   ft33SetNotice(ft,attacker.id,'星貨物を奪取！ 搬送先へ',m.color,2);
+   if(attacker.zone===ft.zone){ring(attacker.x,attacker.y,62,m.color,.45);sfx('pickup',{x:attacker.x,rare:true});}
+  }
+ }
+ return r;
+};
+// Copy weapon help is generated from the same combat data that dispatches moves.
+function sc462GearRows(id){
+ const k=C445.kits[id];if(!k)return [];
+ const rows=[['攻撃を短く押して離す',k.normal.map(v=>v.name).join(' → ')]];
+ if(k.close)rows.push(['至近距離で連続攻撃',k.close.map(v=>v.name).join(' → ')]);
+ rows.push(['移動しながら短押し',(k.dash||k.normal[0]).name],['移動しながら0.36秒以上長押し',(k.dashheavy||k.heavy).name],['ジャンプ中に短押し',k.air.name],['ジャンプ中に0.36秒以上長押し',(k.airheavy||k.air).name]);
+ if(id==='gearHammer')rows.push(['静止して0.36〜0.69秒溜め',k.hammer1.name],['静止して0.70〜1.04秒溜め',k.hammer2.name],['静止して1.05秒以上溜め',k.heavy.name]);
+ else rows.push(['静止して0.36秒以上長押し',k.heavy.name]);
+ return rows;
+}
+const artsMenu462=scArtMenu;scArtMenu=function(){
+ const result=artsMenu462();if(state!=='sc-arts'||panel.querySelector('.sc462-gear-guide'))return result;
+ const section=document.createElement('details');section.className='sc462-gear-guide';section.style.cssText='margin:12px 0;text-align:left;padding:10px;border:1px solid #496277;border-radius:10px;background:#112339';
+ const summary=document.createElement('summary');summary.textContent='特殊武器の技・操作方法';summary.style.cssText='font-size:16px;font-weight:800;cursor:pointer;padding:5px 0';
+ const select=document.createElement('select');select.setAttribute('aria-label','特殊武器を選択');select.style.cssText='width:100%;min-height:42px;margin:8px 0;color:#eaf5ff;background:#172e45;font-size:16px;border:1px solid #68859e;border-radius:6px;padding:6px';
+ for(const id of C445.ids){const opt=document.createElement('option');opt.value=id;opt.textContent=C445.kits[id].name;select.append(opt);}
+ const active=sc445Weapon();if(active&&C445.kits[active.kind])select.value=active.kind;
+ const hint=document.createElement('p');hint.style.cssText='font-size:14px;line-height:1.45;margin:4px 0 8px';
+ const list=document.createElement('div');list.style.cssText='display:grid;gap:7px;max-height:34vh;overflow:auto;font-size:14px';
+ function refresh(){const k=C445.kits[select.value];if(!k)return;hint.textContent=k.name+' / '+(select.value==='gearDrill'?'1回使い切り':k.seconds+'秒間')+'。斬撃ボタン（Z／J）を離したときに発動。';list.replaceChildren();for(const [cmd,name] of sc462GearRows(select.value)){const row=document.createElement('div'),label=document.createElement('small'),move=document.createElement('div');label.textContent=cmd;label.style.cssText='font-size:12px;color:#c1d4e2';move.textContent=name;move.style.cssText='font-size:15px;font-weight:750;color:#fff1c7';row.append(label,move);list.append(row);}}
+ select.addEventListener('change',refresh);refresh();section.append(summary,select,hint,list);
+ if(practiceMode&&!ft&&p){const equip=document.createElement('button'),clear=document.createElement('button');equip.type=clear.type='button';equip.textContent='この武器で試し斬り';clear.textContent='通常の剣に戻す';equip.style.cssText=clear.style.cssText='margin:8px 4px;min-height:44px';equip.addEventListener('click',()=>{if(state!=='sc-arts'||!practiceMode||ft||!p||!C445.kits[select.value])return;p.form447=null;p.drill447=0;sc445Equip(p,select.value,played);scArtHelpBack();});clear.addEventListener('click',()=>{if(state!=='sc-arts'||!practiceMode||ft||!p)return;p.copy445=null;p.form447=null;p.drill447=0;p.gearHold445=null;sc445StoryShots=[];p.gearFx445=[];cancelCharge();scArtHelpBack();});section.append(equip,clear);section.open=true;}
+ else section.open=!!active;
+ const back=panel.querySelector('[data-sc="help-back"]');if(back)panel.insertBefore(section,back);else panel.append(section);return result;
+};
 
 ft436Activate(FT436_MAPS[0].id);
 
