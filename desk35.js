@@ -21,7 +21,7 @@ if(access&&header){
    ['near','避難場所・避難所','取得・保存済み一覧',n=>!!n.querySelector('#em31near')],
    ['safe','安否伝言・SOS','連絡用の文章・表示',n=>!!n.querySelector('#e33safe')],
    ['guide','災害別の行動','行動ガイド・公式情報',n=>/災害別の行動|公式情報/.test(n.querySelector('h3')?.textContent||'')],
-   ['prep','事前の備え','家族・備蓄・メモ',n=>!!n.querySelector('#e33contact,#e33people,#em31note')],
+   ['prep','事前の備え','家族・備蓄・メモ',n=>!!n.querySelector('#e33contact,#e33people,#em31note,#stock465rows')],
   ];
   // Fail open: never hide a card we cannot classify.
   if(!contact||groups.some(g=>!cards.some(g[3]))||cards.some(n=>n!==contact&&!groups.some(g=>g[3](n))))return;
