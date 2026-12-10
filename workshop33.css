@@ -26,3 +26,18 @@ body.emergency33 #deskAccess32,body.emergency33 #status,body.emergency33 #offlin
 .m465-directions .action{min-width:0;margin:0;padding:10px 4px;min-height:44px}
 .m465-card #m465heading{font-size:clamp(19px,5vw,28px);letter-spacing:0;line-height:1.45}
 .m465-card #m465status{min-height:0;margin-bottom:0}
+
+/* 4.2.65 preparedness and diagnostic details */
+#stock465rows .stock465-row{border-bottom:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+#stock465rows h4{font-size:17px;margin:0 0 5px}
+#stock465rows p{margin:5px 0;line-height:1.55}
+.stock465-warning{font-weight:750;color:var(--ink);border-left:3px solid #b36f29;padding:6px 8px;background:var(--soft);border-radius:4px}
+#stock465form{margin:12px 0;padding:8px 0}
+#stock465form summary,#diag465files summary{min-height:44px;padding:10px 0;box-sizing:border-box;font-weight:700;cursor:pointer}
+#diag465progress:not([hidden]){display:block;width:100%;height:14px;margin:12px 0;accent-color:var(--accent)}
+#diag465state{overflow-wrap:anywhere;font-weight:650}
+#diag465files ul{max-height:260px;overflow:auto;padding-left:20px;overflow-wrap:anywhere;font-size:14px}
+#diag465files li{margin:6px 0}
+#diag33result .work33-line{align-items:start}
+#diag33result .work33-line span{max-width:58%;overflow-wrap:anywhere}
+.work33 a.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;box-sizing:border-box}
