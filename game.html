@@ -7411,9 +7411,12 @@ const ftLocalInput=ftInput;ftInput=function(a){if(a.remote){const q=ftPeers.get(
 const ftNetworkStart=ftStart;ftStart=function(opts={}){const r=ftNetworkStart(opts);if(opts.network)for(const q of ftPeers.values())if(ft.actors[q.slot]&&q.dc?.readyState==='open'){const a=ft.actors[q.slot];a.remote=true;a.local=false;a.zone=ft.zone;}return r;};
 const ftBaseMenu=ftMenu;ftMenu=function(){ftPeerClose();ftBaseMenu();const b=document.createElement('button');b.dataset.net='menu';b.textContent='別端末対戦（試験版）';panel.appendChild(b);};
 root.addEventListener('click',async e=>{const a=e.target.closest('[data-net]')?.dataset.net;if(!a)return;try{if(a==='menu')ftNetMenu();else if(a==='host')ftHostUI();else if(a==='guest')ftGuestUI();else if(a==='back'){ftPeerClose();ftMenu();}else if(a==='offer')await ftOffer();else if(a==='answer')await ftAnswer();else if(a==='join')await ftJoin();else if(a==='copy'){const el=root.querySelector('#ftNetOut');if(!el?.value)throw Error('先に接続コードを作成してください。');el.focus();el.select();try{await navigator.clipboard.writeText(el.value);ftNetStatus('コピーしました。');}catch(_){ftNetStatus('選択された文字をコピーしてください。');}}else if(a==='play'){if(![...ftPeers.values()].some(q=>q.dc?.readyState==='open'))throw Error('1人以上のゲストを接続してください。');ftStart({count:4,locals:0,network:true,duration:300,rule:'random',legend:'random'});}}catch(err){ftNetStatus(err?.message||'通信処理に失敗しました。');}});
-const ftGuestMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyZ:'attack',KeyX:'dash'};
-window.addEventListener('keydown',e=>{if(ftGuest?.dc?.readyState==='open'&&ftGuestMap[e.code]){const k=ftGuestMap[e.code];if(!ftGuest.input.has(k)){ftGuest.input.add(k);sc461SendInput(ftGuest);}e.preventDefault();}});window.addEventListener('keyup',e=>{if(ftGuest&&ftGuestMap[e.code]&&ftGuest.input.delete(ftGuestMap[e.code]))sc461SendInput(ftGuest);});window.addEventListener('blur',sc461ClearGuestInput);window.addEventListener('pagehide',sc461ClearGuestInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)sc461ClearGuestInput();});
-root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-g]');if(!b||!ftGuest)return;e.preventDefault();ftGuest.input.add(b.dataset.g);sc461SendInput(ftGuest);try{b.setPointerCapture(e.pointerId);}catch(_){}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(ev,e=>{const b=e.target.closest('[data-g]');if(b&&ftGuest&&ftGuest.input.delete(b.dataset.g))sc461SendInput(ftGuest);});
+const ftGuestMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyZ:'attack',KeyJ:'attack',KeyX:'dash',KeyK:'dash'};
+window.addEventListener('keydown',e=>{const q=ftGuest,k=ftGuestMap[e.code];if(q?.dc?.readyState==='open'&&q.canvas?.isConnected&&k&&!e.target?.matches?.('input,textarea,select,[contenteditable]')){if(sc463Source(q,'key:'+e.code,k,true))sc461SendInput(q);e.preventDefault();}});
+window.addEventListener('keyup',e=>{const q=ftGuest,k=ftGuestMap[e.code];if(q&&k&&sc463Source(q,'key:'+e.code,k,false))sc461SendInput(q);});
+window.addEventListener('blur',sc461ClearGuestInput);window.addEventListener('pagehide',sc461ClearGuestInput);window.addEventListener('orientationchange',sc461ClearGuestInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)sc461ClearGuestInput();});
+root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-g]'),q=ftGuest;if(!b||!q||e.button!==0)return;e.preventDefault();if(sc463Source(q,'pointer:'+e.pointerId,b.dataset.g,true))sc461SendInput(q);try{b.setPointerCapture(e.pointerId);}catch(_){}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,e=>{const q=ftGuest;if(q&&sc463Source(q,'pointer:'+e.pointerId,null,false))sc461SendInput(q);},true);
 setInterval(()=>sc461SendInput(ftGuest),55);
 const ftNetworkMusic=musicDesired;musicDesired=function(){if(ftGuest)return null;return ftNetworkMusic();};
 
@@ -7941,14 +7944,31 @@ function sc461EncodeState(snapshot,budget){
  if(Array.isArray(s.near433)){s.near433=[];data=JSON.stringify(s);bytes=sc461Bytes(data);}
  return bytes<=budget?{data,bytes,tier:3}:null;
 }
+// One action may be held by multiple independent keys or fingers.
+function sc463Source(q,source,action,down){
+ const map=q.sources463??=new Map();
+ if(down){if(map.get(source)===action)return false;map.set(source,action);}
+ else{if(!map.has(source))return false;map.delete(source);}
+ const before=[...q.input].sort().join(','),active=new Set(map.values());q.input.clear();for(const k of active)q.input.add(k);
+ return before!==[...q.input].sort().join(',');
+}
+function sc463Vector(dx,dy,radius){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||!Number.isFinite(radius)||radius<=0)return {x:0,y:0,knobX:0,knobY:0};
+ const len=Math.hypot(dx,dy),unitX=len?dx/len:0,unitY=len?dy/len:0,knob=Math.min(len,radius),mag=Math.max(0,Math.min(1,(len/radius-.16)/.84));
+ return {x:unitX*mag,y:unitY*mag,knobX:unitX*knob,knobY:unitY*knob};
+}
 function sc461InputPacket(q){
- const k=q.input;return {type:'input',seq461:q.sendInput461=(q.sendInput461||0)+1,x:+k.has('right')-+k.has('left'),y:+k.has('down')-+k.has('up'),attack:k.has('attack'),dash:k.has('dash')};
+ const k=q.input,analog=q.analog463||{x:0,y:0},dx=+k.has('right')-+k.has('left')+analog.x,dy=+k.has('down')-+k.has('up')+analog.y,len=Math.max(1,Math.hypot(dx,dy));return {type:'input',seq461:q.sendInput461=(q.sendInput461||0)+1,x:dx/len,y:dy/len,attack:k.has('attack'),dash:k.has('dash')};
 }
 function sc461SendInput(q){
  if(!q||q.dc?.readyState!=='open'||q.dc.bufferedAmount>4096)return false;
  try{q.dc.send(JSON.stringify(sc461InputPacket(q)));return true;}catch{return false;}
 }
-function sc461ClearGuestInput(){const q=ftGuest;if(q){q.input.clear();sc461SendInput(q);}}
+function sc463ResetInput(q){
+ if(!q)return;q.sources463?.clear();q.input?.clear();q.analog463={x:0,y:0};q.stickPointer463=null;
+ if(q.stickKnob463)q.stickKnob463.style.transform='translate(-50%,-50%)';
+}
+function sc461ClearGuestInput(){const q=ftGuest;if(q){sc463ResetInput(q);sc461SendInput(q);}}
 function sc09Send(q){
  if(q.dc?.readyState!=='open'||q.dc.bufferedAmount>65000)return;
  try{const s=sc09Snapshot(q.slot);if(!s)return;s.seq461=q.sendState461=(q.sendState461||0)+1;
@@ -7961,7 +7981,7 @@ setInterval(()=>{if(ft)for(const q of ftPeers.values())sc09Send(q);},85);
 function sc09Disconnect(q){if(!q)return;q.input={x:0,y:0,attack:false,dash:false};const a=ft?.actors[q.slot];if(a?.remote){a.remote=false;a.local=false;a.goal=null;a.aiT=0;ftAnnounce('P'+(q.slot+1)+' \u5207\u65ad / CPU\u306b\u4ea4\u4ee3',3);}}
 ftOffer=async function(){if(typeof RTCPeerConnection!=='function')throw Error('WebRTC \u975e\u5bfe\u5fdc');const slot=Number(root.querySelector('#ftNetSlot').value);if(ftPeers.has(slot)){ftPeers.get(slot).pc.close();ftPeers.delete(slot);}const pc=new RTCPeerConnection(ftNetConfig()),q={pc,slot,dc:null,input:{x:0,y:0,attack:false,dash:false}};ftPeers.set(slot,q);const dc=q.dc=pc.createDataChannel('starcore-v09',{ordered:false,maxRetransmits:0});dc.onmessage=e=>{try{if(typeof e.data!=='string'||e.data.length>300)return;const v=JSON.parse(e.data);if(v.type==='name'){q.name33=ft33CleanName(v.name);if(ft?.actors[slot])ft.actors[slot].name33=q.name33;return;}sc461ReceiveInput(q,v,performance.now());}catch(_){}};dc.onopen=()=>ftNetStatus('\u63a5\u7d9a\u6e08\u307f: '+[...ftPeers.values()].filter(v=>v.dc?.readyState==='open').map(v=>'P'+(v.slot+1)).join(' / '));dc.onclose=()=>sc09Disconnect(q);pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){sc09Disconnect(q);ftNetStatus('P'+(slot+1)+' \u63a5\u7d9a\u304c\u7d42\u4e86\u3057\u307e\u3057\u305f');}};ftNetStatus('\u62db\u5f85\u30b3\u30fc\u30c9\u3092\u4f5c\u6210\u4e2d...');await pc.setLocalDescription(await pc.createOffer());await ftICE(pc);const el=root.querySelector('#ftNetOut');if(el)el.value=ftEncode(pc.localDescription);ftNetStatus('\u62db\u5f85\u30b3\u30fc\u30c9\u3092\u76f8\u624b\u3078\u9001\u3063\u3066\u304f\u3060\u3055\u3044');};
 ftGuestPlay=function(q){if(ftGuest!==q)return;menu(`<div class="eyebrow">STAR CORE / ONLINE</div><canvas class="sc09-guest-canvas" id="ftRemoteCanvas" width="960" height="560" aria-label="\u5bfe\u6226\u753b\u9762"></canvas><div class="ft-guest-pad sc09-guest-pad"><div style="display:grid;grid-template-columns:repeat(3,44px);gap:3px;justify-content:center"><span></span><button data-g="up">&#8593;</button><span></span><button data-g="left">&#8592;</button><button data-g="down">&#8595;</button><button data-g="right">&#8594;</button></div><div style="display:flex;gap:6px;align-items:center"><button data-g="attack">\u65ac\u6483 Z</button><button data-g="dash">\u56de\u907f X</button></div></div><p class="sc09-guest-status" id="ftNetStatus">\u30db\u30b9\u30c8\u306e\u958b\u59cb\u3092\u5f85\u3063\u3066\u3044\u307e\u3059</p><button data-ft08="audio">\u97f3\u3092\u6709\u52b9\u306b\u3059\u308b</button> <button data-net="back">\u9000\u51fa</button>`,'ft-net-guest');q.canvas=root.querySelector('#ftRemoteCanvas');q.ctx=q.canvas.getContext('2d');q.lastFrame=0;};
-ftJoin=async function(){if(typeof RTCPeerConnection!=='function')throw Error('WebRTC \u975e\u5bfe\u5fdc');const code=ftDecode(root.querySelector('#ftNetIn').value,'offer'),pc=new RTCPeerConnection(ftNetConfig()),q=ftGuest={pc,dc:null,input:new Set(),cue:null,snap:null};pc.ondatachannel=e=>{q.dc=e.channel;if(q.dc.label!=='starcore-v09'){q.dc.close();ftNetStatus('\u30db\u30b9\u30c8\u3068\u540c\u3058 Ver.1.0 \u304c\u5fc5\u8981\u3067\u3059');return;}q.dc.onmessage=ev=>{try{if(typeof ev.data!=='string'||ev.data.length>65000)return;const m=JSON.parse(ev.data);if(sc461ReceiveState(q,m,performance.now())){musicLastCheck=-1;}else if(m.type==='music'&&(m.cue===null||musicDefs.has(m.cue)))q.cue=m.cue;}catch(_){}};q.dc.onopen=()=>{ftGuestPlay(q);try{q.dc.send(JSON.stringify({type:'name',name:ft33LocalName()}))}catch{}};q.dc.onclose=()=>{q.input.clear();q.cue=null;ftNetStatus('\u63a5\u7d9a\u5207\u65ad');};};pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)){q.input.clear();ftNetStatus('\u63a5\u7d9a\u304c\u5207\u308c\u307e\u3057\u305f');}};await pc.setRemoteDescription(code);await pc.setLocalDescription(await pc.createAnswer());await ftICE(pc);const el=root.querySelector('#ftNetOut');if(el)el.value=ftEncode(pc.localDescription);ftNetStatus('\u8fd4\u4fe1\u30b3\u30fc\u30c9\u3092\u30db\u30b9\u30c8\u3078\u9001\u3063\u3066\u304f\u3060\u3055\u3044');};
+ftJoin=async function(){if(typeof RTCPeerConnection!=='function')throw Error('WebRTC \u975e\u5bfe\u5fdc');const code=ftDecode(root.querySelector('#ftNetIn').value,'offer'),pc=new RTCPeerConnection(ftNetConfig()),q=ftGuest={pc,dc:null,input:new Set(),cue:null,snap:null};pc.ondatachannel=e=>{q.dc=e.channel;if(q.dc.label!=='starcore-v09'){q.dc.close();ftNetStatus('\u30db\u30b9\u30c8\u3068\u540c\u3058 Ver.1.0 \u304c\u5fc5\u8981\u3067\u3059');return;}q.dc.onmessage=ev=>{try{if(typeof ev.data!=='string'||ev.data.length>65000)return;const m=JSON.parse(ev.data);if(sc461ReceiveState(q,m,performance.now())){musicLastCheck=-1;}else if(m.type==='music'&&(m.cue===null||musicDefs.has(m.cue)))q.cue=m.cue;}catch(_){}};q.dc.onopen=()=>{ftGuestPlay(q);try{q.dc.send(JSON.stringify({type:'name',name:ft33LocalName()}))}catch{}};q.dc.onclose=()=>{sc463ResetInput(q);q.cue=null;ftNetStatus('\u63a5\u7d9a\u5207\u65ad');};};pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)){sc463ResetInput(q);ftNetStatus('\u63a5\u7d9a\u304c\u5207\u308c\u307e\u3057\u305f');}};await pc.setRemoteDescription(code);await pc.setLocalDescription(await pc.createAnswer());await ftICE(pc);const el=root.querySelector('#ftNetOut');if(el)el.value=ftEncode(pc.localDescription);ftNetStatus('\u8fd4\u4fe1\u30b3\u30fc\u30c9\u3092\u30db\u30b9\u30c8\u3078\u9001\u3063\u3066\u304f\u3060\u3055\u3044');};
 const sc09NetMenu=ftNetMenu;ftNetMenu=function(){const r=sc09NetMenu();const h=panel.querySelector('h2');if(h)h.textContent='ONLINE / \u76f4\u63a5\u901a\u4fe1\u5bfe\u6226';const pp=panel.querySelector('p');if(pp)pp.textContent='\u6700\u59274\u4eba\u3002\u5404\u7aef\u672b\u304c\u81ea\u5206\u306e\u753b\u9762\u3067\u63a2\u7d22\u3057\u307e\u3059\u3002\u53c2\u52a0\u306b\u30a2\u30ab\u30a6\u30f3\u30c8\u4e0d\u8981\u3002\u540c\u3058Ver.1.0\u3067\u63a5\u7d9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002';sc09BackButton();return r;};
 // Only the acquiring remote client is protected during its private reveal.
 const sc09Part=ftPart;ftPart=function(a,q){const before=a.sword,r=sc09Part(a,q);if(r&&a.remote&&a.sword&&a.sword!==before){a.sc09RevealUntil=ft.elapsed+2.85;a.inv=Math.max(a.inv,2.85);}return r;};
@@ -7993,8 +8013,8 @@ if(!window.OfflineLobby){ftNetStatus('対戦画面の読み込みに失敗しま
 offline28Lobby=OfflineLobby.mount(panel.querySelector('#offline28Lobby'),{game:()=> 'starcore',begin(ctx){offline28Nicknames=ctx.players;const connected=ctx.links;const pseudoPC={close(){}};
 if(ctx.slot===0){for(const link of connected){const q={pc:pseudoPC,slot:link.slot,dc:link.dc,input:{x:0,y:0,attack:false,dash:false}};ftPeers.set(link.slot,q);q.dc.onmessage=e=>{try{if(e.data.length>300)return;const v=JSON.parse(e.data);sc461ReceiveInput(q,v,performance.now())}catch{}};q.dc.onclose=()=>sc09Disconnect(q);}
 ftStart({count:4,locals:0,network:true,duration:300,rule:'random',legend:'random'});}
-else{const link=connected[0];if(!link)throw Error('ホストと接続できません');const q=ftGuest={pc:pseudoPC,dc:link.dc,input:new Set(),cue:null,snap:null};q.dc.onmessage=ev=>{try{if(typeof ev.data!=='string'||ev.data.length>65000)return;const m=JSON.parse(ev.data);if(sc461ReceiveState(q,m,performance.now())){musicLastCheck=-1}else if(m.type==='music'&&(m.cue===null||musicDefs.has(m.cue)))q.cue=m.cue}catch{}};q.dc.onclose=()=>{q.input.clear();q.cue=null;ftNetStatus('接続切断')};ftGuestPlay(q);ftNetStatus('接続済み：'+ctx.nick+' / P'+(ctx.slot+1));}
-},cancel(){for(const q of ftPeers.values())sc09Disconnect(q);if(ftGuest){ftGuest.input.clear();ftGuest.cue=null;}},error:ftNetStatus});};
+else{const link=connected[0];if(!link)throw Error('ホストと接続できません');const q=ftGuest={pc:pseudoPC,dc:link.dc,input:new Set(),cue:null,snap:null};q.dc.onmessage=ev=>{try{if(typeof ev.data!=='string'||ev.data.length>65000)return;const m=JSON.parse(ev.data);if(sc461ReceiveState(q,m,performance.now())){musicLastCheck=-1}else if(m.type==='music'&&(m.cue===null||musicDefs.has(m.cue)))q.cue=m.cue}catch{}};q.dc.onclose=()=>{sc463ResetInput(q);q.cue=null;ftNetStatus('接続切断')};ftGuestPlay(q);ftNetStatus('接続済み：'+ctx.nick+' / P'+(ctx.slot+1));}
+},cancel(){for(const q of ftPeers.values())sc09Disconnect(q);if(ftGuest){sc463ResetInput(ftGuest);ftGuest.cue=null;}},error:ftNetStatus});};
 // FIELD TRIAL 1.0 - match-wide relic lifecycle, high-risk missions, tank collision.
 const FT29_CAP=50, FT29_TYPES=['drag','hydra','leo','gigan','fusion'];
 const FT29_TANK={max:280,speed:262,atk:13,reach:144};
@@ -11062,6 +11082,25 @@ const artsMenu462=scArtMenu;scArtMenu=function(){
  if(practiceMode&&!ft&&p){const equip=document.createElement('button'),clear=document.createElement('button');equip.type=clear.type='button';equip.textContent='この武器で試し斬り';clear.textContent='通常の剣に戻す';equip.style.cssText=clear.style.cssText='margin:8px 4px;min-height:44px';equip.addEventListener('click',()=>{if(state!=='sc-arts'||!practiceMode||ft||!p||!C445.kits[select.value])return;p.form447=null;p.drill447=0;sc445Equip(p,select.value,played);scArtHelpBack();});clear.addEventListener('click',()=>{if(state!=='sc-arts'||!practiceMode||ft||!p)return;p.copy445=null;p.form447=null;p.drill447=0;p.gearHold445=null;sc445StoryShots=[];p.gearFx445=[];cancelCharge();scArtHelpBack();});section.append(equip,clear);section.open=true;}
  else section.open=!!active;
  const back=panel.querySelector('[data-sc="help-back"]');if(back)panel.insertBefore(section,back);else panel.append(section);return result;
+};
+
+// Match the local game's analog movement for online guests while keeping an accessible D-pad option.
+const guestPlay463=ftGuestPlay;ftGuestPlay=function(q){
+ const r=guestPlay463(q),pad=panel.querySelector('.sc09-guest-pad');if(!pad||ftGuest!==q)return r;
+ sc463ResetInput(q);const digital=pad.firstElementChild,group=document.createElement('div'),stick=document.createElement('div'),knob=document.createElement('span'),toggle=document.createElement('button');
+ group.style.cssText='display:grid;justify-items:center;gap:4px;flex:0 0 auto';
+ stick.setAttribute('aria-label','移動スティック');stick.style.cssText='width:clamp(80px,24vw,112px);aspect-ratio:1;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid #647f98;border-radius:50%;background:radial-gradient(circle,#243d55 0 22%,#112439 23% 69%,#526d83 70%);box-shadow:inset 0 0 12px #0008';
+ knob.style.cssText='position:absolute;pointer-events:none;left:50%;top:50%;width:48%;height:48%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#aabac8,#40586d);border:2px solid #8da4b6;box-shadow:0 3px 8px #0008;transform:translate(-50%,-50%)';stick.append(knob);q.stickKnob463=knob;
+ toggle.type='button';toggle.textContent='十字キーに切替';toggle.style.cssText='min-height:28px;font-size:11px;padding:3px 6px;margin:0';toggle.setAttribute('aria-pressed','false');
+ group.append(stick,digital,toggle);pad.prepend(group);digital.hidden=true;digital.style.display='none';
+ const zero=()=>{q.analog463={x:0,y:0};q.stickPointer463=null;knob.style.transform='translate(-50%,-50%)';sc461SendInput(q);};
+ function moveStick(e){const b=stick.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,v=window.__scOrientation?.localVector(dx,dy)||[dx,dy],a=sc463Vector(v[0],v[1],Math.min(b.width,b.height)*.36),prev=q.analog463||{x:0,y:0};q.analog463={x:a.x,y:a.y};knob.style.transform='translate(calc(-50% + '+a.knobX.toFixed(1)+'px),calc(-50% + '+a.knobY.toFixed(1)+'px))';if(Math.hypot(a.x-prev.x,a.y-prev.y)>.12)sc461SendInput(q);}
+ stick.addEventListener('pointerdown',e=>{if(ftGuest!==q||e.button!==0||q.stickPointer463!=null)return;e.preventDefault();q.stickPointer463=e.pointerId;try{stick.setPointerCapture(e.pointerId);}catch{}moveStick(e);});
+ stick.addEventListener('pointermove',e=>{if(q.stickPointer463===e.pointerId){e.preventDefault();moveStick(e);}});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(q.stickPointer463===e.pointerId)zero();});
+ toggle.addEventListener('click',()=>{zero();const showing=digital.hidden;digital.hidden=!showing;digital.style.display=showing?'grid':'none';stick.hidden=showing;stick.style.display=showing?'none':'block';toggle.textContent=showing?'スティックに切替':'十字キーに切替';toggle.setAttribute('aria-pressed',String(showing));});
+ for(const b of pad.querySelectorAll('[data-g="attack"],[data-g="dash"]')){b.style.minWidth='66px';b.style.minHeight='58px';b.style.touchAction='none';}
+ return r;
 };
 
 ft436Activate(FT436_MAPS[0].id);
