@@ -191,7 +191,7 @@ function power443(v,now,field=false){if(!v)return 1;return Math.min(v.curse>now?
 function ticks443(v,now){const out=[];if(!v)return out;if(v.fuseAt443>0&&v.fuseAt443<=now){out.push({kind:'fuse',owner:v.fuseOwner443,power:v.fusePower443});v.fuseAt443=0;v.fuse=0;}if(v.bleed>now&&v.bleedNext443<=now){out.push({kind:'bleed',owner:v.bleedOwner443,power:v.bleedPower443});v.bleedNext443=now+.55;}return out;}
 function active443(v,now){return Object.entries(passive443).filter(([k,d])=>v?.[d[1]]>now).map(([k])=>k);}
 function mobility443(q){return !q?1:q.quick?.84:q.plan?.land?.length?.22:q.plan?.fx?.some(e=>e[1]==='mark')?.32:.40;}
-function motion443(charging,heavy,attacking,spin){return spin?.95:charging?.80:heavy?.58:attacking?.96:1;}
+function motion443(charging,heavy,attacking,spin){return spin?.95:charging?.46:heavy?.58:attacking?.96:1;}
 function dodge443(x,y){return Math.hypot(x,y)<.16?'jump':'dash';}
 function commandGate443(q,d,now){if(q.travelGate){if(d===null){q.travelGate=false;q.last=null;q.neutral=true;}return false;}return now-(q.startedAt??-Infinity)>=115;}
 
