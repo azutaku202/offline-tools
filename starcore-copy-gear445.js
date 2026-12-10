@@ -14,14 +14,62 @@ const kits={
  gearYoyo:{name:'ヨーヨー',icon:'輪',color:'#a5c9ff',seconds:29,mobility:.96,range:164,normal:[m('スロー',.34,e(.08,'return',143,.74,{radius:15,speed:470})),m('横回転',.41,e(.16,'arc',115,1.10,{cos:-.7})),m('アラウンドワールド',.53,e(.10,'burst',85,.56),e(.34,'burst',121,1.02))],heavy:m('ギャラクシーループ',.78,e(.12,'return',178,.64,{radius:18,speed:430,off:-.25}),e(.27,'return',178,.64,{radius:18,speed:430,off:.25}),e(.56,'burst',102,1.05)),air:m('空輪スイング',.43,e(.12,'return',148,.88,{radius:17,speed:420}),e(.29,'arc',80,.50))},
  gearArtist:{name:'アーティスト',icon:'筆',color:'#b0e7a1',seconds:30,mobility:.91,range:130,normal:[m('彩筆なぎ',.35,e(.13,'arc',95,1.0,{cos:-.3})),m('絵の具弾',.41,e(.15,'shot',145,.93,{radius:19,speed:350})),m('ペイント設置',.48,e(.18,'paint',96,.43,{radius:43,ticks:2}))],heavy:m('虹彩アトリエ',.88,e(.20,'paint',88,.52,{radius:48,ticks:3,off:-.43}),e(.30,'paint',115,.52,{radius:44,ticks:3,off:.43}),e(.61,'arc',105,.85,{cos:-.5})),air:m('彩雨',.53,e(.20,'paint',68,.50,{radius:47,ticks:2}))}
 };
+
+// Additional directional and charged aerial techniques. All distances are in arena units.
+const extra450={
+ gearHammer:{
+ dash:m('彗星ハンマー',.60,e(.06,'lunge',42,0),e(.27,'arc',104,1.30,{cos:-.55,break:true,push:32})),
+ dashheavy:m('地裂大旋風',.92,e(.10,'lunge',34,0),e(.29,'burst',86,.67,{break:true}),e(.59,'burst',118,1.50,{break:true,push:50})),
+ airheavy:m('天墜メテオ槌',.77,e(.12,'drop',0,0),e(.38,'burst',116,1.80,{break:true,push:52}))},
+ gearCutter:{
+ dash:m('月輪スライド',.49,e(.06,'lunge',40,0),e(.20,'arc',90,.87,{cos:-.4}),e(.31,'return',145,.63,{radius:13,speed:460})),
+ dashheavy:m('双月チャクラム',.82,e(.18,'return',175,.68,{off:-.28,radius:14,speed:425}),e(.22,'return',175,.68,{off:.28,radius:14,speed:425}),e(.57,'arc',81,.75)),
+ airheavy:m('空裂ファイナルカッター',.80,e(.10,'arc',75,.54),e(.28,'drop',0,0),e(.42,'burst',91,1.05),e(.47,'shot',168,.70,{radius:15,speed:470}))},
+ gearNinja:{
+ dash:m('疾風影渡り',.47,e(.04,'phase',0,0,{seconds:.16}),e(.09,'lunge',55,0),e(.22,'arc',82,1.12,{cos:-.55})),
+ dashheavy:m('影縫い乱舞',.78,e(.04,'phase',0,0,{seconds:.20}),e(.12,'lunge',44,0),e(.24,'shot',155,.56,{off:-.20,radius:10,speed:540}),e(.26,'shot',155,.56,{off:.20,radius:10,speed:540}),e(.49,'arc',90,1.05)),
+ airheavy:m('天影手裏剣雨',.72,e(.14,'shot',154,.54,{off:-.32,radius:11,speed:470}),e(.16,'shot',168,.68,{radius:11,speed:500}),e(.18,'shot',154,.54,{off:.32,radius:11,speed:470}),e(.47,'arc',74,.66))},
+ gearBeam:{
+ dash:m('流星光鞭',.50,e(.08,'lunge',23,0),e(.19,'arc',109,.79,{cos:-.2}),e(.28,'shot',151,.62,{radius:16,speed:420})),
+ dashheavy:m('プリズム光砲',.86,e(.30,'shot',187,1.30,{radius:24,speed:420}),e(.32,'shot',138,.52,{off:-.30,radius:12,speed:450}),e(.34,'shot',138,.52,{off:.30,radius:12,speed:450})),
+ airheavy:m('天空光輪',.75,e(.10,'float',0,0),e(.24,'burst',83,.62),e(.43,'burst',113,1.05),e(.51,'shot',148,.55,{radius:16,speed:440}))},
+ gearParasol:{
+ dash:m('傘スライド',.50,e(.03,'guard',0,0,{seconds:.28}),e(.10,'lunge',38,0),e(.29,'line',102,1.12,{radius:20,push:22})),
+ dashheavy:m('花傘旋風',.84,e(.03,'guard',0,0,{seconds:.32}),e(.25,'burst',76,.55),e(.42,'burst',94,.60),e(.62,'burst',109,.91,{push:30})),
+ airheavy:m('天蓋降下',.86,e(.03,'float',0,0,{seconds:.52}),e(.21,'shot',121,.55,{off:-.22,radius:13,speed:340}),e(.23,'shot',121,.55,{off:.22,radius:13,speed:340}),e(.56,'drop',0,0),e(.70,'burst',98,1.0,{push:30}))},
+ gearHand:{
+ dash:m('疾走つかみ',.53,e(.06,'lunge',35,0),e(.23,'grab',80,1.22,{push:84})),
+ dashheavy:m('星砕き・巴投げ',.86,e(.10,'lunge',29,0),e(.30,'grab',81,1.60,{push:150,throwBurst:true}),e(.62,'burst',76,.63)),
+ airheavy:m('天落し一本背負い',.78,e(.14,'grab',77,.72,{pull:true}),e(.32,'drop',0,0),e(.48,'grab',83,1.48,{push:122,throwBurst:true}))},
+ gearSpear:{
+ dash:m('疾風貫槍',.50,e(.06,'lunge',43,0),e(.22,'line',126,1.27,{radius:16,push:24})),
+ dashheavy:m('星穿らせん槍',.86,e(.08,'lunge',30,0),e(.25,'line',132,.64,{radius:20}),e(.43,'line',145,.70,{radius:20}),e(.64,'line',155,1.10,{radius:22,push:45})),
+ airheavy:m('天翔槍輪',.78,e(.12,'float',0,0),e(.24,'burst',91,.64),e(.40,'drop',0,0),e(.59,'burst',113,1.40,{push:40}))},
+ gearWhip:{
+ dash:m('流星リール',.54,e(.13,'gather',126,0),e(.25,'grab',133,.87,{pull:true}),e(.38,'arc',88,.55)),
+ dashheavy:m('星鎖引き寄せ',.86,e(.12,'gather',155,0),e(.28,'grab',149,.83,{pull:true}),e(.58,'burst',100,1.38,{push:22})),
+ airheavy:m('天輪ウィップ',.73,e(.11,'float',0,0),e(.26,'arc',132,.75,{cos:-.7}),e(.45,'arc',144,1.12,{cos:-.8,push:25}))},
+ gearYoyo:{
+ dash:m('ブレイクスピン',.57,e(.06,'lunge',29,0),e(.19,'burst',74,.53),e(.37,'burst',98,1.03,{push:22})),
+ dashheavy:m('銀河ループスロー',.86,e(.13,'return',166,.70,{off:-.22,radius:16,speed:430}),e(.23,'return',166,.70,{off:.22,radius:16,speed:430}),e(.58,'burst',108,.88)),
+ airheavy:m('ゲイザー・スパイラル',.78,e(.08,'float',0,0),e(.21,'burst',80,.61),e(.39,'burst',98,.72),e(.57,'return',151,.91,{radius:17,speed:450}))},
+ gearArtist:{
+ dash:m('彩走ペイント',.56,e(.08,'lunge',28,0),e(.18,'paint',35,.37,{radius:34,ticks:2}),e(.36,'arc',91,.98,{cos:-.45})),
+ dashheavy:m('星獣キャンバス',.92,e(.26,'paint',110,.52,{radius:46,ticks:3,style:'beast'}),e(.44,'shot',132,.86,{radius:22,speed:310,style:'beast'}),e(.65,'arc',91,.64)),
+ airheavy:m('虹の彫刻落とし',.82,e(.08,'float',0,0),e(.25,'paint',78,.40,{radius:40,ticks:2,style:'statue'}),e(.39,'drop',0,0),e(.58,'burst',108,1.35,{push:35}))}
+};
+for(const [k,v] of Object.entries(extra450))Object.assign(kits[k],v);
+function inputMode(hold,magnitude,air){const heavy=hold>=.36;if(air>3)return heavy?'airheavy':'air';if(magnitude>=.38)return heavy?'dashheavy':'dash';return heavy?'heavy':'normal';}
+function damageMode(mode){return mode==='air'||mode==='airheavy'?'air':mode==='heavy'||mode==='dashheavy'?'heavy':'normal';}
+
 const ids=Object.keys(kits);
 function get(w,now){return w&&kits[w.kind]&&w.until>now?w:null;}
 function equip(kind,now){return kits[kind]?{kind,until:now+kits[kind].seconds,uses:-1,next:now,chain:0,chainUntil:0,action:null,guardUntil:0}:null;}
-function select(w,now,mode){const k=kits[w.kind];if(!k)return null;if(mode==='air')return k.air;if(mode==='heavy')return k.heavy;return k.normal[now<=w.chainUntil?w.chain%3:0];}
+function select(w,now,mode){const k=kits[w.kind];if(!k)return null;if(mode==='airheavy')return k.airheavy||k.air;if(mode==='dashheavy')return k.dashheavy||k.heavy;if(mode==='dash')return k.dash||k.normal[0];if(mode==='air')return k.air;if(mode==='heavy')return k.heavy;return k.normal[now<=w.chainUntil?w.chain%3:0];}
 function start(w,now,mode,angle,zone){if(!get(w,now)||w.next>now+1e-8||w.action)return null;const move=select(w,now,mode);if(mode==='normal'){w.chain=(now<=w.chainUntil?w.chain+1:1)%3;w.chainUntil=now+move.time+.65;}else{w.chain=0;w.chainUntil=0;}w.next=now+move.time;w.action={name:move.name,mode,angle,zone,start:now,end:w.next,index:0,events:move.events};return w.action;}
 function due(w,now,zone){const a=w?.action;if(!a)return [];if(a.zone!==zone||!get(w,now)){w.action=null;return [];}const out=[];while(a.index<a.events.length&&a.events[a.index].t<=now-a.start+1e-8)out.push({...a.events[a.index++],angle:a.angle,mode:a.mode});if(now>=a.end-1e-8)w.action=null;return out;}
 function contains(a,b,angle,ev){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),r=b.r||14;if(ev.kind==='burst')return d<=ev.r+r;if(d>ev.r+r)return false;const x=dx*Math.cos(angle)+dy*Math.sin(angle),y=-dx*Math.sin(angle)+dy*Math.cos(angle);if(ev.kind==='line')return x>=-r&&x<=ev.r+r&&Math.abs(y)<=ev.radius+r;return d<r||x/d>=(ev.cos??.08);}
 function destructible(o){return !!o&&!o.dead&&['rock','tree','wall','ruin','hay','crystal','rubble'].includes(o.kind);}
 function guarded(w,now,angle,from){return !!get(w,now)&&w.kind==='gearParasol'&&w.guardUntil>now&&Math.cos(from-angle)>.25;}
-return {kits,ids,get,equip,select,start,due,contains,destructible,guarded};
+return {kits,ids,get,equip,select,start,due,contains,destructible,guarded,inputMode,damageMode};
 });
