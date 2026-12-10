@@ -272,3 +272,21 @@ html[data-at-page]:is([data-at-page=update],[data-at-page=install]) #updateStatu
 @media(min-width:640px){html[data-at-page=tools].ol-native-page body>nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}html[data-at-page=trophies] .tc-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html[data-at-page=trophies] .tc-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:850px){html[data-at-page=trophies] .tc-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:350px){html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) .u462-fields{gap:6px}html[data-at-page=connect] .u462-actions,html[data-at-page=vault] .u462-search .searchgrid{grid-template-columns:1fr}html[data-at-page=trophies] .tc-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 4.2.63 weighted draw workspace */
+html[data-at-page=tools] #roulette .u463-check{display:flex!important;align-items:center;gap:10px;min-height:44px}
+html[data-at-page=tools] #roulette .u463-check input{width:22px;height:22px;flex:none}
+html[data-at-page=tools] #roulette .u463-status{font-size:14px!important;line-height:1.5;padding:10px 12px;background:var(--u462-soft,#e7eddf);color:var(--u462-ink,#20352b);border-radius:10px}
+html[data-at-page=tools] #roulette .u463-batch{display:grid;grid-template-columns:minmax(95px,1fr) minmax(0,2fr);align-items:end;gap:10px;margin:12px 0}
+html[data-at-page=tools] #roulette .u463-batch label{margin:0!important;min-width:0}
+html[data-at-page=tools] #roulette .u463-batch input{width:100%;min-width:0;box-sizing:border-box}
+html[data-at-page=tools] #roulette .u463-batch button{min-height:48px!important;width:100%;margin:0!important;white-space:normal}
+html[data-at-page=tools] #roulette #winner:not(:empty){white-space:pre-line;max-height:45vh;overflow:auto;line-height:1.65;font-size:20px!important}
+html[data-at-page=tools] #roulette .u463-details{margin:12px 0;padding:10px;border:1px solid var(--u462-line,#a9b7a6);border-radius:12px}
+html[data-at-page=tools] #roulette .u463-details summary{min-height:44px;cursor:pointer;font-weight:700;display:list-item;padding:8px}
+html[data-at-page=tools] #roulette .u463-odds-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--u462-line,#a9b7a6);font-size:14px}
+html[data-at-page=tools] #roulette .u463-odds-row span{min-width:0;overflow-wrap:anywhere}
+html[data-at-page=tools] #roulette .u463-odds-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-at-page=tools] #roulette .u463-history{list-style:none;padding:0;max-height:40vh;overflow:auto}
+html[data-at-page=tools] #roulette .u463-history li{display:grid;gap:3px;border-bottom:1px solid var(--u462-line,#a9b7a6);padding:8px 4px;overflow-wrap:anywhere}
+html[data-at-page=tools] #roulette .u463-history li small{font-size:13px!important;color:var(--u462-muted,#475c50)}
