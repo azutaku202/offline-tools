@@ -1,10 +1,10 @@
 /* STAR CORE persistent field gimmicks. Pure geometry and state transitions. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineFieldGimmicks440=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./starcore-combat-model444.js'):root.OfflineCombatModel444);if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineFieldGimmicks440=api;})(typeof globalThis!=='undefined'?globalThis:this,function(model){
 'use strict';
 const INFO={vault:{name:'封印補給庫',color:'#f4d378'},gate:{name:'転送門',color:'#c7b2ff'},spring:{name:'回復の泉',color:'#a7f4d4'},wind:{name:'疾風街道',color:'#a6e9fb'},jump:{name:'星の大ジャンプ台',color:'#ffb4d6'}};
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const world=(i,q)=>[i%3*830+q.x-65,Math.floor(i/3)*352+q.y-158];
-function dry(map,i,q){if(map.expanded458){const s=map.expanded458.scale,x=(i%5*830+q.x-65)/s+1e-8,y=(Math.floor(i/5)*352+q.y-158)/s+1e-8,b=map.expanded458.base,n=clamp(Math.floor(y/8),0,131)*312+clamp(Math.floor(x/8),0,311);return !(parseInt(b.mask[Math.floor(n/4)],16)&(1<<(n%4)));}const [x,y]=world(i,q),n=clamp(Math.floor(y/8),0,131)*312+clamp(Math.floor(x/8),0,311);return !(parseInt(map.mask[Math.floor(n/4)],16)&(1<<(n%4)));}
+function dry(map,i,q){if(map.atlasDirect460){const n=map.grid||5;return !model.water(map,i%n*830+q.x-65,Math.floor(i/n)*352+q.y-158);}if(map.expanded458){const s=map.expanded458.scale,x=(i%5*830+q.x-65)/s+1e-8,y=(Math.floor(i/5)*352+q.y-158)/s+1e-8,b=map.expanded458.base,n=clamp(Math.floor(y/8),0,131)*312+clamp(Math.floor(x/8),0,311);return !(parseInt(b.mask[Math.floor(n/4)],16)&(1<<(n%4)));}const [x,y]=world(i,q),n=clamp(Math.floor(y/8),0,131)*312+clamp(Math.floor(x/8),0,311);return !(parseInt(map.mask[Math.floor(n/4)],16)&(1<<(n%4)));}
 const normalBox=b=>b&&!b.dead&&b.type==='wood'&&!b.loot&&!b.ftCrystal&&!b.ftCluster&&!b.rewardCrate42&&!b.ft440Vault;
 function points(map,z,occupied,rx=36,ry=36){
  const obs=z.obs,objects=[...z.items,...z.boxes,...z.pads].filter(q=>!q.dead),out=[];
