@@ -290,6 +290,46 @@ html[data-sc-layout="landscape"] #starGame.touchMode .stage{margin-top:0;}
 html[data-sc-rotated="1"] #starGame.touchMode .sc09-center{width:min(64%,530px);}
 html[data-sc-layout="landscape"] #starGame.touchMode .actions button[data-key]{width:clamp(48px,calc((var(--sc-height) - 150px)/2),75px);height:clamp(48px,calc((var(--sc-height) - 150px)/2),75px);}
 @media(pointer:fine){html:not([data-sc-rotated="1"]) #starGame .sc-rotate-controls{display:none;}}
+</style>
+<style id="sc456-native-hud-style">
+/* Use CSS pixels, never the 960-unit canvas scale, for critical text. */
+#starGame.touchMode{position:relative;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#starGame .sc456-layer{position:absolute;inset:0;z-index:12;pointer-events:none;font-family:system-ui,-apple-system,sans-serif;color:#f5f8ff;line-height:1.25;text-shadow:none;font-variant-numeric:tabular-nums}
+#starGame .sc456-layer[hidden],#starGame .sc456-layer [hidden]{display:none!important}
+#starGame .sc456-hud{position:absolute;background:#0b1929f8;border:1px solid #49647b;border-radius:7px;box-shadow:0 2px 8px #0006;padding:5px 7px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+#starGame .sc456-main{min-width:0;display:grid;gap:3px}
+#starGame .sc456-title{font-size:15px;font-weight:800;color:#c5eee8;overflow-wrap:anywhere}
+#starGame .sc456-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#starGame .sc456-hp{font-size:15px;font-weight:850;white-space:nowrap}
+#starGame .sc456-clock{font-size:21px;font-weight:900;color:#fff0c9;line-height:1;white-space:nowrap}
+#starGame .sc456-meter{height:5px;background:#31495b;border-radius:5px;overflow:hidden}
+#starGame .sc456-meter i{display:block;height:100%;background:#7deab1;max-width:100%}
+#starGame .sc456-status{font-size:14px;font-weight:700;color:#e6edf6;overflow-wrap:anywhere}
+#starGame .sc456-side{display:flex;gap:4px;align-items:center}
+#starGame .sc456-map{width:42px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+#starGame .sc456-map i{height:12px;background:#33495d;border:1px solid #637689;border-radius:2px}
+#starGame .sc456-map i[data-here="1"]{background:#a9e8ed;border-color:white}
+#starGame .sc456-map i[data-target="1"]{outline:2px solid #ffda75;outline-offset:-2px}
+#starGame .sc456-layer button.sc456-toggle{pointer-events:auto;font-size:13px;font-weight:850;line-height:1.2;padding:4px;min-width:44px;min-height:44px;background:#24394c;color:#f7faff;border:1px solid #8babc1;border-radius:7px;touch-action:manipulation}
+#starGame .sc456-event{position:absolute;background:#081522fa;border:1px solid #688194;border-top:3px solid var(--event-color,#ffe19a);border-radius:6px;padding:5px 8px;display:grid;gap:3px;box-shadow:0 3px 9px #0008}
+#starGame .sc456-event-title{color:var(--event-color,#ffe19a);font-size:17px;font-weight:900;min-width:0;overflow-wrap:anywhere}
+#starGame .sc456-event-time{font-size:17px;font-weight:900;white-space:nowrap;color:white}
+#starGame .sc456-event-route{font-size:16px;font-weight:800;overflow-wrap:anywhere;color:#f6f9fd}
+#starGame .sc456-event-desc,#starGame .sc456-notice{font-size:14px;font-weight:750;color:#e2ecf6;overflow-wrap:anywhere}
+#starGame .sc456-notice{color:#ffe0a3}
+#starGame .sc456-detail{position:absolute;background:#0c1d30fc;color:#f2f7ff;border:1px solid #89afc9;border-radius:9px;padding:9px;box-shadow:0 8px 20px #000b;pointer-events:auto;touch-action:pan-y;overflow:auto;overscroll-behavior:contain;font-size:15px}
+#starGame .sc456-detail h3{font-size:17px;margin:0 0 7px}
+#starGame .sc456-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#starGame .sc456-detail-grid span{padding:5px 6px;border-radius:4px;background:#263b50;overflow-wrap:anywhere}
+#starGame .sc456-detail-extra{white-space:pre-line;font-size:14px;margin-top:8px;color:#e1edf6;overflow-wrap:anywhere}
+#starGame.touchMode .panel p,#starGame.touchMode .panel .stagecopy span,#starGame.touchMode .panel .stagecopy small,#starGame.touchMode .panel .sc09-card small,#starGame.touchMode .ft-form label,#starGame.touchMode .sc09-guest-status{font-size:14px!important;line-height:1.45}
+#starGame.touchMode .panel .stagecopy b,#starGame.touchMode .panel .sc09-card b{font-size:16px!important;line-height:1.3}
+#starGame.touchMode .panel button:not(.stagecard),#starGame.touchMode .utility button{font-size:14px!important}
+#starGame.touchMode .touchHint{font-size:14px!important;line-height:1.3}
+#starGame.touchMode .actions button .actionText,#starGame.touchMode .actions button #actionMobility{font-size:14px!important}
+#starGame.touchMode .actions button[data-key] small{display:none!important}
+html[data-sc-layout="landscape"][data-sc-max-500="1"] #starGame.touchMode .stagecards{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-sc-layout="landscape"][data-sc-max-260="1"] #starGame.touchMode .actions button .actionText,html[data-sc-layout="landscape"][data-sc-max-260="1"] #starGame.touchMode .actions button #actionMobility{font-size:12px!important}
 </style><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
 (()=>{
  const doc=document.documentElement, root=document.getElementById('starGame');
@@ -7585,10 +7625,10 @@ function ft455Log(f){
  const mission=f.mission439||f.mission36;let progress=remaining!=null?'  残り '+remaining+'体':'';
  if(mission&&mission.kind!=='cargo'&&Number.isFinite(mission.progress?.[slot]))progress='  '+(mission.kind==='hold'?mission.progress[slot].toFixed(1):mission.progress[slot])+'/'+mission.goal+(mission.kind==='hold'?'秒':'');
  g.save();try{
-  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#081522f5';g.fillRect(0,470,960,60);g.fillStyle=color;g.fillRect(0,470,960,3);
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(!sc456Native(f)){g.fillStyle='#081522f5';g.fillRect(0,470,960,60);g.fillStyle=color;g.fillRect(0,470,960,3);
   const title=ft29Fit((FT_EVENTS[f.event]||'イベント')+progress,730,27,20);txt(title.text,18,495,color,title.size,'left',900);txt('残り '+Math.ceil(f.eventTime)+'秒',942,495,'#ffffff',26,'right',900);
   const dest=target&&info?(target.area&&target.zone===me.zone?'開催地区に到着':(info.here?'目標付近':info.arrow+' '+Math.ceil(info.d/10)*10+' pt')+'  '+target.label+' / '+(FT_NAMES[target.zone]||'地区 '+(target.zone+1))):a.death?'復活後にイベント案内を再開':f.mission439||f.mission36?'次の目標を探しています':'全エリアで開催中';
-  const detail=ft29Fit(dest,924,23,19);txt(detail.text,18,521,'#f7f9ff',detail.size,'left',850);
+  const detail=ft29Fit(dest,924,23,19);txt(detail.text,18,521,'#f7f9ff',detail.size,'left',850);}
   if(!target||!info||a.death||f.intro||f.finishSeq||f.reveal||f.defeat31)return;
   const v=ft433View(me.zone,me),o=ft433Origin(me.zone,v),local={x:me.x+info.dx,y:me.y+info.dy},matrix=worldMatrices451.get(g);
   function project(q){return matrix?{x:matrix.a*q.x+matrix.c*q.y+matrix.e,y:matrix.b*q.x+matrix.d*q.y+matrix.f}:{x:q.x+o.x,y:q.y+o.y};}
@@ -9391,7 +9431,7 @@ function ft430Icon(kind,x,y,r,c,rotation=0){
 }
 function ft430EventBanner(f){
  const e=FT430_EVENT[f.event],age=f.elapsed-(f.eventStart38??f.elapsed);
- if(f.phase!=='field'||!e||f.eventTime<=0||age<0||age>3.1||f.intro||f.finishSeq||f.reveal||f.defeat31)return;
+ if(f.phase!=='field'||!e||f.eventTime<=0||age<0||age>3.1||f.intro||f.finishSeq||f.reveal||f.defeat31||sc456Native(f))return;
  const rich=ft38Rich(),enter=rich?Math.max(0,Math.min(1,age/.28)):1,leave=rich?Math.max(0,Math.min(1,(3.1-age)/.35)):1;
  g.save();g.globalAlpha=Math.min(enter,leave);g.translate(0,rich?-26*(1-enter)**2:0);
  const x=135,y=154,w=690,h=70;g.fillStyle='#111f30f3';poly([[x+12,y],[x+w,y],[x+w-12,y+h],[x,y+h]],'#111f30f3',e.color,1.5);
@@ -10615,6 +10655,98 @@ const oldShot452=shot450;shot450=function(s,c){const style=s.ev.style;if(style==
 const enemy452=enemyUpdate;enemyUpdate=function(e,dt){if(!ft&&e.held452>played)return;return enemy452(e,dt);};
 const plain452=sc09PlainActor;sc09PlainActor=function(a){const r=plain452(a),h=a.id===0?p?.gearHold445:a.gearPress445;if(h)r.gearCharge452={at:h.at,kind:h.kind};return r;};
 const commands452=window.__fieldTrial.weaponCommands;window.__fieldTrial.weaponCommands=()=>commands452().map(k=>({...k,close:C445.kits[k.id].close?.map(v=>v.name)||[],chargeLevels:k.id==='gearHammer'?['hammer1','hammer2','heavy'].map(v=>C445.kits[k.id][v].name):[]}));
+
+// 4.2.56: real CSS-pixel HUD geometry, independent of canvas resolution and device pixel ratio.
+function sc456Geometry(cw,ch,centerX,centerY,rw,rh,field){
+ if(![cw,ch,centerX,centerY,rw,rh].every(Number.isFinite)||cw<=0||ch<=0||rw<=0||rh<=0)return null;
+ const w=Math.min(cw,ch*960/560),h=w*560/960;
+ if(w>820||w<160||h<92)return null;
+ const x=Math.max(0,Math.min(rw-w,centerX-w/2)),y=Math.max(0,Math.min(rh-h,centerY-h/2));
+ const head=Math.max(field?65:54,h*(field?148:96)/560),event=Math.max(62,h*90/560);
+ return {x,y,w,h,head,event,bottom:y+h,scale:w/960};
+}
+function sc456Clock(seconds){const n=Math.max(0,Math.ceil(Number(seconds)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function sc456Route(a,q,zoneName,dir){
+ if(!q||!dir)return a?.death?'復活後に案内を再開':'全エリア・次の目標を探そう';
+ if(q.area&&q.zone===a.zone)return '開催地区に到着：'+zoneName;
+ return (dir.here?'目標付近':dir.arrow+' '+Math.ceil(dir.d/10)*10+' pt')+'　'+q.label+' / '+zoneName;
+}
+
+let sc456Layer=null,sc456Nodes=null,sc456ActiveCanvas=null,sc456Last=0,sc456Open=false,sc456Failed=false;
+function sc456Set(el,value){value=String(value??'');if(el.textContent!==value)el.textContent=value;}
+function sc456Style(el,key,value){if(el.style[key]!==value)el.style[key]=value;}
+function sc456Hide(){sc456ActiveCanvas=null;if(sc456Layer)sc456Layer.hidden=true;sc456Open=false;if(sc456Nodes){sc456Nodes.detail.hidden=true;sc456Nodes.toggle.setAttribute('aria-expanded','false');}}
+function sc456Native(f){return !!sc456ActiveCanvas&&!!sc456Layer&&!sc456Layer.hidden&&f?.phase==='field'&&(f.slot!=null?sc456ActiveCanvas===ftGuest?.ctx?.canvas:sc456ActiveCanvas===cv);}
+function sc456Init(){
+ if(sc456Layer)return;
+ const layer=document.createElement('div');layer.className='sc456-layer';layer.hidden=true;
+ layer.innerHTML='<div class="sc456-hud"><div class="sc456-main"><div class="sc456-title"></div><div class="sc456-row"><span class="sc456-hp"></span><span class="sc456-clock"></span></div><div class="sc456-meter"><i></i></div><div class="sc456-status"></div></div><div class="sc456-side"><div class="sc456-map" aria-label="地区マップ"></div><button class="sc456-toggle" type="button" aria-label="強化値と対戦状況の詳細" aria-expanded="false">詳細</button></div></div><div class="sc456-event" hidden><div class="sc456-row"><span class="sc456-event-title"></span><span class="sc456-event-time"></span></div><div class="sc456-event-route"></div><div class="sc456-event-desc" hidden></div><div class="sc456-notice" hidden></div></div><div class="sc456-detail" hidden><h3>現在の状態</h3><div class="sc456-detail-grid"></div><div class="sc456-detail-extra"></div></div>';
+ root.append(layer);sc456Layer=layer;
+ const nodes={};for(const k of ['hud','title','hp','clock','meter','status','map','toggle','event','event-title','event-time','event-route','event-desc','notice','detail','detail-grid','detail-extra'])nodes[k]=layer.querySelector('.sc456-'+k);
+ nodes.bar=nodes.meter.firstElementChild;nodes.tiles=Array.from({length:9},()=>document.createElement('i'));nodes.map.append(...nodes.tiles);
+ nodes.power=POWER_KEYS.map(k=>{const el=document.createElement('span');nodes['detail-grid'].append(el);return {el,k};});
+ nodes.toggle.addEventListener('pointerdown',e=>e.stopPropagation());nodes.toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sc456Open=!sc456Open;nodes.detail.hidden=!sc456Open;nodes.toggle.setAttribute('aria-expanded',String(sc456Open));sc456Last=0;});
+ nodes.detail.addEventListener('pointerdown',e=>e.stopPropagation());nodes.detail.addEventListener('click',e=>e.stopPropagation());sc456Nodes=nodes;
+}
+function sc456ZoneName(f,id){
+ if(f?.map436&&ft436Active?.id!==f.map436){const source=FT436_MAPS.find(m=>m.id===f.map436);if(source){try{return SC444.compile(source).zones[id]?.name||'地区 '+(id+1);}catch{}}}
+ return FT_NAMES[id]||'地区 '+(id+1);
+}
+function sc456Update(){
+ const now=performance.now();if(now-sc456Last<100&&sc456Layer)return;sc456Last=now;
+ const guest=ftGuest?.ctx&&ftGuest?.snap&&ftGuest.ctx.canvas?.isConnected, f=guest?ftGuest.snap:ft, target=guest?ftGuest.ctx.canvas:cv;
+ const a=f?.actors?.[f.slot??0]||(!guest?p:null);
+ if(!a||!target?.isConnected||(!guest&&(state!=='play'||!screen.hidden||cinematic||util.classList.contains('configOpen')))||f&&(f.phase==='result'||f.intro||f.finishSeq||f.reveal||f.defeat31||f.paused)){sc456Hide();return;}
+ const cr=target.getBoundingClientRect(),rr=root.getBoundingClientRect(),delta=window.__scOrientation?.localVector(cr.left+cr.width/2-rr.left-rr.width/2,cr.top+cr.height/2-rr.top-rr.height/2)||[cr.left+cr.width/2-rr.left-rr.width/2,cr.top+cr.height/2-rr.top-rr.height/2];
+ const field=!!f,geo=sc456Geometry(target.clientWidth,target.clientHeight,root.offsetWidth/2+delta[0],root.offsetHeight/2+delta[1],root.offsetWidth,root.offsetHeight,field);
+ if(!geo){sc456Hide();return;}
+ sc456Init();const n=sc456Nodes;sc456Layer.hidden=false;sc456ActiveCanvas=target;
+ for(const el of [n.hud,n.event,n.detail]){sc456Style(el,'left',Math.round(geo.x)+'px');sc456Style(el,'width',Math.round(geo.w)+'px');}
+ sc456Style(n.hud,'top',Math.round(geo.y)+'px');sc456Style(n.hud,'minHeight',Math.round(geo.head)+'px');
+ const slot=f?.slot??0,zone=f?.zone,me=f&&!guest&&p?{...a,x:p.x,y:p.y}:a;
+ const guide=f?.phase==='field'?ft455Target(f,slot):null,info=guide?ft455Direction(me,guide):null;
+ const title=f?(f.phase==='field'?sc456ZoneName(f,zone):FT_RULES[f.rule]||'最終決戦'):(chapter()?.short||'ストーリー');
+ sc456Set(n.title,title);
+ const hp=Math.max(0,Number(a.hp)||0),max=Math.max(1,Number(f?a.max:a.maxhp)||1),ratio=Math.max(0,Math.min(1,hp/max));
+ sc456Set(n.hp,'HP '+Math.ceil(hp*(field?10:1))+' / '+Math.round(max*(field?10:1)));
+ n.hp.style.color=ratio<=.25?'#ff9b9d':'#e1fff0';sc456Style(n.bar,'width',(ratio*100).toFixed(1)+'%');n.bar.style.background=ratio<=.25?'#ff637d':ratio<=.5?'#ffbf72':'#7deab1';
+ sc456Set(n.clock,f?sc456Clock(f.time):'CH '+stageRank()+'/16');
+ const w=f?(a.weapon34||(!guest?sc445Weapon(a):null)):p?.copy445,gear=w&&C445.kits[w.kind],sword=f&&FT_SWORDS[a.sword]?.name,element=(!f?p?.element:a.element)||null,elementName=element&&elements[element]?.label;
+ let weapon=gear?gear.name:sword||'通常剣';if(elementName)weapon+=' / '+elementName+'属性';
+ if(!guest&&p?.ready)weapon+='　溜め完了';
+ if(!f){const boss=enemies.find(e=>e.type==='boss'&&e.hp>0);if(boss)weapon+='　ボスHP '+Math.ceil(boss.hp);}
+ sc456Set(n.status,weapon);
+ n.map.hidden=!f||f.phase!=='field';for(let i=0;i<9;i++){n.tiles[i].dataset.here=zone===i?'1':'0';n.tiles[i].dataset.target=guide?.zone===i?'1':'0';}
+ const event=!!(f&&f.phase==='field'&&f.eventTime>0&&f.event>=0),notice=f&&(f.notice33||f.notices33?.[slot]),showNotice=!!(notice&&notice.until>f.elapsed);
+ n.event.hidden=!event&&!showNotice&&!(f?.phase==='final');
+ if(!n.event.hidden){
+  n.event.style.setProperty('--event-color',event?(FT38_COL[f.event]||'#ffe19a'):'#b9e9e7');
+  const mission=f.mission439||f.mission36,remain=f.missionLeft33??(f.mission33?f.mission33.targets.filter(e=>e.hp>0&&!e.ftRewarded).length:null);
+  let progress=remain!=null?' 残り'+remain+'体':'';
+  if(mission&&mission.kind!=='cargo'&&Number.isFinite(mission.progress?.[slot]))progress=' '+(mission.kind==='hold'?mission.progress[slot].toFixed(1):mission.progress[slot])+'/'+mission.goal+(mission.kind==='hold'?'秒':'');
+  sc456Set(n['event-title'],event?(FT_EVENTS[f.event]||'イベント')+progress:f.phase==='final'?'最終決戦':'戦況');
+  sc456Set(n['event-time'],event?'残り '+Math.ceil(f.eventTime)+'秒':'');n['event-time'].hidden=!event;
+  sc456Set(n['event-route'],event?sc456Route(me,guide,guide?sc456ZoneName(f,guide.zone):'',info):f.phase==='final'?(FT04_RULE_HINT[f.rule]||''):'');n['event-route'].hidden=!event&&f.phase!=='final';
+  const age=f.elapsed-(f.eventStart38??f.elapsed),desc=event&&age>=0&&age<4?FT430_EVENT[f.event]?.sub||'':'';
+  sc456Set(n['event-desc'],desc);n['event-desc'].hidden=!desc;
+  sc456Set(n.notice,showNotice?notice.text:'');n.notice.hidden=!showNotice;
+  sc456Style(n.event,'minHeight',Math.round(geo.event)+'px');
+  // Keep it inside the rendered canvas, even when the text wraps on a small phone.
+  const height=n.event.offsetHeight,top=Math.max(geo.y+geo.head,geo.bottom-height);
+  sc456Style(n.event,'top',Math.round(top)+'px');
+ }
+ n.detail.hidden=!sc456Open;n.toggle.setAttribute('aria-expanded',String(sc456Open));
+ if(sc456Open){
+  const levels=f?a.levels:p?.roadLevels;
+  for(const {el,k} of n.power)sc456Set(el,(FT06_NAMES[k]||powerKinds[k]?.short||k)+' '+(levels?.[k]??0));
+  const others=f?f.actors.map(b=>'P'+(b.id+1)+(b.id===slot?' あなた':'')+'　'+(b.death?'K.O.':Math.ceil(b.hp*10)+' HP')+(f.phase==='field'?'　'+sc456ZoneName(f,b.zone):'')).join('\n'):'';
+  const parts=f?Object.keys(FT07_SHORT).map(k=>FT07_SHORT[k]+' '+(a.parts?.[k]?.length||0)+'/3').join('　'):'';
+  sc456Set(n['detail-extra'],[weapon,parts,others,event?FT430_EVENT[f.event]?.sub:''].filter(Boolean).join('\n'));
+  const detailTop=geo.y+n.hud.offsetHeight+4;sc456Style(n.detail,'top',Math.round(detailTop)+'px');sc456Style(n.detail,'maxHeight',Math.max(68,Math.round(root.offsetHeight-detailTop-10))+'px');
+ }
+}
+const sc456DrawBase=draw;draw=function(){const r=sc456DrawBase();if(!sc456Failed){try{sc456Update();}catch(e){sc456Hide();sc456Failed=true;console.warn('STAR CORE native HUD fallback',e);}}return r;};
+window.addEventListener('resize',()=>{sc456Last=0;},{passive:true});window.addEventListener('sc-layout-change',()=>{sc456Last=0;});window.addEventListener('pagehide',sc456Hide);document.addEventListener('visibilitychange',()=>{if(document.hidden)sc456Hide();});
 
 ft436Activate(FT436_MAPS[0].id);
 
