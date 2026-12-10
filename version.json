@@ -1,6 +1,6 @@
 {
-  "version": "4.2.43",
-  "cache": "offline-v4.2.43",
+  "version": "4.2.44",
+  "cache": "offline-v4.2.44",
   "files": [
     "./",
     "./index.html",
@@ -216,20 +216,21 @@
     "./field-auto-generator.js",
     "./field-events439.js",
     "./field-gimmicks440.js",
-    "./story-field442.js"
+    "./story-field442.js",
+    "./starcore-combat-model444.js"
   ],
   "sha256": {
-    "./index.html": "673600fbad89f037b24d4ba8d6cea62fd4fca3de3787a479f7c22a75bb8dda00",
+    "./index.html": "f9fef0d31e4d0e34ebed89dbde82480e7c02e071f102504ce8ad164ad0e3fb2c",
     "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./game.html": "c079c194368cefbc6d12985300d9c3dcada7841c05c518b622af26550b543137",
+    "./game.html": "3e48c13816eb086b114038f86f3d33e28e6e6fcceec0957e9978bde9a317db78",
     "./games.html": "026e41b101baec934f6b1cb0690b6a383690a6223bb6a2dea3f696e75b0a0db2",
     "./tools.html": "4425f7a4d718436fa42ffb178ddbf504e1e51b052ae93040026f59a55ab3a335",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "361d0fc1ea4a1dc9f52893181ca081300f96954a72bd71b5c22fcc71ec63bbdd",
-    "./update.js": "0f444fd27fe48c76728a23c14c52c2b15e5343e7605602b995adf8fc2149665c",
+    "./update.js": "c77b15e16bb3530e6714517d8353dd2e03cbae7599351ece30b2e75dd8002f40",
     "./connect.html": "cb10f2e0ef843ae37d31e0a4165fde653f606e75f986d621c23b126217e3d6ef",
     "./versus.html": "fbe45d2cc16b5077e5a3ca304c829905a85a0b357a06a3e76421cf39a65c7e39",
     "./privacy.html": "2bad0ad0c82e558270317bb708616a915461d1234bfaa83430a1520655a9a3ba",
@@ -270,7 +271,7 @@
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "2f14c680390c924b209b277164e919d38750d77f4392d775452d28fa141bf4d6",
+    "./install.html": "3d88a8da2e309841a6f3c2283411840cff1bacc5a9348c37bddcede7ec6ab42d",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -431,6 +432,7 @@
     "./field-auto-generator.js": "1e6dd31948c1464df1365395fa281eb890ec2f11b8a335e6c22e7eea162d94ae",
     "./field-events439.js": "65d19c6da1dce24a77a5786c10cdd466d26f0287e862c523adac591037d2af98",
     "./field-gimmicks440.js": "3d132040a39fa04510221e35a661a55e57f574f2f97f88f1408d39481a2ec89e",
-    "./story-field442.js": "4fbcf4559a993072b6736289a495e61e4d8c2c360f619d40fe32c8adbc716221"
+    "./story-field442.js": "4fbcf4559a993072b6736289a495e61e4d8c2c360f619d40fe32c8adbc716221",
+    "./starcore-combat-model444.js": "aceb406942a5e49901430e35658553a9b82af7f69c6fcf686d68dfcbfb80ea90"
   }
 }
