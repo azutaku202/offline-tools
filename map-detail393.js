@@ -74,6 +74,8 @@ let largeAdapter=null,largeController=null;
 async function setupLargeArchive(previous){
  const input=$('nationalArchiveFile'),status=$('nationalArchiveStatus'),audit=$('nationalArchiveAudit'),cancel=$('nationalArchiveCancel'),remove=$('nationalArchiveRemove'),download=$('nationalArchiveDownload'),bar=$('nationalArchiveProgress'),open=$('nationalArchiveOpen'),topOpen=$('nationalArchiveOpenTop'),topSave=$('nationalArchiveSaveTop'),summary=$('nationalArchiveSummary'),parts=$('nationalArchiveParts'),optimize=$('nationalArchiveOptimize');
  if(!input||!status)return;
+ // Consume the one-time request from the shared save dialog, not arbitrary links.
+ let requested=false;if(location.hash==='#save-national-map'){try{const t=Number(sessionStorage.getItem('offline-national-save-request'));sessionStorage.removeItem('offline-national-save-request');requested=t>0&&Date.now()>=t&&Date.now()-t<120000}catch{}try{history.replaceState(history.state,'',location.pathname+location.search+'#mapLaunch395')}catch{}}
  const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS,compact=window.OFFLINE_COMPACT_MAP,compactMeta=window.OFFLINE_COMPACT_META;
  const set=s=>{status.textContent=s;if(summary)summary.textContent=s};
  const state=$('nationalArchiveState'),topCancel=$('nationalArchiveCancelTop');
@@ -299,6 +301,7 @@ async function setupLargeArchive(previous){
   catch(e){set('検証できません：'+e.message)}finally{controls(false)}
  };
  if(remove)remove.onclick=async()=>{if(largeController||input.disabled||!confirm('他のタブを閉じてください。全国向け地図の取り込み済みデータ・旧版・途中データをすべて削除します。従来の地域地図と試験地図は削除しません。続けますか？'))return;controls(true);try{await largeAdapter.clearAll();const old=records.filter(r=>r.managed);for(const r of old){archives.delete(r.id);r.blob.release?.();for(const k of poiCache394.keys())if(k.startsWith(r.id+'/'))poiCache394.delete(k)}records=records.filter(r=>!r.managed);if(active?.managed){active=null;cache.clear();pending.clear();queue=[];wanted=new Set();if(records.length)activate(records[0],false)}renderList();hooks?.schedule();needsRepair=false;if(topSave)topSave.textContent=onlineAvailable?'日本全国を保存':'日本全国を保存（配布準備中）';setState('idle','未保存');if(bar)bar.hidden=true;set('初回だけWi-Fiで保存します。')}catch(e){set('削除できません：'+e.message)}finally{controls(false)}};
+ if(requested&&topSave&&!topSave.disabled){topSave.scrollIntoView({block:'nearest'});topSave.click()}
 }
 
 function requestTile(rec,z,x,y,k){if(cache.has(k)||pending.has(k))return;pending.add(k);queue.push({rec,z,x,y,k});pump()}
