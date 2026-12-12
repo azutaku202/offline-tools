@@ -217,7 +217,7 @@ function createPlayer(loader=decode,changed=()=>{},hidden=()=>false){
 }
 if(typeof module==='object'&&module.exports)module.exports={roleFor,starRole,eligible,createPlayer,validPack,musicAllowed,pickTrack,tracks,approvedPack,packHeader,unpackAudio,createRouter,defaultOn,preferenceOn,menuPick,audioSession,bgmLevel,bgmOutput};
 if(typeof window==='undefined'||typeof document==='undefined')return;
-let dbPromise,items=new Map(),panel,status,loaded=false,storageError=false,panelVisible=true,queued=false,choice='pending',dialog,accept,original,info,job,off,closeBtn,removeBtn,settingsMode=false,actionBusy=false;
+let dbPromise,items=new Map(),panel,status,loaded=false,storageError=false,panelVisible=true,queued=false,choice='pending',dialog,accept,original,info,job,off,closeBtn,removeBtn,saveTarget,saveTargetHelp,settingsMode=false,actionBusy=false;
 try{const x=localStorage.getItem(choiceKey)||localStorage.getItem("offline-bgm-consent-2026-12-v2-burning-3beec64f9873_garden-942091855e7e_trick-79a95d4997a7_pursuit-8ee3025fac43_clap-0cbf150c8707_factory-01bb91330de3_japan-ca62092d4179_walk-a1ae191cb8ef_light-a4c03ad6323a_thief-c3004164b153_traveler-e4160708814f_morning-099f56ed17c2_summer-8d8dd0aaca2a_pastel-a7c91a49fc79_tenseness-d1e419c4219d_irish-cdc2eca20af5_afternoon-aa9afff8ef9d_nighttrain-adaca39a071c_south-6ff8f2738199");if(['accepted','declined'].includes(x)){choice=x;localStorage.setItem(choiceKey,x)}}catch{}
 const listeners=new Set();let musicLevel=40;try{musicLevel=bgmLevel(localStorage.getItem('offline-bgm-master-volume'))}catch{}
 const levelControls=new Set();
@@ -252,14 +252,23 @@ function close(){if(dialog?.open){if(typeof dialog.close==='function')dialog.clo
 function cancelJob(){if(job){job.abort();job=null}}
 function decline(){cancelJob();setChoice('declined');close();update()}
 function dismiss(){cancelJob();if(choice==='pending')setChoice('declined');close();update()}
-function update(){if(!accept)return;const busy=!!job||actionBusy;accept.disabled=busy||!approvedPack.length||!validPack(approvedPack);accept.textContent=job?'保存中…':allSaved()?'追加BGMを使用':'同意してダウンロード';off.hidden=!settingsMode||!allowed();off.disabled=busy;removeBtn.hidden=!settingsMode||!items.size;removeBtn.disabled=busy;closeBtn.setAttribute('aria-label',choice==='pending'?'BGMなしで閉じる':'設定を閉じる')}
-async function download(){
+function update(){if(!accept)return;const busy=!!job||actionBusy,target=saveTarget?.value||'bgm',withBgm=target!=='map',withMap=target!=='bgm';if(saveTarget)saveTarget.disabled=busy;if(saveTargetHelp)saveTargetHelp.textContent=withMap?(withBgm?'BGMと全国地図を順番に保存します。':'BGMの同意や設定は変更せず、全国地図を保存・表示します。')+' 地図は約574 MB。Wi-Fi接続・モバイルデータ通信OFFを確認してください。':'BGMだけを保存します。';accept.disabled=busy||(withBgm&&(!approvedPack.length||!validPack(approvedPack)));accept.textContent=job?'BGMを保存中…':target==='map'?'全国地図を保存・開く':target==='both'?'同意してBGMと地図を保存':allSaved()?'追加BGMを使用':'同意してBGMを保存';off.hidden=!settingsMode||!allowed();off.disabled=busy;removeBtn.hidden=!settingsMode||!items.size;removeBtn.disabled=busy;closeBtn.setAttribute('aria-label',choice==='pending'?'BGMなしで閉じる':'設定を閉じる')}
+function openMapSave(){
+ // Only an explicit action in this tab authorizes the map-page handoff.
+ let hash='#mapLaunch395';try{sessionStorage.setItem('offline-national-save-request',String(Date.now()));hash='#save-national-map'}catch{}close();location.href=new URL('map39.html'+hash,location.href).href;
+}
+function saveSelected(){
+ if(job||actionBusy)return;const target=saveTarget?.value||'bgm',withMap=target!=='bgm';
+ if(withMap&&!window.confirm('日本全国の地図（約574 MB）を保存します。保存済みなら通信せず開きます。未保存の場合はWi-Fiに接続し、モバイルデータ通信をOFFにしてください。続けますか？'))return;
+ if(target==='map'){openMapSave();return}void download(withMap)
+}
+async function download(withMap=false){
  if(job||actionBusy||!approvedPack.length||!validPack(approvedPack))return;
  const controller=new AbortController();job=controller;update();
  const guard=()=>{if(controller.signal.aborted||job!==controller)throw Error('中止')};
  try{
   if(!loaded)await refresh();guard();
-  if(allSaved()){setChoice('accepted');close();return}
+  if(allSaved()){setChoice('accepted');if(withMap)openMapSave();else close();return}
   if(!navigator.onLine)throw Error('Wi-Fiに接続してください');
   if(!globalThis.crypto?.subtle)throw Error('ハッシュ検証に対応していません');
   const entries=[];
@@ -274,7 +283,7 @@ async function download(){
    guard();const saved={id:p.id,blob:p.compression==='gzip'?new Blob([data],{type:'application/octet-stream'}):file,compression:p.compression||'none',packHash:p.sha256,savedAt:Date.now()};await tx('readwrite',s=>s.put(saved));guard();await refresh();guard();if(!items.has(p.id))throw Error('保存を確認できません');entries.push(p.id)
   }
   guard();await refresh();guard();if(!allSaved())throw Error('保存を確認できません');
-  setChoice('accepted');close()
+  setChoice('accepted');if(withMap)openMapSave();else close()
  }catch(e){if(!controller.signal.aborted)info.textContent='保存できません：'+String(e.message||e)+'。もう一度お試しください。'}finally{if(job===controller){job=null;update()}}
 }
 async function removeSaved(){
@@ -287,21 +296,22 @@ function openConsent(settings=false){
  if(!dialog){
   dialog=node('dialog');dialog.id='bgmConsent55';dialog.setAttribute('aria-labelledby','bgmConsentTitle55');dialog.style.cssText='box-sizing:border-box;width:min(92vw,420px);max-height:85vh;max-height:85dvh;overflow:auto;background:var(--panel,#fff9ed);color:var(--ink,#282f2a);border:1px solid var(--line,#8b7254);border-radius:18px;padding:20px;font:16px/1.5 system-ui,sans-serif;z-index:10001;';
   closeBtn=button('×',dismiss);closeBtn.style.cssText='float:right;font:24px system-ui;min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;'; 
-  const h=node('h2','ゲームBGM');h.id='bgmConsentTitle55';h.style.cssText='margin:6px 0 14px;font-size:22px;';
+  const h=node('h2','オフライン保存・BGM設定');h.id='bgmConsentTitle55';h.style.cssText='margin:6px 0 14px;font-size:22px;';
   dialog.append(closeBtn,h,node('p','BGM・効果音は初期設定でONです。追加BGMは初回だけ利用条件に同意して保存してください。以後、最初の画面操作でメニューやゲームに合わせて通信なしで再生します。'));
   const available=node('div');available.style.cssText='padding:12px;border:1px solid var(--line,#b9b1a4);border-radius:12px;margin:12px 0;';
   available.append(node('strong','追加ゲームBGM '+approvedPack.length+' 曲'),node('div','メニュー・ゲーム・オンライン対戦の場面別に自動選曲します。'))
   dialog.append(available,volumeControl());
   const rules=node('p','OpenTracksの収録音源を抽出して本アプリ外に転用すること、素材として再配布・販売すること、AI学習に使うことを禁止します。規約を守ってご利用ください。違反確認時は提供停止・削除要請等の適切な対応を行います。魔王魂のCC BY 4.0に基づく権利は制限しません。');rules.style.fontSize='14px';rules.append(' ',link('OpenTracks利用規約','https://opentracks.com/help/articles/license/'),' ／ ',link('ゲーム利用条件','https://opentracks.com/help/articles/game_trpg/'),' ／ ',link('魔王魂','https://maou.audio/rule/'),' ／ ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));dialog.append(rules);
   info=node('p');info.setAttribute('role','status');info.setAttribute('aria-live','polite');info.style.cssText='font-size:14px;margin:12px 0;';dialog.append(info);
-  accept=button('同意してダウンロード',()=>void download());accept.style.cssText='display:block;width:100%;min-height:48px;margin:8px 0;background:#315a43;color:white;border:0;border-radius:10px;font:700 16px system-ui;';dialog.append(accept);
+  const targetLabel=node('label','保存するデータ');targetLabel.style.cssText='display:block;font-weight:700;margin-top:12px;';targetLabel.htmlFor='offlineSaveTarget';saveTarget=node('select');saveTarget.id='offlineSaveTarget';saveTarget.style.cssText='display:block;width:100%;min-height:44px;margin:6px 0;font:16px system-ui;';for(const [value,label] of [['bgm','BGMのみ'],['map','日本全国の地図のみ（約574 MB）'],['both','BGMと日本全国の地図']]){const option=node('option',label);option.value=value;saveTarget.append(option)}saveTarget.onchange=update;saveTargetHelp=node('p');saveTargetHelp.style.cssText='font-size:14px;';dialog.append(targetLabel,saveTarget,saveTargetHelp);
+  accept=button('同意してBGMを保存',saveSelected);accept.style.cssText='display:block;width:100%;min-height:48px;margin:8px 0;background:#315a43;color:white;border:0;border-radius:10px;font:700 16px system-ui;';dialog.append(accept);
   const silent=button('BGMなしで続ける',decline);silent.style.cssText='display:block;width:100%;min-height:44px;margin:8px 0;font:16px system-ui;';dialog.append(silent);
   off=button('BGMをオフにする',decline);off.style.cssText='width:100%;min-height:44px;margin:4px 0;font:15px system-ui;';dialog.append(off);
   removeBtn=button('追加BGMの保存データを削除',()=>void removeSaved());removeBtn.style.cssText='width:100%;min-height:44px;margin:4px 0;font:14px system-ui;';dialog.append(removeBtn);
   const details=node('details');details.style.cssText='font-size:13px;margin-top:12px';details.append(node('summary','楽曲クレジット・出典'));for(const p of approvedPack){const t=tracks.find(t=>t.id===p.id);if(!t)continue;const row=node('p');row.append(link(t.title+' / '+t.author,t.url));details.append(row)}dialog.append(details);
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});document.body.append(dialog)
  }
- if(dialog.open)return;settingsMode=settings;info.textContent=allSaved()?'保存済み・通信不要':approvedPack.length?approvedPack.length+' 曲・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB（初回のみ通信）':'追加BGMはありません。';update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')
+ if(dialog.open)return;settingsMode=settings;saveTarget.value='bgm';info.textContent=allSaved()?'保存済み・通信不要':approvedPack.length?approvedPack.length+' 曲・約 '+(approvedPack.reduce((n,p)=>n+p.size,0)/1048576).toFixed(1)+' MB（初回のみ通信）':'追加BGMはありません。';update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')
 }
 function mount(){
  const anchor=document.getElementById('intro37');
